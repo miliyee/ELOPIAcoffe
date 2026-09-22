@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clear localStorage - Restaurant System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .container {
+      background: white;
+      color: #333;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #667eea;
+      margin-top: 0;
+    }
+    button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px 10px 10px 0;
+      transition: all 0.3s;
+    }
+    button:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .danger {
+      background: #e74c3c;
+    }
+    .danger:hover {
+      background: #c0392b;
+    }
+    .success {
+      background: #27ae60;
+    }
+    .success:hover {
+      background: #229954;
+    }
+    pre {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 6px;
+      border-left: 4px solid #667eea;
+      overflow-x: auto;
+      font-size: 14px;
+    }
+    .status {
+      padding: 15px;
+      border-radius: 6px;
+      margin: 15px 0;
+    }
+    .status.info {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+    }
+    .status.warning {
+      background: #fff3e0;
+      border-left: 4px solid #ff9800;
+    }
+    .status.success {
+      background: #e8f5e9;
+      border-left: 4px solid #4caf50;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧹 Restaurant System - localStorage Manager</h1>
+    
+    <div id="status"></div>
+    
+    <div style="margin: 20px 0;">
+      <h3>Current localStorage State:</h3>
+      <pre id="currentState">Loading...</pre>
+    </div>
+    
+    <div>
+      <button onclick="showCurrentState()">🔍 Show Current State</button>
+      <button class="success" onclick="clearDismissed()">✅ Reset Dismissed Flag</button>
+      <button class="danger" onclick="clearAll()">🗑️ Clear All localStorage</button>
+    </div>
+    
+    <div style="margin-top: 30px;">
+      <h3>📋 Instructions:</h3>
+      <ol>
+        <li><strong>Show Current State:</strong> See what's in localStorage</li>
+        <li><strong>Reset Dismissed Flag:</strong> Clear only the dismissedReadyOrders flag (recommended)</li>
+        <li><strong>Clear All:</strong> Delete everything (use if reset doesn't work)</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    function showStatus(message, type = 'info') {
+      const statusDiv = document.getElementById('status');
+      statusDiv.className = `status ${type}`;
+      statusDiv.innerHTML = message;
+    }
+
+    function showCurrentState() {
+      const state = {
+        dismissedReadyOrders: localStorage.getItem('dismissedReadyOrders'),
+        waiterNotifications: localStorage.getItem('waiterNotifications'),
+        allKeys: Object.keys(localStorage)
+      };
+      
+      document.getElementById('currentState').textContent = JSON.stringify(state, null, 2);
+      
+      if (state.dismissedReadyOrders === 'true') {
+        showStatus('⚠️ dismissedReadyOrders is TRUE - this will hide the ready order appeal!', 'warning');
+      } else {
+        showStatus('✅ dismissedReadyOrders is FALSE or not set - appeal should show for ready orders', 'success');
+      }
+    }
+
+    function clearDismissed() {
+      const before = localStorage.getItem('dismissedReadyOrders');
+      localStorage.removeItem('dismissedReadyOrders');
+      showCurrentState();
+      showStatus(`✅ Cleared dismissedReadyOrders! (was: ${before}) - Now refresh your waiter page!`, 'success');
+    }
+
+    function clearAll() {
+      if (confirm('⚠️ This will clear ALL localStorage data. Are you sure?')) {
+        localStorage.clear();
+        showCurrentState();
+        showStatus('🗑️ All localStorage cleared! Refresh your waiter page.', 'success');
+      }
+    }
+
+    // Show state on load
+    showCurrentState();
+  </script>
+</body>
+</html>

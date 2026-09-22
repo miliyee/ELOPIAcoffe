@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>Waiter Calls API Test</h1>
+    <button onclick="testAPI()">Test API Now</button>
+    <div id="result" style="margin-top: 20px; font-family: monospace; white-space: pre-wrap;"></div>
+
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Testing API...\n';
+            
+            try {
+                const response = await fetch('http://localhost:3001/api/waiter-calls');
+                resultDiv.innerHTML += `Status: ${response.status}\n`;
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML += `Success: ${data.success}\n`;
+                    resultDiv.innerHTML += `Calls count: ${data.data ? data.data.length : 0}\n`;
+                    resultDiv.innerHTML += `\nFull response:\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    resultDiv.innerHTML += `Error: ${response.statusText}`;
+                }
+            } catch (err) {
+                resultDiv.innerHTML += `Fetch error: ${err.message}`;
+            }
+        }
+        
+        // Auto-run on load
+        window.onload = () => {
+            testAPI();
+            // Auto-refresh every 2 seconds
+            setInterval(testAPI, 2000);
+        };
+    </script>
+</body>
+</html>

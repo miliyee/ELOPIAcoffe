@@ -1,0 +1,26 @@
+[
+  {
+    "id": "admin-001",
+    "username": "admin",
+    "firstName": "Admin",
+    "lastName": "User",
+    "password": "admin",
+    "role": "admin"
+  },
+  {
+    "id": "user-1789800400463",
+    "username": "milion",
+    "firstName": "MILION",
+    "lastName": "TIRUNEH",
+    "password": "123456",
+    "role": "waiter"
+  },
+  {
+    "id": "user-1789800448093",
+    "username": "zeru",
+    "firstName": "ZERYEHUN",
+    "lastName": "TIRUNEH",
+    "password": "123456",
+    "role": "waiter"
+  }
+]

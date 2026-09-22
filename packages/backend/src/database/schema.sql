@@ -36,6 +36,7 @@ CREATE TYPE user_status AS ENUM ('active', 'inactive', 'suspended');
 
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    username VARCHAR(100) UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     first_name VARCHAR(100) NOT NULL,
@@ -51,6 +52,7 @@ CREATE TABLE users (
 
 CREATE INDEX idx_users_restaurant_id ON users(restaurant_id);
 CREATE INDEX idx_users_branch_id ON users(branch_id);
+CREATE INDEX idx_users_username ON users(username);
 CREATE INDEX idx_users_email ON users(email);
 
 -- =====================================================

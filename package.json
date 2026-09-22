@@ -5,15 +5,29 @@
   "private": true,
   "workspaces": [
     "packages/backend",
-    "packages/frontend"
+    "packages/frontend",
+    "packages/mobile"
   ],
   "scripts": {
     "dev": "concurrently \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "dev:mobile": "npm run start -w mobile",
+    "server": "node server.js",
+    "server:dev": "nodemon server.js",
     "build": "npm run build -w backend && npm run build -w frontend",
-    "start": "npm run start -w backend",
+    "build:mobile": "npm run build:android -w mobile",
+    "start": "node server.js",
     "test": "npm run test -w backend && npm run test -w frontend"
   },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "mongoose": "^8.9.3"
+  },
   "devDependencies": {
-    "concurrently": "^8.2.0"
+    "concurrently": "^8.2.0",
+    "puppeteer": "25.11.0"
+  },
+  "dependencies": {
+    "dotenv": "18.0.2",
+    "mongoose": "9.10.1"
   }
 }

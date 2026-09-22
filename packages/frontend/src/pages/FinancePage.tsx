@@ -1,14 +1,779 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useFinanceContext } from '../contexts/FinanceContext';
+import { useOrderContext } from '../contexts/OrderContext';
+import clsx from 'clsx';
+import SystemLogo from '../components/SystemLogo';
 
 const FinancePage: React.FC = () => {
+  const { transactions, getTotalIncome, getTotalExpense, getTotalVAT, getIncomeWithoutVAT, clearAllTransactions } = useFinanceContext();
+  const { clearPaidOrders } = useOrderContext();
+  const [filterType, setFilterType] = useState<'all' | 'income' | 'expense' | 'vat'>('all');
+  const [transactionModal, setTransactionModal] = useState<{ isOpen: boolean; transaction: any | null }>({
+    isOpen: false,
+    transaction: null,
+  });
+  const [approveModal, setApproveModal] = useState(false);
+
+  const totalIncome = getTotalIncome();
+  const totalExpense = getTotalExpense();
+  const totalVAT = getTotalVAT();
+  const incomeWithoutVAT = getIncomeWithoutVAT();
+  
+  // Calculate profit WITHOUT VAT: Income (excl. VAT) - Expenses
+  const netProfit = incomeWithoutVAT - totalExpense;
+  const profitMargin = incomeWithoutVAT > 0 ? ((netProfit / incomeWithoutVAT) * 100).toFixed(1) : '0';
+
+  // Get VAT transactions (all income transactions with VAT)
+  const vatTransactions = transactions.filter(t => t.type === 'income' && t.vatAmount && t.vatAmount > 0);
+
+  const filteredTransactions = 
+    filterType === 'vat' 
+      ? vatTransactions
+      : filterType === 'all'
+        ? transactions
+        : transactions.filter(t => t.type === filterType);
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return 'bg-green-100 text-green-700 border border-green-300';
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-700 border border-yellow-300';
+      case 'failed':
+        return 'bg-red-100 text-red-700 border border-red-300';
+      default:
+        return 'bg-gray-100 text-gray-700';
+    }
+  };
+
+  // Helper function to get bank icon
+  const getBankIcon = (bankName?: string) => {
+    if (!bankName) return null;
+    
+    const lowerBank = bankName.toLowerCase();
+    
+    // Cash payment
+    if (lowerBank === 'cash') {
+      return (
+        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z"/>
+        </svg>
+      );
+    }
+    
+    // Mobile wallets
+    if (lowerBank.includes('telebirr') || lowerBank.includes('pesa')) {
+      return (
+        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V2zm2 0v16h8V2H6z"/>
+        </svg>
+      );
+    }
+    
+    // Commercial banks
+    return (
+      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2h2v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7zM8 12a1 1 0 100-2 1 1 0 000 2z"/>
+      </svg>
+    );
+  };
+
   return (
-    <div className="p-8">
-      <h1 className="text-3xl font-bold mb-6">Finance & Payments</h1>
-      <div className="card">
-        <p className="text-gray-600">Finance interface coming soon...</p>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 pb-24">
+      <div className="w-full px-4 py-4 lg:px-8 lg:py-6">
+        
+        {/* HEADER - Professional Size with Logo */}
+        <div className="mb-4 lg:mb-6">
+          <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
+            <div className="flex items-center justify-between gap-3">
+              {/* Logo - Left */}
+              <div className="flex-shrink-0">
+                <SystemLogo size="medium" />
+              </div>
+              {/* Title - Center */}
+              <div className="flex-1 text-center">
+                <h1 className="text-xl font-black bg-gradient-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent lg:text-3xl">
+                  Finance Dashboard
+                </h1>
+                <p className="text-xs text-gray-600 font-medium lg:text-sm">Income, Expenses & Profit Analysis</p>
+              </div>
+              {/* Icon - Right */}
+              <div className="p-2.5 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
+                <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* KPI CARDS - Professional Size Grid with VAT Card */}
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4 lg:gap-5 lg:mb-6">
+          
+          {/* Income Card (without VAT) */}
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-3 border-2 border-green-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
+            <div className="flex items-center justify-between gap-2 lg:gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide lg:text-sm mb-1 lg:mb-2">Income (excl. VAT)</p>
+                <p className="text-xl font-black text-green-600 lg:text-4xl">{incomeWithoutVAT.toFixed(0)}</p>
+                <p className="text-xs text-green-600/80 font-medium mt-0.5 lg:text-base lg:mt-1">ብር</p>
+              </div>
+              <div className="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
+                <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* VAT Card - NEW */}
+          <div className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-xl p-3 border-2 border-amber-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
+            <div className="flex items-center justify-between gap-2 lg:gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wide lg:text-sm mb-1 lg:mb-2">Total VAT</p>
+                <p className="text-xl font-black text-amber-600 lg:text-4xl">{totalVAT.toFixed(0)}</p>
+                <p className="text-xs text-amber-600/80 font-medium mt-0.5 lg:text-base lg:mt-1">ብር</p>
+              </div>
+              <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
+                <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                  <path d="M12 10a1 1 0 100 2 1 1 0 000-2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* Expense Card */}
+          <div className="bg-gradient-to-br from-red-50 to-rose-50 rounded-xl p-3 border-2 border-red-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
+            <div className="flex items-center justify-between gap-2 lg:gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-bold text-red-700 uppercase tracking-wide lg:text-sm mb-1 lg:mb-2">Expenses</p>
+                <p className="text-xl font-black text-red-600 lg:text-4xl">{totalExpense.toFixed(0)}</p>
+                <p className="text-xs text-red-600/80 font-medium mt-0.5 lg:text-base lg:mt-1">ብር</p>
+              </div>
+              <div className="w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
+                <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* Profit Card */}
+          <div className={`rounded-xl p-3 border-2 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl ${netProfit >= 0 ? 'bg-gradient-to-br from-blue-50 to-cyan-50 border-blue-200' : 'bg-gradient-to-br from-red-50 to-orange-50 border-red-200'}`}>
+            <div className="flex items-center justify-between gap-2 lg:gap-3">
+              <div className="flex-1 min-w-0">
+                <p className={`text-[10px] font-bold uppercase tracking-wide lg:text-sm mb-1 lg:mb-2 ${netProfit >= 0 ? 'text-blue-700' : 'text-red-700'}`}>Profit</p>
+                <p className={`text-xl font-black lg:text-4xl ${netProfit >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
+                  {netProfit >= 0 ? '+' : ''}{netProfit.toFixed(0)}
+                </p>
+                <p className={`text-xs font-medium mt-0.5 lg:text-base lg:mt-1 ${netProfit >= 0 ? 'text-blue-600/80' : 'text-red-600/80'}`}>ብር</p>
+              </div>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl ${netProfit >= 0 ? 'bg-blue-500' : 'bg-red-500'}`}>
+                <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* Margin Card */}
+          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-3 border-2 border-purple-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
+            <div className="flex items-center justify-between gap-2 lg:gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-bold text-purple-700 uppercase tracking-wide lg:text-sm mb-1 lg:mb-2">Margin</p>
+                <p className="text-xl font-black text-purple-600 lg:text-4xl">{profitMargin}%</p>
+                <p className="text-xs text-purple-600/80 font-medium mt-0.5 lg:text-base lg:mt-1">ROI</p>
+              </div>
+              <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
+                <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* FILTER TABS - Professional Size with VAT Tab */}
+        <div className="flex gap-2 mb-4 border-b-2 border-gray-200 pb-0 overflow-x-auto lg:gap-3 lg:mb-5">
+          <button
+            onClick={() => setFilterType('all')}
+            className={clsx(
+              'px-5 py-3 text-sm font-bold transition-all border-b-4 flex items-center gap-2 whitespace-nowrap flex-shrink-0 lg:px-6 lg:py-3 lg:text-base',
+              filterType === 'all'
+                ? 'text-gray-900 border-gray-900 bg-gray-50'
+                : 'text-gray-600 border-transparent hover:text-gray-900 hover:bg-gray-50'
+            )}
+          >
+            <svg className="w-5 h-5 lg:w-5 lg:h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 6a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zm0 6a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z" clipRule="evenodd" />
+            </svg>
+            All Transactions
+            <span className="ml-1 bg-gray-700 text-white rounded-full px-2.5 py-0.5 text-xs font-bold">
+              {transactions.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setFilterType('income')}
+            className={clsx(
+              'px-5 py-3 text-sm font-bold transition-all border-b-4 flex items-center gap-2 whitespace-nowrap flex-shrink-0 lg:px-6 lg:py-3 lg:text-base',
+              filterType === 'income'
+                ? 'text-green-600 border-green-600 bg-green-50'
+                : 'text-gray-600 border-transparent hover:text-green-600 hover:bg-green-50'
+            )}
+          >
+            <svg className="w-5 h-5 lg:w-5 lg:h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
+            </svg>
+            Income
+            <span className="ml-1 bg-green-600 text-white rounded-full px-2.5 py-0.5 text-xs font-bold">
+              {transactions.filter(t => t.type === 'income').length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setFilterType('vat')}
+            className={clsx(
+              'px-5 py-3 text-sm font-bold transition-all border-b-4 flex items-center gap-2 whitespace-nowrap flex-shrink-0 lg:px-6 lg:py-3 lg:text-base',
+              filterType === 'vat'
+                ? 'text-amber-600 border-amber-600 bg-amber-50'
+                : 'text-gray-600 border-transparent hover:text-amber-600 hover:bg-amber-50'
+            )}
+          >
+            <svg className="w-5 h-5 lg:w-5 lg:h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+              <path d="M12 10a1 1 0 100 2 1 1 0 000-2z" />
+            </svg>
+            VAT Details
+            <span className="ml-1 bg-amber-600 text-white rounded-full px-2.5 py-0.5 text-xs font-bold">
+              {vatTransactions.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setFilterType('expense')}
+            className={clsx(
+              'px-5 py-3 text-sm font-bold transition-all border-b-4 flex items-center gap-2 whitespace-nowrap flex-shrink-0 lg:px-6 lg:py-3 lg:text-base',
+              filterType === 'expense'
+                ? 'text-red-600 border-red-600 bg-red-50'
+                : 'text-gray-600 border-transparent hover:text-red-600 hover:bg-red-50'
+            )}
+          >
+            <svg className="w-5 h-5 lg:w-5 lg:h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+            </svg>
+            Expenses
+            <span className="ml-1 bg-red-600 text-white rounded-full px-2.5 py-0.5 text-xs font-bold">
+              {transactions.filter(t => t.type === 'expense').length}
+            </span>
+          </button>
+        </div>
+
+        {/* TRANSACTIONS TABLE - Professional Size with VAT Column */}
+        <div className="bg-white rounded-xl border-2 border-gray-200 shadow-lg overflow-hidden lg:rounded-2xl">
+          {/* Table Header */}
+          <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-5 py-4 border-b-2 border-gray-200 lg:px-6 lg:py-4">
+            <h2 className="text-base font-bold text-gray-900 lg:text-xl">
+              {filterType === 'vat' ? 'VAT Transaction Details' : 'Transaction History'}
+            </h2>
+          </div>
+
+          {/* Table Content */}
+          {filteredTransactions.length === 0 ? (
+            <div className="p-12 text-center lg:p-16">
+              <svg className="w-16 h-16 text-gray-300 mx-auto mb-4" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+                <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
+              </svg>
+              <p className="text-gray-600 font-bold text-lg lg:text-xl">No transactions found</p>
+              <p className="text-gray-500 text-sm mt-2 lg:text-base">Transactions will appear here when available</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b-2 border-gray-200 bg-gray-50">
+                    <th className="px-3 py-3 text-left text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">Type</th>
+                    {(filterType === 'income' || filterType === 'all') && (
+                      <>
+                        <th className="px-3 py-3 text-left text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">Payment</th>
+                        <th className="px-3 py-3 text-center text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">Trans ID</th>
+                      </>
+                    )}
+                    {filterType === 'vat' && (
+                      <>
+                        <th className="px-3 py-3 text-right text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">Before VAT</th>
+                        <th className="px-3 py-3 text-center text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">VAT Rate</th>
+                        <th className="px-3 py-3 text-right text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">VAT Amount</th>
+                      </>
+                    )}
+                    {filterType === 'expense' && (
+                      <th className="px-3 py-3 text-left text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">Category</th>
+                    )}
+                    <th className="px-3 py-3 text-right text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">
+                      {filterType === 'vat' ? 'Total' : 'Amount'}
+                    </th>
+                    <th className="px-3 py-3 text-center text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredTransactions.map((transaction, idx) => (
+                    <tr
+                      key={transaction.id}
+                      className={`border-b border-gray-100 transition-colors hover:bg-blue-50 ${
+                        idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'
+                      }`}
+                    >
+                      <td className="px-3 py-3 lg:px-6 lg:py-4">
+                        <div className="flex items-center gap-1.5 lg:gap-3">
+                          <div className={clsx(
+                            'w-8 h-8 rounded-lg flex items-center justify-center shadow-sm lg:w-11 lg:h-11 lg:rounded-xl',
+                            transaction.type === 'income' ? 'bg-green-100' : 'bg-red-100'
+                          )}>
+                            {transaction.type === 'income' ? (
+                              <svg className="w-4 h-4 text-green-600 lg:w-5 lg:h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
+                              </svg>
+                            ) : (
+                              <svg className="w-4 h-4 text-red-600 lg:w-5 lg:h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                              </svg>
+                            )}
+                          </div>
+                          <span className="font-bold text-gray-900 capitalize text-xs lg:text-base">{transaction.type}</span>
+                        </div>
+                      </td>
+                      {(filterType === 'income' || filterType === 'all') && (
+                        <>
+                          {/* Payment Method Column - MOBILE VISIBLE */}
+                          <td className="px-3 py-3 lg:px-6 lg:py-4">
+                            {transaction.type === 'income' && transaction.bankName ? (
+                              <div className="flex items-center gap-1 lg:gap-2">
+                                <div className={clsx(
+                                  'p-1.5 rounded-lg lg:p-2',
+                                  transaction.bankName.toLowerCase() === 'cash' ? 'bg-green-100 text-green-700' :
+                                  transaction.bankName.toLowerCase().includes('telebirr') || transaction.bankName.toLowerCase().includes('pesa') ? 'bg-blue-100 text-blue-700' :
+                                  'bg-purple-100 text-purple-700'
+                                )}>
+                                  {getBankIcon(transaction.bankName)}
+                                </div>
+                                <span className="text-xs font-semibold text-gray-900 lg:text-sm">{transaction.bankName}</span>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-gray-400 lg:text-sm">—</span>
+                            )}
+                          </td>
+                          {/* Transaction ID Column - MOBILE VISIBLE */}
+                          <td className="px-3 py-3 lg:px-6 lg:py-4 text-center">
+                            {transaction.type === 'income' && transaction.transactionRef ? (
+                              <button
+                                onClick={() => setTransactionModal({ isOpen: true, transaction })}
+                                className="inline-flex items-center gap-1 px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg font-medium text-[10px] transition-all border border-blue-200 lg:gap-2 lg:px-3 lg:py-1.5 lg:text-sm"
+                              >
+                                <svg className="w-3 h-3 lg:w-4 lg:h-4" fill="currentColor" viewBox="0 0 20 20">
+                                  <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                                  <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
+                                </svg>
+                                <span className="hidden sm:inline">View</span>
+                              </button>
+                            ) : (
+                              <span className="text-xs text-gray-400 lg:text-sm">—</span>
+                            )}
+                          </td>
+                        </>
+                      )}
+                      {filterType === 'expense' && (
+                        <td className="px-3 py-3 lg:px-6 lg:py-4">
+                          <span className="font-semibold text-gray-900 text-xs lg:text-base">{transaction.category}</span>
+                        </td>
+                      )}
+                      {filterType === 'vat' && (
+                        <>
+                          <td className="px-3 py-3 text-right lg:px-6 lg:py-4">
+                            <span className="text-sm font-bold text-gray-900 lg:text-lg">
+                              {(transaction.amountBeforeVat || transaction.amount).toFixed(2)}
+                            </span>
+                            <span className="text-[10px] text-gray-500 ml-0.5 font-medium lg:text-sm lg:ml-1"> ብር</span>
+                          </td>
+                          <td className="px-3 py-3 text-center lg:px-6 lg:py-4">
+                            <span className="inline-flex items-center px-2 py-1 rounded-lg text-[10px] font-bold shadow-sm bg-amber-100 text-amber-700 lg:px-3 lg:py-1.5 lg:text-sm">
+                              {transaction.vatRate || 0}%
+                            </span>
+                          </td>
+                          <td className="px-3 py-3 text-right lg:px-6 lg:py-4">
+                            <span className="text-sm font-bold text-amber-600 lg:text-lg">
+                              {(transaction.vatAmount || 0).toFixed(2)}
+                            </span>
+                            <span className="text-[10px] text-gray-500 ml-0.5 font-medium lg:text-sm lg:ml-1"> ብር</span>
+                          </td>
+                        </>
+                      )}
+                      <td className="px-3 py-3 text-right lg:px-6 lg:py-4">
+                        <span className={clsx(
+                          'text-sm font-black lg:text-xl',
+                          transaction.type === 'income' ? 'text-green-600' : 'text-red-600'
+                        )}>
+                          {transaction.type === 'income' ? '+' : '-'}
+                          {filterType === 'income' && transaction.amountBeforeVat 
+                            ? transaction.amountBeforeVat.toFixed(0)
+                            : transaction.amount.toFixed(0)
+                          }
+                        </span>
+                        <span className="text-[10px] text-gray-500 ml-0.5 font-medium lg:text-sm lg:ml-1"> ብር</span>
+                        {filterType === 'income' && transaction.vatAmount && transaction.vatAmount > 0 && (
+                          <div className="text-[10px] text-amber-600 font-semibold mt-0.5 lg:text-xs lg:mt-1">
+                            +{transaction.vatAmount.toFixed(2)} VAT
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-3 py-3 text-center lg:px-6 lg:py-4">
+                        <span className={clsx(
+                          'inline-flex items-center px-2 py-1 rounded-lg text-[10px] font-bold shadow-sm lg:px-3 lg:py-1.5 lg:text-sm',
+                          getStatusColor(transaction.status)
+                        )}>
+                          {transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1)}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* TOTAL SUMMARY WITH APPROVE BUTTON - Only for "All Transactions" */}
+        {filterType === 'all' && transactions.length > 0 && (
+          <div className="mt-4 lg:mt-6">
+            <div className="bg-gradient-to-r from-slate-900 via-indigo-900 to-slate-900 rounded-xl p-5 shadow-2xl border-2 border-indigo-500 lg:p-6">
+              {/* Header */}
+              <div className="flex items-center justify-between mb-4 pb-4 border-b border-slate-700">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 bg-indigo-500/20 rounded-lg">
+                    <svg className="w-6 h-6 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                      <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-white lg:text-xl">Financial Summary</h3>
+                    <p className="text-sm text-slate-400 lg:text-base">Complete overview of all transactions</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-slate-400 lg:text-sm">Total Transactions</p>
+                  <p className="text-2xl font-black text-white lg:text-3xl">{transactions.length}</p>
+                </div>
+              </div>
+
+              {/* Summary Grid */}
+              <div className="grid grid-cols-2 gap-4 mb-5 lg:grid-cols-4 lg:gap-5 lg:mb-6">
+                {/* Income */}
+                <div className="bg-gradient-to-br from-green-500/20 to-emerald-500/20 rounded-lg p-4 border border-green-500/30">
+                  <div className="flex items-center gap-2 mb-2">
+                    <svg className="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
+                    </svg>
+                    <p className="text-xs font-bold text-green-400 uppercase tracking-wide lg:text-sm">Income (excl. VAT)</p>
+                  </div>
+                  <p className="text-2xl font-black text-green-300 lg:text-3xl">{incomeWithoutVAT.toFixed(0)}</p>
+                  <p className="text-xs text-green-400/70 mt-1 lg:text-sm">ብር</p>
+                </div>
+
+                {/* VAT */}
+                <div className="bg-gradient-to-br from-amber-500/20 to-yellow-500/20 rounded-lg p-4 border border-amber-500/30">
+                  <div className="flex items-center gap-2 mb-2">
+                    <svg className="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                    </svg>
+                    <p className="text-xs font-bold text-amber-400 uppercase tracking-wide lg:text-sm">Total VAT</p>
+                  </div>
+                  <p className="text-2xl font-black text-amber-300 lg:text-3xl">{totalVAT.toFixed(0)}</p>
+                  <p className="text-xs text-amber-400/70 mt-1 lg:text-sm">ብር</p>
+                </div>
+
+                {/* Expenses */}
+                <div className="bg-gradient-to-br from-red-500/20 to-rose-500/20 rounded-lg p-4 border border-red-500/30">
+                  <div className="flex items-center gap-2 mb-2">
+                    <svg className="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                    </svg>
+                    <p className="text-xs font-bold text-red-400 uppercase tracking-wide lg:text-sm">Expenses</p>
+                  </div>
+                  <p className="text-2xl font-black text-red-300 lg:text-3xl">{totalExpense.toFixed(0)}</p>
+                  <p className="text-xs text-red-400/70 mt-1 lg:text-sm">ብር</p>
+                </div>
+
+                {/* Net Profit */}
+                <div className={`rounded-lg p-4 border ${netProfit >= 0 ? 'bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border-blue-500/30' : 'bg-gradient-to-br from-orange-500/20 to-red-500/20 border-orange-500/30'}`}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <svg className={`w-5 h-5 ${netProfit >= 0 ? 'text-blue-400' : 'text-orange-400'}`} fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                    </svg>
+                    <p className={`text-xs font-bold uppercase tracking-wide lg:text-sm ${netProfit >= 0 ? 'text-blue-400' : 'text-orange-400'}`}>Net Profit</p>
+                  </div>
+                  <p className={`text-2xl font-black lg:text-3xl ${netProfit >= 0 ? 'text-blue-300' : 'text-orange-300'}`}>
+                    {netProfit >= 0 ? '+' : ''}{netProfit.toFixed(0)}
+                  </p>
+                  <p className={`text-xs mt-1 lg:text-sm ${netProfit >= 0 ? 'text-blue-400/70' : 'text-orange-400/70'}`}>ብር</p>
+                </div>
+              </div>
+
+              {/* Approve Button */}
+              <div className="flex items-center justify-between bg-slate-800/50 rounded-lg p-4 border border-slate-700">
+                <div>
+                  <p className="text-white font-bold text-base lg:text-lg">Ready to finalize?</p>
+                  <p className="text-slate-400 text-sm lg:text-base">This will clear all transactions and reset to zero</p>
+                </div>
+                <button
+                  onClick={() => setApproveModal(true)}
+                  className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl font-bold text-sm transition-all flex items-center gap-2 shadow-lg hover:shadow-xl lg:px-8 lg:py-3.5 lg:text-base"
+                >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  Approve & Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* APPROVE CONFIRMATION MODAL */}
+        {approveModal && (
+          <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fadeIn">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-red-600 to-orange-600 px-6 py-5">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-white/20 rounded-lg">
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-white">Confirm Reset</h2>
+                    <p className="text-red-100 text-sm">This action cannot be undone</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="p-6 space-y-4">
+                <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4">
+                  <p className="text-red-900 font-bold text-base mb-2">⚠️ Warning</p>
+                  <p className="text-red-700 text-sm">
+                    You are about to approve and clear <span className="font-bold">{transactions.length} transactions</span>.
+                    All data will be permanently deleted and financial totals will reset to zero.
+                  </p>
+                </div>
+
+                <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+                  <p className="text-sm font-semibold text-gray-700">This will clear:</p>
+                  <ul className="text-sm text-gray-600 space-y-1 ml-4">
+                    <li className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
+                      {transactions.filter(t => t.type === 'income').length} Income transactions
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
+                      {transactions.filter(t => t.type === 'expense').length} Expense transactions
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
+                      All VAT records
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
+                      All payment records
+                    </li>
+                  </ul>
+                </div>
+
+                <p className="text-xs text-gray-500 text-center italic">
+                  Make sure you have exported or backed up important data before proceeding
+                </p>
+              </div>
+
+              {/* Footer */}
+              <div className="bg-gray-50 px-6 py-4 flex gap-3 border-t border-gray-200">
+                <button
+                  onClick={() => setApproveModal(false)}
+                  className="flex-1 px-4 py-2.5 rounded-lg border-2 border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-100 transition-all"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    clearAllTransactions();
+                    clearPaidOrders();
+                    setApproveModal(false);
+                  }}
+                  className="flex-1 px-4 py-2.5 rounded-lg bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-bold text-sm transition-all flex items-center justify-center gap-2"
+                >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  Yes, Approve & Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TRANSACTION ID MODAL - Professional Design */}
+        {transactionModal.isOpen && transactionModal.transaction && (
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-fadeIn">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-5 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-white/20 rounded-lg">
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-white">Transaction Details</h2>
+                    <p className="text-blue-100 text-sm">Payment Reference Information</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setTransactionModal({ isOpen: false, transaction: null })}
+                  className="text-white hover:bg-white/20 rounded-lg p-2 transition-all"
+                >
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Content */}
+              <div className="p-6 space-y-5">
+                {/* Transaction Info Card */}
+                <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-5 border border-gray-200">
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <p className="text-sm font-semibold text-gray-600 uppercase tracking-wide">Order Information</p>
+                      <p className="text-lg font-black text-gray-900 mt-1">{transactionModal.transaction.description}</p>
+                    </div>
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-300">
+                      Completed
+                    </span>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold uppercase">Date</p>
+                      <p className="text-sm font-bold text-gray-900 mt-1">
+                        {transactionModal.transaction.date.toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 font-semibold uppercase">Time</p>
+                      <p className="text-sm font-bold text-gray-900 mt-1">
+                        {transactionModal.transaction.date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Payment Method */}
+                <div className="bg-white rounded-xl p-4 border-2 border-gray-200">
+                  <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">Payment Method</p>
+                  <div className="flex items-center gap-3">
+                    <div className={clsx(
+                      'p-3 rounded-xl',
+                      transactionModal.transaction.bankName?.toLowerCase() === 'cash' ? 'bg-green-100 text-green-700' :
+                      transactionModal.transaction.bankName?.toLowerCase().includes('telebirr') || transactionModal.transaction.bankName?.toLowerCase().includes('pesa') ? 'bg-blue-100 text-blue-700' :
+                      'bg-purple-100 text-purple-700'
+                    )}>
+                      {getBankIcon(transactionModal.transaction.bankName)}
+                    </div>
+                    <div>
+                      <p className="text-lg font-bold text-gray-900">{transactionModal.transaction.bankName || 'Unknown'}</p>
+                      <p className="text-sm text-gray-500">Payment Provider</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Transaction ID - Highlighted */}
+                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-5 border-2 border-blue-200">
+                  <div className="flex items-center gap-2 mb-3">
+                    <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                    </svg>
+                    <p className="text-sm font-bold text-blue-700 uppercase tracking-wide">Transaction Reference ID</p>
+                  </div>
+                  <div className="bg-white rounded-lg p-4 border border-blue-300">
+                    <p className="text-base font-mono font-bold text-gray-900 break-all select-all">
+                      {transactionModal.transaction.transactionRef}
+                    </p>
+                  </div>
+                  <p className="text-xs text-blue-600 mt-2 flex items-center gap-1">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                      <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
+                    </svg>
+                    Click to select and copy
+                  </p>
+                </div>
+
+                {/* Amount Info */}
+                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border-2 border-green-200">
+                  <p className="text-xs font-semibold text-green-700 uppercase tracking-wide mb-2">Transaction Amount</p>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-3xl font-black text-green-600">
+                      {transactionModal.transaction.amount.toFixed(2)}
+                    </span>
+                    <span className="text-lg font-bold text-green-600/70">ብር</span>
+                  </div>
+                  {transactionModal.transaction.vatAmount && transactionModal.transaction.vatAmount > 0 && (
+                    <div className="mt-3 pt-3 border-t border-green-200">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-green-700 font-medium">Base Amount:</span>
+                        <span className="font-bold text-gray-900">{(transactionModal.transaction.amountBeforeVat || 0).toFixed(2)} ብር</span>
+                      </div>
+                      <div className="flex justify-between text-sm mt-1">
+                        <span className="text-amber-700 font-medium">VAT ({transactionModal.transaction.vatRate}%):</span>
+                        <span className="font-bold text-amber-600">{transactionModal.transaction.vatAmount.toFixed(2)} ብር</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="bg-gray-50 px-6 py-4 flex justify-end gap-3 border-t border-gray-200">
+                <button
+                  onClick={() => setTransactionModal({ isOpen: false, transaction: null })}
+                  className="px-5 py-2.5 rounded-lg border-2 border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-100 transition-all"
+                >
+                  Close
+                </button>
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(transactionModal.transaction.transactionRef || '');
+                    // You could add a toast notification here
+                  }}
+                  className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition-all flex items-center gap-2"
+                >
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
+                    <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" />
+                  </svg>
+                  Copy Transaction ID
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
 export default FinancePage;
+

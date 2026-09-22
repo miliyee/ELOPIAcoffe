@@ -1,0 +1,1482 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
+import { useTableStore, type WaiterCall } from '../store/tableStore';
+import { useLogoStore } from '../store/logoStore';
+import { useOrderContext } from '../contexts/OrderContext';
+import clsx from 'clsx';
+
+const WaiterPage: React.FC = () => {
+  const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+  
+  // Get waiter ID from user - MOVE UP before useEffect
+  const waiterId = user?.id || '';
+  
+  // 🚨 NUCLEAR FIX: Use ONLY React state, bypass Zustand completely for calls
+  const [waiterCalls, setWaiterCalls] = React.useState<WaiterCall[]>([]);
+  const [forceUpdate, setForceUpdate] = React.useState(0);
+  
+  // Still use Zustand for tables and actions
+  const tables = useTableStore((state) => state.tables);
+  const acceptCall = useTableStore((state) => state.acceptCall);
+  const completeCall = useTableStore((state) => state.completeCall);
+  const { orders } = useOrderContext();
+  const { logoImage, uploadLogo } = useLogoStore();
+  const [activeTab, setActiveTab] = React.useState<'calls' | 'orders'>('calls');
+  
+  // Notification state - NEVER load from localStorage
+  const [notifications, setNotifications] = React.useState<Array<{
+    id: string;
+    message: string;
+    timestamp: Date;
+    type: 'call' | 'order-pending' | 'order-preparing' | 'order-ready';
+  }>>([]);  // PERMANENT FIX: Start with empty array, don't load from localStorage on mount
+  
+  // NUCLEAR FIX: Clear notifications localStorage on mount (but keep dismissedReadyOrderIds)
+  React.useEffect(() => {
+    localStorage.removeItem('waiterNotifications');
+    console.log('[NOTIFICATIONS] 🧨 NUCLEAR: Cleared waiterNotifications from localStorage');
+  }, []);
+  const [previousCallCount, setPreviousCallCount] = React.useState(0);
+  const [showNotificationPanel, setShowNotificationPanel] = React.useState(false);
+  const isInitialMountCalls = React.useRef(true); // Track initial mount for calls
+  const isInitialMountOrders = React.useRef(true); // Track initial mount for orders
+  
+  // Appeal modals state
+  const [activeCall, setActiveCall] = React.useState<WaiterCall | null>(null);
+  const [readyOrderAppeal, setReadyOrderAppeal] = React.useState<{show: boolean, count: number}>({show: false, count: 0});
+  const [ringingSoundRef, setRingingSoundRef] = React.useState<HTMLAudioElement | null>(null);
+  const [voiceSpeechInterval, setVoiceSpeechInterval] = React.useState<NodeJS.Timeout | null>(null);
+  
+  // ULTRA AGGRESSIVE: Track which ready orders have been dismissed by their IDs
+  // PERMANENT FIX: Initialize as empty set, will be populated after validation
+  const [dismissedReadyOrderIds, setDismissedReadyOrderIds] = React.useState<Set<string>>(new Set());
+  
+  // PERMANENT FIX: Load and validate dismissed IDs ONCE on mount
+  const [initialLoadDone, setInitialLoadDone] = React.useState(false);
+  
+  React.useEffect(() => {
+    if (!initialLoadDone) {
+      try {
+        const saved = localStorage.getItem('dismissedReadyOrderIds');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          console.log('[READY ORDER] 🔍 Loaded dismissed order IDs from storage:', parsed);
+          
+          // Validate against current ready orders
+          const currentReadyIds = orders.filter(o => o.status === 'ready').map(o => o.id);
+          const validIds = parsed.filter((id: string) => currentReadyIds.includes(id));
+          
+          console.log('[READY ORDER] 🧹 PERMANENT FIX - Current ready IDs:', currentReadyIds);
+          console.log('[READY ORDER] 🧹 PERMANENT FIX - Valid dismissed IDs:', validIds);
+          console.log('[READY ORDER] 🧹 PERMANENT FIX - Removed', parsed.length - validIds.length, 'stale IDs');
+          
+          if (validIds.length > 0) {
+            setDismissedReadyOrderIds(new Set(validIds));
+          } else {
+            // Clear localStorage if no valid IDs
+            localStorage.removeItem('dismissedReadyOrderIds');
+          }
+        }
+      } catch (e) {
+        console.log('[READY ORDER] ⚠️ Error loading dismissed IDs, clearing localStorage');
+        localStorage.removeItem('dismissedReadyOrderIds');
+      }
+      setInitialLoadDone(true);
+    }
+  }, [orders, initialLoadDone]);
+
+  // Persist dismissed order IDs to localStorage
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('dismissedReadyOrderIds', JSON.stringify(Array.from(dismissedReadyOrderIds)));
+      console.log('[READY ORDER] 💾 Saved dismissed IDs:', Array.from(dismissedReadyOrderIds));
+    } catch (e) {
+      console.log('[READY ORDER] ⚠️ Could not save dismissed IDs');
+    }
+  }, [dismissedReadyOrderIds]);
+
+  // Persist notifications to localStorage whenever they change
+  // DISABLED: No more persistence to prevent stale notifications
+  /*
+  React.useEffect(() => {
+    try {
+      localStorage.setItem('waiterNotifications', JSON.stringify(notifications));
+      console.log('[NOTIFICATIONS] 💾 Saved to localStorage:', notifications.length, 'notifications');
+    } catch (e) {
+      console.log('[NOTIFICATIONS] ⚠️ Could not save to localStorage');
+    }
+  }, [notifications]);
+  */
+
+  // ULTRA AGGRESSIVE + EMERGENCY: Fetch waiter calls from API on mount and periodically
+  const [lastFetchTime, setLastFetchTime] = React.useState<string>('Never');
+  const [lastFetchStatus, setLastFetchStatus] = React.useState<string>('⏳');
+  const [apiCallCount, setApiCallCount] = React.useState(0);
+  
+  React.useEffect(() => {
+    console.log('[WaiterPage] 🚨🚨🚨 EMERGENCY: EFFECT TRIGGERED');
+    console.log('[WaiterPage] 🚨 Waiter ID:', waiterId);
+    console.log('[WaiterPage] 🚨 User object:', user);
+    
+    // EMERGENCY: Force fetch immediately even if waiterId is empty
+    const fetchCallsFromAPI = async () => {
+      const fetchTime = new Date().toLocaleTimeString();
+      setLastFetchTime(fetchTime);
+      setApiCallCount(prev => prev + 1);
+      setLastFetchStatus('🔄');
+      
+      console.log('[WaiterPage] 🚨 EMERGENCY FETCH STARTING...', fetchTime);
+      try {
+        console.log('[WaiterPage] 🚨 Fetching from: http://localhost:3001/api/waiter-calls');
+        const response = await fetch('http://localhost:3001/api/waiter-calls');
+        console.log('[WaiterPage] 🚨 Response status:', response.status);
+        
+        if (response.ok) {
+          const data = await response.json();
+          console.log('[WaiterPage] 🚨 RAW API RESPONSE:', data);
+          console.log('[WaiterPage] 🚨 data.data:', data.data);
+          console.log('[WaiterPage] 🚨 data type:', typeof data);
+          console.log('[WaiterPage] 🚨 Is data.data array?', Array.isArray(data.data));
+          
+          let callsFromAPI = data.data || data;
+          console.log('[WaiterPage] 🚨🚨🚨 FETCHED', callsFromAPI.length, 'CALLS FROM API');
+          console.log('[WaiterPage] 🚨 Calls:', JSON.stringify(callsFromAPI, null, 2));
+          
+          setLastFetchStatus(`✅ ${Array.isArray(callsFromAPI) ? callsFromAPI.length : 0}`);
+          
+          // 🚨 NUCLEAR FIX: Update React state directly, forget Zustand
+          if (Array.isArray(callsFromAPI)) {
+            console.log('[WaiterPage] 🔄 Setting React state with', callsFromAPI.length, 'calls');
+            
+            // Update React state - THIS WILL FORCE RE-RENDER
+            setWaiterCalls(callsFromAPI);
+            setForceUpdate(prev => prev + 1);
+            
+            console.log('[WaiterPage] ✅ React state updated with', callsFromAPI.length, 'calls');
+          } else {
+            console.error('[WaiterPage] ❌ callsFromAPI is not an array!', callsFromAPI);
+          }
+        } else {
+          setLastFetchStatus('❌ ' + response.status);
+          console.error('[WaiterPage] 🚨 API returned non-OK status:', response.status);
+        }
+      } catch (err) {
+        setLastFetchStatus('❌ ERR');
+        console.error('[WaiterPage] 🚨🚨🚨 FETCH ERROR:', err);
+      }
+      
+      // ALSO SYNC TABLE STATUSES FROM API
+      try {
+        const tablesResponse = await fetch('http://localhost:3001/api/tables');
+        if (tablesResponse.ok) {
+          const tablesData = await tablesResponse.json();
+          const tablesFromAPI = tablesData.data || tablesData;
+          console.log('[WaiterPage] 🚨 FETCHED', tablesFromAPI.length, 'TABLES FROM API');
+          
+          if (Array.isArray(tablesFromAPI)) {
+            useTableStore.getState().syncTablesFromAPI(tablesFromAPI);
+          }
+        }
+      } catch (err) {
+        console.error('[WaiterPage] 🚨 Error fetching tables:', err);
+      }
+    };
+
+    // EMERGENCY: Fetch immediately
+    console.log('[WaiterPage] 🚨 CALLING FETCH NOW...');
+    fetchCallsFromAPI();
+
+    // 🚨 CRITICAL FIX: Poll API every 1 second (more aggressive)
+    const interval = setInterval(() => {
+      console.log('[WaiterPage] 🔄 Polling API (1s interval)...');
+      fetchCallsFromAPI();
+    }, 1000); // Changed from 3000 to 1000
+    
+    return () => {
+      console.log('[WaiterPage] 🚨 Cleaning up interval');
+      clearInterval(interval);
+    };
+  }, []); // CRITICAL: Empty deps - run once on mount and keep polling
+
+
+
+  // ULTRA AGGRESSIVE: Load waiter table assignments and log them
+  const waiterTableAssignments = (() => {
+    try {
+      const saved = localStorage.getItem('waiter-table-assignments');
+      const assignments = saved ? JSON.parse(saved) : {};
+      console.log('[WaiterPage] 🎯🎯🎯 WAITER TABLE ASSIGNMENTS:', assignments);
+      console.log('[WaiterPage] 🎯 My waiter ID:', waiterId);
+      console.log('[WaiterPage] 🎯 My assigned tables:', assignments[waiterId] || []);
+      return assignments;
+    } catch {
+      console.log('[WaiterPage] ⚠️ No waiter table assignments found');
+      return {};
+    }
+  })();
+
+  // Get assigned tables for this waiter
+  const assignedTableIds = waiterTableAssignments[waiterId] || [];
+  console.log('[WaiterPage] 📋 My assigned table IDs:', assignedTableIds);
+  
+  // RE-ENABLED: Filter calls for MY assigned tables only
+  const filteredWaiterCalls = (() => {
+    console.log('[WaiterPage] 🔥🔥🔥 CALL FILTERING (RE-ENABLED)');
+    console.log('[WaiterPage] 🔥 My waiter ID:', waiterId);
+    console.log('[WaiterPage] 🔥 My assigned table IDs:', assignedTableIds);
+    console.log('[WaiterPage] 🔥 Total calls to filter:', waiterCalls.length);
+    
+    // DEDUPLICATE: Remove duplicate calls
+    const seen = new Set<string>();
+    const deduplicated = waiterCalls.filter((call) => {
+      const key = `${call.tableId}-${call.status}`;
+      if (seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
+    
+    console.log('[WaiterPage] 🔥 After deduplication:', deduplicated.length, 'calls');
+    
+    // FILTER: Show only calls for MY assigned tables
+    const filtered = deduplicated.filter((call) => {
+      // Check if this table is assigned to me
+      const isMyTable = assignedTableIds.includes(call.tableId);
+      
+      console.log(`[WaiterPage] 📞 Call ${call.id} - Table ${call.tableNumber}:`, 
+        isMyTable ? '✅ MY TABLE' : '❌ NOT MY TABLE');
+      
+      return isMyTable;
+    });
+    
+    console.log('[WaiterPage] 🔥🔥🔥 FILTERED:', filtered.length, 'calls visible to me');
+    return filtered;
+  })();
+    
+    /* ORIGINAL FILTERING CODE (DISABLED FOR DEBUG)
+    const filtered = deduplicated.filter((call) => {
+      console.log('[WaiterPage] 🔍 Checking call:', call.id, 'Table:', call.tableNumber, 'TableID:', call.tableId);
+      console.log('[WaiterPage] 🔍   - Call assigned to:', call.assignedWaiterId || 'UNASSIGNED');
+      console.log('[WaiterPage] 🔍   - My waiter ID:', waiterId);
+      
+      // ULTRA ULTRA AGGRESSIVE: Check if assigned waiter matches (handle ALL ID formats)
+      const callAssignedTo = call.assignedWaiterId ? String(call.assignedWaiterId) : null;
+      const myId = String(waiterId);
+      
+      console.log('[WaiterPage] 🔍   - Call assigned to (raw):', callAssignedTo);
+      console.log('[WaiterPage] 🔍   - My waiter ID (raw):', myId);
+      console.log('[WaiterPage] 🔍   - My assigned tables:', assignedTableIds);
+      console.log('[WaiterPage] 🔍   - Call table ID:', call.tableId);
+      
+      // Strategy 1: Exact match (user-123 === user-123)
+      if (callAssignedTo === myId) {
+        console.log('[WaiterPage] ✅ MATCH: Exact ID match');
+        return true;
+      }
+      
+      // Strategy 2: Table-based matching - MOST IMPORTANT!
+      // If this table is assigned to me, show the call regardless of assignedWaiterId
+      if (assignedTableIds.includes(call.tableId)) {
+        console.log('[WaiterPage] ✅ MATCH: This table is assigned to ME!');
+        return true;
+      }
+      
+      // Strategy 3: Numeric ID matching (handle old numeric IDs like "1", "2", "3")
+      // Extract numeric parts for comparison
+      const myNumericId = myId.replace(/\D/g, ''); // "user-1789800400463" → "1789800400400463"
+      const callNumericId = callAssignedTo ? callAssignedTo.replace(/\D/g, '') : null;
+      
+      if (callNumericId && myNumericId) {
+        // Try simple numeric match first
+        if (callNumericId === myNumericId || parseInt(callNumericId) === parseInt(myNumericId)) {
+          console.log('[WaiterPage] ✅ MATCH: Numeric ID match');
+          return true;
+        }
+      }
+      
+      // REMOVED: All permissive fallback strategies
+      // Calls MUST be explicitly assigned to show
+      
+      console.log('[WaiterPage] ❌ NO MATCH: Hiding this call (not assigned to me)');
+      return false;
+    });
+    console.log('[WaiterPage] 🔥🔥🔥 FILTERED:', filtered.length, 'calls visible to me');
+    return filtered;
+  })();
+  
+  console.log('[WaiterPage] =================================================');
+  console.log('[WaiterPage] CALL FILTERING DEBUG:');
+  console.log('[WaiterPage] My waiter ID:', waiterId);
+  console.log('[WaiterPage] Total calls in store:', waiterCalls.length);
+  console.log('[WaiterPage] Calls visible to me:', filteredWaiterCalls.length);
+  console.log('[WaiterPage] --- My Calls ---');
+  filteredWaiterCalls.forEach(call => {
+    console.log(`[WaiterPage] ✓ Table${call.tableNumber} (${call.id}) | Status: ${call.status} | Assigned to: ${call.assignedWaiterId || 'ALL WAITERS'}`);
+  });
+  console.log('[WaiterPage] --- Hidden Calls (assigned to others) ---');
+  waiterCalls.filter((c: WaiterCall) => !filteredWaiterCalls.includes(c)).forEach(call => {
+    console.log(`[WaiterPage] ✗ Table${call.tableNumber} (${call.id}) | Status: ${call.status} | Assigned to: ${call.assignedWaiterId || 'ALL WAITERS'}`);
+  });
+  console.log('[WaiterPage] =================================================');
+
+  const pendingCalls = filteredWaiterCalls.filter((c) => c.status === 'pending');
+  const acceptedCalls = filteredWaiterCalls.filter((c) => c.status === 'accepted');
+  const pendingOrders = orders.filter((o) => o.status === 'pending').length;
+  const startedOrders = orders.filter((o) => o.status === 'preparing').length;
+  
+  // RE-ENABLED: Show only ready orders created by THIS waiter
+  const myReadyOrders = orders.filter((o) => {
+    if (o.status !== 'ready') return false;
+    
+    // Check if this order was created by me (match waiter ID)
+    const orderCreatedBy = o.createdBy || '';
+    const isMyOrder = orderCreatedBy === waiterId || 
+                      orderCreatedBy === user?.username ||
+                      orderCreatedBy.includes(waiterId);
+    
+    console.log('[READY ORDER] Order #' + o.orderNumber, '- Created by:', orderCreatedBy, 
+                '- My ID:', waiterId, '- Is mine?', isMyOrder ? '✅' : '❌');
+    
+    return isMyOrder;
+  });
+  
+  const readyOrders = myReadyOrders.length;
+  const totalOrders = orders.length;
+
+  console.log('[READY ORDER] ✅ RE-ENABLED: Showing only MY ready orders');
+  console.log('[READY ORDER] ✅ My ready orders count:', readyOrders);
+  console.log('[READY ORDER] ✅ My ready orders:', myReadyOrders.map(o => `#${o.orderNumber} by ${o.createdBy}`));
+
+  // Get IDs of MY ready orders only
+  const readyOrderIds = myReadyOrders.map(o => o.id);
+  
+  // ULTRA AGGRESSIVE: Calculate ONLY new ready orders (not dismissed)
+  const newReadyOrderIds = readyOrderIds.filter(id => !dismissedReadyOrderIds.has(id));
+  const newReadyOrderCount = newReadyOrderIds.length;
+  
+  console.log('[READY ORDER] 📊 Total ready orders:', readyOrderIds.length);
+  console.log('[READY ORDER] 📊 Dismissed order IDs:', Array.from(dismissedReadyOrderIds));
+  console.log('[READY ORDER] 📊 NEW ready orders (not dismissed):', newReadyOrderCount);
+  console.log('[READY ORDER] 📊 NEW ready order IDs:', newReadyOrderIds);
+
+  // FORCE CHECK: Always show appeal if NEW ready orders exist (not dismissed)
+  React.useEffect(() => {
+    console.log('[READY ORDER EFFECT] 🔄 Effect triggered - newReadyOrderCount:', newReadyOrderCount, 'show:', readyOrderAppeal.show);
+    
+    // 🚨 ULTRA AGGRESSIVE: If appeal is hidden (false), STOP EVERYTHING and EXIT
+    if (readyOrderAppeal.show === false) {
+      console.log('[READY ORDER] 🔇🔇🔇 APPEAL HIDDEN - STOPPING ALL SOUNDS AND EXITING');
+      
+      // STOP ALL SOUNDS AGGRESSIVELY
+      if ((window as any).readyOrderSpeechInterval) {
+        clearInterval((window as any).readyOrderSpeechInterval);
+        (window as any).readyOrderSpeechInterval = null;
+      }
+      
+      // Cancel ALL speech
+      window.speechSynthesis.cancel();
+      
+      // NUCLEAR: Clear ALL possible intervals
+      for (let i = 0; i < 10000; i++) {
+        clearInterval(i);
+      }
+      
+      console.log('[READY ORDER] 🔇 ALL SOUNDS STOPPED - EXITING EFFECT');
+      return; // EXIT IMMEDIATELY - DON'T START NEW SOUNDS
+    }
+    
+    // If we have NEW ready orders and appeal IS showing - start/continue sound
+    if (newReadyOrderCount > 0 && readyOrderAppeal.show) {
+      console.log('[READY ORDER] 🚨 APPEAL SHOWING - Checking if sound needs to start');
+      
+      // Only start if interval doesn't exist
+      if (!(window as any).readyOrderSpeechInterval) {
+        console.log('[READY ORDER] 🔊 Starting NEW speech interval');
+        
+        // Start voice announcement
+        const speakReadyOrder = () => {
+          try {
+            const utterance = new SpeechSynthesisUtterance('The order is ready for pickup');
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+            utterance.volume = 1.0;
+            window.speechSynthesis.speak(utterance);
+          } catch (e) {
+            console.log('Could not speak notification');
+          }
+        };
+        
+        speakReadyOrder();
+        const speechInterval = setInterval(speakReadyOrder, 4000);
+        (window as any).readyOrderSpeechInterval = speechInterval;
+        console.log('[READY ORDER] 🔊 Created new speech interval ID:', speechInterval);
+      } else {
+        console.log('[READY ORDER] ✅ Sound already playing, keeping it');
+      }
+    }
+    
+    // If no NEW ready orders, hide appeal and stop sound
+    if (newReadyOrderCount === 0) {
+      console.log('[READY ORDER] ✅ NO NEW ORDERS - HIDING APPEAL AND STOPPING SOUND');
+      setReadyOrderAppeal({show: false, count: 0});
+      
+      if ((window as any).readyOrderSpeechInterval) {
+        clearInterval((window as any).readyOrderSpeechInterval);
+        (window as any).readyOrderSpeechInterval = null;
+      }
+      window.speechSynthesis.cancel();
+    }
+  }, [newReadyOrderCount, readyOrderAppeal.show]);
+
+  // Cleanup: Stop voice when component unmounts
+  React.useEffect(() => {
+    return () => {
+      if ((window as any).readyOrderSpeechInterval) {
+        clearInterval((window as any).readyOrderSpeechInterval);
+        (window as any).readyOrderSpeechInterval = null;
+      }
+      window.speechSynthesis.cancel();
+    };
+  }, []);
+
+  // Notification system - detect new calls
+  React.useEffect(() => {
+    const currentCallCount = pendingCalls.length;
+    
+    // Skip notification creation on initial mount (only track count changes after mount)
+    if (isInitialMountCalls.current) {
+      isInitialMountCalls.current = false;
+      setPreviousCallCount(currentCallCount);
+      console.log('[NOTIFICATIONS] 🏁 Initial mount (calls) - setting previousCallCount to', currentCallCount);
+      return;
+    }
+    
+    if (currentCallCount > previousCallCount) {
+      // New call detected!
+      const newCallsCount = currentCallCount - previousCallCount;
+      const newCalls = pendingCalls.slice(-newCallsCount);
+      
+      newCalls.forEach(call => {
+        const notificationId = `call-${call.id}`;
+        
+        // Check if this notification already exists (prevent duplicates after refresh)
+        const alreadyExists = notifications.some(n => n.id === notificationId);
+        if (alreadyExists) {
+          console.log('[NOTIFICATIONS] ⏭️ Skipping duplicate notification for call:', call.id);
+          return;
+        }
+        
+        const notification = {
+          id: notificationId,
+          message: `New call from Table ${call.tableNumber}`,
+          timestamp: new Date(),
+          type: 'call' as const
+        };
+        
+        setNotifications(prev => [notification, ...prev].slice(0, 20));
+        
+        // Show full-screen incoming call modal for the first new call
+        if (!activeCall) {
+          setActiveCall(call);
+          
+          // Voice announcement: continuously speak table number
+          const speakTableNumber = () => {
+            try {
+              const utterance = new SpeechSynthesisUtterance(`Table ${call.tableNumber} is calling`);
+              utterance.rate = 1.0;
+              utterance.pitch = 1.0;
+              utterance.volume = 1.0;
+              window.speechSynthesis.speak(utterance);
+            } catch (e) {
+              console.log('Could not speak');
+            }
+          };
+          
+          // Speak immediately
+          speakTableNumber();
+          
+          // Then repeat every 3 seconds
+          const speechInterval = setInterval(speakTableNumber, 3000);
+          setVoiceSpeechInterval(speechInterval);
+          
+          // Also play ring tone (loop continuously)
+          try {
+            const ring = new Audio();
+            ring.src = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAADhAC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7v/////////////////////////////////////////////////////////////////AAAAOUxhdmM1OC4xMzQAAAAAAAAAAAAAAAAkAAAAAAAAA4SC5h4MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//sQZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
+            ring.loop = true;
+            ring.volume = 0.6;
+            ring.play().catch(e => console.log('Ring play failed:', e));
+            setRingingSoundRef(ring);
+          } catch (e) {
+            console.log('Could not play ring sound');
+          }
+        }
+      });
+    }
+    
+    setPreviousCallCount(currentCallCount);
+  }, [pendingCalls.length, activeCall]);
+
+  // Track order status changes and add to notifications
+  const [previousOrdersState, setPreviousOrdersState] = React.useState<{pending: number, preparing: number, ready: number}>({
+    pending: 0,
+    preparing: 0,
+    ready: 0
+  });
+
+  React.useEffect(() => {
+    const currentState = {
+      pending: pendingOrders,
+      preparing: startedOrders,
+      ready: readyOrders
+    };
+
+    // Skip notification creation on initial mount
+    if (isInitialMountOrders.current) {
+      isInitialMountOrders.current = false; // Set to false after first render
+      setPreviousOrdersState(currentState);
+      console.log('[NOTIFICATIONS] 🏁 Initial mount (orders) - setting previousOrdersState:', currentState);
+      
+      // IMPORTANT: Check if there are NEW ready orders on initial mount
+      const currentReadyIds = orders.filter(o => o.status === 'ready').map(o => o.id);
+      const currentNewReadyIds = currentReadyIds.filter(id => !dismissedReadyOrderIds.has(id));
+      
+      if (currentNewReadyIds.length > 0) {
+        console.log('[READY ORDER] 🔔 Initial mount with', currentNewReadyIds.length, 'NEW ready orders - showing appeal');
+        setReadyOrderAppeal({show: true, count: currentNewReadyIds.length});
+        
+        // Start voice announcement for existing ready orders
+        const speakReadyOrder = () => {
+          try {
+            const utterance = new SpeechSynthesisUtterance('The order is ready for pickup');
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+            utterance.volume = 1.0;
+            window.speechSynthesis.speak(utterance);
+          } catch (e) {
+            console.log('Could not speak notification');
+          }
+        };
+        
+        // Speak immediately
+        speakReadyOrder();
+        
+        // Then repeat every 4 seconds
+        const speechInterval = setInterval(speakReadyOrder, 4000);
+        (window as any).readyOrderSpeechInterval = speechInterval;
+      }
+      
+      return;
+    }
+
+    // New pending orders
+    if (currentState.pending > previousOrdersState.pending) {
+      const diff = currentState.pending - previousOrdersState.pending;
+      const notification = {
+        id: `order-pending-${Date.now()}`,
+        message: `${diff} new order${diff > 1 ? 's' : ''} received`,
+        timestamp: new Date(),
+        type: 'order-pending' as const
+      };
+      setNotifications(prev => [notification, ...prev].slice(0, 20));
+    }
+
+    // Orders moved to preparing
+    if (currentState.preparing > previousOrdersState.preparing) {
+      const diff = currentState.preparing - previousOrdersState.preparing;
+      const notification = {
+        id: `order-preparing-${Date.now()}`,
+        message: `${diff} order${diff > 1 ? 's' : ''} now preparing`,
+        timestamp: new Date(),
+        type: 'order-preparing' as const
+      };
+      setNotifications(prev => [notification, ...prev].slice(0, 20));
+    }
+
+    // Orders ready for pickup - ONLY play sound for ready orders
+    if (currentState.ready > previousOrdersState.ready) {
+      const diff = currentState.ready - previousOrdersState.ready;
+      
+      const notification = {
+        id: `order-ready-${Date.now()}`,
+        message: `${diff} order${diff > 1 ? 's' : ''} ready for pickup!`,
+        timestamp: new Date(),
+        type: 'order-ready' as const
+      };
+      setNotifications(prev => [notification, ...prev].slice(0, 20));
+      
+      // Show appeal modal
+      setReadyOrderAppeal({show: true, count: currentState.ready});
+      
+      // ONLY FOR READY ORDERS: Speak continuously every 4 seconds until dismissed
+      const speakReadyOrder = () => {
+        try {
+          const utterance = new SpeechSynthesisUtterance('The order is ready for pickup');
+          utterance.rate = 1.0;
+          utterance.pitch = 1.0;
+          utterance.volume = 1.0;
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {
+          console.log('Could not speak notification');
+        }
+      };
+      
+      // Speak immediately
+      speakReadyOrder();
+      
+      // Then repeat every 4 seconds
+      const speechInterval = setInterval(speakReadyOrder, 4000);
+      (window as any).readyOrderSpeechInterval = speechInterval;
+    }
+    
+    setPreviousOrdersState(currentState);
+  }, [pendingOrders, startedOrders, readyOrders, dismissedReadyOrderIds]);
+
+  const handleAcceptCall = async (callId: string) => {
+    console.log('[handleAcceptCall] 🚨 FUNCTION CALLED! CallId:', callId);
+    console.log('[WaiterPage] ✅ ACCEPT BUTTON CLICKED FOR CALL:', callId);
+    
+    // 🚨 CRITICAL SAFETY NET: Stop ALL sounds when accepting any call
+    console.log('[handleAcceptCall] 🔇 SAFETY NET: Stopping all sounds');
+    
+    // Stop ready order sound interval
+    if ((window as any).readyOrderSpeechInterval) {
+      clearInterval((window as any).readyOrderSpeechInterval);
+      (window as any).readyOrderSpeechInterval = null;
+    }
+    
+    // Cancel all speech synthesis
+    window.speechSynthesis.cancel();
+    
+    // Get call details
+    const state = useTableStore.getState();
+    const call = state.waiterCalls.find(c => c.id === callId);
+    
+    if (!call) {
+      console.error('[handleAcceptCall] ❌ Call not found:', callId);
+      return;
+    }
+    
+    // 🚨 CRITICAL FIX: Update API FIRST, directly from here
+    const acceptedTime = new Date().toLocaleTimeString();
+    
+    try {
+      console.log('[handleAcceptCall] 🔴 Step 1: Updating CALL in API...');
+      const callResponse = await fetch(`http://localhost:3001/api/waiter-calls/${callId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'accepted', acceptedAt: acceptedTime }),
+      });
+      
+      if (!callResponse.ok) {
+        console.error('[handleAcceptCall] ❌ CALL API FAILED:', callResponse.status);
+        return;
+      }
+      
+      console.log('[handleAcceptCall] ✅ Step 1 DONE - Call updated in API');
+      
+      console.log('[handleAcceptCall] 🔴 Step 2: Updating TABLE in API...');
+      const tableResponse = await fetch(`http://localhost:3001/api/tables/${call.tableId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'call-accepted', acceptedTime: acceptedTime }),
+      });
+      
+      if (tableResponse.ok) {
+        console.log('[handleAcceptCall] ✅ Step 2 DONE - Table updated in API');
+      }
+      
+    } catch (err) {
+      console.error('[handleAcceptCall] ❌ API ERROR:', err);
+      return;
+    }
+    
+    // Step 3: Update Zustand store (this will update local state too)
+    console.log('[handleAcceptCall] 🔴 Step 3: Updating Zustand store...');
+    acceptCall(callId, waiterId);
+    
+    // Step 4: Update local React state IMMEDIATELY
+    console.log('[handleAcceptCall] 🔴 Step 4: Updating local React state...');
+    setWaiterCalls(prevCalls => prevCalls.filter(c => c.id !== callId));
+    setForceUpdate(prev => prev + 1);
+    
+    console.log('[handleAcceptCall] ✅✅✅ ALL DONE - Call accepted successfully!');
+    
+    // Verify the update
+    const updatedState = useTableStore.getState();
+    const updatedTable = updatedState.tables.find(t => t.id === call?.tableId);
+    console.log('[handleAcceptCall] 🔍 VERIFICATION - Updated table status:', updatedTable?.status);
+    
+    // Navigate to menu
+    console.log('[handleAcceptCall] 🚀 Navigating to menu...');
+    navigate('/menu');
+  };
+
+  return (
+    <div className="min-h-screen bg-white pb-24">
+      <div className="max-w-6xl mx-auto px-4">
+        {/* Incoming Call Modal - Minimized & Professional */}
+        {activeCall && (
+          <div className="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden transform scale-100 animate-scale-in">
+              {/* Header with Gradient */}
+              <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-8 py-6 text-center relative overflow-hidden">
+                {/* Animated dots background */}
+                <div className="absolute inset-0 opacity-20">
+                  <div className="absolute w-32 h-32 bg-white rounded-full -top-16 -left-16 animate-pulse"></div>
+                  <div className="absolute w-24 h-24 bg-white rounded-full -bottom-12 -right-12 animate-pulse" style={{animationDelay: '0.5s'}}></div>
+                </div>
+                
+                <div className="relative z-10">
+                  <div className="inline-flex items-center justify-center w-20 h-20 bg-white rounded-full mb-4 shadow-lg animate-bounce">
+                    <svg className="w-10 h-10 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                    </svg>
+                  </div>
+                  <h2 className="text-2xl font-bold text-white mb-1">Incoming Call</h2>
+                  <p className="text-blue-100 text-sm font-medium">Customer needs assistance</p>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="px-8 py-8 text-center">
+                {/* Table Number Display */}
+                <div className="mb-6">
+                  <p className="text-gray-600 text-sm font-semibold uppercase tracking-wide mb-2">Table Number</p>
+                  <div className="inline-flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl px-12 py-6 border-2 border-blue-200 shadow-sm">
+                    <span className="text-7xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                      {activeCall.tableNumber}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Time */}
+                <p className="text-gray-500 text-sm font-medium mb-8">
+                  {new Date().toLocaleTimeString()}
+                </p>
+
+                {/* Accept Button */}
+                <button
+                  onClick={() => {
+                    console.log('[CALL ACCEPT] 🔇 CRITICAL FIX: Stopping ALL sounds before accepting call');
+                    
+                    // Stop ring sound (for table call)
+                    if (ringingSoundRef) {
+                      ringingSoundRef.pause();
+                      ringingSoundRef.currentTime = 0;
+                      setRingingSoundRef(null);
+                    }
+                    
+                    // Stop voice announcement (for table call)
+                    if (voiceSpeechInterval) {
+                      clearInterval(voiceSpeechInterval);
+                      setVoiceSpeechInterval(null);
+                    }
+                    
+                    // 🚨 CRITICAL FIX: Stop ready order sound interval
+                    if ((window as any).readyOrderSpeechInterval) {
+                      console.log('[CALL ACCEPT] 🔇 Stopping ready order speech interval');
+                      clearInterval((window as any).readyOrderSpeechInterval);
+                      (window as any).readyOrderSpeechInterval = null;
+                    }
+                    
+                    // Cancel ALL speech synthesis
+                    window.speechSynthesis.cancel();
+                    
+                    // NUCLEAR: Clear any lingering intervals (same as X button)
+                    console.log('[CALL ACCEPT] 🔇 Nuclear cleanup: clearing all intervals');
+                    for (let i = 0; i < 10000; i++) {
+                      clearInterval(i);
+                    }
+                    
+                    // Accept call
+                    handleAcceptCall(activeCall.id);
+                    setActiveCall(null);
+                  }}
+                  className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-black text-lg py-5 rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-3"
+                >
+                  <svg className="w-7 h-7" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                  </svg>
+                  Accept Call
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Ready Order Appeal Modal - Top Banner */}
+        {readyOrderAppeal.show && newReadyOrderCount > 0 && (
+          <div className="fixed top-0 left-0 right-0 z-50 animate-slide-down">
+            <div 
+              onClick={() => {
+                console.log('[READY ORDER] ✅✅✅ BANNER CLICKED - ULTRA AGGRESSIVE SOUND STOP');
+                
+                // FIRST: STOP ALL SOUNDS IMMEDIATELY
+                console.log('[READY ORDER] 🔇 Step 1: Canceling ALL speech synthesis');
+                window.speechSynthesis.cancel();
+                
+                // Clear the main interval
+                if ((window as any).readyOrderSpeechInterval) {
+                  console.log('[READY ORDER] 🔇 Step 2: Clearing main speech interval');
+                  clearInterval((window as any).readyOrderSpeechInterval);
+                  (window as any).readyOrderSpeechInterval = null;
+                }
+                
+                // NUCLEAR: Clear any lingering intervals
+                console.log('[READY ORDER] 🔇 Step 3: NUCLEAR - Clearing all intervals 0-10000');
+                for (let i = 0; i < 10000; i++) {
+                  clearInterval(i);
+                }
+                
+                // SECOND: Update state to dismiss
+                console.log('[READY ORDER] 📝 Step 4: Hiding appeal banner');
+                setReadyOrderAppeal({show: false, count: 0});
+                
+                // THIRD: Add current ready order IDs to dismissed set
+                console.log('[READY ORDER] 📝 Step 5: Adding orders to dismissed set');
+                const currentReadyOrderIds = orders.filter(o => o.status === 'ready').map(o => o.id);
+                setDismissedReadyOrderIds(prev => {
+                  const newSet = new Set(prev);
+                  currentReadyOrderIds.forEach(id => newSet.add(id));
+                  console.log('[READY ORDER] 📝 Banner - Added to dismissed:', currentReadyOrderIds);
+                  return newSet;
+                });
+                
+                // FOURTH: Final cleanup after state update
+                setTimeout(() => {
+                  console.log('[READY ORDER] 🔇 Step 6: Final cleanup after 50ms');
+                  window.speechSynthesis.cancel();
+                  if ((window as any).readyOrderSpeechInterval) {
+                    clearInterval((window as any).readyOrderSpeechInterval);
+                    (window as any).readyOrderSpeechInterval = null;
+                  }
+                  console.log('[READY ORDER] ✅✅✅ Banner - ALL DONE, SOUNDS STOPPED');
+                }, 50);
+              }}
+              className="bg-gradient-to-r from-green-600 via-green-500 to-green-600 text-white py-6 px-8 shadow-2xl cursor-pointer hover:from-green-700 hover:via-green-600 hover:to-green-700 transition-all border-b-4 border-green-700"
+            >
+              <div className="max-w-6xl mx-auto flex items-center justify-between">
+                <div className="flex items-center gap-6">
+                  {/* Animated Check Icon */}
+                  <div className="relative">
+                    <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-xl animate-bounce">
+                      <svg className="w-12 h-12 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div className="absolute inset-0 w-20 h-20 bg-white rounded-full animate-ping opacity-30"></div>
+                  </div>
+                  
+                  {/* Message */}
+                  <div>
+                    <h2 className="text-4xl font-black mb-1 drop-shadow-lg">
+                      {newReadyOrderCount} Order{newReadyOrderCount > 1 ? 's' : ''} Ready! 🎉
+                    </h2>
+                    <p className="text-xl font-semibold opacity-95">Click here to dismiss • Orders are ready for pickup</p>
+                  </div>
+                </div>
+
+                {/* Close Icon - Also stops sound when clicked */}
+                <div 
+                  className="bg-white bg-opacity-20 rounded-full p-4 hover:bg-opacity-30 transition-all"
+                  onClick={(e) => {
+                    e.stopPropagation(); // Prevent double trigger
+                    console.log('[READY ORDER] ❌❌❌ X BUTTON CLICKED - ULTRA AGGRESSIVE SOUND STOP');
+                    
+                    // FIRST: STOP ALL SOUNDS IMMEDIATELY
+                    // Cancel ALL speech synthesis FIRST
+                    console.log('[READY ORDER] 🔇 Step 1: Canceling ALL speech synthesis');
+                    window.speechSynthesis.cancel();
+                    
+                    // Clear the main interval
+                    if ((window as any).readyOrderSpeechInterval) {
+                      console.log('[READY ORDER] 🔇 Step 2: Clearing main speech interval');
+                      clearInterval((window as any).readyOrderSpeechInterval);
+                      (window as any).readyOrderSpeechInterval = null;
+                    }
+                    
+                    // NUCLEAR: Clear any lingering intervals by ID range
+                    console.log('[READY ORDER] 🔇 Step 3: NUCLEAR - Clearing all intervals 0-10000');
+                    for (let i = 0; i < 10000; i++) {
+                      clearInterval(i);
+                    }
+                    
+                    // SECOND: Update state to dismiss the banner (this will trigger effect with show=false)
+                    console.log('[READY ORDER] 📝 Step 4: Hiding appeal banner');
+                    setReadyOrderAppeal({show: false, count: 0});
+                    
+                    // THIRD: Add current ready order IDs to dismissed set
+                    console.log('[READY ORDER] 📝 Step 5: Adding orders to dismissed set');
+                    const currentReadyOrderIds = orders.filter(o => o.status === 'ready').map(o => o.id);
+                    setDismissedReadyOrderIds(prev => {
+                      const newSet = new Set(prev);
+                      currentReadyOrderIds.forEach(id => newSet.add(id));
+                      console.log('[READY ORDER] 📝 X button - Added to dismissed:', currentReadyOrderIds);
+                      return newSet;
+                    });
+                    
+                    // FOURTH: One more sound cleanup after state update
+                    setTimeout(() => {
+                      console.log('[READY ORDER] 🔇 Step 6: Final cleanup after 50ms');
+                      window.speechSynthesis.cancel();
+                      if ((window as any).readyOrderSpeechInterval) {
+                        clearInterval((window as any).readyOrderSpeechInterval);
+                        (window as any).readyOrderSpeechInterval = null;
+                      }
+                      console.log('[READY ORDER] ✅✅✅ X button - ALL DONE, SOUNDS STOPPED');
+                    }, 50);
+                  }}
+                >
+                  <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        {/* Notification Panel - Floating */}
+        {showNotificationPanel && notifications.length > 0 && (
+          <div className="fixed top-20 right-4 w-[28rem] bg-white rounded-2xl shadow-2xl border-2 border-gray-200 z-50 max-h-[32rem] overflow-y-auto">
+            <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-4 rounded-t-2xl flex items-center justify-between">
+              <h3 className="font-bold text-lg flex items-center gap-2">
+                <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
+                </svg>
+                Notifications Center
+              </h3>
+              <button 
+                onClick={() => setShowNotificationPanel(false)}
+                className="text-white hover:bg-indigo-700 rounded-full p-1 transition-all"
+              >
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
+            </div>
+            
+            {/* Kitchen Status Summary */}
+            <div className="p-4 bg-gradient-to-r from-gray-50 to-gray-100 border-b-2 border-gray-200">
+              <h4 className="text-xs font-bold text-gray-600 uppercase tracking-wider mb-3">Kitchen Status</h4>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="bg-white rounded-lg p-3 border-2 border-yellow-300 shadow-sm">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                    <p className="text-xs font-bold text-gray-600">Pending</p>
+                  </div>
+                  <p className="text-2xl font-black text-yellow-600">{pendingOrders}</p>
+                </div>
+                <div className="bg-white rounded-lg p-3 border-2 border-blue-300 shadow-sm">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+                    <p className="text-xs font-bold text-gray-600">Preparing</p>
+                  </div>
+                  <p className="text-2xl font-black text-blue-600">{startedOrders}</p>
+                </div>
+                <div className="bg-white rounded-lg p-3 border-2 border-green-300 shadow-sm">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <p className="text-xs font-bold text-gray-600">Ready</p>
+                  </div>
+                  <p className="text-2xl font-black text-green-600">{readyOrders}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Notifications List */}
+            <div className="p-2">
+              <h4 className="text-xs font-bold text-gray-600 uppercase tracking-wider px-2 py-2">Recent Activity</h4>
+              {notifications.map((notif) => {
+                const getNotificationStyle = () => {
+                  switch (notif.type) {
+                    case 'call':
+                      return {
+                        bg: 'bg-red-50',
+                        border: 'border-red-500',
+                        icon: '📞',
+                        iconBg: 'bg-red-100',
+                        textColor: 'text-red-900'
+                      };
+                    case 'order-pending':
+                      return {
+                        bg: 'bg-yellow-50',
+                        border: 'border-yellow-500',
+                        icon: '📝',
+                        iconBg: 'bg-yellow-100',
+                        textColor: 'text-yellow-900'
+                      };
+                    case 'order-preparing':
+                      return {
+                        bg: 'bg-blue-50',
+                        border: 'border-blue-500',
+                        icon: '👨‍🍳',
+                        iconBg: 'bg-blue-100',
+                        textColor: 'text-blue-900'
+                      };
+                    case 'order-ready':
+                      return {
+                        bg: 'bg-green-50',
+                        border: 'border-green-500',
+                        icon: '✅',
+                        iconBg: 'bg-green-100',
+                        textColor: 'text-green-900'
+                      };
+                    default:
+                      return {
+                        bg: 'bg-gray-50',
+                        border: 'border-gray-500',
+                        icon: 'ℹ️',
+                        iconBg: 'bg-gray-100',
+                        textColor: 'text-gray-900'
+                      };
+                  }
+                };
+                
+                const style = getNotificationStyle();
+                
+                return (
+                  <div 
+                    key={notif.id} 
+                    className={`p-3 mb-2 ${style.bg} border-l-4 ${style.border} rounded-lg hover:shadow-md transition-all`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`${style.iconBg} rounded-full w-10 h-10 flex items-center justify-center text-xl flex-shrink-0`}>
+                        {style.icon}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className={`font-semibold ${style.textColor} text-sm`}>{notif.message}</p>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {notif.timestamp.toLocaleTimeString()}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              {notifications.length > 0 && (
+                <button
+                  onClick={() => {
+                    console.log('[NOTIFICATIONS] 🗑️ Clearing all notifications');
+                    setNotifications([]);
+                    // PERMANENT FIX: Clear localStorage immediately
+                    localStorage.removeItem('waiterNotifications');
+                    console.log('[NOTIFICATIONS] ✅ Cleared from state and localStorage');
+                  }}
+                  className="w-full mt-2 py-2 text-sm text-indigo-600 hover:bg-indigo-50 rounded-lg font-semibold transition-all border border-indigo-200"
+                >
+                  Clear All Notifications
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Header Section - Logo + Dashboard Title + User Info + Notification Bell */}
+        <div className="py-6 mb-8 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            {/* Logo - Left */}
+            <div className="flex-shrink-0">
+              {logoImage ? (
+                <img 
+                  src={logoImage} 
+                  className="h-20 object-contain"
+                  onError={() => {
+                    // Silently handle image load error - keep the logo
+                  }}
+                  alt="System Logo"
+                />
+              ) : (
+                <div className="h-20 w-20 flex items-center justify-center text-gray-300">
+                  <span className="text-4xl">☕</span>
+                </div>
+              )}
+            </div>
+
+            {/* Dashboard Title - Center */}
+            <div className="flex-1 text-center">
+              <h1 className="text-4xl font-bold text-gray-900">Waiter Dashboard</h1>
+              <p className="text-gray-600 mt-1">Manage table calls and track order status</p>
+            </div>
+
+            {/* User Info + Notification Bell - Right */}
+            <div className="flex items-center gap-4 flex-shrink-0">
+              {/* Notification Bell */}
+              <button
+                onClick={() => setShowNotificationPanel(!showNotificationPanel)}
+                className="relative p-3 bg-gradient-to-br from-indigo-100 to-purple-100 hover:from-indigo-200 hover:to-purple-200 rounded-full transition-all transform hover:scale-110 shadow-lg"
+              >
+                <svg className="w-7 h-7 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
+                </svg>
+                {notifications.length > 0 && (
+                  <>
+                    <span className="absolute -top-1 -right-1 bg-gradient-to-r from-red-600 to-pink-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-xs font-bold animate-pulse border-2 border-white shadow-lg">
+                      {notifications.length}
+                    </span>
+                    {/* Ping animation for urgency */}
+                    <span className="absolute -top-1 -right-1 animate-ping bg-red-400 rounded-full w-7 h-7 opacity-75"></span>
+                  </>
+                )}
+              </button>
+
+              {/* User Info */}
+              {user && (
+                <div className="text-right">
+                  <p className="text-xs text-gray-400 uppercase tracking-widest font-light">Logged in as</p>
+                  <p className="text-sm font-medium text-amber-800">
+                    {user.firstName} {user.lastName}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Tab Navigation - Professional */}
+        <div className="flex gap-1 mb-8 border-b-2 border-gray-200 pb-0">
+          <button
+            onClick={() => setActiveTab('calls')}
+            className={clsx(
+              'px-8 py-4 font-bold text-lg transition-all border-b-4 flex items-center gap-2 whitespace-nowrap',
+              activeTab === 'calls'
+                ? 'text-red-600 border-red-600 bg-red-50'
+                : 'text-gray-600 border-transparent hover:text-gray-900 hover:bg-gray-50'
+            )}
+          >
+            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+            </svg>
+            Incoming Calls
+            {pendingCalls.length > 0 && (
+              <span className="ml-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold animate-pulse">
+                {pendingCalls.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setActiveTab('orders')}
+            className={clsx(
+              'px-8 py-4 font-bold text-lg transition-all border-b-4 flex items-center gap-2 whitespace-nowrap',
+              activeTab === 'orders'
+                ? 'text-blue-600 border-blue-600 bg-blue-50'
+                : 'text-gray-600 border-transparent hover:text-gray-900 hover:bg-gray-50'
+            )}
+          >
+            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 6H6.28l-.31-1.243A1 1 0 005 4H3z" />
+              <path d="M16 16a2 2 0 11-4 0 2 2 0 014 0z" />
+              <path d="M6 16a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            Order Status
+            {totalOrders > 0 && (
+              <span className="ml-2 bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">
+                {totalOrders}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* SECTION 1: Incoming Calls */}
+        {activeTab === 'calls' && (
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">📞 Incoming Calls</h2>
+
+            {/* KPI Cards */}
+            <div className="grid grid-cols-3 gap-4 mb-8">
+              {/* Incoming Requests Card */}
+              <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-2xl p-5 border-2 border-red-200 shadow-sm hover:shadow-md transition-all">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-gray-700 text-sm font-semibold uppercase tracking-wide">Incoming</p>
+                    <p className="text-4xl font-bold text-red-600 mt-2">{pendingCalls.length}</p>
+                    <p className="text-xs text-gray-600 mt-2">Requests pending</p>
+                  </div>
+                  <div className="w-14 h-14 bg-red-600 rounded-xl flex items-center justify-center shadow-md">
+                    <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Active Requests Card - Always 0 now */}
+              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-5 border-2 border-green-200 shadow-sm hover:shadow-md transition-all">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-gray-700 text-sm font-semibold uppercase tracking-wide">Active</p>
+                    <p className="text-4xl font-bold text-green-600 mt-2">0</p>
+                    <p className="text-xs text-gray-600 mt-2">In progress</p>
+                  </div>
+                  <div className="w-14 h-14 bg-green-600 rounded-xl flex items-center justify-center shadow-md">
+                    <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Total Card */}
+              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl p-5 border-2 border-orange-200 shadow-sm hover:shadow-md transition-all">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-gray-700 text-sm font-semibold uppercase tracking-wide">Total</p>
+                    <p className="text-4xl font-bold text-orange-600 mt-2">{pendingCalls.length}</p>
+                    <p className="text-xs text-gray-600 mt-2">Pending calls</p>
+                  </div>
+                  <div className="w-14 h-14 bg-orange-600 rounded-xl flex items-center justify-center shadow-md">
+                    <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Pending Calls Section */}
+            <div className="mb-6 mt-6">
+              <h3 className="text-sm font-bold text-gray-700 uppercase tracking-widest mb-4">Pending Calls</h3>
+              {pendingCalls.length > 0 ? (
+                <div className="space-y-3">
+                  {pendingCalls.map((call) => (
+                    <div
+                      key={call.id}
+                      className="bg-white border-2 border-yellow-300 rounded-xl p-4 flex items-center gap-4 hover:shadow-lg transition-all animate-pulse bg-yellow-50"
+                    >
+                      <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-yellow-600 flex items-center justify-center shadow-md">
+                        <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                        </svg>
+                      </div>
+
+                      <div className="flex-1">
+                        <p className="font-bold text-gray-900 text-lg">Table {call.tableNumber}</p>
+                        <p className="text-xs text-gray-600 mt-1">Called at: {call.timestamp}</p>
+                      </div>
+
+                      <button
+                        onClick={() => handleAcceptCall(call.id)}
+                        className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg flex items-center gap-2 transition-all shadow-md hover:shadow-lg font-bold"
+                      >
+                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                        Accept
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="bg-gray-50 rounded-lg border border-gray-200 p-6 text-center">
+                  <p className="text-sm text-gray-600 font-medium">No incoming calls</p>
+                </div>
+              )}
+            </div>
+
+            {/* Active Section - REMOVED: Done button no longer needed */}
+          </div>
+        )}
+
+        {/* SECTION 2: Order Status */}
+        {activeTab === 'orders' && (
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">📋 Order Status Tracking</h2>
+
+            {/* Order KPI Cards */}
+            <div className="grid grid-cols-4 gap-4 mb-8">
+              {/* Pending Orders */}
+              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-5 border-2 border-blue-200 shadow-sm hover:shadow-md transition-all">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-gray-700 text-xs font-semibold uppercase tracking-wide">Pending</p>
+                    <p className="text-4xl font-bold text-blue-600 mt-3">{pendingOrders}</p>
+                    <p className="text-xs text-gray-600 mt-2">In queue</p>
+                  </div>
+                  <div className="w-14 h-14 bg-blue-600 rounded-xl flex items-center justify-center shadow-md">
+                    <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 6a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zm0 6a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Started Orders */}
+              <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-2xl p-5 border-2 border-yellow-200 shadow-sm hover:shadow-md transition-all">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-gray-700 text-xs font-semibold uppercase tracking-wide">Started</p>
+                    <p className="text-4xl font-bold text-yellow-600 mt-3">{startedOrders}</p>
+                    <p className="text-xs text-gray-600 mt-2">Cooking</p>
+                  </div>
+                  <div className="w-14 h-14 bg-yellow-600 rounded-xl flex items-center justify-center shadow-md">
+                    <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                      <path fillRule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2h8a1 1 0 000-2 2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 100 2h4a1 1 0 100-2H7z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Ready Orders */}
+              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-5 border-2 border-green-200 shadow-sm hover:shadow-md transition-all">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-gray-700 text-xs font-semibold uppercase tracking-wide">Ready</p>
+                    <p className="text-4xl font-bold text-green-600 mt-3">{readyOrders}</p>
+                    <p className="text-xs text-gray-600 mt-2">Serve now</p>
+                  </div>
+                  <div className="w-14 h-14 bg-green-600 rounded-xl flex items-center justify-center shadow-md">
+                    <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Total Orders */}
+              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-5 border-2 border-purple-200 shadow-sm hover:shadow-md transition-all">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-gray-700 text-xs font-semibold uppercase tracking-wide">Total</p>
+                    <p className="text-4xl font-bold text-purple-600 mt-3">{totalOrders}</p>
+                    <p className="text-xs text-gray-600 mt-2">All orders</p>
+                  </div>
+                  <div className="w-14 h-14 bg-purple-600 rounded-xl flex items-center justify-center shadow-md">
+                    <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 6H6.28l-.31-1.243A1 1 0 005 4H3z" />
+                      <path d="M16 16a2 2 0 11-4 0 2 2 0 014 0z" />
+                      <path d="M6 16a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Orders Table */}
+            {totalOrders > 0 && (
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                {/* Table Header */}
+                <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b border-gray-200">
+                  <h3 className="text-lg font-bold text-gray-900">All Orders</h3>
+                </div>
+
+                {/* Table */}
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-gray-200 bg-gray-50">
+                        <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase">Order No.</th>
+                        <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase">Table</th>
+                        <th className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase">Items</th>
+                        <th className="px-6 py-3 text-right text-xs font-bold text-gray-700 uppercase">Amount</th>
+                        <th className="px-6 py-3 text-center text-xs font-bold text-gray-700 uppercase">Status</th>
+                        <th className="px-6 py-3 text-right text-xs font-bold text-gray-700 uppercase">Time</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {orders.map((order, idx) => (
+                        <tr key={order.id} className={`border-b border-gray-100 transition-colors hover:bg-gray-50 ${idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
+                          <td className="px-6 py-4">
+                            <span className="font-bold text-gray-900">{order.orderNumber}</span>
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className="text-gray-600 font-medium">{order.tableNumber}</span>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="text-sm text-gray-600 font-medium">
+                              {order.items.slice(0, 2).map((item) => item.name).join(', ')}
+                              {order.items.length > 2 && ` +${order.items.length - 2}`}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 text-right">
+                            <span className="font-bold text-gray-900">{order.totalAmount.toFixed(0)} ብር</span>
+                          </td>
+                          <td className="px-6 py-4 text-center">
+                            <span className={clsx(
+                              'inline-flex px-3 py-1 rounded-full text-xs font-bold',
+                              order.status === 'pending' ? 'bg-blue-100 text-blue-700' :
+                              order.status === 'preparing' ? 'bg-yellow-100 text-yellow-700' :
+                              order.status === 'ready' ? 'bg-green-100 text-green-700' :
+                              order.status === 'completed' ? 'bg-purple-100 text-purple-700' :
+                              'bg-gray-100 text-gray-700'
+                            )}>
+                              {order.status === 'pending' ? 'Pending' :
+                               order.status === 'preparing' ? 'Started' :
+                               order.status === 'ready' ? 'Ready' :
+                               order.status === 'completed' ? 'Done' :
+                               order.status}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-right text-sm text-gray-600">
+                            {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* CSS Animations */}
+      <style>{`
+        @keyframes slide-down {
+          from {
+            transform: translateY(-100%);
+            opacity: 0;
+          }
+          to {
+            transform: translateY(0);
+            opacity: 1;
+          }
+        }
+
+        .animate-slide-down {
+          animation: slide-down 0.5s ease-out;
+        }
+
+        @keyframes pulse-slow {
+          0%, 100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.95;
+          }
+        }
+
+        .animate-pulse-slow {
+          animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .animation-delay-300 {
+          animation-delay: 0.3s;
+        }
+        
+        @keyframes scale-in {
+          from {
+            transform: scale(0.9);
+            opacity: 0;
+          }
+          to {
+            transform: scale(1);
+            opacity: 1;
+          }
+        }
+        
+        .animate-scale-in {
+          animation: scale-in 0.3s ease-out;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default WaiterPage;
+

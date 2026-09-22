@@ -1,5 +1,5 @@
 import { query, beginTransaction, commit, rollback } from '../config/database';
-import { Order, OrderStatus, Order Item, OrderStatusHistory, AuditAction } from '../types';
+import { Order, OrderStatus, OrderItem, OrderStatusHistory, AuditAction } from '../types';
 import { AppError } from '../middleware/errorHandler';
 import { PoolClient } from 'pg';
 import { v4 as uuidv4 } from 'uuid';

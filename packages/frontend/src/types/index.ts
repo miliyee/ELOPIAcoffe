@@ -1,5 +1,5 @@
 // Auth types
-export type UserRole = 'admin' | 'waiter' | 'host' | 'kitchen' | 'finance' | 'robot_operator';
+export type UserRole = 'admin' | 'waiter' | 'kitchen' | 'public' | 'host' | 'finance' | 'robot_operator';
 export type UserStatus = 'active' | 'inactive' | 'suspended';
 
 export interface User {

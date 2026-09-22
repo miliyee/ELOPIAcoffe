@@ -17,7 +17,7 @@ router.get(
   asyncHandler(async (req: Request, res: Response) => {
     const { role, status } = req.query;
 
-    let sql = 'SELECT id, email, first_name, last_name, role, status, branch_id, created_at FROM users WHERE restaurant_id = $1';
+    let sql = 'SELECT id, username, first_name, last_name, role, status, branch_id, created_at FROM users WHERE restaurant_id = $1';
     const params: any[] = [req.user!.restaurantId];
     let paramCount = 2;
 
@@ -49,7 +49,7 @@ router.get(
     const { userId } = req.params;
 
     const result = await query(
-      `SELECT id, email, first_name, last_name, role, status, branch_id, created_at
+      `SELECT id, username, first_name, last_name, role, status, branch_id, created_at
        FROM users WHERE id = $1`,
       [userId]
     );
@@ -71,28 +71,28 @@ router.post(
   '/',
   requireRole(UserRole.ADMIN),
   asyncHandler(async (req: Request, res: Response) => {
-    const { email, firstName, lastName, role, branchId, password } = req.body;
+    const { username, firstName, lastName, role, branchId, password } = req.body;
 
-    // Verify email doesn't exist
+    // Verify username doesn't exist
     const existingResult = await query(
-      'SELECT id FROM users WHERE email = $1',
-      [email]
+      'SELECT id FROM users WHERE username = $1',
+      [username]
     );
 
     if (existingResult.rows.length > 0) {
-      throw new AppError('EMAIL_EXISTS', 400, 'Email already registered');
+      throw new AppError('USERNAME_EXISTS', 400, 'Username already registered');
     }
 
     const userId = uuidv4();
     const passwordHash = await hashPassword(password);
 
     const result = await query(
-      `INSERT INTO users (id, email, password_hash, first_name, last_name, role, status, restaurant_id, branch_id)
+      `INSERT INTO users (id, username, password_hash, first_name, last_name, role, status, restaurant_id, branch_id)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-       RETURNING id, email, first_name, last_name, role, status, branch_id`,
+       RETURNING id, username, first_name, last_name, role, status, branch_id`,
       [
         userId,
-        email,
+        username,
         passwordHash,
         firstName,
         lastName,
@@ -109,7 +109,7 @@ router.post(
       AuditAction.CREATE,
       'users',
       userId,
-      { email, role }
+      { username, role }
     );
 
     res.status(201).json({
@@ -158,7 +158,7 @@ router.put(
 
     const result = await query(
       `UPDATE users SET ${updates.join(', ')} WHERE id = $${paramCount}
-       RETURNING id, email, first_name, last_name, role, status, branch_id`,
+       RETURNING id, username, first_name, last_name, role, status, branch_id`,
       params
     );
 

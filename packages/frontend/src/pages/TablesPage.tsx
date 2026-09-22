@@ -1,12 +1,1500 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useAuthStore } from '../store/authStore';
+import { useTableStore, Table, WaiterCall } from '../store/tableStore';
+import { QRCodeSVG } from 'qrcode.react';
+import SystemLogo from '../components/SystemLogo';
+import jsPDF from 'jspdf';
 
 const TablesPage: React.FC = () => {
+  const user = useAuthStore((state) => state.user);
+  const tables = useTableStore((state) => state.tables);
+  const waiterCalls = useTableStore((state) => state.waiterCalls);
+  const addTableToStore = useTableStore((state) => state.addTable);
+  const callWaiterInStore = useTableStore((state) => state.callWaiter);
+  const acceptCallInStore = useTableStore((state) => state.acceptCall);
+  const updateTableInStore = useTableStore((state) => state.updateTable);
+  const assignTableToWaiterInStore = useTableStore((state) => state.assignTableToWaiter);
+
+  const [showModal, setShowModal] = useState(false);
+  const [formData, setFormData] = useState({ number: '' });
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [selectedTableForCall, setSelectedTableForCall] = useState<string | null>(null);
+  const [showCallConfirmation, setShowCallConfirmation] = useState(false);
+  const [showTableModal, setShowTableModal] = useState(false);
+  const [selectedTable, setSelectedTable] = useState<Table | null>(null);
+  const [copiedTableId, setCopiedTableId] = useState<string | null>(null);
+  const [showQRModal, setShowQRModal] = useState(false);
+  const [qrTable, setQRTable] = useState<Table | null>(null);
+  const [selectedWaiter, setSelectedWaiter] = useState<{ id: string; name: string } | null>(null);
+  const [showWaiterModal, setShowWaiterModal] = useState(false);
+  const [waiterTableAssignments, setWaiterTableAssignments] = useState<Record<string, string[]>>(() => {
+    // Load from localStorage on initialization
+    try {
+      const saved = localStorage.getItem('waiter-table-assignments');
+      if (saved) {
+        console.log('[INIT] Loaded waiter assignments from localStorage');
+        return JSON.parse(saved);
+      }
+    } catch (err) {
+      console.error('[INIT] Error loading assignments:', err);
+    }
+    console.log('[INIT] Using empty assignments');
+    return {};
+  });
+
+  const [selectedWaiterForCall, setSelectedWaiterForCall] = useState<typeof waiters[0] | null>(null);
+  const [showCallSelectModal, setShowCallSelectModal] = useState(false);
+
+  // Debug: Log tables on mount and when they change
+  React.useEffect(() => {
+    console.log('[TablesPage] Tables count:', tables.length);
+    console.log('[TablesPage] Tables data:', tables);
+    
+    // AGGRESSIVE: Poll table statuses from API every 3 seconds
+    const pollTableStatuses = async () => {
+      try {
+        const response = await fetch('http://localhost:3001/api/tables');
+        if (response.ok) {
+          const data = await response.json();
+          const tablesFromAPI = data.data || data;
+          console.log('[TablesPage] 🔄 Synced tables from API:', tablesFromAPI.length);
+          
+          if (Array.isArray(tablesFromAPI)) {
+            useTableStore.getState().syncTablesFromAPI(tablesFromAPI);
+          }
+        }
+      } catch (err) {
+        console.error('[TablesPage] Error syncing tables:', err);
+      }
+    };
+    
+    // Poll immediately and then every 3 seconds
+    pollTableStatuses();
+    const interval = setInterval(pollTableStatuses, 3000);
+    return () => clearInterval(interval);
+  }, [tables]);
+
+  // Save waiter assignments to localStorage
+  React.useEffect(() => {
+    localStorage.setItem('waiter-table-assignments', JSON.stringify(waiterTableAssignments));
+  }, [waiterTableAssignments]);
+
+  // Validate form
+  const validateForm = (): boolean => {
+    const errors: Record<string, string> = {};
+    if (!formData.number.trim()) errors.number = 'Table number is required';
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  // Create table
+  const handleCreateTable = () => {
+    if (!validateForm()) return;
+
+    const newTable: Table = {
+      id: `table-${Date.now()}`,
+      number: formData.number,
+      status: 'available',
+    };
+
+    addTableToStore(newTable);
+    
+    // Also save to API
+    fetch('http://localhost:3001/api/tables', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newTable),
+    }).catch((err) => console.error('Error saving table to API:', err));
+
+    setShowModal(false);
+    setFormData({ number: '' });
+    setFormErrors({});
+
+    // Auto-open the new table modal after a short delay
+    setTimeout(() => {
+      setSelectedTable(newTable);
+      setShowTableModal(true);
+    }, 300);
+  };
+
+  // Delete table
+  const handleDeleteTable = (tableId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (confirm('Are you sure you want to delete this table?')) {
+      updateTableInStore(tableId, { status: 'available' });
+      useTableStore.getState().deleteTable(tableId);
+      
+      // Also delete from API
+      fetch(`http://localhost:3001/api/tables/${tableId}`, {
+        method: 'DELETE',
+      }).catch((err) => console.error('Error deleting table from API:', err));
+    }
+  };
+
+  // Call waiter - MODIFIED: Allow calls even without assigned waiter (show to ALL waiters)
+  const handleCallWaiter = (tableId: string) => {
+    const updatedTable = tables.find((t) => t.id === tableId);
+    if (!updatedTable) return;
+
+    console.log('[handleCallWaiter] 🚨 CALLING - Table:', tableId);
+    
+    // Find which waiter is assigned to this table
+    const waiterTableAssignments = (() => {
+      try {
+        const saved = localStorage.getItem('waiter-table-assignments');
+        return saved ? JSON.parse(saved) : {};
+      } catch {
+        return {};
+      }
+    })();
+
+    // Find the waiter assigned to this table
+    let assignedWaiterId = null;
+    for (const [waiterId, tableIds] of Object.entries(waiterTableAssignments)) {
+      if ((tableIds as string[]).includes(tableId)) {
+        assignedWaiterId = waiterId;
+        break;
+      }
+    }
+
+    console.log('[handleCallWaiter] 🎯 ASSIGNED WAITER for table', tableId, ':', assignedWaiterId || 'NONE');
+    
+    // ULTRA STRICT: REQUIRE waiter assignment - NO calls without assignment
+    if (!assignedWaiterId) {
+      console.error('[handleCallWaiter] ❌ NO WAITER ASSIGNED - BLOCKING CALL');
+      alert('⚠️ Please assign a waiter to this table first!\n\nScroll down to "Waiters" section, click a waiter, and select this table.');
+      return;
+    }
+    
+    console.log('[handleCallWaiter] ✅ Creating call for assigned waiter:', assignedWaiterId);
+    
+    // Call waiter with REQUIRED waiter assignment
+    callWaiterInStore(tableId, assignedWaiterId);
+    
+    setSelectedTableForCall(tableId);
+    setShowCallConfirmation(true);
+
+    // Update table status on API
+    const timestamp = new Date().toLocaleTimeString();
+    fetch(`http://localhost:3001/api/tables/${tableId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status: 'call-pending',
+        callTime: timestamp,
+      }),
+    }).catch((err) => console.error('Error updating table on API:', err));
+
+    // Auto-hide confirmation after 2 seconds
+    setTimeout(() => {
+      setShowCallConfirmation(false);
+    }, 2000);
+  };
+
+  // Send call to specific waiter for a specific table
+  const handleSendCallToWaiter = (tableId: string) => {
+    if (!selectedWaiterForCall) return;
+
+    const table = tables.find((t) => t.id === tableId);
+    if (!table) return;
+
+    console.log('[handleSendCallToWaiter] Sending call to waiter:', selectedWaiterForCall.id, 'for table:', tableId);
+
+    // Call waiter store function with specific waiter
+    callWaiterInStore(tableId, selectedWaiterForCall.id);
+
+    // Create call with waiter assignment
+    const newCall = {
+      id: `call-${Date.now()}`,
+      tableId,
+      tableNumber: table.number,
+      status: 'pending',
+      timestamp: new Date().toLocaleTimeString(),
+      assignedWaiterId: selectedWaiterForCall.id,
+    };
+
+    console.log('[handleSendCallToWaiter] Creating call:', newCall);
+
+    // Save call to API
+    fetch('http://localhost:3001/api/waiter-calls', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newCall),
+    }).catch((err) => console.error('Error saving call to API:', err));
+
+    // Update table on API
+    fetch(`http://localhost:3001/api/tables/${tableId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status: 'call-pending',
+        callTime: newCall.timestamp,
+      }),
+    }).catch((err) => console.error('Error updating table on API:', err));
+
+    setShowCallSelectModal(false);
+    setSelectedWaiterForCall(null);
+    setSelectedTableForCall(tableId);
+    setShowCallConfirmation(true);
+
+    // Auto-hide confirmation after 2 seconds
+    setTimeout(() => {
+      setShowCallConfirmation(false);
+    }, 2000);
+  };
+
+  // Copy table link to clipboard
+  const handleCopyTableLink = (table: Table) => {
+    const tableData = btoa(JSON.stringify(table));
+    const link = `${window.location.origin}/table-link/${tableData}`;
+    navigator.clipboard.writeText(link);
+    setCopiedTableId(table.id);
+    setTimeout(() => setCopiedTableId(null), 2000);
+  };
+
+  // Open QR code modal
+  const handleOpenQRModal = (table: Table) => {
+    setQRTable(table);
+    setShowQRModal(true);
+  };
+
+  // Download QR code as professional PDF with ELOPIA Coffee branding
+  const handleDownloadQR = (table: Table) => {
+    const qrElement = document.getElementById(`qr-${table.id}`);
+    if (!qrElement) return;
+    
+    const svg = qrElement.querySelector('svg');
+    if (!svg) return;
+
+    // Create PDF (A4 size: 210mm x 297mm)
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pageWidth = 210;
+    const pageHeight = 297;
+
+    // Clean white background
+    pdf.setFillColor(255, 255, 255);
+    pdf.rect(0, 0, pageWidth, pageHeight, 'F');
+
+    // Top teal header - clean and simple
+    pdf.setFillColor(13, 148, 136); // Teal-600
+    pdf.rect(0, 0, pageWidth, 70, 'F');
+
+    // Coffee cup icon - simple circle
+    pdf.setFillColor(255, 255, 255);
+    pdf.circle(105, 25, 12, 'F');
+    pdf.setFillColor(13, 148, 136);
+    pdf.circle(105, 25, 10, 'F');
+    
+    // Cup handle
+    pdf.setFillColor(255, 255, 255);
+    pdf.rect(102, 23, 6, 5, 'F');
+
+    // ELOPIA Coffee - Large and clear
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFontSize(42);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('ELOPIA Coffee', 105, 50, { align: 'center' });
+
+    // Tagline
+    pdf.setFontSize(11);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text('Premium Ethiopian Coffee', 105, 60, { align: 'center' });
+
+    // Convert QR code to HIGH QUALITY image
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const img = new Image();
+    
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const qrSize = 1000; // ULTRA HIGH RESOLUTION for clarity
+      canvas.width = qrSize;
+      canvas.height = qrSize;
+      const ctx = canvas.getContext('2d');
+      
+      if (ctx) {
+        // Pure white background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, qrSize, qrSize);
+        
+        // Enable anti-aliasing for smoother rendering
+        ctx.imageSmoothingEnabled = false; // Keep QR sharp
+        ctx.drawImage(img, 0, 0, qrSize, qrSize);
+        
+        const qrImageData = canvas.toDataURL('image/png', 1.0); // Max quality
+        
+        // Large, centered QR code
+        const qrDisplaySize = 140; // Bigger and clearer
+        const qrX = (pageWidth - qrDisplaySize) / 2;
+        const qrY = 85;
+        
+        // Simple white background
+        pdf.setFillColor(255, 255, 255);
+        pdf.rect(qrX - 10, qrY - 10, qrDisplaySize + 20, qrDisplaySize + 20, 'F');
+        
+        // Clean teal border
+        pdf.setDrawColor(13, 148, 136);
+        pdf.setLineWidth(3);
+        pdf.rect(qrX - 10, qrY - 10, qrDisplaySize + 20, qrDisplaySize + 20, 'S');
+        
+        // Add HIGH QUALITY QR code
+        pdf.addImage(qrImageData, 'PNG', qrX, qrY, qrDisplaySize, qrDisplaySize, undefined, 'FAST');
+
+        // Table number section - VERY CLEAR
+        const tableY = qrY + qrDisplaySize + 25;
+        
+        // "TABLE" label
+        pdf.setTextColor(100, 100, 100);
+        pdf.setFontSize(18);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text('TABLE', 105, tableY, { align: 'center' });
+        
+        // HUGE table number - crystal clear
+        pdf.setTextColor(13, 148, 136);
+        pdf.setFontSize(90);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text(table.number, 105, tableY + 25, { align: 'center' });
+
+        // Bottom instructions - Simple and clear
+        const footerY = 265;
+        pdf.setFillColor(13, 148, 136);
+        pdf.rect(0, footerY, pageWidth, 32, 'F');
+        
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFontSize(20);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text('SCAN TO ORDER', 105, footerY + 12, { align: 'center' });
+        
+        pdf.setFontSize(12);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text('Point your camera at the QR code to view menu & place order', 105, footerY + 22, { align: 'center' });
+        
+        // Save
+        pdf.save(`ELOPIA-Coffee-Table-${table.number}.pdf`);
+      }
+    };
+    
+    img.onerror = () => {
+      console.error('Failed to load QR code image');
+      alert('Failed to generate PDF. Please try again.');
+    };
+    
+    img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
+  };
+
+  // Open table modal
+  const handleTableClick = (table: Table) => {
+    setSelectedTable(table);
+    setShowTableModal(true);
+  };
+
+  // Update selectedTable when table changes in store
+  React.useEffect(() => {
+    if (selectedTable && showTableModal) {
+      const updatedTable = tables.find((t) => t.id === selectedTable.id);
+      if (updatedTable) {
+        setSelectedTable(updatedTable);
+      }
+    }
+  }, [tables, selectedTable?.id, showTableModal]);
+
+  // Accept call (from waiter perspective)
+  const handleAcceptCall = (callId: string) => {
+    acceptCallInStore(callId);
+  };
+
+  // Real waiter data would come from API - for now, initialize empty
+  const [waiters, setWaiters] = useState<Array<{ id: string; name: string; status: string; tablesAssigned: number; currentOrder: string }>>([]);
+  const [loadingWaiters, setLoadingWaiters] = useState(true);
+
+  // Fetch waiters from API on component mount (ONLY waiter role)
+  React.useEffect(() => {
+    const fetchWaiters = async () => {
+      try {
+        setLoadingWaiters(true);
+        const response = await fetch('http://localhost:3001/api/users', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+          },
+        });
+
+        if (response.ok) {
+          const result = await response.json();
+          if (result.data && Array.isArray(result.data)) {
+            // Filter to show ONLY waiter role accounts
+            const waitersData = result.data
+              .filter((user: any) => user.role === 'waiter') // Only waiter role
+              .map((user: any) => ({
+                id: user._id || user.id || user.username, // Use MongoDB _id, fallback to username
+                name: `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username,
+                status: user.status === 'active' ? 'active' : 'break',
+                tablesAssigned: getWaiterAssignedTables(user._id || user.id || user.username).length,
+                currentOrder: '',
+              }));
+            setWaiters(waitersData);
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching waiters:', error);
+      } finally {
+        setLoadingWaiters(false);
+      }
+    };
+
+    fetchWaiters();
+  }, [waiterTableAssignments]);
+
+  const handleWaiterClick = (waiter: typeof waiters[0]) => {
+    setSelectedWaiter({ id: waiter.id, name: waiter.name });
+    setShowWaiterModal(true);
+  };
+
+  const handleAssignTable = (tableId: string) => {
+    // Check which modal is open and get the correct waiter
+    const waiter = showCallSelectModal ? selectedWaiterForCall : selectedWaiter;
+    if (!waiter) {
+      console.error('[ASSIGN] No waiter selected');
+      return;
+    }
+    
+    console.log('[ASSIGN] Toggling table', tableId, 'for waiter', waiter.id);
+    
+    setWaiterTableAssignments((prev) => {
+      const currentTables = prev[waiter.id] || [];
+      const isAssigned = currentTables.includes(tableId);
+      const newTables = isAssigned
+        ? currentTables.filter((id) => id !== tableId)
+        : [...currentTables, tableId];
+      
+      const newAssignments = {
+        ...prev,
+        [waiter.id]: newTables,
+      };
+      
+      console.log('[ASSIGN] Updated assignments:', {
+        waiterId: waiter.id,
+        wasAssigned: isAssigned,
+        newTables: newTables,
+        allAssignments: newAssignments
+      });
+      
+      return newAssignments;
+    });
+  };
+
+  const getWaiterAssignedTables = (waiterId: string): string[] => {
+    return waiterTableAssignments[waiterId] || [];
+  };
+
+  const getStatusColor = (status: string) => {
+    const colors: Record<string, { bg: string; text: string; border: string }> = {
+      available: { bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-300' },
+      occupied: { bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-300' },
+      'call-pending': { bg: 'bg-yellow-100', text: 'text-yellow-700', border: 'border-yellow-300' },
+      'call-accepted': { bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-300' },
+    };
+    return colors[status] || colors.available;
+  };
+
+  const getStatusLabel = (status: string) => {
+    const labels: Record<string, string> = {
+      available: '✓ Available',
+      occupied: '⊙ Occupied',
+      'call-pending': '📞 Call Pending',
+      'call-accepted': '✓ Call Accepted',
+    };
+    return labels[status] || status;
+  };
+
   return (
-    <div className="p-8">
-      <h1 className="text-3xl font-bold mb-6">Tables Management</h1>
-      <div className="card">
-        <p className="text-gray-600">Table management interface coming soon...</p>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-slate-50 pb-24">
+      <div className="max-w-7xl mx-auto px-2 lg:px-4">
+        {/* Professional Header - Centered Layout with Logo */}
+        <div className="py-2 lg:py-6 mb-2 lg:mb-6 border-b border-gray-200">
+          <div className="bg-white rounded-lg p-2 shadow-sm border border-gray-100 lg:p-4 lg:rounded-xl">
+            <div className="flex items-center justify-between gap-3 lg:gap-6">
+              {/* Logo - Left */}
+              <div className="flex-shrink-0">
+                <SystemLogo size="medium" />
+              </div>
+              {/* Title - Center */}
+              <div className="flex-1 text-center">
+                <h1 className="text-sm font-black bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent lg:text-3xl">Table Management</h1>
+                <p className="text-[9px] text-gray-600 font-medium lg:text-sm">Create & manage tables</p>
+              </div>
+              {/* Icon - Right */}
+              <div className="p-1.5 bg-gradient-to-br from-indigo-600 to-purple-700 rounded-lg flex-shrink-0 lg:p-2.5 shadow-lg">
+                <svg className="w-3.5 h-3.5 text-white lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Add Table Button - Right Aligned */}
+        <div className="flex justify-end mb-2 lg:mb-4">
+          <button
+            onClick={() => setShowModal(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 lg:px-4 lg:py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10px] lg:text-sm rounded-lg shadow-sm transition-all"
+          >
+            <span className="text-base lg:text-lg">+</span>
+            <span>Add Table</span>
+          </button>
+        </div>
+
+        {/* Stats Cards - Ultra Compact */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-2 lg:gap-4 lg:mb-6">
+          <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-2 border border-gray-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-gray-600 text-[9px] font-bold uppercase lg:text-xs">Total</p>
+            <p className="text-lg font-bold text-gray-900 mt-0.5 lg:text-3xl lg:mt-1">{tables.length}</p>
+          </div>
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-2 border border-green-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-green-700 text-[9px] font-bold uppercase lg:text-xs">Available</p>
+            <p className="text-lg font-bold text-green-600 mt-0.5 lg:text-3xl lg:mt-1">
+              {tables.filter((t) => t.status === 'available').length}
+            </p>
+          </div>
+          <div className="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-lg p-2 border border-yellow-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-yellow-700 text-[9px] font-bold uppercase lg:text-xs">Calls</p>
+            <p className="text-lg font-bold text-yellow-600 mt-0.5 lg:text-3xl lg:mt-1">
+              {waiterCalls.filter((c) => c.status === 'pending').length}
+            </p>
+          </div>
+          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-2 border border-purple-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-purple-700 text-[9px] font-bold uppercase lg:text-xs">Active</p>
+            <p className="text-lg font-bold text-purple-600 mt-0.5 lg:text-3xl lg:mt-1">
+              {waiterCalls.filter((c) => c.status === 'accepted').length}
+            </p>
+          </div>
+        </div>
+
+        {/* Tables List - Professional Linear Layout */}
+        <div>
+          <p className="text-[9px] font-bold text-gray-900 uppercase tracking-widest mb-1.5 lg:text-sm lg:mb-3">Restaurant Tables</p>
+          {tables.length === 0 ? (
+            <div className="bg-white rounded-2xl border-2 border-dashed border-gray-300 p-8 lg:p-12 text-center">
+              <div className="text-5xl mb-4">🪑</div>
+              <p className="text-gray-600 font-semibold mb-2">No tables yet</p>
+              <p className="text-gray-500 text-sm mb-6">Create your first table to get started</p>
+              <button
+                onClick={() => setShowModal(true)}
+                className="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition-all"
+              >
+                + Create Table
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {tables.map((table) => {
+                const statusColor = getStatusColor(table.status);
+                return (
+                  <div
+                    key={table.id}
+                    onClick={() => handleTableClick(table)}
+                    className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all overflow-hidden cursor-pointer hover:border-indigo-400"
+                  >
+                    {/* Professional Horizontal List Item */}
+                    <div className="flex items-center justify-between p-4 lg:p-5 gap-4">
+                      {/* Left Section - Table Number and Status */}
+                      <div className="flex items-center gap-4 flex-1 min-w-0">
+                        {/* Table Number Badge */}
+                        <div className={`flex-shrink-0 w-16 h-16 rounded-lg flex items-center justify-center shadow-md ${statusColor.bg}`}>
+                          <p className={`text-3xl font-black ${statusColor.text}`}>
+                            {table.number}
+                          </p>
+                        </div>
+
+                        {/* Table Info */}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs text-gray-600 font-semibold uppercase tracking-wider mb-1">Table Number</p>
+                          <p className="text-xl font-bold text-gray-900">Table {table.number}</p>
+                          
+                          {/* Assigned Waiter Display - ULTRA AGGRESSIVE */}
+                          {(() => {
+                            // Find which waiter is assigned to this table
+                            let assignedWaiterInfo = null;
+                            for (const [waiterId, tableIds] of Object.entries(waiterTableAssignments)) {
+                              if ((tableIds as string[]).includes(table.id)) {
+                                const waiter = waiters.find(w => w.id === waiterId);
+                                if (waiter) {
+                                  assignedWaiterInfo = waiter;
+                                }
+                                break;
+                              }
+                            }
+                            
+                            if (assignedWaiterInfo) {
+                              return (
+                                <p className="text-xs text-blue-600 font-semibold mt-1">
+                                  👤 Assigned to: {assignedWaiterInfo.name}
+                                </p>
+                              );
+                            } else {
+                              return (
+                                <p className="text-xs text-red-600 font-semibold mt-1">
+                                  ⚠️ No waiter assigned
+                                </p>
+                              );
+                            }
+                          })()}
+                          
+                          {/* Status Label */}
+                          <div className="mt-2">
+                            <p className={`text-xs font-semibold uppercase tracking-wider ${statusColor.text}`}>
+                              {getStatusLabel(table.status)}
+                            </p>
+                            {table.status === 'call-pending' && table.callTime && (
+                              <p className="text-xs text-yellow-600 mt-1">📞 Called at: {table.callTime}</p>
+                            )}
+                            {table.status === 'call-accepted' && table.acceptedTime && (
+                              <p className="text-xs text-green-600 mt-1">✓ Accepted at: {table.acceptedTime}</p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Middle Section - Quick Actions - Always Visible */}
+                      <div className="flex items-center gap-2 px-4 flex-shrink-0">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCopyTableLink(table);
+                          }}
+                          className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shadow-sm ${
+                            copiedTableId === table.id
+                              ? 'bg-green-500 text-white'
+                              : 'bg-blue-100 hover:bg-blue-200 text-blue-700 border border-blue-300'
+                          }`}
+                        >
+                          🔗 {copiedTableId === table.id ? 'Copied!' : 'Link'}
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenQRModal(table);
+                          }}
+                          className="px-3 py-2 bg-purple-100 hover:bg-purple-200 text-purple-700 border border-purple-300 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shadow-sm"
+                        >
+                          📱 QR
+                        </button>
+                        <button
+                          onClick={(e) => handleDeleteTable(table.id, e)}
+                          className="px-3 py-2 bg-red-100 hover:bg-red-200 text-red-700 border border-red-300 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shadow-sm hover:shadow-md"
+                          title="Delete table"
+                        >
+                          🗑️ Delete
+                        </button>
+                      </div>
+
+                      {/* Right Section - Call Button */}
+                      <div className="flex-shrink-0 ml-3">
+                        {(table.status === 'available' || table.status === 'occupied' || table.status === 'ready-to-call') && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCallWaiter(table.id);
+                            }}
+                            className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold rounded-lg text-sm shadow-md hover:shadow-lg transition-all whitespace-nowrap"
+                          >
+                            📞 Call
+                          </button>
+                        )}
+                        {table.status === 'call-pending' && (
+                          <button
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              
+                              alert('Reset button clicked for Table ' + table.number);
+                              console.log('[RESET] 🔄🔄🔄 ULTRA AGGRESSIVE RESET for table:', table.id, table.number);
+                              
+                              // ULTRA AGGRESSIVE: Fetch ALL calls from API and delete matching ones
+                              try {
+                                const response = await fetch('http://localhost:3001/api/waiter-calls');
+                                if (response.ok) {
+                                  const data = await response.json();
+                                  const allCalls = data.data || [];
+                                  console.log('[RESET] 📞 Total calls in API:', allCalls.length);
+                                  console.log('[RESET] 📞 All calls:', allCalls);
+                                  
+                                  // Find ALL calls for this table (any status)
+                                  const callsForThisTable = allCalls.filter(c => c.tableId === table.id);
+                                  console.log('[RESET] 🎯 Calls for this table (', table.id, '):', callsForThisTable.length);
+                                  console.log('[RESET] 🎯 Matching calls:', callsForThisTable);
+                                  
+                                  if (callsForThisTable.length === 0) {
+                                    alert('No calls found for this table!');
+                                  }
+                                  
+                                  // Delete each call
+                                  for (const call of callsForThisTable) {
+                                    console.log('[RESET] 🗑️ Deleting call:', call.id);
+                                    
+                                    // Delete from API FIRST (await completion)
+                                    const deleteResponse = await fetch(`http://localhost:3001/api/waiter-calls/${call.id}`, {
+                                      method: 'DELETE',
+                                    });
+                                    
+                                    if (deleteResponse.ok) {
+                                      console.log('[RESET] ✅✅✅ Call', call.id, 'DELETED from API');
+                                    } else {
+                                      console.error('[RESET] ❌ Failed to delete call:', deleteResponse.status);
+                                    }
+                                    
+                                    // Then delete from local store
+                                    useTableStore.getState().completeCall(call.id);
+                                  }
+                                  
+                                  // ULTRA AGGRESSIVE: Force IMMEDIATE re-fetch from API (no timeout)
+                                  console.log('[RESET] 🔄🔄🔄 FORCING IMMEDIATE SYNC FROM API');
+                                  const syncResponse = await fetch('http://localhost:3001/api/waiter-calls');
+                                  if (syncResponse.ok) {
+                                    const syncData = await syncResponse.json();
+                                    const freshCalls = syncData.data || [];
+                                    console.log('[RESET] 📞 Fresh calls from API:', freshCalls.length);
+                                    
+                                    // Force update the store with fresh data
+                                    useTableStore.setState({ 
+                                      waiterCalls: freshCalls,
+                                      tables: useTableStore.getState().tables
+                                    });
+                                    console.log('[RESET] ✅✅✅ FORCED SYNC COMPLETE - Store updated!');
+                                  }
+                                  
+                                  console.log('[RESET] ✅ All calls deleted for table:', table.id);
+                                  alert('Deleted ' + callsForThisTable.length + ' call(s) for Table ' + table.number);
+                                } else {
+                                  console.error('[RESET] ❌ Failed to fetch calls');
+                                  alert('Failed to fetch calls from API');
+                                }
+                              } catch (err) {
+                                console.error('[RESET] ❌ Error fetching/deleting calls:', err);
+                                alert('Error: ' + err.message);
+                              }
+                              
+                              // Reset table status back to ready-to-call (not just available)
+                              updateTableInStore(table.id, {
+                                status: 'available',
+                                callTime: undefined,
+                                acceptedTime: undefined,
+                              });
+                              
+                              // Also update API to keep in sync
+                              fetch(`http://localhost:3001/api/tables/${table.id}`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  status: 'available',
+                                  callTime: undefined,
+                                  acceptedTime: undefined,
+                                }),
+                              }).catch((err) => console.error('[RESET] Error resetting table on API:', err));
+                              
+                              console.log('[RESET] ✅✅✅ RESET COMPLETE - Table status: available (ready for new calls)');
+                            }}
+                            className="px-4 py-2 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold rounded-lg text-sm transition-all whitespace-nowrap"
+                          >
+                            🔄 Reset
+                          </button>
+                        )}
+                        {table.status === 'call-accepted' && (
+                          <button
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              
+                              alert('Resetting Table ' + table.number);
+                              console.log('[RESET-ACCEPTED] 🔄 Resetting accepted table:', table.id);
+                              
+                              // ULTRA AGGRESSIVE: Fetch ALL calls and delete matching ones
+                              try {
+                                const response = await fetch('http://localhost:3001/api/waiter-calls');
+                                if (response.ok) {
+                                  const data = await response.json();
+                                  const allCalls = data.data || [];
+                                  const callsForThisTable = allCalls.filter(c => c.tableId === table.id);
+                                  
+                                  // Delete each call
+                                  for (const call of callsForThisTable) {
+                                    console.log('[RESET-ACCEPTED] 🗑️ Deleting call:', call.id);
+                                    
+                                    // Delete from API
+                                    await fetch(`http://localhost:3001/api/waiter-calls/${call.id}`, {
+                                      method: 'DELETE',
+                                    });
+                                    
+                                    // Delete from local store
+                                    useTableStore.getState().completeCall(call.id);
+                                  }
+                                  
+                                  // Force sync
+                                  const syncResponse = await fetch('http://localhost:3001/api/waiter-calls');
+                                  if (syncResponse.ok) {
+                                    const syncData = await syncResponse.json();
+                                    useTableStore.setState({ 
+                                      waiterCalls: syncData.data || [],
+                                      tables: useTableStore.getState().tables
+                                    });
+                                  }
+                                }
+                              } catch (err) {
+                                console.error('[RESET-ACCEPTED] ❌ Error:', err);
+                              }
+                              
+                              // Reset table to available
+                              updateTableInStore(table.id, {
+                                status: 'available',
+                                callTime: undefined,
+                                acceptedTime: undefined,
+                              });
+                              
+                              fetch(`http://localhost:3001/api/tables/${table.id}`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  status: 'available',
+                                  callTime: undefined,
+                                  acceptedTime: undefined,
+                                }),
+                              }).catch((err) => console.error('[RESET-ACCEPTED] Error:', err));
+                              
+                              console.log('[RESET-ACCEPTED] ✅ RESET COMPLETE');
+                            }}
+                            className="px-4 py-2 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold rounded-lg text-sm transition-all whitespace-nowrap"
+                          >
+                            🔄 Reset
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Professional Waiters Section */}
+        <div className="mt-12 mb-8">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-3 bg-gradient-to-br from-orange-600 to-orange-700 rounded-xl shadow-lg">
+              <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-2xl lg:text-3xl font-bold text-gray-900">Waiters</h2>
+              <p className="text-sm text-gray-600 mt-1">Staff availability & table assignments</p>
+            </div>
+          </div>
+
+        {/* Waiters List - Professional Linear Layout */}
+          {loadingWaiters ? (
+            <div className="bg-white rounded-2xl border-2 border-gray-100 p-8 text-center">
+              <div className="text-3xl mb-3">⏳</div>
+              <p className="text-gray-600 font-semibold">Loading waiters...</p>
+            </div>
+          ) : waiters.length === 0 ? (
+            <div className="bg-white rounded-2xl border-2 border-dashed border-gray-300 p-8 text-center">
+              <div className="text-5xl mb-4">👤</div>
+              <p className="text-gray-600 font-semibold mb-2">No waiters available</p>
+              <p className="text-gray-500 text-sm">Create waiter accounts in the admin panel to assign tables</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+            {waiters.map((waiter) => {
+              const assignedTables = getWaiterAssignedTables(waiter.id);
+              return (
+                <div
+                  key={waiter.id}
+                  onClick={() => handleWaiterClick(waiter)}
+                  className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all cursor-pointer hover:border-blue-400 hover:bg-blue-50"
+                >
+                  {/* Professional List Item */}
+                  <div className="flex items-center justify-between p-4 lg:p-5 gap-4">
+                    {/* Left Section - Waiter Info */}
+                    <div className="flex items-center gap-4 flex-1 min-w-0">
+                      {/* Avatar */}
+                      <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
+                        {waiter.name.charAt(0)}
+                      </div>
+
+                      {/* Name and Status */}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-bold text-gray-900 text-lg">{waiter.name}</h3>
+                        <div className="flex items-center gap-2 mt-1">
+                          <div className={`w-2 h-2 rounded-full ${waiter.status === 'active' ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                          <p className={`text-xs font-semibold uppercase tracking-wide ${waiter.status === 'active' ? 'text-green-700' : 'text-gray-600'}`}>
+                            {waiter.status === 'active' ? 'Active' : 'On Break'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Middle Section - Tables Assigned */}
+                    <div className="flex items-center gap-6 px-4 hidden sm:flex flex-shrink-0">
+                      <div className="text-center">
+                        <p className="text-xs text-gray-600 font-semibold uppercase">Tables Assigned</p>
+                        <p className="text-2xl font-black text-blue-600 mt-1">{assignedTables.length}</p>
+                      </div>
+                    </div>
+
+                    {/* Right Section - Assigned Tables Preview */}
+                    <div className="flex items-center gap-3 flex-shrink-0">
+                      {assignedTables.length > 0 ? (
+                        <div className="flex gap-1">
+                          {assignedTables.slice(0, 3).map((tableId) => {
+                            const table = tables.find((t) => t.id === tableId);
+                            return (
+                              <span key={tableId} className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-bold">
+                                {table?.number}
+                              </span>
+                            );
+                          })}
+                          {assignedTables.length > 3 && (
+                            <span key="more-tables" className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-bold">
+                              +{assignedTables.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-gray-400 font-semibold">No tables</span>
+                      )}
+                    </div>
+
+                    {/* Action Arrow */}
+                    <div className="flex-shrink-0 ml-3 text-gray-400">
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+            </div>
+          )}
+        </div>
+
+        {/* Call Confirmation Notification */}
+        {showCallConfirmation && selectedTableForCall && (
+          <div className="fixed bottom-24 right-4 p-4 bg-green-50 border-2 border-green-300 rounded-2xl shadow-2xl animate-bounce z-40">
+            <div className="flex items-center gap-3">
+              <div className="text-3xl">📞</div>
+              <div>
+                <p className="text-green-900 font-bold">Waiter Called!</p>
+                <p className="text-green-700 text-xs">A waiter has been notified</p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Table Details Modal */}
+      {showTableModal && selectedTable && (
+        <div className="fixed inset-0 bg-gradient-to-br from-gray-50 to-white z-50 flex flex-col overflow-hidden">
+          {/* Header Section */}
+          <div className="relative overflow-hidden border-b-2 border-gray-100">
+            <div className="absolute inset-0 bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-600"></div>
+            
+            {/* Content */}
+            <div className="relative px-6 lg:px-12 py-12 lg:py-16">
+              <div className="max-w-4xl mx-auto">
+                {/* Service Label */}
+                <div className="inline-flex items-center gap-2 mb-4 lg:mb-6">
+                  <div className="w-2 h-2 rounded-full bg-white opacity-70"></div>
+                  <p className="text-white text-xs lg:text-sm font-semibold tracking-widest uppercase opacity-90">TABLE SERVICE MANAGEMENT</p>
+                </div>
+
+                {/* Title and Status Row */}
+                <div className="flex items-end justify-between gap-6 lg:gap-8">
+                  <div className="flex-1">
+                    <p className="text-blue-100 text-sm lg:text-base font-medium mb-2 lg:mb-3">Table Number</p>
+                    <h1 className="text-5xl lg:text-7xl font-black text-white leading-tight">
+                      {selectedTable.number}
+                    </h1>
+                  </div>
+                  
+                  {/* Status Badge */}
+                  <div className={`px-6 lg:px-8 py-3 lg:py-4 rounded-full font-bold text-sm lg:text-base whitespace-nowrap flex items-center gap-2 ${
+                    selectedTable.status === 'available' ? 'bg-white text-green-600 shadow-lg' :
+                    selectedTable.status === 'occupied' ? 'bg-white text-blue-600 shadow-lg' :
+                    selectedTable.status === 'call-pending' ? 'bg-yellow-100 text-yellow-700 shadow-lg' :
+                    'bg-white text-emerald-600 shadow-lg'
+                  }`}>
+                    <span className="w-2 h-2 rounded-full bg-current"></span>
+                    {getStatusLabel(selectedTable.status)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Content Area */}
+          <div className="flex-1 overflow-y-auto px-6 lg:px-12 py-8 lg:py-12 flex items-center justify-center">
+            <div className="w-full max-w-2xl space-y-8 lg:space-y-12">
+              {/* Info Cards Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Current Status Card */}
+                <div className="bg-white rounded-3xl p-6 lg:p-8 border-2 border-gray-200 shadow-lg hover:shadow-xl transition-all">
+                  <p className="text-xs lg:text-sm font-bold text-gray-500 uppercase tracking-widest mb-3 lg:mb-4">Current Status</p>
+                  <div className="flex items-baseline gap-2">
+                    <span className={`text-4xl lg:text-5xl font-black ${
+                      selectedTable.status === 'available' ? 'text-green-600' :
+                      selectedTable.status === 'occupied' ? 'text-blue-600' :
+                      selectedTable.status === 'call-pending' ? 'text-yellow-600' :
+                      'text-emerald-600'
+                    }`}>
+                      {getStatusLabel(selectedTable.status)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Timeline Info */}
+                <div className="bg-white rounded-3xl p-6 lg:p-8 border-2 border-gray-200 shadow-lg hover:shadow-xl transition-all space-y-4">
+                  {selectedTable.callTime && (
+                    <div>
+                      <p className="text-xs lg:text-sm font-bold text-gray-500 uppercase tracking-widest mb-2">Called At</p>
+                      <p className="text-lg lg:text-xl font-semibold text-gray-900">{selectedTable.callTime}</p>
+                    </div>
+                  )}
+                  {selectedTable.acceptedTime && (
+                    <div className="pt-2 lg:pt-4 border-t-2 border-gray-200">
+                      <p className="text-xs lg:text-sm font-bold text-green-600 uppercase tracking-widest mb-2">✓ Accepted At</p>
+                      <p className="text-lg lg:text-xl font-semibold text-green-700">{selectedTable.acceptedTime}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Action Button Section */}
+              <div className="flex justify-center pt-4 lg:pt-8">
+                {(selectedTable.status === 'available' || selectedTable.status === 'occupied') && (
+                  <button
+                    onClick={() => handleCallWaiter(selectedTable.id)}
+                    className="group relative w-full max-w-sm h-32 lg:h-40 rounded-3xl bg-gradient-to-br from-red-500 via-red-600 to-red-700 hover:from-red-600 hover:via-red-700 hover:to-red-800 text-white font-black shadow-2xl hover:shadow-3xl transition-all transform hover:scale-105 active:scale-95 duration-200 flex flex-col items-center justify-center gap-3 lg:gap-4 overflow-hidden"
+                  >
+                    {/* Background animation */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-20 transition-opacity duration-200" style={{ transform: 'skewX(-20deg)' }}></div>
+                    
+                    {/* Content */}
+                    <div className="relative z-10 flex flex-col items-center">
+                      <span className="text-5xl lg:text-6xl leading-none">📞</span>
+                      <span className="text-lg lg:text-2xl font-bold mt-2 lg:mt-3">Call Waiter</span>
+                    </div>
+                  </button>
+                )}
+
+                {selectedTable.status === 'call-pending' && (
+                  <div className="w-full max-w-sm h-32 lg:h-40 rounded-3xl bg-gradient-to-br from-yellow-300 to-yellow-500 text-gray-900 font-black shadow-2xl flex flex-col items-center justify-center gap-3 lg:gap-4 border-4 border-yellow-600 animate-pulse">
+                    <span className="text-5xl lg:text-6xl">⏳</span>
+                    <span className="text-lg lg:text-2xl">Waiter Called...</span>
+                  </div>
+                )}
+
+                {selectedTable.status === 'call-accepted' && (
+                  <button
+                    onClick={() => {
+                      // Reset table to available status when order is complete
+                      console.log('[Order Complete] Resetting table:', selectedTable.id);
+                      updateTableInStore(selectedTable.id, { 
+                        status: 'available',
+                        callTime: undefined,
+                        acceptedTime: undefined,
+                      });
+                      // Delay closing modal to ensure state updates
+                      setTimeout(() => {
+                        setShowTableModal(false);
+                      }, 300);
+                    }}
+                    className="group relative w-full max-w-sm h-32 lg:h-40 rounded-3xl bg-gradient-to-br from-emerald-400 to-green-600 hover:from-emerald-500 hover:to-green-700 text-white font-black shadow-2xl hover:shadow-3xl transition-all transform hover:scale-105 active:scale-95 duration-200 flex flex-col items-center justify-center gap-3 lg:gap-4 border-4 border-green-700 overflow-hidden cursor-pointer"
+                  >
+                    {/* Background animation */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-20 transition-opacity duration-200" style={{ transform: 'skewX(-20deg)' }}></div>
+                    
+                    {/* Content */}
+                    <div className="relative z-10 flex flex-col items-center">
+                      <span className="text-5xl lg:text-6xl leading-none">✓</span>
+                      <span className="text-lg lg:text-2xl font-bold mt-2 lg:mt-3">Order Complete</span>
+                    </div>
+                  </button>
+                )}
+              </div>
+
+              {/* Close hint */}
+              <div className="text-center">
+                <p className="text-xs lg:text-sm text-gray-400 font-medium">Click outside to close</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Click outside to close */}
+          <div
+            className="fixed inset-0 -z-10"
+            onClick={() => setShowTableModal(false)}
+          ></div>
+        </div>
+      )}
+
+      {/* QR Code Modal */}
+      {showQRModal && qrTable && (
+        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+            {/* Compact Header */}
+            <div className="bg-gradient-to-r from-teal-600 to-teal-700 px-6 py-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-white">Table {qrTable.number}</h2>
+                <p className="text-teal-100 text-xs mt-0.5">Scan to order</p>
+              </div>
+              <button
+                onClick={() => setShowQRModal(false)}
+                className="text-white hover:bg-teal-500 rounded-lg w-8 h-8 flex items-center justify-center transition-all"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Compact Content */}
+            <div className="p-6">
+              {/* QR Code - Compact */}
+              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 mb-4">
+                <div className="bg-white rounded-lg p-3 flex justify-center border-2 border-teal-100">
+                  <div id={`qr-${qrTable.id}`}>
+                    <QRCodeSVG
+                      value={btoa(JSON.stringify(qrTable))}
+                      size={200}
+                      level="H"
+                      includeMargin={true}
+                      fgColor="#111827"
+                      bgColor="#FFFFFF"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Compact Info */}
+              <div className="bg-teal-50 rounded-lg p-3 mb-4 border border-teal-200">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">📱</span>
+                  <p className="text-teal-800 text-xs leading-relaxed">
+                    <strong className="font-semibold">Scan with phone camera</strong> to view menu & order
+                  </p>
+                </div>
+              </div>
+
+              {/* Compact Action Buttons */}
+              <div className="space-y-2">
+                <button
+                  onClick={() => handleDownloadQR(qrTable)}
+                  className="w-full px-4 py-3 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                >
+                  <span className="text-lg">⬇️</span>
+                  <span>Download PDF (Print)</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    const tableData = btoa(JSON.stringify(qrTable));
+                    const link = `${window.location.origin}/table-link/${tableData}`;
+                    navigator.clipboard.writeText(link);
+                    alert('✓ Link copied!');
+                  }}
+                  className="w-full px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
+                >
+                  <span>🔗</span>
+                  <span>Copy Link</span>
+                </button>
+              </div>
+
+              {/* Compact Footer */}
+              <p className="text-center text-xs text-gray-500 mt-4">Print size: 8"×10" recommended</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Waiter Section */}
+      {/* Waiter Assignment Modal */}
+      {showWaiterModal && selectedWaiter && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl">
+            {/* Modal Header */}
+            <div className="bg-gradient-to-r from-orange-600 to-orange-700 p-6 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center font-bold text-orange-600 text-lg">
+                  {selectedWaiter.name.charAt(0)}
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-white">{selectedWaiter.name}</h2>
+                  <p className="text-orange-100 text-sm">Assign Tables</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowWaiterModal(false)}
+                className="text-white hover:bg-orange-600 rounded-lg p-2 transition-all"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6 max-h-96 overflow-y-auto">
+              <div className="mb-6">
+                <h3 className="text-lg font-bold text-gray-900 mb-4">Available Tables</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {tables.map((table) => {
+                    const isAssigned = getWaiterAssignedTables(selectedWaiter.id).includes(table.id);
+                    return (
+                      <button
+                        key={table.id}
+                        onClick={() => handleAssignTable(table.id)}
+                        className={`p-4 rounded-xl font-bold text-lg transition-all border-2 ${
+                          isAssigned
+                            ? 'bg-green-600 text-white border-green-700 shadow-lg'
+                            : 'bg-gray-100 text-gray-900 border-gray-300 hover:border-orange-400'
+                        }`}
+                      >
+                        {isAssigned && '✓ '}Table {table.number}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Assigned Tables Summary */}
+              {getWaiterAssignedTables(selectedWaiter.id).length > 0 && (
+                <div className="bg-green-50 border-2 border-green-200 rounded-xl p-4">
+                  <p className="text-sm text-gray-600 font-semibold mb-2">Assigned Tables ({getWaiterAssignedTables(selectedWaiter.id).length})</p>
+                  <div className="flex flex-wrap gap-2">
+                    {getWaiterAssignedTables(selectedWaiter.id).map((tableId) => {
+                      const table = tables.find((t) => t.id === tableId);
+                      return (
+                        <span key={tableId} className="bg-green-600 text-white px-3 py-1 rounded-lg text-sm font-bold">
+                          Table {table?.number}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="bg-gray-50 p-6 border-t border-gray-200 flex gap-3">
+              <button
+                onClick={() => setShowWaiterModal(false)}
+                className="flex-1 px-4 py-3 bg-gray-300 hover:bg-gray-400 text-gray-900 rounded-lg font-bold transition-all"
+              >
+                Close
+              </button>
+              <button
+                onClick={() => {
+                  // Save all table assignments to localStorage
+                  console.log('[Save Assignment] Saving assignments for waiter:', selectedWaiter.id);
+                  
+                  // Update state (this is already done by clicking tables)
+                  // Just explicitly save to localStorage
+                  localStorage.setItem('waiter-table-assignments', JSON.stringify(waiterTableAssignments));
+                  
+                  const tablesToAssign = getWaiterAssignedTables(selectedWaiter.id);
+                  console.log('[Save Assignment] ✅ Saved', tablesToAssign.length, 'tables for', selectedWaiter.id);
+                  console.log('[Save Assignment] Tables:', tablesToAssign);
+                  
+                  setShowWaiterModal(false);
+                }}
+                className="flex-1 px-4 py-3 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-lg font-bold transition-all shadow-lg"
+              >
+                ✓ Save Assignment
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Call Select Modal - Choose Table for Waiter WITH Table Assignment */}
+      {showCallSelectModal && selectedWaiterForCall && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            {/* Modal Header */}
+            <div className="bg-gradient-to-r from-orange-600 to-orange-700 p-6 flex items-center justify-between sticky top-0 z-10">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center font-bold text-orange-600 text-lg">
+                  {selectedWaiterForCall.name.charAt(0)}
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-white">{selectedWaiterForCall.name}</h2>
+                  <p className="text-orange-100 text-sm">Assign Tables & Send Calls</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowCallSelectModal(false)}
+                className="text-white hover:bg-orange-600 rounded-lg p-2 transition-all"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6">
+              {/* Section 1: Assign Tables */}
+              <div className="mb-8 pb-8 border-b-2 border-gray-200">
+                <h3 className="text-lg font-bold text-gray-900 mb-4">📋 Assign Tables to This Waiter</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {tables.map((table) => {
+                    const isAssigned = getWaiterAssignedTables(selectedWaiterForCall.id).includes(table.id);
+                    return (
+                      <button
+                        key={table.id}
+                        onClick={() => handleAssignTable(table.id)}
+                        className={`p-4 rounded-xl font-bold text-lg transition-all border-2 ${
+                          isAssigned
+                            ? 'bg-green-600 text-white border-green-700 shadow-lg'
+                            : 'bg-gray-100 text-gray-900 border-gray-300 hover:border-orange-400'
+                        }`}
+                      >
+                        {isAssigned && '✓ '}Table {table.number}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Assigned Tables Summary */}
+                {getWaiterAssignedTables(selectedWaiterForCall.id).length > 0 && (
+                  <div className="bg-green-50 border-2 border-green-200 rounded-xl p-4 mt-4">
+                    <p className="text-sm text-gray-600 font-semibold mb-2">
+                      Assigned Tables ({getWaiterAssignedTables(selectedWaiterForCall.id).length})
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {getWaiterAssignedTables(selectedWaiterForCall.id).map((tableId) => {
+                        const table = tables.find((t) => t.id === tableId);
+                        return (
+                          <span key={tableId} className="px-3 py-1 bg-green-600 text-white rounded-lg text-sm font-bold">
+                            Table {table?.number}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Section 2: Send Call to Table */}
+              <div>
+                <h3 className="text-lg font-bold text-gray-900 mb-4">📞 Send Call to Table</h3>
+                <p className="text-sm text-gray-600 mb-4">Select a table to send a call to this waiter:</p>
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {tables && tables.length > 0 ? (
+                    tables.map((table) => (
+                      <button
+                        key={table.id}
+                        onClick={() => handleSendCallToWaiter(table.id)}
+                        className="w-full p-4 text-left bg-gradient-to-r from-gray-50 to-gray-100 hover:from-red-50 hover:to-red-100 border-2 border-gray-200 hover:border-red-400 rounded-xl transition-all flex items-center justify-between group"
+                      >
+                        <div>
+                          <p className="font-bold text-gray-900">Table {table.number}</p>
+                          <p className="text-sm text-gray-600">Status: {table.status}</p>
+                        </div>
+                        <div className={`w-3 h-3 rounded-full ${table.status === 'available' ? 'bg-green-500' : 'bg-yellow-500'}`}></div>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="p-6 text-center bg-gray-50 rounded-xl border-2 border-dashed border-gray-200">
+                      <p className="text-gray-600 font-semibold">No tables available</p>
+                      <p className="text-sm text-gray-500 mt-1">Create tables first</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="bg-gray-50 p-6 border-t border-gray-200 sticky bottom-0 z-10 flex gap-3">
+              <button
+                onClick={() => setShowCallSelectModal(false)}
+                className="flex-1 px-4 py-3 bg-gray-300 hover:bg-gray-400 text-gray-900 rounded-lg font-bold transition-all"
+              >
+                Close
+              </button>
+              <button
+                onClick={() => {
+                  // Highlight to confirm save
+                  console.log('[SAVE] Assignments saved for', selectedWaiterForCall?.name);
+                  setShowCallSelectModal(false);
+                }}
+                className="flex-1 px-4 py-3 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-lg font-bold transition-all shadow-lg hover:shadow-xl"
+              >
+                ✓ Save Assignment
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Table Modal */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3 lg:p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[95vh] overflow-y-auto">
+            {/* Modal Header */}
+            <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-indigo-700 px-4 lg:px-8 py-4 lg:py-6 flex items-center justify-between border-b-2 border-indigo-500">
+              <h2 className="text-xl lg:text-2xl font-bold text-white">Add Table</h2>
+              <button
+                onClick={() => {
+                  setShowModal(false);
+                  setFormData({ number: '' });
+                  setFormErrors({});
+                }}
+                className="text-white hover:bg-indigo-500 p-2 rounded-lg transition-all"
+              >
+                <svg className="w-5 lg:w-6 h-5 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="p-4 lg:p-8">
+              {/* Form Fields */}
+              <div className="space-y-4 lg:space-y-6 mb-6 lg:mb-8">
+                {/* Table Number */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">Table Number</label>
+                  <input
+                    type="text"
+                    value={formData.number}
+                    onChange={(e) => setFormData({ ...formData, number: e.target.value })}
+                    className={`w-full px-3 lg:px-4 py-2 lg:py-3 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
+                      formErrors.number
+                        ? 'border-red-500 bg-red-50'
+                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-indigo-600'
+                    } focus:outline-none`}
+                    placeholder="e.g., 1, 2, 3..."
+                  />
+                  {formErrors.number && <p className="text-red-600 text-xs font-bold mt-1">{formErrors.number}</p>}
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="flex gap-2 lg:gap-3 pt-4 lg:pt-6 border-t-2 border-gray-200">
+                <button
+                  onClick={() => {
+                    setShowModal(false);
+                    setFormData({ number: '' });
+                    setFormErrors({});
+                  }}
+                  className="flex-1 px-3 lg:px-4 py-2 lg:py-3 bg-gray-200 hover:bg-gray-300 text-gray-900 font-bold rounded-lg transition-all text-sm lg:text-base"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreateTable}
+                  className="flex-1 px-3 lg:px-4 py-2 lg:py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all text-sm lg:text-base"
+                >
+                  ✓ Add Table
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

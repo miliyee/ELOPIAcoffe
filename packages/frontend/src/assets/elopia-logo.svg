@@ -1,0 +1,31 @@
+<svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Coffee cup with steam -->
+  <g>
+    <!-- Cup body -->
+    <path d="M 30 80 Q 30 60 50 60 L 120 60 Q 140 60 140 80 L 140 160 Q 140 180 120 180 L 50 180 Q 30 180 30 160 Z" fill="none" stroke="#2C1810" stroke-width="8" stroke-linejoin="round"/>
+    
+    <!-- Cup handle -->
+    <path d="M 140 90 Q 170 90 170 130 Q 170 170 140 170" fill="none" stroke="#2C1810" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <!-- Steam wisps -->
+    <path d="M 50 50 Q 45 30 55 15" fill="none" stroke="#2C1810" stroke-width="6" stroke-linecap="round"/>
+    <path d="M 85 50 Q 80 25 90 10" fill="none" stroke="#2C1810" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  
+  <!-- ELOPIA text -->
+  <text x="200" y="120" font-family="Arial, sans-serif" font-size="72" font-weight="bold" fill="#2C1810" letter-spacing="2">ELOPIA</text>
+  
+  <!-- Coffee bean in O -->
+  <ellipse cx="280" cy="110" rx="18" ry="25" fill="none" stroke="#6B4423" stroke-width="3"/>
+  <path d="M 275 100 Q 280 95 285 100" fill="none" stroke="#6B4423" stroke-width="3" stroke-linecap="round"/>
+  
+  <!-- Leaf decoration -->
+  <g transform="translate(330, 40)">
+    <!-- Leaf -->
+    <ellipse cx="0" cy="0" rx="12" ry="20" fill="#6BA020" transform="rotate(-30)"/>
+    <path d="M -5 -8 Q 0 0 5 8" stroke="#4A7015" stroke-width="1.5" fill="none"/>
+  </g>
+  
+  <!-- Coffee text below -->
+  <text x="200" y="165" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#6B4423" text-anchor="middle">coffee</text>
+</svg>

@@ -1,0 +1,562 @@
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { useTableStore } from '../store/tableStore';
+import SystemLogo from '../components/SystemLogo';
+
+interface Table {
+  id: string;
+  number: string;
+  status: 'available' | 'occupied' | 'call-pending' | 'call-accepted';
+  callTime?: string;
+  acceptedTime?: string;
+}
+
+const TableLinkPage: React.FC = () => {
+  const { tableData } = useParams<{ tableData: string }>();
+  const [selectedTable, setSelectedTable] = useState<Table | null>(null);
+  const [showCallConfirmation, setShowCallConfirmation] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [debugInfo, setDebugInfo] = useState<string>('');
+
+  // Auto-reset to "available" 7 seconds after waiter accepts
+  useEffect(() => {
+    if (selectedTable?.status === 'call-accepted') {
+      console.log('[AUTO-RESET] ⏰ Waiter accepted! Starting 7-second countdown...');
+      
+      const timer = setTimeout(async () => {
+        console.log('[AUTO-RESET] ⏰ 7 seconds elapsed, resetting to available...');
+        
+        try {
+          // Delete all calls for this table
+          const response = await fetch('http://localhost:3001/api/waiter-calls');
+          if (response.ok) {
+            const data = await response.json();
+            const allCalls = data.data || [];
+            const callsForThisTable = allCalls.filter((c: any) => c.tableId === selectedTable.id);
+            
+            for (const call of callsForThisTable) {
+              await fetch(`http://localhost:3001/api/waiter-calls/${call.id}`, {
+                method: 'DELETE',
+              });
+            }
+          }
+          
+          // Update table status to available
+          await fetch(`http://localhost:3001/api/tables/${selectedTable.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              status: 'available',
+              callTime: undefined,
+              acceptedTime: undefined,
+            }),
+          });
+          
+          // Update local state
+          setSelectedTable({
+            ...selectedTable,
+            status: 'available',
+            callTime: undefined,
+            acceptedTime: undefined,
+          });
+          
+          console.log('[AUTO-RESET] ✅ Table reset to available - ready for new calls!');
+        } catch (error) {
+          console.error('[AUTO-RESET] ❌ Error:', error);
+        }
+      }, 7000); // 7 seconds
+      
+      return () => clearTimeout(timer);
+    }
+  }, [selectedTable?.status, selectedTable?.id]);
+
+  useEffect(() => {
+    try {
+      console.log('tableData param:', tableData);
+      setDebugInfo(`Raw param: ${tableData?.substring(0, 50)}...`);
+      
+      if (tableData) {
+        // Try decoding as base64 first
+        try {
+          const decodedData = atob(tableData);
+          const table = JSON.parse(decodedData);
+          console.log('Successfully decoded table:', table);
+          setSelectedTable(table);
+          setDebugInfo('Decoded from base64 ✓');
+        } catch (decodeError) {
+          // If base64 decode fails, treat it as plain table ID and create a dummy table
+          console.log('Not base64, treating as table ID:', tableData);
+          const dummyTable: Table = {
+            id: tableData,
+            number: tableData.replace('table-', 'Table '),
+            status: 'available',
+          };
+          setSelectedTable(dummyTable);
+          setDebugInfo('Created from table ID');
+        }
+      }
+    } catch (error) {
+      console.error('Error processing table:', error);
+      setDebugInfo(`Error: ${(error as Error).message}`);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [tableData]);
+
+  // ULTRA AGGRESSIVE: Poll API every 1 second for table AND call status updates
+  useEffect(() => {
+    if (!selectedTable?.id) return;
+
+    console.log('[TableLinkPage] 🔄 Starting ultra aggressive polling for table:', selectedTable.id);
+
+    const interval = setInterval(async () => {
+      try {
+        console.log('[TableLinkPage] 🔄 Polling table AND call status...');
+        
+        // Check table status
+        const tableResponse = await fetch(`http://localhost:3001/api/tables/${selectedTable.id}`);
+        if (tableResponse.ok) {
+          const tableData = await tableResponse.json();
+          const tableFromAPI = tableData.data || tableData;
+          
+          console.log('[TableLinkPage] 📊 Table - Current:', selectedTable.status, '| API:', tableFromAPI.status);
+          
+          // 🚨 CRITICAL: Also check if any calls for this table were accepted
+          const callsResponse = await fetch('http://localhost:3001/api/waiter-calls');
+          if (callsResponse.ok) {
+            const callsData = await callsResponse.json();
+            const allCalls = callsData.data || [];
+            const myCall = allCalls.find((c: any) => c.tableId === selectedTable.id);
+            
+            console.log('[TableLinkPage] 📞 Call for my table:', myCall ? `${myCall.id} (${myCall.status})` : 'NONE');
+            
+            // If call was accepted, update table status immediately
+            if (myCall && myCall.status === 'accepted' && selectedTable.status !== 'call-accepted') {
+              console.log('[TableLinkPage] 🟢🟢🟢 CALL WAS ACCEPTED! Updating table status...');
+              setSelectedTable((prev) => ({
+                ...prev!,
+                status: 'call-accepted',
+                acceptedTime: myCall.acceptedAt || new Date().toLocaleTimeString(),
+              }));
+            }
+            // If no call exists or it was completed, table should be available
+            else if (!myCall && (selectedTable.status === 'call-pending' || selectedTable.status === 'call-accepted')) {
+              console.log('[TableLinkPage] ✅ No active call, resetting to available');
+              setSelectedTable((prev) => ({
+                ...prev!,
+                status: 'available',
+                callTime: undefined,
+                acceptedTime: undefined,
+              }));
+            }
+            // Normal update from API
+            else if (JSON.stringify(tableFromAPI) !== JSON.stringify(selectedTable)) {
+              console.log('[TableLinkPage] 🔄 Updating table from API');
+              setSelectedTable((prev) => ({
+                ...prev!,
+                id: tableFromAPI.id || prev!.id,
+                number: tableFromAPI.number || prev!.number,
+                status: tableFromAPI.status || prev!.status,
+                callTime: tableFromAPI.callTime,
+                acceptedTime: tableFromAPI.acceptedTime,
+              }));
+            }
+          }
+        }
+      } catch (err) {
+        console.error('[TableLinkPage] ❌ API poll error:', err);
+      }
+    }, 1000); // Poll every 1 second for instant updates
+
+    return () => {
+      console.log('[TableLinkPage] 🛑 Stopping polling');
+      clearInterval(interval);
+    };
+  }, [selectedTable?.id, selectedTable?.status]);
+
+  const handleCallWaiter = async () => {
+    if (selectedTable) {
+      try {
+        // ULTRA AGGRESSIVE: Find which waiter is assigned to this table
+        const waiterTableAssignments = (() => {
+          try {
+            const saved = localStorage.getItem('waiter-table-assignments');
+            const assignments = saved ? JSON.parse(saved) : {};
+            console.log('[TableLinkPage] 🎯 WAITER ASSIGNMENTS:', assignments);
+            return assignments;
+          } catch {
+            console.log('[TableLinkPage] ⚠️ No assignments found');
+            return {};
+          }
+        })();
+
+        // Find the waiter assigned to this table - ULTRA AGGRESSIVE
+        let assignedWaiterId: string | null = null;
+        for (const [waiterId, tableIds] of Object.entries(waiterTableAssignments)) {
+          console.log('[TableLinkPage] 🔍 Checking waiter:', waiterId, 'tables:', tableIds);
+          if ((tableIds as string[]).includes(selectedTable.id)) {
+            assignedWaiterId = waiterId;
+            console.log('[TableLinkPage] ✅ FOUND: Table', selectedTable.id, 'assigned to waiter:', waiterId);
+            break;
+          }
+        }
+
+        if (!assignedWaiterId) {
+          console.log('[TableLinkPage] ⚠️ NO WAITER ASSIGNED to table:', selectedTable.id);
+          console.log('[TableLinkPage] ℹ️  Call will be visible to ALL waiters');
+        }
+
+        console.log('[TableLinkPage] 🎯 Final assignment - Table:', selectedTable.id, '→ Waiter:', assignedWaiterId || 'ALL');
+
+        const newCall = {
+          id: `call-${Date.now()}`,
+          tableId: selectedTable.id,
+          tableNumber: selectedTable.number,
+          status: 'pending',
+          timestamp: new Date().toLocaleTimeString(),
+          ...(assignedWaiterId && { assignedWaiterId }), // Include waiter assignment if available
+        };
+
+        console.log('[TableLinkPage] 🔥🔥🔥 CREATING CALL WITH ASSIGNMENT:');
+        console.log('[TableLinkPage] 🔥 Call ID:', newCall.id);
+        console.log('[TableLinkPage] 🔥 Table ID:', newCall.tableId);
+        console.log('[TableLinkPage] 🔥 Table Number:', newCall.tableNumber);
+        console.log('[TableLinkPage] 🔥 Assigned Waiter ID:', assignedWaiterId || 'NONE (visible to all)');
+        console.log('[TableLinkPage] 🔥 Full call object:', newCall);
+
+        // AGGRESSIVE FIX: Add table to frontend store FIRST
+        console.log('[TableLinkPage] 🔴 ADDING TABLE TO STORE:', selectedTable.id);
+        const store = useTableStore.getState();
+        const existingTable = store.tables.find(t => t.id === selectedTable.id);
+        if (!existingTable) {
+          store.addTable({
+            id: selectedTable.id,
+            number: selectedTable.number,
+            status: 'call-pending',
+            callTime: newCall.timestamp,
+          });
+          console.log('[TableLinkPage] 🟢 TABLE ADDED TO STORE');
+        } else {
+          console.log('[TableLinkPage] ℹ️ TABLE ALREADY IN STORE');
+        }
+
+        // Save call to API
+        const callResponse = await fetch('http://localhost:3001/api/waiter-calls', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newCall),
+        });
+
+        if (callResponse.ok) {
+          // Update table status locally and on API
+          const updatedTable = {
+            ...selectedTable,
+            status: 'call-pending',
+            callTime: newCall.timestamp,
+          };
+          setSelectedTable(updatedTable);
+
+          // Update on API
+          await fetch(`http://localhost:3001/api/tables/${selectedTable.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              status: 'call-pending',
+              callTime: newCall.timestamp,
+            }),
+          });
+
+          setShowCallConfirmation(true);
+          setTimeout(() => {
+            setShowCallConfirmation(false);
+          }, 2000);
+        }
+      } catch (error) {
+        console.error('Error calling waiter:', error);
+      }
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    const labels: Record<string, string> = {
+      available: '✓ Available',
+      occupied: '⊙ Occupied',
+      'call-pending': '📞 Call Pending',
+      'call-accepted': '✓ Call Accepted',
+    };
+    return labels[status] || status;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading table...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!selectedTable) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-2xl font-bold text-gray-900 mb-4">Invalid Link</p>
+          <p className="text-gray-600">The table link is broken or expired. Please request a new link from the restaurant.</p>
+          {debugInfo && <p className="text-xs text-gray-400 mt-4">{debugInfo}</p>}
+          {tableData && <p className="text-xs text-gray-400">Param: {tableData.substring(0, 30)}...</p>}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-white via-gray-50 to-slate-50 flex items-center justify-center overflow-hidden relative">
+      {/* Subtle Background Pattern */}
+      <div className="absolute inset-0 opacity-5">
+        <div className="absolute inset-0" style={{
+          backgroundImage: `radial-gradient(circle at 25px 25px, #f59e0b 2%, transparent 0%), radial-gradient(circle at 75px 75px, #f59e0b 2%, transparent 0%)`,
+          backgroundSize: '100px 100px'
+        }}></div>
+      </div>
+
+      {/* Decorative Elements */}
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400"></div>
+
+      {/* Main Content Container - Centered, No Scroll */}
+      <div className="relative z-10 w-full max-w-3xl px-6 flex flex-col items-center justify-center">
+        
+        {/* Logo - Maximized for Branding */}
+        <div className="mt-20 mb-32 animate-fade-in transform hover:scale-105 transition-transform duration-300">
+          <SystemLogo size="large" className="transform scale-[3]" />
+        </div>
+
+        {/* Welcome Text with Animation */}
+        <div className="text-center mb-10 space-y-6">
+          <h1 className="text-6xl md:text-7xl font-black bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 bg-clip-text text-transparent animate-slide-down" style={{
+            animation: 'slideDown 0.8s ease-out, fadeIn 0.8s ease-out',
+            textShadow: '0 2px 4px rgba(0,0,0,0.1)'
+          }}>
+            Welcome
+          </h1>
+          <div className="inline-block animate-fade-in-delay" style={{
+            animation: 'fadeIn 1s ease-out 0.3s backwards'
+          }}>
+            <p className="text-xl md:text-2xl font-semibold text-gray-600 mb-3">Your Table</p>
+            <div className="text-5xl md:text-6xl font-black bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 bg-clip-text text-transparent">
+              {selectedTable.number}
+            </div>
+          </div>
+        </div>
+
+        {/* Status Indicator - Minimal & Elegant */}
+        <div className="mb-14 animate-fade-in-delay-2" style={{
+          animation: 'fadeIn 1s ease-out 0.6s backwards'
+        }}>
+          <div className={`inline-flex items-center gap-3 px-10 py-5 rounded-full font-bold text-xl shadow-xl border-2 ${
+            selectedTable.status === 'available' ? 'bg-green-50 text-green-700 border-green-200' :
+            selectedTable.status === 'call-pending' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+            selectedTable.status === 'call-accepted' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+            'bg-gray-50 text-gray-700 border-gray-200'
+          }`}>
+            <span className={`w-4 h-4 rounded-full ${
+              selectedTable.status === 'call-pending' ? 'animate-pulse' : ''
+            } ${
+              selectedTable.status === 'available' ? 'bg-green-500' :
+              selectedTable.status === 'call-pending' ? 'bg-yellow-500' :
+              selectedTable.status === 'call-accepted' ? 'bg-emerald-500' :
+              'bg-gray-500'
+            }`}></span>
+            {getStatusLabel(selectedTable.status)}
+          </div>
+        </div>
+
+        {/* Action Buttons - Professional & Prominent */}
+        <div className="w-full max-w-md animate-scale-in space-y-4" style={{
+          animation: 'scaleIn 0.6s ease-out 0.9s backwards'
+        }}>
+          {(selectedTable.status === 'available' || selectedTable.status === 'occupied') && (
+            <>
+              {/* Call Waiter Button */}
+              <button
+                onClick={handleCallWaiter}
+                className="group relative w-full overflow-hidden rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105 active:scale-95"
+              >
+                {/* Gradient Background */}
+                <div className="absolute inset-0 bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600"></div>
+                
+                {/* Shine Effect */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent transform -skew-x-12 animate-shine"></div>
+                </div>
+
+                {/* Button Content */}
+                <div className="relative px-12 py-10 flex flex-col items-center gap-5">
+                  <div className="text-8xl transform group-hover:scale-110 transition-transform duration-300 filter drop-shadow-2xl">
+                    🔔
+                  </div>
+                  <div className="text-center">
+                    <p className="text-4xl font-black text-white mb-2 drop-shadow-lg">
+                      Call Waiter
+                    </p>
+                    <p className="text-base text-white/90 font-semibold">
+                      Tap for assistance
+                    </p>
+                  </div>
+                </div>
+              </button>
+
+              {/* Menu Show Button - Minimal & Professional */}
+              <button
+                onClick={() => window.open('/browse-menu', '_blank')}
+                className="group relative w-full overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-102 active:scale-98"
+              >
+                {/* Gradient Background - Teal */}
+                <div className="absolute inset-0 bg-gradient-to-r from-teal-600 to-cyan-600"></div>
+                
+                {/* Button Content - Compact */}
+                <div className="relative px-8 py-5 flex items-center justify-center gap-4">
+                  <div className="text-3xl transform group-hover:scale-110 transition-transform duration-300">
+                    📖
+                  </div>
+                  <div className="text-center">
+                    <p className="text-xl font-bold text-white">
+                      View Menu
+                    </p>
+                  </div>
+                </div>
+              </button>
+            </>
+          )}
+
+          {selectedTable.status === 'call-pending' && (
+            <div className="relative w-full rounded-3xl shadow-2xl overflow-hidden border-4 border-yellow-300">
+              <div className="absolute inset-0 bg-gradient-to-br from-yellow-400 to-amber-500 animate-pulse"></div>
+              <div className="relative px-12 py-10 flex flex-col items-center gap-5">
+                <div className="relative">
+                  <div className="absolute inset-0 animate-ping">
+                    <div className="w-24 h-24 rounded-full bg-yellow-200/60"></div>
+                  </div>
+                  <div className="relative text-8xl filter drop-shadow-2xl">⏳</div>
+                </div>
+                <div className="text-center">
+                  <p className="text-4xl font-black text-white mb-2 drop-shadow-lg">
+                    Calling Waiter...
+                  </p>
+                  <p className="text-base text-white/90 font-semibold">
+                    Please wait a moment
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {selectedTable.status === 'call-accepted' && (
+            <div className="relative w-full rounded-3xl shadow-2xl overflow-hidden border-4 border-emerald-300">
+              <div className="absolute inset-0 bg-gradient-to-br from-emerald-400 to-green-500"></div>
+              <div className="relative px-12 py-10 flex flex-col items-center gap-5">
+                <div className="text-8xl animate-bounce filter drop-shadow-2xl">✓</div>
+                <div className="text-center">
+                  <p className="text-4xl font-black text-white mb-2 drop-shadow-lg">
+                    Waiter On The Way!
+                  </p>
+                  <p className="text-base text-white/90 font-semibold">
+                    Someone will be right with you
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Subtle Footer Info */}
+        <div className="mt-14 animate-fade-in-delay-3" style={{
+          animation: 'fadeIn 1s ease-out 1.2s backwards'
+        }}>
+          <div className="flex items-center gap-3 px-6 py-3 bg-white rounded-full shadow-md border border-gray-200">
+            <span className="w-3 h-3 rounded-full bg-green-500 animate-pulse shadow-lg shadow-green-500/50"></span>
+            <p className="text-base text-gray-700 font-semibold">Service Available</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Success Toast */}
+      {showCallConfirmation && (
+        <div className="fixed top-8 left-1/2 transform -translate-x-1/2 z-50 animate-slide-down-fade">
+          <div className="bg-green-500 text-white px-10 py-5 rounded-2xl shadow-2xl flex items-center gap-5 border-2 border-green-600">
+            <div className="text-4xl">✓</div>
+            <div>
+              <p className="font-black text-xl">Request Sent!</p>
+              <p className="text-base text-green-100 font-medium">Your waiter has been notified</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CSS Animations */}
+      <style>{`
+        @keyframes slideDown {
+          from {
+            opacity: 0;
+            transform: translateY(-30px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+
+        @keyframes scaleIn {
+          from {
+            opacity: 0;
+            transform: scale(0.9);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+
+        @keyframes shine {
+          from {
+            transform: translateX(-100%) skewX(-12deg);
+          }
+          to {
+            transform: translateX(200%) skewX(-12deg);
+          }
+        }
+
+        .animate-shine {
+          animation: shine 2s ease-in-out infinite;
+        }
+
+        @keyframes slide-down-fade {
+          from {
+            opacity: 0;
+            transform: translate(-50%, -20px);
+          }
+          to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
+        }
+
+        .animate-slide-down-fade {
+          animation: slide-down-fade 0.5s ease-out;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default TableLinkPage;

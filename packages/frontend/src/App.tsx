@@ -1,42 +1,76 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
+import { MenuProvider } from './contexts/MenuContext';
+import { OrderProvider } from './contexts/OrderContext';
+import { FinanceProvider } from './contexts/FinanceContext';
+import { useInactivityTimeout } from './hooks/useInactivityTimeout';
 
 // Pages
 import LoginPage from './pages/LoginPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 import DashboardPage from './pages/DashboardPage';
 import TablesPage from './pages/TablesPage';
 import MenuPage from './pages/MenuPage';
+import CustomerMenuPage from './pages/CustomerMenuPage';
+import MenuManagementPage from './pages/MenuManagementPage';
 import OrdersPage from './pages/OrdersPage';
 import KitchenPage from './pages/KitchenPage';
 import FinancePage from './pages/FinancePage';
+import ExpensePage from './pages/ExpensePage';
+import CashierPage from './pages/CashierPage';
 import CustomersPage from './pages/CustomersPage';
+import WaiterPage from './pages/WaiterPage';
+import AccountPage from './pages/AccountPage';
+import AttendancePage from './pages/AttendancePage';
+import RobotPage from './pages/RobotPage';
+import TableLinkPage from './pages/TableLinkPage';
+import DebugPage from './pages/DebugPage';
+import TestOrderChangePage from './pages/TestOrderChangePage';
+import { TestReadyOrdersPage } from './pages/TestReadyOrders';
 
 // Components
-import Sidebar from './components/Layout/Sidebar';
+import BottomNavigation from './components/Layout/BottomNavigation';
 import ProtectedRoute from './components/ProtectedRoute';
 
-const App: React.FC = () => {
+const AppContent: React.FC = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
   const user = useAuthStore((state) => state.user);
+  const location = useLocation();
+
+  // Apply inactivity timeout for waiter users (1 minute)
+  useInactivityTimeout(60000);
+
+  // Check if current route should hide bottom navigation
+  const hideNavRoutes = ['/table-link', '/login', '/browse-menu'];
+  const shouldHideNav = hideNavRoutes.some(route => location.pathname.startsWith(route));
 
   return (
-    <Router>
-      <div className="flex h-screen bg-gray-50">
-        {isAuthenticated && <Sidebar />}
+    <div className="flex flex-col h-screen bg-gray-50">
+      {isAuthenticated && !shouldHideNav && <BottomNavigation />}
 
-        <main className={isAuthenticated ? 'ml-64 flex-1 overflow-y-auto' : 'w-full'}>
-          <Routes>
+      <main className={isAuthenticated && !shouldHideNav ? 'flex-1 overflow-y-auto pb-24' : 'w-full flex-1 overflow-y-auto'}>
+        <Routes>
             {/* Public Routes */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/table/:tableId" element={<CustomersPage />} />
+            <Route path="/table-link/:tableData" element={<TableLinkPage />} />
+            <Route path="/table-link/:tableId" element={<TableLinkPage />} />
 
             {/* Protected Routes */}
             <Route
               path="/dashboard"
               element={
-                <ProtectedRoute>
-                  <DashboardPage />
+                <ProtectedRoute roles={['admin']}>
+                  <AdminDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute roles={['admin']}>
+                  <AdminDashboardPage />
                 </ProtectedRoute>
               }
             />
@@ -51,10 +85,22 @@ const App: React.FC = () => {
             <Route
               path="/menu"
               element={
-                <ProtectedRoute roles={['admin']}>
+                <ProtectedRoute roles={['admin', 'waiter']}>
                   <MenuPage />
                 </ProtectedRoute>
               }
+            />
+            <Route
+              path="/menu-management"
+              element={
+                <ProtectedRoute roles={['admin']}>
+                  <MenuManagementPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/browse-menu"
+              element={<CustomerMenuPage />}
             />
             <Route
               path="/orders"
@@ -67,7 +113,7 @@ const App: React.FC = () => {
             <Route
               path="/kitchen"
               element={
-                <ProtectedRoute roles={['kitchen']}>
+                <ProtectedRoute roles={['admin', 'kitchen']}>
                   <KitchenPage />
                 </ProtectedRoute>
               }
@@ -75,18 +121,93 @@ const App: React.FC = () => {
             <Route
               path="/finance"
               element={
-                <ProtectedRoute roles={['finance']}>
+                <ProtectedRoute roles={['admin', 'finance']}>
                   <FinancePage />
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/expense"
+              element={
+                <ProtectedRoute roles={['admin', 'finance']}>
+                  <ExpensePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/cashier"
+              element={
+                <ProtectedRoute roles={['admin', 'finance']}>
+                  <CashierPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/waiter"
+              element={
+                <ProtectedRoute roles={['admin', 'waiter']}>
+                  <WaiterPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/account"
+              element={
+                <ProtectedRoute roles={['admin']}>
+                  <AccountPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/attendance"
+              element={
+                <ProtectedRoute roles={['admin']}>
+                  <AttendancePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/robot"
+              element={
+                <ProtectedRoute roles={['admin']}>
+                  <RobotPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route path="/debug" element={<DebugPage />} />
+            <Route path="/test-order" element={<TestOrderChangePage />} />
+            <Route path="/test-ready-orders" element={<TestReadyOrdersPage />} />
 
             {/* Catch all */}
-            <Route path="/" element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />} />
+            <Route path="/" element={
+              isAuthenticated ? (
+                user?.role === 'waiter' ? (
+                  <Navigate to="/waiter" replace />
+                ) : (
+                  <Navigate to="/dashboard" replace />
+                )
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            } />
           </Routes>
         </main>
       </div>
-    </Router>
+  );
+};
+
+const App: React.FC = () => {
+  return (
+    <MenuProvider>
+      <OrderProvider>
+        <FinanceProvider>
+          <Router>
+            <AppContent />
+          </Router>
+        </FinanceProvider>
+      </OrderProvider>
+    </MenuProvider>
   );
 };
 

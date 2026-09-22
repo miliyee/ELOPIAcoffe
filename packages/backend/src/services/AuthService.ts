@@ -6,7 +6,7 @@ import { AppError } from '../middleware/errorHandler';
 
 export class AuthService {
   async register(
-    email: string,
+    username: string,
     password: string,
     firstName: string,
     lastName: string,
@@ -18,14 +18,14 @@ export class AuthService {
       throw new AppError('INVALID_PASSWORD', 400, validation.errors.join(', '));
     }
 
-    // Check if email exists
+    // Check if username exists
     const existingUser = await query(
-      'SELECT id FROM users WHERE email = $1',
-      [email]
+      'SELECT id FROM users WHERE username = $1',
+      [username]
     );
 
     if (existingUser.rows.length > 0) {
-      throw new AppError('EMAIL_EXISTS', 400, 'Email already registered');
+      throw new AppError('USERNAME_EXISTS', 400, 'Username already registered');
     }
 
     // Hash password
@@ -33,17 +33,17 @@ export class AuthService {
 
     // Create user
     const result = await query(
-      `INSERT INTO users (email, password_hash, first_name, last_name, role, restaurant_id, status)
+      `INSERT INTO users (username, password_hash, first_name, last_name, role, restaurant_id, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING id, email, first_name, last_name, role, status, restaurant_id`,
-      [email, passwordHash, firstName, lastName, UserRole.WAITER, restaurantId, UserStatus.ACTIVE]
+       RETURNING id, username, first_name, last_name, role, status, restaurant_id`,
+      [username, passwordHash, firstName, lastName, UserRole.WAITER, restaurantId, UserStatus.ACTIVE]
     );
 
     const user = result.rows[0];
 
     const tokens = generateTokens({
       userId: user.id,
-      email: user.email,
+      email: user.username,
       role: user.role,
       restaurantId: user.restaurant_id,
     });
@@ -51,15 +51,15 @@ export class AuthService {
     return { user, tokens };
   }
 
-  async login(email: string, password: string): Promise<{ user: User; tokens: AuthToken }> {
+  async login(username: string, password: string): Promise<{ user: User; tokens: AuthToken }> {
     // Find user
     const result = await query(
-      'SELECT id, email, password_hash, first_name, last_name, role, status, restaurant_id, branch_id FROM users WHERE email = $1',
-      [email]
+      'SELECT id, username, password_hash, first_name, last_name, role, status, restaurant_id, branch_id FROM users WHERE username = $1',
+      [username]
     );
 
     if (result.rows.length === 0) {
-      throw new AppError('INVALID_CREDENTIALS', 401, 'Invalid email or password');
+      throw new AppError('INVALID_CREDENTIALS', 401, 'Invalid username or password');
     }
 
     const user = result.rows[0];
@@ -72,7 +72,7 @@ export class AuthService {
     // Verify password
     const passwordMatch = await comparePassword(password, user.password_hash);
     if (!passwordMatch) {
-      throw new AppError('INVALID_CREDENTIALS', 401, 'Invalid email or password');
+      throw new AppError('INVALID_CREDENTIALS', 401, 'Invalid username or password');
     }
 
     // Update last login
@@ -83,7 +83,7 @@ export class AuthService {
 
     const tokens = generateTokens({
       userId: user.id,
-      email: user.email,
+      email: user.username,
       role: user.role,
       restaurantId: user.restaurant_id,
       branchId: user.branch_id,
@@ -99,7 +99,7 @@ export class AuthService {
 
       // Fetch latest user data
       const result = await query(
-        'SELECT id, email, role, restaurant_id, branch_id FROM users WHERE id = $1',
+        'SELECT id, username, role, restaurant_id, branch_id FROM users WHERE id = $1',
         [payload.userId]
       );
 
@@ -111,7 +111,7 @@ export class AuthService {
 
       const tokens = generateTokens({
         userId: user.id,
-        email: user.email,
+        email: user.username,
         role: user.role,
         restaurantId: user.restaurant_id,
         branchId: user.branch_id,

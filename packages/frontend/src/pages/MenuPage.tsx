@@ -1,11 +1,588 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useMenuContext, MenuItem } from '../contexts/MenuContext';
+import { useOrderContext } from '../contexts/OrderContext';
+import { useTableStore } from '../store/tableStore';
+import { useNavigate } from 'react-router-dom';
+import clsx from 'clsx';
+import SystemLogo from '../components/SystemLogo';
+
+interface MenuItemWithDetails extends MenuItem {
+  ingredients?: string[];
+  allergens?: string[];
+  calories?: number;
+}
 
 const MenuPage: React.FC = () => {
+  const navigate = useNavigate();
+  const menuContextItems = useMenuContext().items;
+  const { addOrder } = useOrderContext();
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [menuItems, setMenuItems] = useState<MenuItemWithDetails[]>([]);
+  const [filteredItems, setFilteredItems] = useState<MenuItemWithDetails[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [cartItems, setCartItems] = useState<MenuItemWithDetails[]>([]);
+  const [showCart, setShowCart] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<MenuItemWithDetails | null>(null);
+
+  // Custom categories - 4 categories
+  const customCategories = [
+    { id: 'hot-drink', name: 'Hot Drink', icon: '☕' },
+    { id: 'ice-drink', name: 'Ice Drink', icon: '🧊' },
+    { id: 'juice', name: 'Juice', icon: '🥤' },
+    { id: 'food', name: 'Food', icon: '🍽️' },
+  ];
+
+  // Helper functions to get ingredients and allergens
+  const getIngredientsForItem = (itemName: string): string[] => {
+    const ingredientMap: Record<string, string[]> = {
+      'Oysters Rockefeller': ['Fresh oysters', 'Herb butter', 'Breadcrumb', 'Spinach', 'Parmesan'],
+      'Foie Gras Terrine': ['Foie gras', 'Truffle', 'Brioche', 'Cognac', 'Salt'],
+      'Lobster Bisque': ['Lobster', 'Cream', 'Cognac', 'Fish stock', 'Garlic'],
+      'Heirloom Greens': ['Mixed greens', 'Balsamic vinegar', 'Parmesan', 'Olive oil'],
+      'Burrata & Tomato': ['Buffalo burrata', 'Heirloom tomatoes', 'Basil', 'Basil oil'],
+      'Beetroot & Goat Cheese': ['Roasted beetroot', 'Goat cheese', 'Walnuts', 'Red onion'],
+      'Wagyu Ribeye': ['Japanese Wagyu beef', 'Seasonal vegetables', 'Olive oil', 'Sea salt'],
+      'Duck Breast': ['Duck breast', 'Cherry', 'Potato', 'Gastrique'],
+      'Lamb Chops': ['Lamb chops', 'Rosemary', 'Herbs', 'Jus'],
+      'Chilean Sea Bass': ['Sea bass fillet', 'Lemon', 'Butter', 'Asparagus'],
+      'King Crab Legs': ['Alaskan king crab', 'Butter', 'Lemon'],
+      'Scallops Provençale': ['Diver scallops', 'Garlic', 'Tomato', 'Herbs'],
+      'Fettuccine Alfredo': ['Fettuccine pasta', 'Parmesan', 'Cream', 'Butter'],
+      'Tagliatelle Bolognese': ['Tagliatelle pasta', 'Ground beef', 'Tomato', 'Garlic'],
+      'Ravioli al Tartufo': ['Pasta dough', 'Truffle', 'Brown butter', 'Sage'],
+      'Chocolate Soufflé': ['Dark chocolate', 'Eggs', 'Sugar', 'Butter'],
+      'Crème Brûlée': ['Cream', 'Egg yolks', 'Madagascar vanilla', 'Sugar'],
+      'Pistachio Panna Cotta': ['Cream', 'Pistachio', 'Gelatin', 'Berry'],
+      'Château Margaux 2015': ['Bordeaux wine', 'Cabernet Sauvignon'],
+      'Cristal Champagne': ['Vintage champagne', 'Chardonnay', 'Pinot Noir'],
+      'Espresso Martini': ['Premium vodka', 'Espresso', 'Coffee liqueur', 'Sugar'],
+    };
+    return ingredientMap[itemName] || ['Proprietary blend of premium ingredients'];
+  };
+
+  const getAllergensForItem = (itemName: string): string[] => {
+    const allergenMap: Record<string, string[]> = {
+      'Oysters Rockefeller': ['Shellfish', 'Gluten'],
+      'Foie Gras Terrine': ['Liver', 'Gluten'],
+      'Lobster Bisque': ['Shellfish', 'Dairy', 'Gluten'],
+      'Heirloom Greens': ['Dairy'],
+      'Burrata & Tomato': ['Dairy'],
+      'Beetroot & Goat Cheese': ['Dairy'],
+      'Wagyu Ribeye': [],
+      'Duck Breast': [],
+      'Lamb Chops': [],
+      'Chilean Sea Bass': ['Fish'],
+      'King Crab Legs': ['Shellfish'],
+      'Scallops Provençale': ['Shellfish'],
+      'Fettuccine Alfredo': ['Gluten', 'Dairy'],
+      'Tagliatelle Bolognese': ['Gluten'],
+      'Ravioli al Tartufo': ['Gluten', 'Dairy'],
+      'Chocolate Soufflé': ['Gluten', 'Dairy', 'Eggs'],
+      'Crème Brûlée': ['Dairy', 'Eggs'],
+      'Pistachio Panna Cotta': ['Dairy', 'Tree nuts'],
+      'Château Margaux 2015': ['Sulfites'],
+      'Cristal Champagne': ['Sulfites'],
+      'Espresso Martini': ['Dairy'],
+    };
+    return allergenMap[itemName] || [];
+  };
+
+  const getCaloriesForItem = (itemName: string): number => {
+    const calorieMap: Record<string, number> = {
+      'Oysters Rockefeller': 180,
+      'Foie Gras Terrine': 320,
+      'Lobster Bisque': 250,
+      'Heirloom Greens': 120,
+      'Burrata & Tomato': 210,
+      'Beetroot & Goat Cheese': 190,
+      'Wagyu Ribeye': 650,
+      'Duck Breast': 480,
+      'Lamb Chops': 520,
+      'Chilean Sea Bass': 380,
+      'King Crab Legs': 340,
+      'Scallops Provençale': 280,
+      'Fettuccine Alfredo': 520,
+      'Tagliatelle Bolognese': 450,
+      'Ravioli al Tartufo': 480,
+      'Chocolate Soufflé': 380,
+      'Crème Brûlée': 320,
+      'Pistachio Panna Cotta': 290,
+      'Château Margaux 2015': 0,
+      'Cristal Champagne': 0,
+      'Espresso Martini': 140,
+    };
+    return calorieMap[itemName] || 200;
+  };
+
+  useEffect(() => {
+    const loadMenuItems = async () => {
+      try {
+        setLoading(true);
+        console.log('[MenuPage] Loading items from context:', menuContextItems);
+        
+        const itemsWithDetails = menuContextItems.map((item: MenuItem) => ({
+          ...item,
+          ingredients: getIngredientsForItem(item.name),
+          allergens: getAllergensForItem(item.name),
+          calories: getCaloriesForItem(item.name),
+        }));
+        
+        setMenuItems(itemsWithDetails);
+        setFilteredItems(itemsWithDetails);
+      } catch (error) {
+        console.error('Error loading menu items:', error);
+        setMenuItems([]);
+        setFilteredItems([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadMenuItems();
+  }, [menuContextItems]);
+
+  useEffect(() => {
+    let filtered = menuItems;
+
+    if (selectedCategory) {
+      filtered = filtered.filter((item) => item.categoryId === selectedCategory);
+    }
+
+    if (searchQuery) {
+      filtered = filtered.filter(
+        (item) =>
+          item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          item.description.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    setFilteredItems(filtered);
+  }, [selectedCategory, searchQuery, menuItems]);
+
+  const handleAddToCart = (item: MenuItemWithDetails) => {
+    setCartItems([...cartItems, item]);
+  };
+
+  const handleRemoveFromCart = (index: number) => {
+    setCartItems(cartItems.filter((_, i) => i !== index));
+  };
+
+  const handleCheckout = () => {
+    console.log('[MenuPage] 🔴 CHECKOUT STARTED');
+    
+    if (cartItems.length === 0) {
+      alert('Cart is empty');
+      return;
+    }
+
+    console.log('[MenuPage] 🟡 Getting store data...');
+    // AGGRESSIVE: Complete the current waiter call and update table status
+    const waiterCalls = useTableStore.getState().waiterCalls;
+    const tables = useTableStore.getState().tables;
+    const updateTable = useTableStore.getState().updateTable;
+    const acceptedCalls = waiterCalls.filter((c) => c.status === 'accepted');
+    
+    console.log('[MenuPage] 🟢 ALL WAITER CALLS:', waiterCalls);
+    console.log('[MenuPage] 🟢 ACCEPTED CALLS:', acceptedCalls);
+    console.log('[MenuPage] 🟢 Found', acceptedCalls.length, 'accepted calls to complete');
+    console.log('[MenuPage] 🟢 Total waiter calls:', waiterCalls.length);
+    console.log('[MenuPage] 🟢 Total tables:', tables.length);
+    
+    // Get table number from multiple sources (prioritize localStorage for persistence)
+    let currentTableNumber = 'Unknown';
+    
+    // 1. Try to get from localStorage (persisted from waiter page)
+    const storedTableNumber = localStorage.getItem('current-waiter-table');
+    if (storedTableNumber) {
+      currentTableNumber = storedTableNumber;
+      console.log('[MenuPage] ✅ Got table number from localStorage:', currentTableNumber);
+    }
+    // 2. Fallback to accepted call
+    else if (acceptedCalls.length > 0 && acceptedCalls[0].tableNumber) {
+      currentTableNumber = acceptedCalls[0].tableNumber;
+      console.log('[MenuPage] ✅ Got table number from accepted call:', currentTableNumber);
+    }
+    // 3. Last resort: try to find from table store
+    else if (tables.length > 0) {
+      const firstOccupiedTable = tables.find(t => t.status === 'occupied');
+      if (firstOccupiedTable) {
+        currentTableNumber = String(firstOccupiedTable.number);
+        console.log('[MenuPage] ⚠️ Using first occupied table as fallback:', currentTableNumber);
+      }
+    }
+    
+    console.log('[MenuPage] 📍 Final order table number:', currentTableNumber);
+    
+    // Get waiter name from auth
+    const authData = localStorage.getItem('auth-user');
+    let waiterName = 'Unknown Waiter';
+    if (authData) {
+      try {
+        const user = JSON.parse(authData);
+        if (user && user.name) {
+          waiterName = user.name;
+        }
+      } catch (e) {
+        console.error('[MenuPage] Error parsing auth:', e);
+      }
+    }
+    console.log('[MenuPage] 👤 Waiter name:', waiterName);
+    
+    acceptedCalls.forEach((call) => {
+      console.log('[MenuPage] ✅ COMPLETING CALL:', call.id);
+      
+      // Remove from local store only
+      useTableStore.getState().completeCall(call.id);
+      
+      // AGGRESSIVE: Update table status to "occupied"
+      const table = tables.find(t => t.id === call.tableId);
+      if (table) {
+        console.log('[MenuPage] ✅ Updating table', call.tableId, 'to occupied');
+        updateTable(call.tableId, { status: 'occupied' });
+        
+        // Also update via API
+        fetch(`http://localhost:3001/api/tables/${call.tableId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'occupied' }),
+        }).catch(err => {
+          // Silently ignore
+        });
+      }
+    });
+
+    // Create order with actual table number and waiter name
+    const order = {
+      id: `order-${Date.now()}`,
+      orderNumber: `#${String(Date.now()).slice(-4)}`,
+      tableNumber: currentTableNumber,
+      items: cartItems.map((item) => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        quantity: 1, // TODO: Track quantity in cart
+      })),
+      totalAmount: cartTotal,
+      status: 'pending' as const,
+      priority: 'medium' as const,
+      createdAt: new Date(),
+      createdBy: waiterName,
+    };
+
+    console.log('[MenuPage] 🟠 Submitting order for table:', currentTableNumber);
+    console.log('[MenuPage] 🟠 Created by waiter:', waiterName);
+    console.log('[MenuPage] 🟠 Full order:', order);
+    addOrder(order);
+
+    // Clear cart and localStorage
+    setCartItems([]);
+    localStorage.removeItem('current-waiter-table'); // Clean up after order
+    
+    // AGGRESSIVE: Use React Router navigate (keeps auth session)
+    console.log('[MenuPage] 🟠 Showing alert and navigating');
+    alert(`✅ Order #${order.orderNumber} sent to kitchen!\nTable: ${currentTableNumber}\nWaiter: ${waiterName}`);
+    navigate('/waiter'); // Navigate without hard refresh
+  };
+
+  const cartTotal = cartItems.reduce((sum, item) => sum + item.price, 0);
+  const cartCount = cartItems.length;
+
   return (
-    <div className="p-8">
-      <h1 className="text-3xl font-bold mb-6">Menu Management</h1>
-      <div className="card">
-        <p className="text-gray-600">Menu management interface coming soon...</p>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 pb-20">
+      <div className="w-full px-4 lg:px-8">{/* HEADER - Professional with Centered Title */}
+        <div className="mb-4 lg:mb-6">
+          <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
+            <div className="flex items-center justify-between gap-3">
+              {/* Logo - Left */}
+              <div className="flex-shrink-0">
+                <SystemLogo size="medium" />
+              </div>
+              {/* Title - Center */}
+              <div className="flex-1 text-center">
+                <h1 className="text-xl font-black bg-gradient-to-r from-amber-700 to-orange-600 bg-clip-text text-transparent lg:text-3xl">
+                  Menu Management
+                </h1>
+                <p className="text-xs text-gray-600 font-medium lg:text-sm">Discover & Order Your Favorites</p>
+              </div>
+              {/* Cart Icon - Right */}
+              {cartCount > 0 ? (
+                <div className="relative flex-shrink-0">
+                  <button 
+                    onClick={() => setShowCart(!showCart)}
+                    className="p-2.5 bg-gradient-to-br from-red-500 to-red-600 rounded-xl lg:p-3 shadow-lg hover:shadow-xl transition-all"
+                  >
+                    <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                    </svg>
+                  </button>
+                  <div className="absolute -top-1 -right-1 bg-yellow-400 text-gray-900 rounded-full w-5 h-5 flex items-center justify-center text-xs font-black border-2 border-white shadow-md">
+                    {cartCount}
+                  </div>
+                </div>
+              ) : (
+                <div className="p-2.5 bg-gradient-to-br from-amber-600 to-orange-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
+                  <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                    <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.001a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.001a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+                  </svg>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Search Bar - Professional */}
+        <div className="mb-4 lg:mb-5">
+          <div className="relative max-w-2xl mx-auto">
+            <svg className="w-5 h-5 text-amber-600 absolute left-4 top-3 lg:top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="text"
+              placeholder="Search for delicious dishes..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 border-2 border-gray-300 rounded-xl text-sm focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 transition-all shadow-sm lg:text-base lg:py-3.5"
+            />
+          </div>
+        </div>
+
+        {/* Category Pills - Professional */}
+        <div className="mb-4 lg:mb-5">
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide lg:gap-3">
+            <button
+              onClick={() => setSelectedCategory(null)}
+              className={clsx(
+                'px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all shadow-md hover:shadow-lg transform hover:scale-105 border-2 lg:text-base lg:px-6 lg:py-3',
+                selectedCategory === null
+                  ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white border-blue-600'
+                  : 'bg-white text-gray-700 border-gray-300 hover:border-blue-400'
+              )}
+            >
+              🍽️ All
+            </button>
+            {customCategories.map((category) => (
+              <button
+                key={category.id}
+                onClick={() => setSelectedCategory(category.id)}
+                className={clsx(
+                  'px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap flex items-center gap-2 transition-all shadow-md hover:shadow-lg transform hover:scale-105 border-2 lg:text-base lg:px-6 lg:py-3',
+                  selectedCategory === category.id
+                    ? 'bg-gradient-to-r from-amber-600 to-orange-600 text-white border-amber-600'
+                    : 'bg-white text-gray-700 border-gray-300 hover:border-amber-400'
+                )}
+              >
+                <span className="text-lg">{category.icon}</span>
+                {category.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Stats Bar - Professional Premium Cards */}
+        <div className="mt-4 grid grid-cols-3 gap-3 px-3">
+          {/* Menu Items Card */}
+          <div className="relative bg-white rounded-2xl p-4 shadow-lg border-2 border-blue-100 transform hover:scale-105 transition-all overflow-hidden">
+            {/* Gradient Overlay */}
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-400 to-blue-600 rounded-bl-full opacity-10"></div>
+            
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-2">
+                <div className="bg-blue-100 rounded-xl p-2.5 shadow-sm">
+                  <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                    <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.001a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.001a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="text-right">
+                  <p className="text-3xl font-black text-blue-600">{filteredItems.length}</p>
+                </div>
+              </div>
+              <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">Menu Items</p>
+              <div className="mt-2 h-1 bg-gradient-to-r from-blue-400 to-blue-600 rounded-full"></div>
+            </div>
+          </div>
+          
+          {/* Cart Card */}
+          <div className="relative bg-white rounded-2xl p-4 shadow-lg border-2 border-purple-100 transform hover:scale-105 transition-all overflow-hidden">
+            {/* Gradient Overlay */}
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-purple-400 to-purple-600 rounded-bl-full opacity-10"></div>
+            
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-2">
+                <div className="bg-purple-100 rounded-xl p-2.5 shadow-sm">
+                  <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                  </svg>
+                </div>
+                <div className="text-right">
+                  <p className="text-3xl font-black text-purple-600">{cartCount}</p>
+                </div>
+              </div>
+              <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">In Cart</p>
+              <div className="mt-2 h-1 bg-gradient-to-r from-purple-400 to-purple-600 rounded-full"></div>
+            </div>
+          </div>
+          
+          {/* Total Card */}
+          <div className="relative bg-white rounded-2xl p-4 shadow-lg border-2 border-green-100 transform hover:scale-105 transition-all overflow-hidden">
+            {/* Gradient Overlay */}
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-green-400 to-green-600 rounded-bl-full opacity-10"></div>
+            
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-2">
+                <div className="bg-green-100 rounded-xl p-2.5 shadow-sm">
+                  <svg className="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="text-right">
+                  <p className="text-2xl font-black text-green-600">{cartTotal.toFixed(0)}</p>
+                  <p className="text-xs font-bold text-green-500">ብር</p>
+                </div>
+              </div>
+              <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">Total Value</p>
+              <div className="mt-2 h-1 bg-gradient-to-r from-green-400 to-green-600 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Menu Items - Compact Card Design */}
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="text-center">
+              <div className="w-12 h-12 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mx-auto mb-3"></div>
+              <p className="text-gray-600 font-semibold text-sm">Loading menu...</p>
+            </div>
+          </div>
+        ) : filteredItems.length > 0 ? (
+          <div className="mt-4 space-y-2 px-3 mb-6">
+            {filteredItems.map((item) => (
+              <div
+                key={item.id}
+                className="bg-white rounded-xl shadow-md hover:shadow-lg border border-gray-200 overflow-hidden transition-all duration-300 hover:border-amber-400"
+              >
+                <div className="flex items-center gap-3 p-3">
+                  {/* Item Image - Compact with System Logo */}
+                  <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-100 rounded-xl flex items-center justify-center shadow-sm border border-amber-200 overflow-hidden">
+                    <SystemLogo size="small" className="scale-75" />
+                  </div>
+
+                  {/* Item Details - Compact */}
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-base font-bold text-gray-900 mb-0.5">{item.name}</h3>
+                    <p className="text-xs text-gray-600 leading-tight line-clamp-1">{item.description}</p>
+
+                    {/* Badges - Smaller */}
+                    <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                      {item.rating && (
+                        <span className="inline-flex items-center gap-0.5 bg-gradient-to-r from-yellow-100 to-yellow-200 border border-yellow-300 px-2 py-0.5 rounded-full shadow-sm">
+                          <span className="text-sm">⭐</span>
+                          <span className="text-xs font-bold text-yellow-800">{item.rating}</span>
+                        </span>
+                      )}
+                      {item.isVegetarian && (
+                        <span className="inline-flex items-center gap-0.5 bg-gradient-to-r from-green-100 to-green-200 border border-green-300 px-2 py-0.5 rounded-full text-xs font-bold text-green-800 shadow-sm">
+                          🌱
+                        </span>
+                      )}
+                      {item.isSpicy && (
+                        <span className="inline-flex items-center gap-0.5 bg-gradient-to-r from-red-100 to-red-200 border border-red-300 px-2 py-0.5 rounded-full text-xs font-bold text-red-800 shadow-sm">
+                          🌶️
+                        </span>
+                      )}
+                      <span className="inline-flex items-center bg-gradient-to-r from-gray-100 to-gray-200 border border-gray-300 px-2 py-0.5 rounded-full text-xs font-bold text-gray-700 shadow-sm">
+                        {item.calories} cal
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Price & Order Button - Side by Side at End */}
+                  <div className="flex items-center gap-3 flex-shrink-0">
+                    {/* Price Display */}
+                    <div className="text-right">
+                      <p className="text-2xl font-black text-green-700">{item.price.toFixed(0)}</p>
+                      <p className="text-xs font-bold text-green-600">ብር</p>
+                    </div>
+                    
+                    {/* Order Button - Large & Professional */}
+                    <button
+                      onClick={() => handleAddToCart(item)}
+                      className="px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white rounded-xl font-black text-base shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap"
+                    >
+                      Order
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-6 bg-white rounded-xl shadow-md border border-gray-200 p-10 text-center mx-3">
+            <div className="text-4xl mb-3">🔍</div>
+            <p className="text-gray-600 font-semibold text-base">No dishes found</p>
+            <p className="text-gray-500 text-sm mt-1">Try adjusting your search or filters</p>
+          </div>
+        )}
+
+        {/* Shopping Cart - Compact Fixed Bottom Bar */}
+        {cartItems.length > 0 && (
+          <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border-t-2 border-amber-500 shadow-2xl z-50">
+            <div className="w-full px-4 lg:px-8 py-3">{/* Cart content */}
+              <div className="flex items-center justify-between mb-2">
+                <div>
+                  <h3 className="text-lg font-black text-white flex items-center gap-2">
+                    <svg className="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                    </svg>
+                    Your Order
+                  </h3>
+                  <p className="text-amber-400 font-bold text-sm">{cartCount} {cartCount === 1 ? 'Item' : 'Items'}</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="text-right bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl px-4 py-2 border border-green-400 shadow-lg">
+                    <p className="text-xs text-white font-semibold opacity-90">Total</p>
+                    <p className="text-2xl font-black text-white">{cartTotal.toFixed(0)} <span className="text-sm">ብር</span></p>
+                  </div>
+                  <button
+                    onClick={handleCheckout}
+                    className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl font-black text-base shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 border border-amber-400"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clipRule="evenodd" />
+                      </svg>
+                      Checkout
+                    </span>
+                  </button>
+                </div>
+              </div>
+              
+              {/* Cart Items List - Compact */}
+              <div className="space-y-1 max-h-24 overflow-y-auto">
+                {cartItems.map((item, idx) => (
+                  <div key={idx} className="flex items-center justify-between p-2 bg-white bg-opacity-10 rounded-lg backdrop-blur-sm border border-white border-opacity-20">
+                    <div className="flex items-center gap-2">
+                      <div className="text-lg">{item.image}</div>
+                      <div>
+                        <span className="text-sm font-bold text-white">{item.name}</span>
+                        <p className="text-xs text-amber-400 font-semibold">{item.price.toFixed(0)} ብር</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleRemoveFromCart(idx)}
+                      className="bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center font-bold text-sm shadow-md hover:shadow-lg transition-all transform hover:scale-110"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

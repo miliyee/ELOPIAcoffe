@@ -17,6 +17,7 @@ const Sidebar: React.FC = () => {
     const roleMenus: Record<string, any[]> = {
       admin: [
         { path: '/tables', label: 'Tables' },
+        { path: '/menu-management', label: 'Menu Management' },
         { path: '/menu', label: 'Menu' },
         { path: '/orders', label: 'Orders' },
         { path: '/users', label: 'Users' },
@@ -58,7 +59,7 @@ const Sidebar: React.FC = () => {
       {/* Logo */}
       <div className="p-6 border-b border-primary-600">
         <Link to="/dashboard" className="text-2xl font-bold">
-          🍽️ RMS
+          <span className="text-primary-300">RMS</span>
         </Link>
         <p className="text-xs text-primary-300 mt-1">{user.firstName} {user.lastName}</p>
         <p className="text-xs text-primary-400">{user.role.toUpperCase()}</p>

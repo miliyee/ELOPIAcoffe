@@ -15,7 +15,7 @@ export const generateTokens = (payload: JwtPayload) => {
     expiresIn: JWT_REFRESH_EXPIRY,
   });
 
-  return { accessToken, refreshToken };
+  return { accessToken, refreshToken, expiresIn: 900 };
 };
 
 export const verifyAccessToken = (token: string): JwtPayload => {

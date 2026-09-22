@@ -1,0 +1,671 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
+import { userAPI } from '../services/api';
+import SystemLogo from '../components/SystemLogo';
+
+interface User {
+  id: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+  role: 'admin' | 'waiter' | 'kitchen' | 'finance';
+  status: 'active' | 'suspended';
+  createdAt: string;
+}
+
+interface FormData {
+  username: string;
+  firstName: string;
+  lastName: string;
+  password: string;
+  verifyPassword: string;
+  role: 'admin' | 'waiter' | 'kitchen' | 'finance';
+}
+
+const AccountPage: React.FC = () => {
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+  const navigate = useNavigate();
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+
+  const [showModal, setShowModal] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formData, setFormData] = useState<FormData>({
+    username: '',
+    firstName: '',
+    lastName: '',
+    password: '',
+    verifyPassword: '',
+    role: 'waiter',
+  });
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const roleNavigation: Record<string, string[]> = {
+    admin: ['Dashboard', 'Waiter', 'Tables', 'Menu', 'Orders', 'Kitchen', 'Finance', 'Account'],
+    waiter: ['Waiter'],
+    kitchen: ['Dashboard', 'Kitchen'],
+    finance: ['Dashboard', 'Finance'],
+  };
+
+  // Load users from backend
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  const loadUsers = async () => {
+    try {
+      setLoading(true);
+      setApiError(null);
+      const response = await userAPI.getAll();
+      setUsers(
+        response.data.data.map((u: any) => ({
+          id: u.id,
+          username: u.username,
+          firstName: u.first_name,
+          lastName: u.last_name,
+          role: u.role,
+          status: u.status === 'active' ? 'active' : 'suspended',
+          createdAt: new Date(u.created_at).toISOString().split('T')[0],
+        }))
+      );
+    } catch (error: any) {
+      console.error('Failed to load users:', error);
+      setApiError('Failed to load users');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOpenModal = () => {
+    setEditingId(null);
+    setFormData({
+      username: '',
+      firstName: '',
+      lastName: '',
+      password: '',
+      verifyPassword: '',
+      role: 'waiter',
+    });
+    setFormErrors({});
+    setShowModal(true);
+  };
+
+  const handleEditUser = (selectedUser: User) => {
+    setEditingId(selectedUser.id);
+    setFormData({
+      username: selectedUser.username,
+      firstName: selectedUser.firstName,
+      lastName: selectedUser.lastName,
+      password: '',
+      verifyPassword: '',
+      role: selectedUser.role,
+    });
+    setFormErrors({});
+    setShowModal(true);
+  };
+
+  const validateForm = (): boolean => {
+    const errors: Record<string, string> = {};
+
+    if (!formData.username.trim()) errors.username = 'Username is required';
+    if (!formData.firstName.trim()) errors.firstName = 'First Name is required';
+    if (!formData.lastName.trim()) errors.lastName = 'Last Name is required';
+    if (!editingId && !formData.password) errors.password = 'Password is required';
+    if (!editingId && formData.password !== formData.verifyPassword)
+      errors.verifyPassword = 'Passwords do not match';
+    if (editingId && formData.password && formData.password !== formData.verifyPassword)
+      errors.verifyPassword = 'Passwords do not match';
+
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleCreateOrUpdateAccount = async () => {
+    if (!validateForm()) return;
+
+    try {
+      setLoading(true);
+      setApiError(null);
+
+      if (editingId) {
+        // Update existing user
+        await userAPI.update(editingId, {
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          role: formData.role,
+        });
+      } else {
+        // Create new user
+        await userAPI.create({
+          username: formData.username,
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          role: formData.role,
+          password: formData.password,
+        });
+      }
+
+      setShowModal(false);
+      await loadUsers();
+    } catch (error: any) {
+      console.error('Failed to save user:', error);
+      const errorMessage = error.response?.data?.error || 'Failed to save user. Please try again.';
+      setApiError(errorMessage);
+      setFormErrors({ submit: errorMessage });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteUser = async (id: string) => {
+    if (window.confirm('Are you sure you want to delete this account?')) {
+      try {
+        setLoading(true);
+        setApiError(null);
+        await userAPI.delete(id);
+        await loadUsers();
+      } catch (error: any) {
+        console.error('Failed to delete user:', error);
+        setApiError('Failed to delete user');
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleSuspendUser = async (id: string, currentStatus: string) => {
+    try {
+      setLoading(true);
+      setApiError(null);
+      const newStatus = currentStatus === 'active' ? 'suspended' : 'active';
+      await userAPI.update(id, {
+        status: newStatus,
+      });
+      await loadUsers();
+    } catch (error: any) {
+      console.error('Failed to update user status:', error);
+      setApiError('Failed to update user status');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getRoleColor = (role: string) => {
+    const colors: Record<string, { bg: string; text: string; border: string }> = {
+      admin: { bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-300' },
+      waiter: { bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-300' },
+      kitchen: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300' },
+      finance: { bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-300' },
+    };
+    return colors[role] || colors.waiter;
+  };
+
+  const getStatusColor = (status: string) => {
+    return status === 'active'
+      ? { bg: 'bg-green-100', text: 'text-green-700', indicator: 'bg-green-500' }
+      : { bg: 'bg-red-100', text: 'text-red-700', indicator: 'bg-red-500' };
+  };
+
+  const handleLogout = () => {
+    if (window.confirm('Are you sure you want to logout?')) {
+      logout();
+      navigate('/login');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 pb-24">
+      <div className="max-w-7xl mx-auto px-2 lg:px-4">
+        {/* Professional Header */}
+        <div className="py-3 lg:py-6 mb-3 lg:mb-6 border-b border-gray-200">
+          <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 lg:p-4 lg:rounded-xl">
+            <div className="flex items-center justify-between gap-3">
+              {/* Icon + Title */}
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <div className="p-2 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-lg flex-shrink-0 lg:p-2.5">
+                  <svg className="w-5 h-5 text-white lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent lg:text-3xl">Account</h1>
+                  <p className="text-xs text-gray-600 lg:text-sm">Staff Management</p>
+                </div>
+              </div>
+              <button
+                onClick={handleOpenModal}
+                className="px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-sm rounded-lg shadow-sm transition-all flex-shrink-0 lg:px-4 lg:py-2 lg:text-sm"
+              >
+                + New
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4 lg:gap-4 lg:mb-6">
+          <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-xl p-4 border border-gray-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-gray-600 text-xs font-bold uppercase lg:text-xs">Total</p>
+            <p className="text-2xl font-bold text-gray-900 mt-1 lg:text-3xl lg:mt-1">{users.length}</p>
+          </div>
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-green-700 text-xs font-bold uppercase lg:text-xs">Active</p>
+            <p className="text-2xl font-bold text-green-600 mt-1 lg:text-3xl lg:mt-1">
+              {users.filter((u) => u.status === 'active').length}
+            </p>
+          </div>
+          <div className="bg-gradient-to-br from-red-50 to-rose-50 rounded-xl p-4 border border-red-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-red-700 text-xs font-bold uppercase lg:text-xs">Suspended</p>
+            <p className="text-2xl font-bold text-red-600 mt-1 lg:text-3xl lg:mt-1">
+              {users.filter((u) => u.status === 'suspended').length}
+            </p>
+          </div>
+          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-4 border border-purple-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-purple-700 text-xs font-bold uppercase lg:text-xs">Admins</p>
+            <p className="text-2xl font-bold text-purple-600 mt-1 lg:text-3xl lg:mt-1">
+              {users.filter((u) => u.role === 'admin').length}
+            </p>
+          </div>
+        </div>
+
+        {/* API Error Alert */}
+        {apiError && (
+          <div className="mb-3 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm lg:mb-4 lg:p-3 lg:text-sm">
+            {apiError}
+          </div>
+        )}
+
+        {/* Accounts Display - Responsive Cards */}
+        <div>
+          <p className="text-sm font-bold text-gray-900 uppercase tracking-widest mb-3 lg:text-sm lg:mb-3">Staff Accounts</p>
+
+          {/* Desktop Table View */}
+          <div className="hidden lg:block bg-white rounded-2xl border-2 border-gray-100 shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b-2 border-gray-100 bg-gray-50">
+                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase">Name</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase">Username</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase">Role</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase">Status</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase">Created</th>
+                    <th className="px-6 py-4 text-center text-xs font-bold text-gray-700 uppercase">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map((u) => {
+                    const roleColor = getRoleColor(u.role);
+                    const statusColor = getStatusColor(u.status);
+                    return (
+                      <tr key={u.id} className="border-b border-gray-200 hover:bg-gray-50 transition-colors">
+                        <td className="px-6 py-4">
+                          <p className="font-bold text-gray-900">{u.firstName} {u.lastName}</p>
+                        </td>
+                        <td className="px-6 py-4">
+                          <p className="text-sm text-gray-600">{u.username}</p>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span
+                            className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold ${roleColor.bg} ${roleColor.text}`}
+                          >
+                            <div className="w-2 h-2 rounded-full bg-current"></div>
+                            {u.role.charAt(0).toUpperCase() + u.role.slice(1)}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span
+                            className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold ${statusColor.bg} ${statusColor.text}`}
+                          >
+                            <div className={`w-2 h-2 rounded-full ${statusColor.indicator}`}></div>
+                            {u.status.charAt(0).toUpperCase() + u.status.slice(1)}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <p className="text-sm text-gray-600">{u.createdAt}</p>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center justify-center gap-2">
+                            <button
+                              onClick={() => handleEditUser(u)}
+                              disabled={loading}
+                              className="px-3 py-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold rounded-lg transition-all text-xs disabled:opacity-50"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              onClick={() => handleSuspendUser(u.id, u.status)}
+                              disabled={loading}
+                              className={`px-3 py-1 font-bold rounded-lg transition-all text-xs disabled:opacity-50 ${
+                                u.status === 'active'
+                                  ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-700'
+                                  : 'bg-green-100 hover:bg-green-200 text-green-700'
+                              }`}
+                            >
+                              {u.status === 'active' ? 'Suspend' : 'Activate'}
+                            </button>
+                            <button
+                              onClick={() => handleDeleteUser(u.id)}
+                              disabled={loading}
+                              className="px-3 py-1 bg-red-100 hover:bg-red-200 text-red-700 font-bold rounded-lg transition-all text-xs disabled:opacity-50"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Mobile & Tablet Card View */}
+          <div className="lg:hidden space-y-4">
+            {users.map((u) => {
+              const roleColor = getRoleColor(u.role);
+              const statusColor = getStatusColor(u.status);
+              return (
+                <div key={u.id} className="bg-white rounded-xl border-2 border-gray-100 shadow-sm p-4 hover:shadow-lg transition-all">
+                  {/* Card Header - Name and Status */}
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-lg font-bold text-gray-900 truncate">{u.firstName} {u.lastName}</h3>
+                      <p className="text-sm text-gray-600 mt-1 truncate">@{u.username}</p>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-bold ${statusColor.bg} ${statusColor.text} flex-shrink-0 ml-2`}
+                    >
+                      <div className={`w-2 h-2 rounded-full ${statusColor.indicator}`}></div>
+                      {u.status === 'active' ? 'Active' : 'Suspended'}
+                    </span>
+                  </div>
+
+                  {/* Card Info Grid */}
+                  <div className="grid grid-cols-2 gap-4 mb-4 pb-4 border-b border-gray-200">
+                    <div>
+                      <p className="text-sm font-semibold text-gray-600 uppercase mb-1.5">Role</p>
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-bold ${roleColor.bg} ${roleColor.text}`}
+                      >
+                        <div className="w-2 h-2 rounded-full bg-current"></div>
+                        {u.role === 'kitchen' ? 'Kitchen' : u.role.charAt(0).toUpperCase() + u.role.slice(1)}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-gray-600 uppercase mb-1.5">Created</p>
+                      <p className="text-sm font-semibold text-gray-900">{u.createdAt}</p>
+                    </div>
+                  </div>
+
+                  {/* Card Actions */}
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleEditUser(u)}
+                      disabled={loading}
+                      className="flex-1 px-3 py-2.5 bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold rounded-lg text-sm disabled:opacity-50"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleSuspendUser(u.id, u.status)}
+                      disabled={loading}
+                      className={`flex-1 px-3 py-2.5 font-bold rounded-lg text-sm disabled:opacity-50 ${
+                        u.status === 'active'
+                          ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-700'
+                          : 'bg-green-100 hover:bg-green-200 text-green-700'
+                      }`}
+                    >
+                      {u.status === 'active' ? 'Suspend' : 'Activate'}
+                    </button>
+                    <button
+                      onClick={() => handleDeleteUser(u.id)}
+                      disabled={loading}
+                      className="flex-1 px-3 py-2.5 bg-red-100 hover:bg-red-200 text-red-700 font-bold rounded-lg text-sm disabled:opacity-50"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Current Session & Logout Section */}
+      <div className="max-w-7xl mx-auto px-4 mt-8 lg:mt-12">
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border-2 border-blue-200 p-4 lg:p-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+            {/* Current User Info */}
+            <div>
+              <p className="text-xs font-bold text-gray-700 uppercase mb-3">Current User</p>
+              <div className="flex items-center gap-3 lg:gap-4">
+                <div className="w-12 lg:w-14 h-12 lg:h-14 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
+                  <svg className="w-6 lg:w-8 h-6 lg:h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
+                  </svg>
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-gray-900 text-sm truncate">{user?.firstName} {user?.lastName}</p>
+                  <p className="text-xs text-gray-600 mt-1">{user?.role.toUpperCase()}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Session Info */}
+            <div>
+              <p className="text-xs font-bold text-gray-700 uppercase mb-3">Session Status</p>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0"></div>
+                  <span className="text-sm font-semibold text-green-700">Active Session</span>
+                </div>
+                <p className="text-xs text-gray-600">Last active: Just now</p>
+              </div>
+            </div>
+
+            {/* Logout Button */}
+            <div className="flex flex-col items-start lg:items-end justify-end">
+              <button
+                onClick={handleLogout}
+                className="w-full lg:w-auto px-4 lg:px-6 py-2 lg:py-3 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold text-sm lg:text-base rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center lg:justify-start gap-2"
+              >
+                <svg className="w-4 lg:w-5 h-4 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Create/Edit Account Modal */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3 lg:p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[95vh] overflow-y-auto">
+            {/* Modal Header */}
+            <div className="sticky top-0 bg-gradient-to-r from-indigo-600 to-indigo-700 px-4 lg:px-8 py-4 lg:py-6 flex items-center justify-between border-b-2 border-indigo-500">
+              <h2 className="text-xl lg:text-2xl font-bold text-white">
+                {editingId ? 'Edit Account' : 'Create New Account'}
+              </h2>
+              <button
+                onClick={() => setShowModal(false)}
+                className="text-white hover:bg-indigo-500 p-2 rounded-lg transition-all"
+              >
+                <svg className="w-5 lg:w-6 h-5 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="p-4 lg:p-8">
+              {/* Error Alert */}
+              {Object.keys(formErrors).length > 0 && (
+                <div className="mb-4 p-3 lg:p-4 bg-red-50 border-2 border-red-200 text-red-700 rounded-lg text-sm">
+                  Please fix the errors below
+                </div>
+              )}
+
+              {/* Form Fields */}
+              <div className="space-y-4 lg:space-y-6 mb-6 lg:mb-8">
+                {/* Username */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">Username</label>
+                  <input
+                    type="text"
+                    value={formData.username}
+                    onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                    disabled={loading}
+                    className={`w-full px-3 lg:px-4 py-2 lg:py-3 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
+                      formErrors.username
+                        ? 'border-red-500 bg-red-50'
+                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-indigo-600'
+                    } focus:outline-none`}
+                    placeholder="Enter username"
+                  />
+                  {formErrors.username && <p className="text-red-600 text-xs font-bold mt-1">{formErrors.username}</p>}
+                </div>
+
+                {/* First Name */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">First Name</label>
+                  <input
+                    type="text"
+                    value={formData.firstName}
+                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                    disabled={loading}
+                    className={`w-full px-3 lg:px-4 py-2 lg:py-3 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
+                      formErrors.firstName
+                        ? 'border-red-500 bg-red-50'
+                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-indigo-600'
+                    } focus:outline-none`}
+                    placeholder="Enter first name"
+                  />
+                  {formErrors.firstName && <p className="text-red-600 text-xs font-bold mt-1">{formErrors.firstName}</p>}
+                </div>
+
+                {/* Last Name */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">Last Name</label>
+                  <input
+                    type="text"
+                    value={formData.lastName}
+                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                    disabled={loading}
+                    className={`w-full px-3 lg:px-4 py-2 lg:py-3 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
+                      formErrors.lastName
+                        ? 'border-red-500 bg-red-50'
+                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-indigo-600'
+                    } focus:outline-none`}
+                    placeholder="Enter last name"
+                  />
+                  {formErrors.lastName && <p className="text-red-600 text-xs font-bold mt-1">{formErrors.lastName}</p>}
+                </div>
+
+                {/* Password */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">
+                    Password {editingId && <span className="text-xs text-gray-500">(Leave blank to keep current)</span>}
+                  </label>
+                  <input
+                    type="password"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    disabled={loading}
+                    className={`w-full px-3 lg:px-4 py-2 lg:py-3 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
+                      formErrors.password
+                        ? 'border-red-500 bg-red-50'
+                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-indigo-600'
+                    } focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed`}
+                    placeholder="Enter password"
+                  />
+                  {formErrors.password && <p className="text-red-600 text-xs font-bold mt-1">{formErrors.password}</p>}
+                </div>
+
+                {/* Verify Password */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">Verify Password</label>
+                  <input
+                    type="password"
+                    value={formData.verifyPassword}
+                    onChange={(e) => setFormData({ ...formData, verifyPassword: e.target.value })}
+                    disabled={loading}
+                    className={`w-full px-3 lg:px-4 py-2 lg:py-3 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
+                      formErrors.verifyPassword
+                        ? 'border-red-500 bg-red-50'
+                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-indigo-600'
+                    } focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed`}
+                    placeholder="Re-enter password"
+                  />
+                  {formErrors.verifyPassword && (
+                    <p className="text-red-600 text-xs font-bold mt-1">{formErrors.verifyPassword}</p>
+                  )}
+                </div>
+
+                {/* Role Selection */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-3">Select Role & Access</label>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4">
+                    {(Object.keys(roleNavigation) as Array<'admin' | 'waiter' | 'kitchen' | 'finance'>).map(
+                      (roleKey) => {
+                        const roleColor = getRoleColor(roleKey);
+                        return (
+                          <button
+                            key={roleKey}
+                            onClick={() => setFormData({ ...formData, role: roleKey })}
+                            className={`p-3 lg:p-4 rounded-xl border-2 text-left transition-all ${
+                              formData.role === roleKey
+                                ? `${roleColor.bg} ${roleColor.border} border-2 shadow-lg`
+                                : 'bg-gray-50 border-gray-200 hover:border-gray-300'
+                            }`}
+                          >
+                            <p className={`font-bold text-sm lg:text-base ${formData.role === roleKey ? roleColor.text : 'text-gray-700'}`}>
+                              {roleKey.charAt(0).toUpperCase() + roleKey.slice(1)}
+                            </p>
+                            <div className="mt-2 space-y-0.5">
+                              {roleNavigation[roleKey].map((nav) => (
+                                <p key={nav} className="text-xs text-gray-600">
+                                  • {nav}
+                                </p>
+                              ))}
+                            </div>
+                          </button>
+                        );
+                      }
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="flex gap-2 lg:gap-3 pt-4 lg:pt-6 border-t-2 border-gray-200">
+                <button
+                  onClick={() => setShowModal(false)}
+                  disabled={loading}
+                  className="flex-1 px-3 lg:px-4 py-2 lg:py-3 bg-gray-200 hover:bg-gray-300 text-gray-900 font-bold rounded-lg transition-all text-sm lg:text-base disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreateOrUpdateAccount}
+                  disabled={loading}
+                  className="flex-1 px-3 lg:px-4 py-2 lg:py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all text-sm lg:text-base disabled:opacity-50"
+                >
+                  {loading ? 'Saving...' : editingId ? 'Update Account' : 'Create Account'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AccountPage;

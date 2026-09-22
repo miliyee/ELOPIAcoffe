@@ -1,0 +1,81 @@
+═══════════════════════════════════════════════════════════════
+   ELOPIA COFFEE - RENDER ENVIRONMENT VARIABLES
+═══════════════════════════════════════════════════════════════
+
+🔧 BACKEND API SERVICE (Web Service)
+───────────────────────────────────────────────────────────────
+
+Copy & Paste these into Render → Backend Service → Environment:
+
+NODE_ENV=production
+PORT=3001
+MONGODB_URI=mongodb+srv://YOUR_USERNAME:YOUR_PASSWORD@YOUR_CLUSTER.mongodb.net/elopia-coffee?retryWrites=true&w=majority
+
+
+⚠️  REPLACE IN MONGODB_URI:
+   • YOUR_USERNAME → Your MongoDB username
+   • YOUR_PASSWORD → Your MongoDB password
+   • YOUR_CLUSTER  → Your cluster name (e.g., cluster0.abc123)
+
+
+📝 EXAMPLE:
+MONGODB_URI=mongodb+srv://admin:MyPass123@cluster0.xyz.mongodb.net/elopia-coffee?retryWrites=true&w=majority
+
+
+═══════════════════════════════════════════════════════════════
+
+🌐 FRONTEND STATIC SITE
+───────────────────────────────────────────────────────────────
+
+Copy & Paste this into Render → Frontend Service → Environment:
+
+VITE_API_URL=https://elopia-coffee-api.onrender.com
+
+
+⚠️  REPLACE:
+   • elopia-coffee-api → Your actual backend service name
+
+
+═══════════════════════════════════════════════════════════════
+
+✅ DEPLOYMENT CHECKLIST:
+───────────────────────────────────────────────────────────────
+
+Backend Service:
+  [ ] Service Name: elopia-coffee-api
+  [ ] Build Command: npm install
+  [ ] Start Command: node server.js
+  [ ] Environment Variables: NODE_ENV, PORT, MONGODB_URI
+
+Frontend Service:
+  [ ] Service Name: elopia-coffee-frontend
+  [ ] Build Command: cd packages/frontend && npm install && npm run build
+  [ ] Publish Directory: packages/frontend/dist
+  [ ] Environment Variables: VITE_API_URL
+
+MongoDB:
+  [ ] Connection string ready
+  [ ] IP whitelist: 0.0.0.0/0
+  [ ] Database name: elopia-coffee
+
+═══════════════════════════════════════════════════════════════
+
+🔐 DEFAULT LOGIN CREDENTIALS:
+───────────────────────────────────────────────────────────────
+
+Admin:    admin / admin
+Waiter 1: waiter1 / waiter1
+Waiter 2: waiter2 / waiter2
+
+⚠️  CHANGE THESE AFTER FIRST LOGIN!
+
+═══════════════════════════════════════════════════════════════
+
+🌐 YOUR LIVE URLS (after deployment):
+───────────────────────────────────────────────────────────────
+
+Frontend: https://elopia-coffee-frontend.onrender.com
+Backend:  https://elopia-coffee-api.onrender.com
+Health:   https://elopia-coffee-api.onrender.com/health
+
+═══════════════════════════════════════════════════════════════

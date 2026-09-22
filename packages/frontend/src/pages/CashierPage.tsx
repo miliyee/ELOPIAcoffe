@@ -1,0 +1,633 @@
+import React, { useState } from 'react';
+import { useOrderContext } from '../contexts/OrderContext';
+import { useFinanceContext } from '../contexts/FinanceContext';
+import clsx from 'clsx';
+import SystemLogo from '../components/SystemLogo';
+
+interface PaymentData {
+  orderId: string;
+  amount: number;
+  selectedBank: string;
+  transactionId: string;
+  paymentReason: string;
+  vatRate: number; // VAT percentage (default 15%)
+}
+
+const BANK_CATEGORIES = {
+  cash: [
+    { id: 'cash', name: 'Cash', fullName: 'Cash Payment', type: 'cash' },
+  ],
+  commercial: [
+    { id: 'cbe', name: 'CBE', fullName: 'Commercial Bank of Ethiopia', type: 'commercial' },
+    { id: 'awash', name: 'Awash', fullName: 'Awash International Bank', type: 'commercial' },
+    { id: 'abysinia', name: 'Abysinia', fullName: 'Abysinia Bank', type: 'commercial' },
+    { id: 'dashen', name: 'Dashen', fullName: 'Dashen Bank', type: 'commercial' },
+    { id: 'siinqqe', name: 'Siinqqe', fullName: 'Siinqqe Bank', type: 'commercial' },
+    { id: 'birhan', name: 'Birhan', fullName: 'Birhan Bank', type: 'commercial' },
+    { id: 'wegagen', name: 'Wegagen', fullName: 'Wegagen Bank', type: 'commercial' },
+    { id: 'copretive', name: 'Copretive', fullName: 'Copretive Bank', type: 'commercial' },
+    { id: 'oromiya', name: 'Oromiya', fullName: 'Oromiya International Bank', type: 'commercial' },
+  ],
+  mobile: [
+    { id: 'telebirr', name: 'Telebirr', fullName: 'Telebirr Mobile Money', type: 'mobile' },
+    { id: 'mpessa', name: 'M-Pesa', fullName: 'M-Pesa Mobile Money', type: 'mobile' },
+  ],
+};
+
+// Helper function to render bank icon
+const getBankIcon = (bankType: string) => {
+  if (bankType === 'cash') {
+    return (
+      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z"/>
+      </svg>
+    );
+  }
+  if (bankType === 'mobile') {
+    return (
+      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V2zm2 0v16h8V2H6z"/>
+      </svg>
+    );
+  }
+  // Commercial bank
+  return (
+    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+      <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2h2v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7zM8 12a1 1 0 100-2 1 1 0 000 2z"/>
+    </svg>
+  );
+};
+
+const CashierPage: React.FC = () => {
+  const { getCashierOrders, updateOrderStatus } = useOrderContext();
+  const { addTransaction } = useFinanceContext();
+  const cashierOrders = getCashierOrders();
+  const [filterTab, setFilterTab] = useState<'all' | 'pending' | 'completed'>('all');
+  const [paymentModal, setPaymentModal] = useState(false);
+  const [showBankDropdown, setShowBankDropdown] = useState(false);
+  const [paymentData, setPaymentData] = useState<PaymentData>({
+    orderId: '',
+    amount: 0,
+    selectedBank: '',
+    transactionId: '',
+    paymentReason: '',
+    vatRate: 15,
+  });
+
+  // Get selected bank info
+  const allBanks = [...BANK_CATEGORIES.cash, ...BANK_CATEGORIES.commercial, ...BANK_CATEGORIES.mobile];
+  const selectedBankInfo = allBanks.find(b => b.id === paymentData.selectedBank);
+
+  // VAT calculations
+  const vatAmount = paymentData.amount && paymentData.vatRate ? (paymentData.amount * paymentData.vatRate) / 100 : 0;
+  const totalWithVat = (paymentData.amount || 0) + vatAmount;
+
+  // Calculate statistics
+  const pendingOrders = cashierOrders.filter(o => o.status === 'pending' || o.status === 'ready');
+  const completedOrders = cashierOrders.filter(o => o.status === 'paid');
+  const totalRevenue = cashierOrders
+    .filter(o => o.status === 'paid')
+    .reduce((sum, order) => sum + order.totalAmount, 0);
+  const pendingRevenue = pendingOrders.reduce((sum, order) => sum + order.totalAmount, 0);
+
+  // Filter displayed orders
+  const displayedOrders =
+    filterTab === 'pending'
+      ? pendingOrders
+      : filterTab === 'completed'
+        ? completedOrders
+        : cashierOrders;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50 pb-24">
+      <div className="w-full px-4 py-2 sm:py-4 lg:px-8">{/* HEADER - Professional with Centered Title */}
+        <div className="mb-4 lg:mb-6">
+          <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
+            <div className="flex items-center justify-between gap-3">
+              {/* Logo - Left */}
+              <div className="flex-shrink-0">
+                <SystemLogo size="medium" />
+              </div>
+              {/* Title - Center */}
+              <div className="flex-1 text-center">
+                <h1 className="text-xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent lg:text-3xl">
+                  Cashier Dashboard
+                </h1>
+                <p className="text-xs text-gray-600 font-medium lg:text-sm">Payment Processing & Revenue</p>
+              </div>
+              {/* Icon - Right */}
+              <div className="p-2.5 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
+                <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+                  <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* KPI CARDS - Professional Size */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 lg:gap-6 lg:mb-8">
+          {/* Pending Revenue */}
+          <div className="bg-gradient-to-br from-white to-orange-50 rounded-xl p-5 border-2 border-orange-200 shadow-md hover:shadow-lg transition-all duration-300 lg:p-6">
+            <div className="flex items-start justify-between mb-3">
+              <div className="p-3 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl shadow-md lg:p-3.5">
+                <svg className="w-6 h-6 lg:w-7 lg:h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <span className="px-3 py-1.5 bg-orange-100 text-orange-700 text-sm font-bold rounded-lg lg:text-base">
+                {pendingOrders.length}
+              </span>
+            </div>
+            <p className="text-sm font-bold text-gray-600 uppercase tracking-wide mb-2 lg:text-base">Pending</p>
+            <p className="text-3xl font-black text-gray-900 mb-2 lg:text-4xl">{pendingRevenue.toFixed(0)}</p>
+            <p className="text-sm text-gray-500 font-semibold lg:text-base">ብር awaiting</p>
+          </div>
+
+          {/* Completed Today */}
+          <div className="bg-gradient-to-br from-white to-blue-50 rounded-xl p-5 border-2 border-blue-200 shadow-md hover:shadow-lg transition-all duration-300 lg:p-6">
+            <div className="flex items-start justify-between mb-3">
+              <div className="p-3 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl shadow-md lg:p-3.5">
+                <svg className="w-6 h-6 lg:w-7 lg:h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <span className="px-3 py-1.5 bg-blue-100 text-blue-700 text-sm font-bold rounded-lg lg:text-base">
+                {cashierOrders.length > 0 ? ((completedOrders.length / cashierOrders.length) * 100).toFixed(0) : 0}%
+              </span>
+            </div>
+            <p className="text-sm font-bold text-gray-600 uppercase tracking-wide mb-2 lg:text-base">Completed</p>
+            <p className="text-3xl font-black text-gray-900 mb-2 lg:text-4xl">{completedOrders.length}</p>
+            <p className="text-sm text-gray-500 font-semibold lg:text-base">Orders paid</p>
+          </div>
+
+          {/* Total Revenue */}
+          <div className="bg-gradient-to-br from-white to-emerald-50 rounded-xl p-5 border-2 border-emerald-200 shadow-md hover:shadow-lg transition-all duration-300 lg:p-6">
+            <div className="flex items-start justify-between mb-3">
+              <div className="p-3 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl shadow-md lg:p-3.5">
+                <svg className="w-6 h-6 lg:w-7 lg:h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <span className="px-3 py-1.5 bg-emerald-100 text-emerald-700 text-sm font-bold rounded-lg lg:text-base">
+                TODAY
+              </span>
+            </div>
+            <p className="text-sm font-bold text-gray-600 uppercase tracking-wide mb-2 lg:text-base">Revenue</p>
+            <p className="text-3xl font-black text-gray-900 mb-2 lg:text-4xl">{totalRevenue.toFixed(0)}</p>
+            <p className="text-sm text-gray-500 font-semibold lg:text-base">ብር total</p>
+          </div>
+
+          {/* Average Transaction */}
+          <div className="bg-gradient-to-br from-white to-purple-50 rounded-xl p-5 border-2 border-purple-200 shadow-md hover:shadow-lg transition-all duration-300 lg:p-6">
+            <div className="flex items-start justify-between mb-3">
+              <div className="p-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl shadow-md lg:p-3.5">
+                <svg className="w-6 h-6 lg:w-7 lg:h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                </svg>
+              </div>
+              <span className="px-3 py-1.5 bg-purple-100 text-purple-700 text-sm font-bold rounded-lg lg:text-base">
+                AVG
+              </span>
+            </div>
+            <p className="text-sm font-bold text-gray-600 uppercase tracking-wide mb-2 lg:text-base">Average</p>
+            <p className="text-3xl font-black text-gray-900 mb-2 lg:text-4xl">
+              {completedOrders.length > 0 ? (totalRevenue / completedOrders.length).toFixed(0) : 0}
+            </p>
+            <p className="text-sm text-gray-500 font-semibold lg:text-base">ብር per order</p>
+          </div>
+        </div>
+
+        {/* FILTER TABS - Professional Size */}
+        <div className="flex gap-3 mb-6 border-b-2 border-gray-200 pb-0 overflow-x-auto lg:gap-4 lg:mb-8">
+          <button
+            onClick={() => setFilterTab('all')}
+            className={clsx(
+              'px-5 py-4 font-bold transition-all border-b-4 flex items-center gap-3 whitespace-nowrap text-base flex-shrink-0 lg:text-lg',
+              filterTab === 'all'
+                ? 'text-gray-900 border-gray-900 bg-gray-50'
+                : 'text-gray-600 border-transparent hover:text-gray-900'
+            )}
+          >
+            <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 6a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zm0 6a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z" clipRule="evenodd" />
+            </svg>
+            All ({cashierOrders.length})
+          </button>
+
+          <button
+            onClick={() => setFilterTab('pending')}
+            className={clsx(
+              'px-5 py-4 font-bold transition-all border-b-4 flex items-center gap-3 whitespace-nowrap text-base flex-shrink-0 lg:text-lg',
+              filterTab === 'pending'
+                ? 'text-orange-600 border-orange-600 bg-orange-50'
+                : 'text-gray-600 border-transparent hover:text-orange-600'
+            )}
+          >
+            <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+            </svg>
+            Pending ({pendingOrders.length})
+          </button>
+
+          <button
+            onClick={() => setFilterTab('completed')}
+            className={clsx(
+              'px-5 py-4 font-bold transition-all border-b-4 flex items-center gap-3 whitespace-nowrap text-base flex-shrink-0 lg:text-lg',
+              filterTab === 'completed'
+                ? 'text-emerald-600 border-emerald-600 bg-emerald-50'
+                : 'text-gray-600 border-transparent hover:text-emerald-600'
+            )}
+          >
+            <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            </svg>
+            Completed ({completedOrders.length})
+          </button>
+        </div>
+
+        {/* ORDERS TABLE/CARDS - Mobile Optimized */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          {/* Table Header */}
+          <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b-2 border-gray-200 lg:px-8 lg:py-5">
+            <h2 className="text-lg font-bold text-gray-900 lg:text-xl">Orders</h2>
+          </div>
+
+          {/* Content */}
+          <div className="overflow-x-auto">
+            {displayedOrders.length === 0 ? (
+              <div className="p-16 text-center lg:p-20">
+                <p className="text-gray-600 font-bold text-xl lg:text-2xl">No orders found</p>
+                <p className="text-gray-500 text-base mt-2 lg:text-lg">Orders will appear here</p>
+              </div>
+            ) : (
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b-2 border-gray-200 bg-gray-50">
+                    <th className="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase lg:text-base">ID</th>
+                    <th className="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase lg:text-base">Table</th>
+                    <th className="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase lg:text-base">Items</th>
+                    <th className="px-6 py-4 text-right text-sm font-bold text-gray-700 uppercase lg:text-base">Amount</th>
+                    <th className="px-6 py-4 text-center text-sm font-bold text-gray-700 uppercase lg:text-base">Status</th>
+                    <th className="px-6 py-4 text-center text-sm font-bold text-gray-700 uppercase lg:text-base">Time</th>
+                    <th className="px-6 py-4 text-right text-sm font-bold text-gray-700 uppercase lg:text-base">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {displayedOrders.map((order, idx) => (
+                    <tr
+                      key={order.id}
+                      className={`border-b border-gray-100 transition-colors hover:bg-blue-50 ${idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}
+                    >
+                      <td className="px-6 py-5 lg:py-6">
+                        <span className="font-bold text-gray-900 text-base lg:text-lg">{order.orderNumber}</span>
+                      </td>
+                      <td className="px-6 py-5 lg:py-6">
+                        <span className="inline-flex px-3 py-2 rounded-lg bg-blue-100 text-blue-700 font-bold text-sm lg:text-base">
+                          Table {order.tableNumber}
+                        </span>
+                      </td>
+                      <td className="px-6 py-5 lg:py-6">
+                        <p className="text-sm font-semibold text-gray-900 lg:text-base">
+                          {order.items.length} item{order.items.length !== 1 ? 's' : ''}
+                        </p>
+                      </td>
+                      <td className="px-6 py-5 text-right lg:py-6">
+                        <span className="text-xl font-black text-gray-900 lg:text-2xl">
+                          {order.totalAmount.toFixed(0)} ብር
+                        </span>
+                      </td>
+                      <td className="px-6 py-5 text-center lg:py-6">
+                        <span
+                          className={clsx(
+                            'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold lg:text-base',
+                            order.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'
+                          )}
+                        >
+                          {order.status === 'paid' ? '✓ Paid' : '⏳ Pending'}
+                        </span>
+                      </td>
+                      <td className="px-6 py-5 text-center lg:py-6">
+                        <span className="text-sm font-semibold text-gray-600 lg:text-base">
+                          {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      </td>
+                      <td className="px-6 py-5 text-right lg:py-6">
+                        {order.status !== 'paid' && (
+                          <button
+                            onClick={() => {
+                              setPaymentData({
+                                orderId: order.id,
+                                amount: order.totalAmount,
+                                selectedBank: '',
+                                transactionId: '',
+                                paymentReason: '',
+                                vatRate: 15,
+                              });
+                              setShowBankDropdown(false);
+                              setPaymentModal(true);
+                            }}
+                            className="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-sm transition-all shadow-md hover:shadow-lg lg:text-base"
+                          >
+                            Mark Paid
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+
+        {/* SIMPLE PAYMENT MODAL */}
+        {paymentModal && (
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-8 py-6 flex items-center justify-between">
+                <h2 className="text-2xl font-bold text-white">Complete Payment</h2>
+                <button
+                  onClick={() => setPaymentModal(false)}
+                  className="text-white hover:bg-white/20 rounded-lg p-2 transition-all"
+                >
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Content */}
+              <div className="p-8 space-y-6">
+                {/* Amount */}
+                <div className="bg-blue-50 rounded-xl p-6 border border-blue-200">
+                  <p className="text-blue-600 text-sm font-bold uppercase tracking-wide">Amount Due</p>
+                  <p className="text-5xl font-bold text-blue-700 mt-2">
+                    {paymentData.amount.toFixed(0)} <span className="text-2xl">ብር</span>
+                  </p>
+                </div>
+
+                {/* Bank Selection */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">Payment Method</label>
+                  <div className="relative">
+                    <button
+                      onClick={() => setShowBankDropdown(!showBankDropdown)}
+                      className={clsx(
+                        'w-full px-4 py-3 rounded-lg border-2 text-left font-semibold transition-all flex items-center justify-between',
+                        paymentData.selectedBank
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-gray-300 bg-white hover:border-blue-400'
+                      )}
+                    >
+                      {selectedBankInfo ? (
+                        <span className="flex items-center gap-2">
+                          {getBankIcon(selectedBankInfo.type)}
+                          <span className="text-gray-900">{selectedBankInfo.name}</span>
+                        </span>
+                      ) : (
+                        <span className="text-gray-500">Select bank...</span>
+                      )}
+                      <svg
+                        className={clsx('w-5 h-5 text-gray-600 transition-transform', showBankDropdown && 'rotate-180')}
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                      </svg>
+                    </button>
+
+                    {/* Dropdown */}
+                    {showBankDropdown && (
+                      <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-blue-300 rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto">
+                        {/* Cash Payment */}
+                        <div className="p-3 border-b border-gray-200">
+                          <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-2 px-2">Cash Payment</p>
+                          {BANK_CATEGORIES.cash.map((bank) => (
+                            <button
+                              key={bank.id}
+                              onClick={() => {
+                                setPaymentData({ ...paymentData, selectedBank: bank.id });
+                                setShowBankDropdown(false);
+                              }}
+                              className={clsx(
+                                'w-full px-3 py-2 rounded text-left text-sm font-medium transition-all',
+                                paymentData.selectedBank === bank.id
+                                  ? 'bg-blue-100 text-blue-700'
+                                  : 'hover:bg-gray-100 text-gray-700'
+                              )}
+                            >
+                              <span className="flex items-center gap-2">
+                                {getBankIcon(bank.type)}
+                                <span>{bank.name}</span>
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Commercial Banks */}
+                        <div className="p-3 border-b border-gray-200">
+                          <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-2 px-2">Commercial Banks</p>
+                          {BANK_CATEGORIES.commercial.map((bank) => (
+                            <button
+                              key={bank.id}
+                              onClick={() => {
+                                setPaymentData({ ...paymentData, selectedBank: bank.id });
+                                setShowBankDropdown(false);
+                              }}
+                              className={clsx(
+                                'w-full px-3 py-2 rounded text-left text-sm font-medium transition-all',
+                                paymentData.selectedBank === bank.id
+                                  ? 'bg-blue-100 text-blue-700'
+                                  : 'hover:bg-gray-100 text-gray-700'
+                              )}
+                            >
+                              <span className="flex items-center gap-2">
+                                {getBankIcon(bank.type)}
+                                <span>{bank.name}</span>
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Mobile Wallets */}
+                        <div className="p-3">
+                          <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-2 px-2">Mobile Wallets</p>
+                          {BANK_CATEGORIES.mobile.map((bank) => (
+                            <button
+                              key={bank.id}
+                              onClick={() => {
+                                setPaymentData({ ...paymentData, selectedBank: bank.id });
+                                setShowBankDropdown(false);
+                              }}
+                              className={clsx(
+                                'w-full px-3 py-2 rounded text-left text-sm font-medium transition-all',
+                                paymentData.selectedBank === bank.id
+                                  ? 'bg-blue-100 text-blue-700'
+                                  : 'hover:bg-gray-100 text-gray-700'
+                              )}
+                            >
+                              <span className="flex items-center gap-2">
+                                {getBankIcon(bank.type)}
+                                <span>{bank.name}</span>
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Transaction ID */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">
+                    Transaction ID <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={paymentData.transactionId}
+                    onChange={(e) => setPaymentData({ ...paymentData, transactionId: e.target.value })}
+                    placeholder="Enter reference number"
+                    className={clsx(
+                      'w-full px-4 py-3 rounded-lg border-2 font-medium transition-all focus:outline-none',
+                      paymentData.transactionId
+                        ? 'border-green-500 bg-green-50'
+                        : 'border-gray-300 bg-white'
+                    )}
+                  />
+                </div>
+
+                {/* VAT Rate */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">VAT Rate (%)</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.1"
+                      value={paymentData.vatRate}
+                      onChange={(e) => setPaymentData({ ...paymentData, vatRate: parseFloat(e.target.value) })}
+                      className="flex-1 px-4 py-3 rounded-lg border-2 border-gray-300 bg-white font-medium transition-all focus:outline-none focus:border-blue-500"
+                    />
+                    <button
+                      onClick={() => setPaymentData({ ...paymentData, vatRate: 15 })}
+                      className="px-4 py-3 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg font-bold text-sm transition-all"
+                      title="Set to standard 15%"
+                    >
+                      15% (Standard)
+                    </button>
+                  </div>
+                </div>
+
+                {/* Summary */}
+                <div className="bg-gray-900 rounded-lg p-4 text-white space-y-3">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-400">Method</span>
+                    <span className="font-semibold">
+                      {selectedBankInfo ? (
+                        <span className="flex items-center gap-1">
+                          {getBankIcon(selectedBankInfo.type)}
+                          {selectedBankInfo.name}
+                        </span>
+                      ) : (
+                        <span className="text-gray-500">—</span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-400">Reference</span>
+                    <span className="font-mono text-sm text-gray-300">
+                      {paymentData.transactionId || '—'}
+                    </span>
+                  </div>
+                  <div className="border-t border-gray-700 pt-3 space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-400">Subtotal</span>
+                      <span className="font-semibold">{paymentData.amount.toFixed(0)} ብር</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-400">VAT ({paymentData.vatRate}%)</span>
+                      <span className="font-semibold text-yellow-400">{vatAmount.toFixed(2)} ብር</span>
+                    </div>
+                    <div className="border-t border-gray-600 pt-2 flex justify-between">
+                      <span className="text-gray-300 font-bold">Total</span>
+                      <span className="text-3xl font-bold text-blue-400">{totalWithVat.toFixed(2)} ብር</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Validation Warning */}
+                {(!paymentData.transactionId || !paymentData.selectedBank) && (
+                  <div className="bg-amber-50 border border-amber-300 rounded-lg p-3 text-sm">
+                    <p className="text-amber-800 font-semibold">Complete the form</p>
+                    <p className="text-amber-700 text-xs mt-1">
+                      {!paymentData.selectedBank && '• Select payment method'} 
+                      {!paymentData.selectedBank && !paymentData.transactionId && <br />}
+                      {!paymentData.transactionId && '• Enter transaction ID'}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Buttons */}
+              <div className="bg-gray-50 px-8 py-4 flex gap-3 border-t border-gray-200">
+                <button
+                  onClick={() => setPaymentModal(false)}
+                  className="flex-1 px-4 py-3 rounded-lg border border-gray-300 text-gray-900 font-bold text-sm hover:bg-gray-100 transition-all"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    updateOrderStatus(paymentData.orderId, 'paid');
+                    
+                    // Add transaction to Finance with VAT information
+                    addTransaction({
+                      type: 'income',
+                      category: 'Food Sales',
+                      description: `Order #${paymentData.orderId.slice(0, 8).toUpperCase()} - Table Payment`,
+                      amount: totalWithVat,
+                      amountBeforeVat: paymentData.amount,
+                      vatRate: paymentData.vatRate,
+                      vatAmount: vatAmount,
+                      status: 'completed',
+                      orderId: paymentData.orderId,
+                      bankName: selectedBankInfo?.name || 'Cash',
+                      transactionRef: paymentData.transactionId,
+                    });
+
+                    setPaymentModal(false);
+                    setPaymentData({
+                      orderId: '',
+                      amount: 0,
+                      selectedBank: '',
+                      transactionId: '',
+                      paymentReason: '',
+                      vatRate: 15,
+                    });
+                  }}
+                  disabled={!paymentData.transactionId || !paymentData.selectedBank}
+                  className={clsx(
+                    'flex-1 px-4 py-3 rounded-lg font-bold text-sm transition-all',
+                    paymentData.transactionId && paymentData.selectedBank
+                      ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  )}
+                >
+                  Process Payment
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default CashierPage;

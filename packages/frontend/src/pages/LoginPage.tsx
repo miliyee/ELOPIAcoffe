@@ -1,16 +1,38 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
+import { useLogoStore } from '../store/logoStore';
 import { authAPI } from '../services/api';
+import { recordAttendanceOnLogin } from '../services/autoAttendance';
 
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { setUser, setTokens, setLoading, setError, isLoading, error } = useAuthStore();
+  const { logoImage, loadLogo } = useLogoStore();
+  const [logoLoaded, setLogoLoaded] = useState(false);
+
+  // Load logo on mount
+  React.useEffect(() => {
+    loadLogo().then(() => setLogoLoaded(true));
+  }, [loadLogo]);
 
   const [formData, setFormData] = useState({
-    email: '',
+    username: '',
     password: '',
   });
+
+  // Clear browser autofill on mount
+  React.useEffect(() => {
+    // Aggressive clear of any autofilled values
+    const inputs = document.querySelectorAll('input[type="text"], input[type="password"], input[type="email"]');
+    inputs.forEach((input: any) => {
+      input.value = '';
+      input.setAttribute('autocomplete', 'off');
+    });
+    
+    // Also clear state if it has values from cache
+    setFormData({ username: '', password: '' });
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -25,14 +47,20 @@ const LoginPage: React.FC = () => {
     setError(null);
 
     try {
-      const response = await authAPI.login(formData.email, formData.password);
+      console.log('[LOGIN] Attempting login with:', { username: formData.username, password: formData.password });
+      const response = await authAPI.login(formData.username, formData.password);
+      console.log('[LOGIN] Success:', response.data);
       const { user, accessToken, refreshToken } = response.data.data;
 
       setUser(user);
       setTokens({ accessToken, refreshToken, expiresIn: 900 });
 
+      // 🎯 AUTOMATIC ATTENDANCE RECORDING ON LOGIN
+      recordAttendanceOnLogin(user.id, user.username);
+
       navigate('/dashboard');
     } catch (err: any) {
+      console.error('[LOGIN] Failed:', err.response?.data || err.message);
       setError(err.response?.data?.error || 'Login failed');
     } finally {
       setLoading(false);
@@ -43,8 +71,23 @@ const LoginPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-primary-600 to-primary-900 flex items-center justify-center p-4">
       <div className="card w-full max-w-md shadow-xl">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-primary-600">🍽️ RMS</h1>
-          <p className="text-gray-600 mt-2">Restaurant Management System</p>
+          {/* MAXIMIZED LOGO - System File Integration */}
+          <div className="mb-8 flex flex-col items-center">
+            {logoImage ? (
+              <img 
+                src={logoImage} 
+                className="w-full max-w-md h-64 object-contain"
+                alt="System Logo"
+              />
+            ) : (
+              <div className="w-full max-w-md h-64 border-2 border-dashed border-gray-300 rounded-lg bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
+                <div className="text-center text-gray-400">
+                  <span className="text-8xl">🏪</span>
+                  <p className="text-xl mt-4 font-semibold">Restaurant System</p>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {error && (
@@ -55,15 +98,17 @@ const LoginPage: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="form-label">Email</label>
+            <label className="form-label">Username</label>
             <input
-              type="email"
-              name="email"
+              type="text"
+              name="username"
               className="form-input"
-              value={formData.email}
+              value={formData.username}
               onChange={handleChange}
               required
               disabled={isLoading}
+              placeholder="admin"
+              autoComplete="off"
             />
           </div>
 
@@ -77,6 +122,8 @@ const LoginPage: React.FC = () => {
               onChange={handleChange}
               required
               disabled={isLoading}
+              placeholder="admin"
+              autoComplete="off"
             />
           </div>
 
@@ -88,10 +135,6 @@ const LoginPage: React.FC = () => {
             {isLoading ? 'Logging in...' : 'Login'}
           </button>
         </form>
-
-        <p className="text-center text-gray-600 text-sm mt-6">
-          Demo credentials: Use email and password for any admin account
-        </p>
       </div>
     </div>
   );

@@ -80,10 +80,10 @@ router.post(
 
     // Emit socket event to kitchen
     const io = req.app.get('io');
-    io.to(`kitchen-${order.branch_id}`).emit('new_order', {
+    io.to(`kitchen-${order.branchId}`).emit('new_order', {
       orderId: order.id,
-      orderNumber: order.order_number,
-      tableNumber: order.table_id,
+      orderNumber: order.orderNumber,
+      tableNumber: order.tableId,
       timestamp: new Date(),
     });
 

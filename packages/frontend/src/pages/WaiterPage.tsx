@@ -1,0 +1,842 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
+import { useTableStore, type WaiterCall } from '../store/tableStore';
+import { useLogoStore } from '../store/logoStore';
+import { useOrderContext } from '../contexts/OrderContext';
+import SystemLogo from '../components/SystemLogo';
+import clsx from 'clsx';
+
+const WaiterPage: React.FC = () => {
+  const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+  const waiterId = user?.id || '';
+  
+  const tables = useTableStore((state) => state.tables);
+  const { logoImage } = useLogoStore();
+  
+  // Direct reading from localStorage for real-time updates
+  const [orders, setOrders] = React.useState<any[]>([]);
+  
+  React.useEffect(() => {
+    const loadOrders = () => {
+      try {
+        const ordersData = localStorage.getItem('restaurant-orders');
+        if (ordersData) {
+          const parsed = JSON.parse(ordersData);
+          setOrders(parsed);
+        }
+      } catch (e) {
+        console.error('Error loading orders:', e);
+      }
+    };
+    
+    loadOrders();
+    const interval = setInterval(loadOrders, 500);
+    return () => clearInterval(interval);
+  }, []);
+  
+  const [activeTab, setActiveTab] = React.useState<'calls' | 'orders'>('calls');
+  const [activeCall, setActiveCall] = React.useState<WaiterCall | null>(null);
+  const [showNotificationPanel, setShowNotificationPanel] = React.useState(false);
+  const [notifications, setNotifications] = React.useState<Array<{
+    id: string;
+    message: string;
+    timestamp: Date;
+    type: 'call' | 'order-ready';
+  }>>([]);
+  
+  // Real-time sync: Poll API every 500ms (VERY AGGRESSIVE)
+  const [waiterCalls, setWaiterCalls] = React.useState<WaiterCall[]>([]);
+  const [previousCallCount, setPreviousCallCount] = React.useState(0);
+  const [previousReadyCount, setPreviousReadyCount] = React.useState(0);
+  const isInitialMount = React.useRef(true);
+  const [forceUpdate, setForceUpdate] = React.useState(0);
+  const [showReadyBanner, setShowReadyBanner] = React.useState(false); // Start hidden, will show only for new orders
+  const [dismissedReadyOrderIds, setDismissedReadyOrderIds] = React.useState<Set<string>>(() => {
+    try {
+      const saved = localStorage.getItem('dismissedReadyOrderIds');
+      if (saved) {
+        return new Set(JSON.parse(saved));
+      }
+    } catch (e) {
+      // Silent fail
+    }
+    return new Set();
+  });
+
+  // Persist dismissed IDs to localStorage
+  React.useEffect(() => {
+    try {
+      const idsArray = Array.from(dismissedReadyOrderIds);
+      localStorage.setItem('dismissedReadyOrderIds', JSON.stringify(idsArray));
+    } catch (e) {
+      // Silent fail
+    }
+  }, [dismissedReadyOrderIds]);
+  
+  // Real-time sync: Poll API every 500ms
+  React.useEffect(() => {
+    const fetchCalls = async () => {
+      try {
+        const response = await fetch('http://localhost:3001/api/waiter-calls');
+        if (response.ok) {
+          const data = await response.json();
+          const calls = data.data || data;
+          if (Array.isArray(calls)) {
+            setWaiterCalls(calls);
+            setForceUpdate(prev => prev + 1);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching calls:', err);
+      }
+    };
+
+    const refreshOrders = () => {
+      try {
+        const ordersData = localStorage.getItem('restaurant-orders');
+        if (ordersData) {
+          setForceUpdate(prev => prev + 1);
+        }
+      } catch (err) {
+        console.error('Error refreshing orders:', err);
+      }
+    };
+
+    fetchCalls();
+    refreshOrders();
+    
+    const interval = setInterval(() => {
+      fetchCalls();
+      refreshOrders();
+    }, 500);
+    
+    return () => clearInterval(interval);
+  }, []);
+
+  // Force update when orders array changes
+  React.useEffect(() => {
+    setForceUpdate(prev => prev + 1);
+  }, [orders, orders.length]);
+  
+  // Filter calls for this waiter only
+  const waiterTableAssignments = (() => {
+    try {
+      const saved = localStorage.getItem('waiter-table-assignments');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  })();
+
+  const assignedTableIds = waiterTableAssignments[waiterId] || [];
+  
+  // Filter calls for this waiter's assigned tables only
+  const filteredWaiterCalls = waiterCalls.filter((call) => {
+    const isMyTable = assignedTableIds.includes(call.tableId);
+    const isPending = call.status === 'pending';
+    return isMyTable && isPending;
+  });
+  
+  // Filter ready orders for this waiter's assigned tables
+  const allReadyOrders = orders.filter((o) => o.status === 'ready');
+  
+  const myReadyOrders = allReadyOrders.filter((order) => {
+    const orderTableNumber = order.tableNumber;
+    if (!orderTableNumber) return false;
+    
+    // Normalize table numbers (handle "Table 1", "Table1", "1", 1, etc.)
+    const normalizedOrderTable = String(orderTableNumber)
+      .replace(/^table\s*/i, '')
+      .trim();
+    
+    const table = tables.find(t => {
+      const normalizedTableNumber = String(t.number).trim();
+      return t.number === orderTableNumber || 
+             String(t.number) === String(orderTableNumber) ||
+             normalizedTableNumber === normalizedOrderTable;
+    });
+    
+    if (!table) return false;
+    return assignedTableIds.includes(table.id);
+  });
+  
+  // Clean up dismissed IDs ONLY when orders are truly gone
+  React.useEffect(() => {
+    // Skip cleanup if we don't have any orders loaded yet
+    if (orders.length === 0) return;
+    
+    const dismissedArray = Array.from(dismissedReadyOrderIds);
+    const staleIds = dismissedArray.filter(id => {
+      const order = orders.find(o => o.id === id);
+      return !order;
+    });
+    
+    if (staleIds.length > 0) {
+      setDismissedReadyOrderIds(prev => {
+        const newSet = new Set(prev);
+        staleIds.forEach(id => newSet.delete(id));
+        return newSet;
+      });
+    }
+  }, [orders.length]);
+  
+  // Filter out dismissed orders
+  const visibleReadyOrders = myReadyOrders.filter(o => !dismissedReadyOrderIds.has(o.id));
+
+  // Auto-hide banner if no visible ready orders
+  React.useEffect(() => {
+    if (visibleReadyOrders.length === 0 && showReadyBanner) {
+      setShowReadyBanner(false);
+    }
+  }, [visibleReadyOrders.length, showReadyBanner]);
+
+  const pendingOrders = orders.filter((o) => o.status === 'pending').length;
+  const startedOrders = orders.filter((o) => o.status === 'preparing').length;
+  const readyOrders = visibleReadyOrders.length;
+  const totalOrders = orders.length;
+
+  // Notification system for new calls
+  React.useEffect(() => {
+    const currentCallCount = filteredWaiterCalls.length;
+    
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      setPreviousCallCount(currentCallCount);
+      setPreviousReadyCount(myReadyOrders.length);
+      
+      // Show active call on mount if there are pending calls
+      if (currentCallCount > 0 && !activeCall) {
+        setActiveCall(filteredWaiterCalls[0]);
+      }
+      return;
+    }
+    
+    if (currentCallCount > previousCallCount) {
+      const newCallsCount = currentCallCount - previousCallCount;
+      const newCalls = filteredWaiterCalls.slice(-newCallsCount);
+      
+      newCalls.forEach(call => {
+        setNotifications(prev => [{
+          id: `call-${call.id}`,
+          message: `New call from Table ${call.tableNumber}`,
+          timestamp: new Date(),
+          type: 'call'
+        }, ...prev].slice(0, 20));
+        
+        if (!activeCall) {
+          setActiveCall(call);
+          
+          // Speak table number
+          const speakTableNumber = () => {
+            try {
+              const utterance = new SpeechSynthesisUtterance(`Table ${call.tableNumber}`);
+              utterance.rate = 1.0;
+              utterance.pitch = 1.0;
+              utterance.volume = 1.0;
+              window.speechSynthesis.speak(utterance);
+            } catch (e) {
+              // Silent fail
+            }
+          };
+          
+          speakTableNumber();
+          const speechInterval = setInterval(speakTableNumber, 3000);
+          (window as any).callSpeechInterval = speechInterval;
+        }
+      });
+    }
+    
+    setPreviousCallCount(currentCallCount);
+  }, [filteredWaiterCalls.length, forceUpdate]);
+
+  // Track ready orders changes
+  React.useEffect(() => {
+    const currentReadyCount = visibleReadyOrders.length;
+    
+    // Only show banner for NEWLY ready orders (not on initial mount)
+    if (!isInitialMount.current && currentReadyCount > previousReadyCount && currentReadyCount > 0) {
+      // Add notification
+      setNotifications(prev => [{
+        id: `ready-${Date.now()}`,
+        message: `${currentReadyCount} order${currentReadyCount > 1 ? 's' : ''} ready for pickup!`,
+        timestamp: new Date(),
+        type: 'order-ready'
+      }, ...prev].slice(0, 20));
+      
+      setShowReadyBanner(true);
+      
+      // Play ready order sound
+      const speakReadyOrder = () => {
+        try {
+          const utterance = new SpeechSynthesisUtterance('Order ready for pickup');
+          utterance.rate = 1.0;
+          utterance.pitch = 1.0;
+          utterance.volume = 1.0;
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {
+          // Silent fail
+        }
+      };
+      
+      speakReadyOrder();
+      const speechInterval = setInterval(speakReadyOrder, 4000);
+      (window as any).readyOrderSpeechInterval = speechInterval;
+    }
+    
+    // Stop sound if no ready orders
+    if (currentReadyCount === 0) {
+      if ((window as any).readyOrderSpeechInterval) {
+        clearInterval((window as any).readyOrderSpeechInterval);
+        (window as any).readyOrderSpeechInterval = null;
+      }
+      window.speechSynthesis.cancel();
+    }
+    
+    setPreviousReadyCount(currentReadyCount);
+  }, [visibleReadyOrders.length, orders.length]);
+
+  // Cleanup speech on unmount
+  React.useEffect(() => {
+    return () => {
+      if ((window as any).readyOrderSpeechInterval) {
+        clearInterval((window as any).readyOrderSpeechInterval);
+        (window as any).readyOrderSpeechInterval = null;
+      }
+      window.speechSynthesis.cancel();
+    };
+  }, []);
+
+  const handleAcceptCall = async (callId: string) => {
+    const call = waiterCalls.find(c => c.id === callId);
+    if (!call) return;
+
+    // Stop call sound
+    if ((window as any).callSpeechInterval) {
+      clearInterval((window as any).callSpeechInterval);
+      (window as any).callSpeechInterval = null;
+    }
+    window.speechSynthesis.cancel();
+
+    try {
+      // Store table number in localStorage for menu page
+      localStorage.setItem('current-waiter-table', call.tableNumber);
+      
+      // Update call status in API
+      await fetch(`http://localhost:3001/api/waiter-calls/${callId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'accepted' }),
+      });
+
+      // Update table status in API
+      await fetch(`http://localhost:3001/api/tables/${call.tableId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'call-accepted' }),
+      });
+
+      // Clear active call modal
+      setActiveCall(null);
+
+      // Navigate to menu
+      navigate('/menu');
+    } catch (err) {
+      console.error('Error accepting call:', err);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-gray-100 pb-24">
+      <div className="max-w-7xl mx-auto px-2 py-2 lg:px-6 lg:py-4">
+        {/* Incoming Call Modal */}
+        {activeCall && (
+          <div className="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden transform animate-scale-in">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-8 py-6 text-center">
+                <div className="inline-flex items-center justify-center w-20 h-20 bg-white rounded-full mb-4 shadow-lg animate-bounce">
+                  <svg className="w-10 h-10 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                  </svg>
+                </div>
+                <h2 className="text-2xl font-bold text-white mb-1">Incoming Call</h2>
+                <p className="text-blue-100 text-sm">Customer needs assistance</p>
+              </div>
+
+              {/* Content */}
+              <div className="px-8 py-8 text-center">
+                <p className="text-gray-600 text-sm font-semibold uppercase tracking-wide mb-2">Table Number</p>
+                <div className="inline-flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl px-12 py-6 border-2 border-blue-200 mb-6">
+                  <span className="text-7xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                    {activeCall.tableNumber}
+                  </span>
+                </div>
+                <p className="text-gray-500 text-sm mb-8">{new Date().toLocaleTimeString()}</p>
+
+                <button
+                  onClick={() => handleAcceptCall(activeCall.id)}
+                  className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold text-lg py-4 rounded-xl shadow-lg hover:shadow-xl transition-all"
+                >
+                  Accept Call
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Ready Orders Banner */}
+        {visibleReadyOrders.length > 0 && showReadyBanner && (
+          <div className="fixed top-0 left-0 right-0 z-40 bg-gradient-to-r from-green-500 via-emerald-500 to-green-600 text-white py-5 px-6 shadow-2xl border-b-4 border-green-700 animate-pulse-opaque">
+            <div className="max-w-7xl mx-auto flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center animate-bounce shadow-xl">
+                  <svg className="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-2xl font-black drop-shadow-lg">🎉 {visibleReadyOrders.length} Order{visibleReadyOrders.length > 1 ? 's' : ''} Ready!</p>
+                  <p className="text-sm font-semibold opacity-95">Ready for pickup now</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="bg-white bg-opacity-20 rounded-lg px-4 py-2">
+                  <p className="text-xs font-bold uppercase tracking-wider">Tables</p>
+                  <p className="text-lg font-black">
+                    {visibleReadyOrders.map(o => o.tableNumber).join(', ')}
+                  </p>
+                </div>
+                {/* X Button */}
+                <button
+                  onClick={() => {
+                    // Stop sound
+                    if ((window as any).readyOrderSpeechInterval) {
+                      clearInterval((window as any).readyOrderSpeechInterval);
+                      (window as any).readyOrderSpeechInterval = null;
+                    }
+                    window.speechSynthesis.cancel();
+                    
+                    // Add all visible ready orders to dismissed set
+                    const readyIds = visibleReadyOrders.map(o => o.id);
+                    setDismissedReadyOrderIds(prev => {
+                      const newSet = new Set(prev);
+                      readyIds.forEach(id => newSet.add(id));
+                      return newSet;
+                    });
+                    
+                    setShowReadyBanner(false);
+                  }}
+                  className="bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full p-3 transition-all"
+                >
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Header Section - Centered Layout with Logo - Professional Size */}
+        <div className={`py-4 mb-4 transition-all ${visibleReadyOrders.length > 0 && showReadyBanner ? 'mt-28' : ''} lg:py-6 lg:mb-6 border-b border-gray-200`}>
+          <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
+            <div className="flex items-center justify-between gap-4 lg:gap-8">
+              {/* Logo - Left - MAXIMIZED */}
+              <div className="flex-shrink-0" style={{ width: '120px', height: '120px' }}>
+                <img
+                  src={logoImage || ''}
+                  className="w-full h-full object-contain"
+                  alt="Restaurant Logo"
+                  style={{ maxWidth: '120px', maxHeight: '120px' }}
+                />
+              </div>
+              
+              {/* Title - Center */}
+              <div className="flex-1 text-center">
+                <h1 className="text-xl font-black bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent lg:text-3xl">
+                  Waiter Dashboard
+                </h1>
+                <p className="text-xs text-gray-600 font-medium lg:text-sm">Service Management</p>
+              </div>
+
+              {/* Icon & Notifications - Right */}
+              <div className="flex items-center gap-3 lg:gap-4 flex-shrink-0">
+                {user && (
+                  <div className="text-right">
+                    <p className="text-xs text-gray-500 uppercase tracking-wider">Waiter</p>
+                    <p className="text-sm font-bold text-gray-800 lg:text-base">{user.firstName} {user.lastName}</p>
+                  </div>
+                )}
+                <button
+                  onClick={() => setShowNotificationPanel(!showNotificationPanel)}
+                  className="relative p-2.5 bg-gradient-to-br from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 rounded-xl transition-all shadow-lg lg:p-3"
+                >
+                  <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
+                  </svg>
+                  {notifications.length > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold lg:w-6 lg:h-6 shadow-lg animate-pulse">
+                      {notifications.length}
+                    </span>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs - Professional Size */}
+        <div className="flex gap-2 mb-4 bg-white rounded-xl p-2 shadow-md lg:gap-3 lg:mb-6 lg:rounded-2xl lg:p-3">
+          <button
+            onClick={() => setActiveTab('calls')}
+            className={clsx(
+              'flex-1 px-4 py-3 font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 lg:px-6 lg:py-4 lg:text-lg lg:gap-3',
+              activeTab === 'calls'
+                ? 'bg-gradient-to-r from-red-500 to-pink-600 text-white shadow-lg'
+                : 'text-gray-600 hover:bg-gray-50'
+            )}
+          >
+            <svg className="w-4 h-4 lg:w-5 lg:h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+            </svg>
+            <span className="hidden sm:inline">Incoming Calls</span>
+            <span className="sm:hidden">Calls</span>
+            {filteredWaiterCalls.length > 0 && (
+              <span className="ml-1 bg-white text-red-600 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold lg:ml-2 lg:w-7 lg:h-7 lg:text-sm">
+                {filteredWaiterCalls.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setActiveTab('orders')}
+            className={clsx(
+              'flex-1 px-4 py-3 font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 lg:px-6 lg:py-4 lg:text-lg lg:gap-3',
+              activeTab === 'orders'
+                ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg'
+                : 'text-gray-600 hover:bg-gray-50'
+            )}
+          >
+            <svg className="w-4 h-4 lg:w-5 lg:h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 6H6.28l-.31-1.243A1 1 0 005 4H3z" />
+            </svg>
+            <span className="hidden sm:inline">Order Status</span>
+            <span className="sm:hidden">Orders</span>
+            {totalOrders > 0 && (
+              <span className="ml-1 bg-white text-blue-600 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold lg:ml-2 lg:w-7 lg:h-7 lg:text-sm">
+                {totalOrders}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Calls Section */}
+        {activeTab === 'calls' && (
+          <div>
+            <div className="mb-4 lg:mb-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-1 lg:text-3xl lg:mb-2">📞 Calls</h2>
+              <p className="text-sm text-gray-600 lg:text-base">Respond promptly</p>
+            </div>
+
+            {/* KPI Cards - Professional Size */}
+            <div className="grid grid-cols-3 gap-3 mb-4 lg:gap-5 lg:mb-8">
+              <div className="bg-gradient-to-br from-red-50 to-pink-50 rounded-xl p-4 border-2 border-red-200 shadow-md lg:p-6 lg:rounded-2xl">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-red-700 uppercase tracking-wide lg:text-sm">Incoming</p>
+                    <p className="text-2xl font-black text-red-600 mt-1 lg:text-4xl lg:mt-2">{filteredWaiterCalls.length}</p>
+                  </div>
+                  <div className="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg lg:w-14 lg:h-14">
+                    <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border-2 border-green-200 shadow-md lg:p-6 lg:rounded-2xl">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-green-700 uppercase tracking-wide lg:text-sm">Active</p>
+                    <p className="text-2xl font-black text-green-600 mt-1 lg:text-4xl lg:mt-2">0</p>
+                  </div>
+                  <div className="w-10 h-10 bg-green-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg lg:w-14 lg:h-14">
+                    <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-4 border-2 border-orange-200 shadow-md lg:p-6 lg:rounded-2xl">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-orange-700 uppercase tracking-wide lg:text-sm">Total</p>
+                    <p className="text-2xl font-black text-orange-600 mt-1 lg:text-4xl lg:mt-2">{filteredWaiterCalls.length}</p>
+                  </div>
+                  <div className="w-10 h-10 bg-orange-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg lg:w-14 lg:h-14">
+                    <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Calls List - Compact */}
+            {filteredWaiterCalls.length > 0 ? (
+              <div className="space-y-2 lg:space-y-3">
+                {filteredWaiterCalls.map((call) => (
+                  <div
+                    key={call.id}
+                    className="bg-white border border-yellow-300 rounded-lg p-2 flex items-center gap-2 shadow-sm animate-pulse-slow lg:border-2 lg:rounded-xl lg:p-4 lg:gap-4"
+                  >
+                    <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center shadow lg:w-12 lg:h-12">
+                      <svg className="w-4 h-4 text-white lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                      </svg>
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <p className="font-black text-sm text-gray-900 lg:text-xl">Table {call.tableNumber}</p>
+                      <p className="text-[8px] text-gray-600 font-medium lg:text-xs">{call.timestamp}</p>
+                    </div>
+
+                    <button
+                      onClick={() => handleAcceptCall(call.id)}
+                      className="px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-lg flex items-center gap-1 transition-all shadow-sm font-bold text-[9px] lg:px-5 lg:py-2.5 lg:gap-2 lg:text-sm lg:rounded-xl"
+                    >
+                      <svg className="w-2.5 h-2.5 lg:w-4 lg:h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                      Accept
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg border border-gray-200 p-6 text-center lg:rounded-xl lg:p-10">
+                <div className="inline-flex items-center justify-center w-10 h-10 bg-gray-200 rounded-full mb-2 lg:w-16 lg:h-16 lg:mb-3">
+                  <svg className="w-5 h-5 text-gray-400 lg:w-8 lg:h-8" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                  </svg>
+                </div>
+                <p className="text-sm font-bold text-gray-600 lg:text-base">No calls</p>
+                <p className="text-[9px] text-gray-500 mt-0.5 lg:text-xs lg:mt-1">All caught up!</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Orders Section */}
+        {activeTab === 'orders' && (
+          <div>
+            <div className="mb-4 lg:mb-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-1 lg:text-3xl lg:mb-2">📋 Orders</h2>
+              <p className="text-sm text-gray-600 lg:text-base">Kitchen to table</p>
+            </div>
+
+            {/* Stats - Professional 2x2 Grid on Mobile, 4 columns on Desktop */}
+            <div className="grid grid-cols-2 gap-3 mb-5 lg:grid-cols-4 lg:gap-5 lg:mb-8">
+              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 border-2 border-blue-200 shadow-md lg:p-6 lg:rounded-2xl hover:shadow-lg transition-shadow">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs font-bold text-blue-700 uppercase tracking-wide lg:text-sm">Pending</p>
+                  <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center lg:w-10 lg:h-10">
+                    <span className="text-white text-base lg:text-xl">⏱️</span>
+                  </div>
+                </div>
+                <p className="text-3xl font-black text-blue-600 mb-1 lg:text-5xl">{pendingOrders}</p>
+                <p className="text-xs text-blue-600/80 font-medium lg:text-sm">In queue</p>
+              </div>
+              <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl p-4 border-2 border-yellow-200 shadow-md lg:p-6 lg:rounded-2xl hover:shadow-lg transition-shadow">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs font-bold text-yellow-700 uppercase tracking-wide lg:text-sm">Preparing</p>
+                  <div className="w-8 h-8 bg-yellow-600 rounded-lg flex items-center justify-center lg:w-10 lg:h-10">
+                    <span className="text-white text-base lg:text-xl">👨‍🍳</span>
+                  </div>
+                </div>
+                <p className="text-3xl font-black text-yellow-600 mb-1 lg:text-5xl">{startedOrders}</p>
+                <p className="text-xs text-yellow-600/80 font-medium lg:text-sm">Cooking</p>
+              </div>
+              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-4 border-2 border-green-200 shadow-md lg:p-6 lg:rounded-2xl hover:shadow-lg transition-shadow">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs font-bold text-green-700 uppercase tracking-wide lg:text-sm">Ready</p>
+                  <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center lg:w-10 lg:h-10 animate-pulse">
+                    <span className="text-white text-base lg:text-xl">✓</span>
+                  </div>
+                </div>
+                <p className="text-3xl font-black text-green-600 mb-1 lg:text-5xl">{readyOrders}</p>
+                <p className="text-xs text-green-600/80 font-medium lg:text-sm">Serve now</p>
+              </div>
+              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-4 border-2 border-purple-200 shadow-md lg:p-6 lg:rounded-2xl hover:shadow-lg transition-shadow">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs font-bold text-purple-700 uppercase tracking-wide lg:text-sm">Total</p>
+                  <div className="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center lg:w-10 lg:h-10">
+                    <span className="text-white text-base lg:text-xl">📊</span>
+                  </div>
+                </div>
+                <p className="text-3xl font-black text-purple-600 mb-1 lg:text-5xl">{totalOrders}</p>
+                <p className="text-xs text-purple-600/80 font-medium lg:text-sm">All orders</p>
+              </div>
+            </div>
+
+            {/* Orders List - Professional Design */}
+            {orders.length > 0 ? (
+              <div className="bg-white rounded-xl border-2 border-gray-200 shadow-lg overflow-hidden lg:rounded-2xl">
+                <div className="bg-gradient-to-r from-gray-100 to-gray-200 px-4 py-3 border-b-2 border-gray-300 lg:px-6 lg:py-4 flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-gray-900 lg:text-lg">All Orders</h3>
+                  <button
+                    onClick={async () => {
+                      // Get waiter's orders (orders from assigned tables)
+                      const waiterOrderIds = orders.map(o => o.id);
+                      
+                      if (waiterOrderIds.length === 0) {
+                        alert('No orders to delete');
+                        return;
+                      }
+                      
+                      if (window.confirm(`Are you sure you want to delete ${waiterOrderIds.length} order${waiterOrderIds.length > 1 ? 's' : ''} from your assigned tables? This action cannot be undone.`)) {
+                        try {
+                          // Get all orders from localStorage
+                          const allOrdersData = localStorage.getItem('restaurant-orders');
+                          if (allOrdersData) {
+                            const allOrders = JSON.parse(allOrdersData);
+                            
+                            // Filter out only THIS WAITER's orders (keep other waiters' orders)
+                            const remainingOrders = allOrders.filter(order => !waiterOrderIds.includes(order.id));
+                            
+                            // Save back to localStorage
+                            localStorage.setItem('restaurant-orders', JSON.stringify(remainingOrders));
+                            
+                            // Force reload orders for this waiter
+                            setOrders([]);
+                            
+                            // Show success message
+                            alert(`Successfully deleted ${waiterOrderIds.length} order${waiterOrderIds.length > 1 ? 's' : ''} from your tables!`);
+                          }
+                        } catch (error) {
+                          console.error('Error deleting orders:', error);
+                          alert('Failed to delete orders. Please try again.');
+                        }
+                      }
+                    }}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-bold text-xs lg:text-sm lg:px-4 lg:py-2 shadow-md hover:shadow-lg transition-all"
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    Delete All
+                  </button>
+                </div>
+                <div className="divide-y-2 divide-gray-100">
+                  {orders.map((order, idx) => (
+                    <div
+                      key={order.id}
+                      className="p-4 hover:bg-blue-50 transition-all cursor-pointer lg:p-5 hover:shadow-inner"
+                    >
+                      <div className="flex justify-between items-start gap-3">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-2 lg:gap-3 lg:mb-2">
+                            <span className="font-black text-sm text-gray-900 lg:text-lg">#{order.orderNumber}</span>
+                            <span className="text-xs font-bold text-gray-700 bg-gray-200 px-2.5 py-1 rounded-lg lg:text-sm lg:px-3 lg:py-1.5 shadow-sm">
+                              Table {order.tableNumber}
+                            </span>
+                          </div>
+                          <p className="text-sm text-gray-700 font-medium mb-1 lg:text-base">
+                            {order.items.slice(0, 2).map((item) => item.name).join(', ')}
+                            {order.items.length > 2 && <span className="text-blue-600 font-bold"> +{order.items.length - 2} more</span>}
+                          </p>
+                          <div className="flex items-center gap-2 mt-2">
+                            <svg className="w-3.5 h-3.5 text-gray-500 lg:w-4 lg:h-4" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                            </svg>
+                            <p className="text-xs text-gray-600 font-medium lg:text-sm">
+                              {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right flex-shrink-0">
+                          <span
+                            className={clsx(
+                              'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold shadow-md lg:px-4 lg:py-2 lg:text-sm',
+                              order.status === 'pending' ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white' :
+                              order.status === 'preparing' ? 'bg-gradient-to-r from-yellow-500 to-yellow-600 text-white' :
+                              order.status === 'ready' ? 'bg-gradient-to-r from-green-500 to-green-600 text-white animate-pulse' :
+                              'bg-gradient-to-r from-gray-500 to-gray-600 text-white'
+                            )}
+                          >
+                            {order.status === 'pending' && '⏱️'}
+                            {order.status === 'preparing' && '👨‍🍳'}
+                            {order.status === 'ready' && '✓'}
+                            <span>
+                              {order.status === 'pending' ? 'Pending' :
+                               order.status === 'preparing' ? 'Preparing' :
+                               order.status === 'ready' ? 'Ready' : order.status}
+                            </span>
+                          </span>
+                          <p className="text-lg font-black text-gray-900 mt-2 lg:text-xl lg:mt-3">{order.totalAmount.toFixed(0)} ብር</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl border-2 border-dashed border-gray-300 p-12 text-center shadow-inner lg:p-16">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-200 rounded-full mb-4 shadow-md lg:w-20 lg:h-20 lg:mb-5">
+                  <svg className="w-8 h-8 text-gray-400 lg:w-10 lg:h-10" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 6H6.28l-.31-1.243A1 1 0 005 4H3z" />
+                  </svg>
+                </div>
+                <p className="text-lg font-bold text-gray-600 mb-1 lg:text-xl">No orders yet</p>
+                <p className="text-sm text-gray-500 lg:text-base">Orders will appear here</p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <style>{`
+        @keyframes scale-in {
+          from {
+            transform: scale(0.9);
+            opacity: 0;
+          }
+          to {
+            transform: scale(1);
+            opacity: 1;
+          }
+        }
+        .animate-scale-in {
+          animation: scale-in 0.3s ease-out;
+        }
+        @keyframes pulse-slow {
+          0%, 100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.95;
+          }
+        }
+        .animate-pulse-slow {
+          animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-opaque {
+          0%, 100% {
+            transform: scale(1);
+          }
+          50% {
+            transform: scale(1.02);
+          }
+        }
+        .animate-pulse-opaque {
+          animation: pulse-opaque 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default WaiterPage;

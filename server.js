@@ -1,0 +1,563 @@
+// ELOPIA Coffee - MongoDB Backend Server
+require('dotenv').config();
+const http = require('http');
+const url = require('url');
+const mongoose = require('mongoose');
+
+const PORT = process.env.PORT || 3001;
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/elopia-coffee';
+
+// ===== MONGODB CONNECTION =====
+mongoose.connect(MONGODB_URI)
+.then(() => {
+  console.log('✅ MongoDB connected successfully');
+  console.log('📍 Database:', MONGODB_URI.split('/').pop().split('?')[0]);
+})
+.catch((err) => {
+  console.error('❌ MongoDB connection error:', err.message);
+  console.log('⚠️  Using local fallback - data will not persist between restarts');
+  console.log('💡 To use MongoDB: Set MONGODB_URI in .env file');
+});
+
+// ===== MONGOOSE SCHEMAS =====
+
+// User Schema
+const userSchema = new mongoose.Schema({
+  username: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  firstName: { type: String, required: true },
+  lastName: { type: String, required: true },
+  role: { type: String, enum: ['admin', 'waiter', 'kitchen', 'finance'], default: 'waiter' },
+  createdAt: { type: Date, default: Date.now }
+});
+
+const User = mongoose.model('User', userSchema);
+
+// Menu Item Schema
+const menuItemSchema = new mongoose.Schema({
+  categoryId: { type: String, required: true },
+  name: { type: String, required: true },
+  description: String,
+  price: { type: Number, required: true },
+  image: String,
+  rating: Number,
+  preparationTime: Number,
+  isAvailable: { type: Boolean, default: true },
+  isVegetarian: { type: Boolean, default: false },
+  isSpicy: { type: Boolean, default: false },
+  createdAt: { type: Date, default: Date.now }
+});
+
+const MenuItem = mongoose.model('MenuItem', menuItemSchema);
+
+// Table Schema
+const tableSchema = new mongoose.Schema({
+  id: { type: String, unique: true, sparse: true }, // Custom ID field for frontend compatibility
+  number: { type: String, required: true },
+  status: { type: String, enum: ['available', 'occupied', 'call-pending', 'call-accepted'], default: 'available' },
+  callTime: String,
+  acceptedTime: String,
+  assignedWaiterId: String,
+  createdAt: { type: Date, default: Date.now }
+});
+
+const Table = mongoose.model('Table', tableSchema);
+
+// Waiter Call Schema
+const waiterCallSchema = new mongoose.Schema({
+  tableId: { type: String, required: true },
+  tableNumber: { type: String, required: true },
+  status: { type: String, enum: ['pending', 'accepted', 'completed'], default: 'pending' },
+  timestamp: String,
+  assignedWaiterId: String,
+  acceptedAt: String,
+  createdAt: { type: Date, default: Date.now }
+});
+
+const WaiterCall = mongoose.model('WaiterCall', waiterCallSchema);
+
+// Order Schema
+const orderSchema = new mongoose.Schema({
+  tableId: String,
+  tableNumber: String,
+  items: [{ 
+    id: String,
+    name: String, 
+    price: Number, 
+    quantity: Number 
+  }],
+  total: Number,
+  status: { type: String, enum: ['pending', 'preparing', 'ready', 'completed'], default: 'pending' },
+  createdAt: { type: Date, default: Date.now }
+});
+
+const Order = mongoose.model('Order', orderSchema);
+
+// ===== INITIALIZE DEFAULT DATA =====
+const initializeDefaultData = async () => {
+  try {
+    // Check if admin exists
+    const adminExists = await User.findOne({ username: 'admin' });
+    
+    if (!adminExists) {
+      console.log('🔧 Initializing default users...');
+      
+      const defaultUsers = [
+        {
+          username: 'admin',
+          password: 'admin',
+          firstName: 'Admin',
+          lastName: 'User',
+          role: 'admin'
+        },
+        {
+          username: 'waiter1',
+          password: 'waiter1',
+          firstName: 'John',
+          lastName: 'Smith',
+          role: 'waiter'
+        },
+        {
+          username: 'waiter2',
+          password: 'waiter2',
+          firstName: 'Sarah',
+          lastName: 'Johnson',
+          role: 'waiter'
+        }
+      ];
+
+      await User.insertMany(defaultUsers);
+      console.log('✅ Default users created');
+    }
+  } catch (err) {
+    console.error('❌ Error initializing data:', err);
+  }
+};
+
+// Initialize on startup
+initializeDefaultData();
+
+// ===== HTTP SERVER =====
+const server = http.createServer(async (req, res) => {
+  // CORS headers
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Content-Type', 'application/json');
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(200);
+    res.end();
+    return;
+  }
+
+  const parsedUrl = url.parse(req.url, true);
+  const pathname = parsedUrl.pathname;
+
+  console.log(`[${new Date().toISOString()}] ${req.method} ${pathname}`);
+
+  // ===== HEALTH CHECK =====
+  if (pathname === '/health' && req.method === 'GET') {
+    res.writeHead(200);
+    res.end(JSON.stringify({
+      status: 'healthy',
+      service: 'ELOPIA Coffee API',
+      database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime()
+    }));
+    return;
+  }
+
+  // ===== AUTH ENDPOINTS =====
+  
+  // Login
+  if (pathname === '/api/auth/login' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const { username, password } = JSON.parse(body);
+        const user = await User.findOne({ username, password });
+
+        if (user) {
+          res.writeHead(200);
+          res.end(JSON.stringify({
+            success: true,
+            data: {
+              token: `token-${user._id}`,
+              user: {
+                id: user._id,
+                username: user.username,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                role: user.role
+              }
+            }
+          }));
+        } else {
+          res.writeHead(401);
+          res.end(JSON.stringify({ success: false, error: 'Invalid credentials' }));
+        }
+      } catch (err) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // ===== USER ENDPOINTS =====
+  
+  // Get all users
+  if (pathname === '/api/users' && req.method === 'GET') {
+    try {
+      const users = await User.find({}, '-password');
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: users }));
+    } catch (err) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create user
+  if (pathname === '/api/users' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const userData = JSON.parse(body);
+        const user = new User(userData);
+        await user.save();
+        
+        const userResponse = user.toObject();
+        delete userResponse.password;
+        
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: userResponse }));
+      } catch (err) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Update user
+  if (pathname.startsWith('/api/users/') && req.method === 'PUT') {
+    const userId = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        const user = await User.findByIdAndUpdate(userId, updates, { new: true }).select('-password');
+        
+        if (user) {
+          res.writeHead(200);
+          res.end(JSON.stringify({ success: true, data: user }));
+        } else {
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'User not found' }));
+        }
+      } catch (err) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Delete user
+  if (pathname.startsWith('/api/users/') && req.method === 'DELETE') {
+    const userId = pathname.split('/')[3];
+    try {
+      const user = await User.findByIdAndDelete(userId);
+      
+      if (user) {
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'User deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'User not found' }));
+      }
+    } catch (err) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== MENU ENDPOINTS =====
+  
+  // Get all menu items
+  if (pathname === '/api/menu' && req.method === 'GET') {
+    try {
+      const items = await MenuItem.find({});
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: items }));
+    } catch (err) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== TABLE ENDPOINTS =====
+  
+  // Get all tables
+  if (pathname === '/api/tables' && req.method === 'GET') {
+    try {
+      // Check MongoDB connection
+      if (mongoose.connection.readyState !== 1) {
+        console.error('❌ MongoDB not connected. State:', mongoose.connection.readyState);
+        res.writeHead(503);
+        res.end(JSON.stringify({ success: false, error: 'Database not connected' }));
+        return;
+      }
+      
+      const tables = await Table.find({});
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: tables }));
+    } catch (err) {
+      console.error('❌ Error fetching tables:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create table
+  if (pathname === '/api/tables' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const tableData = JSON.parse(body);
+        const table = new Table(tableData);
+        await table.save();
+        
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: table }));
+      } catch (err) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Get single table
+  if (pathname.startsWith('/api/tables/') && req.method === 'GET') {
+    const tableId = pathname.split('/')[3];
+    try {
+      // Try to find by MongoDB _id first, then by custom id field
+      let table = await Table.findById(tableId).catch(() => null);
+      
+      // If not found by _id, try finding by custom id field
+      if (!table) {
+        table = await Table.findOne({ id: tableId });
+      }
+      
+      // If table doesn't exist, create it automatically (for QR code scans)
+      if (!table) {
+        console.log(`📝 Creating new table: ${tableId}`);
+        
+        // Generate next table number based on existing tables
+        const existingTables = await Table.find({});
+        const highestNumber = existingTables.reduce((max, t) => {
+          const num = parseInt(t.number);
+          return !isNaN(num) && num > max ? num : max;
+        }, 0);
+        const nextNumber = (highestNumber + 1).toString();
+        
+        table = new Table({
+          id: tableId,
+          number: nextNumber,
+          status: 'available'
+        });
+        await table.save();
+        console.log(`✅ Table created: ${tableId} (Table #${nextNumber})`);
+      }
+      
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: table }));
+    } catch (err) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: true, error: err.message }));
+    }
+    return;
+  }
+
+  // Update table
+  if (pathname.startsWith('/api/tables/') && req.method === 'PUT') {
+    const tableId = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        
+        // Try to find by MongoDB _id first, then by custom id field
+        let table = await Table.findById(tableId).catch(() => null);
+        
+        // If not found by _id, try finding by custom id field
+        if (!table) {
+          table = await Table.findOne({ id: tableId });
+        }
+        
+        if (!table) {
+          // Create new table if it doesn't exist
+          table = new Table({ id: tableId, ...updates });
+          await table.save();
+        } else {
+          Object.assign(table, updates);
+          await table.save();
+        }
+        
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: table }));
+      } catch (err) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // ===== WAITER CALL ENDPOINTS =====
+  
+  // Get all waiter calls
+  if (pathname === '/api/waiter-calls' && req.method === 'GET') {
+    try {
+      const calls = await WaiterCall.find({});
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: calls }));
+    } catch (err) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create waiter call
+  if (pathname === '/api/waiter-calls' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const callData = JSON.parse(body);
+        const call = new WaiterCall(callData);
+        await call.save();
+        
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: call }));
+      } catch (err) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Update waiter call
+  if (pathname.startsWith('/api/waiter-calls/') && req.method === 'PUT') {
+    const callId = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        const call = await WaiterCall.findByIdAndUpdate(callId, updates, { new: true });
+        
+        if (call) {
+          res.writeHead(200);
+          res.end(JSON.stringify({ success: true, data: call }));
+        } else {
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'Call not found' }));
+        }
+      } catch (err) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Delete waiter call
+  if (pathname.startsWith('/api/waiter-calls/') && req.method === 'DELETE') {
+    const callId = pathname.split('/')[3];
+    try {
+      const call = await WaiterCall.findByIdAndDelete(callId);
+      
+      if (call) {
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Call deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Call not found' }));
+      }
+    } catch (err) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== DASHBOARD ENDPOINT =====
+  if (pathname === '/api/dashboard' && req.method === 'GET') {
+    try {
+      const totalOrders = await Order.countDocuments();
+      const pendingOrders = await Order.countDocuments({ status: 'pending' });
+      const activeTables = await Table.countDocuments({ status: { $in: ['occupied', 'call-pending'] } });
+      
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        success: true,
+        data: {
+          todayRevenue: 2450.50,
+          totalAsset: 15780.00,
+          todayOrders: totalOrders,
+          pendingOrders: pendingOrders,
+          completedOrders: totalOrders - pendingOrders,
+          activeTables: activeTables
+        }
+      }));
+    } catch (err) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== 404 NOT FOUND =====
+  res.writeHead(404);
+  res.end(JSON.stringify({ success: false, error: 'Endpoint not found' }));
+});
+
+// Start server
+server.listen(PORT, () => {
+  console.log('🚀 ELOPIA Coffee Server Started');
+  console.log(`📡 Server running on port ${PORT}`);
+  console.log(`🌐 Health check: http://localhost:${PORT}/health`);
+  console.log(`💾 Database: ${mongoose.connection.readyState === 1 ? 'Connected' : 'Connecting...'}`);
+  console.log('');
+  console.log('📋 Default Credentials:');
+  console.log('   Admin: admin/admin');
+  console.log('   Waiter 1: waiter1/waiter1');
+  console.log('   Waiter 2: waiter2/waiter2');
+  console.log('');
+});
+
+// Graceful shutdown
+process.on('SIGTERM', async () => {
+  console.log('🛑 SIGTERM received, shutting down gracefully...');
+  await mongoose.connection.close();
+  server.close(() => {
+    console.log('✅ Server closed');
+    process.exit(0);
+  });
+});

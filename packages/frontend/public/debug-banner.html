@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Ready Order Banner</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1a1a1a;
+            color: #0f0;
+            padding: 20px;
+        }
+        .section {
+            background: #000;
+            border: 2px solid #0f0;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        button {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0c0;
+        }
+        h2 {
+            color: #ff0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 DEBUG READY ORDER BANNER</h1>
+    
+    <button onclick="debug()">🔍 DEBUG NOW</button>
+    <button onclick="clearDismissed()">🧹 CLEAR DISMISSED</button>
+    <button onclick="window.location.href='http://localhost:5173/waiter'">↗️ GO TO WAITER</button>
+    
+    <div id="output" class="section"></div>
+    
+    <script>
+        function debug() {
+            const output = document.getElementById('output');
+            let html = '<h2>📊 CURRENT STATE</h2>';
+            
+            // Check localStorage
+            const orders = JSON.parse(localStorage.getItem('restaurant-orders') || '[]');
+            const readyOrders = orders.filter(o => o.status === 'ready');
+            const dismissedIds = JSON.parse(localStorage.getItem('dismissedReadyOrderIds') || '[]');
+            const auth = JSON.parse(localStorage.getItem('restaurant-auth') || '{}');
+            const user = auth.user || auth;
+            const assignments = JSON.parse(localStorage.getItem('waiter-table-assignments') || '{}');
+            const tables = JSON.parse(localStorage.getItem('restaurant-table-store') || '{}');
+            const tableList = tables.tables || [];
+            
+            html += '<h3>👤 CURRENT USER</h3>';
+            html += `User ID: ${user.id}<br>`;
+            html += `Username: ${user.username}<br>`;
+            html += `Role: ${user.role}<br>`;
+            
+            html += '<h3>🪑 TABLE ASSIGNMENTS</h3>';
+            const myTables = assignments[user.id] || [];
+            html += `My table IDs: ${JSON.stringify(myTables)}<br>`;
+            html += `<br>All assignments:<br>`;
+            Object.keys(assignments).forEach(waiterId => {
+                html += `  - ${waiterId}: ${JSON.stringify(assignments[waiterId])}<br>`;
+            });
+            
+            html += '<h3>🪑 ALL TABLES</h3>';
+            tableList.forEach((t, i) => {
+                html += `${i+1}. Table #${t.number} (ID: "${t.id}")<br>`;
+            });
+            
+            html += '<h3>📦 ALL READY ORDERS</h3>';
+            html += `Total orders: ${orders.length}<br>`;
+            html += `Ready orders: ${readyOrders.length}<br>`;
+            readyOrders.forEach((order, i) => {
+                html += `<br>${i+1}. Order ${order.orderNumber}:<br>`;
+                html += `   - ID: ${order.id}<br>`;
+                html += `   - Table: "${order.tableNumber}"<br>`;
+                html += `   - Status: ${order.status}<br>`;
+                
+                // Find matching table
+                const normalized = String(order.tableNumber).replace(/^table\s*/i, '').trim();
+                const matchedTable = tableList.find(t => {
+                    return t.number === order.tableNumber || 
+                           String(t.number) === String(order.tableNumber) ||
+                           String(t.number) === normalized;
+                });
+                
+                if (matchedTable) {
+                    html += `   - Matched table: #${matchedTable.number} (ID: ${matchedTable.id})<br>`;
+                    const isMyTable = myTables.includes(matchedTable.id);
+                    html += `   - Is my table? ${isMyTable ? '✅ YES' : '❌ NO'}<br>`;
+                } else {
+                    html += `   - ❌ NO MATCHING TABLE FOUND<br>`;
+                }
+            });
+            
+            html += '<h3>🚫 DISMISSED ORDER IDs</h3>';
+            html += `Count: ${dismissedIds.length}<br>`;
+            if (dismissedIds.length > 0) {
+                html += `IDs: ${JSON.stringify(dismissedIds)}<br>`;
+            } else {
+                html += `None (all orders will show)<br>`;
+            }
+            
+            html += '<h3>🎯 FILTERING RESULT</h3>';
+            const myReadyOrders = readyOrders.filter(order => {
+                const normalized = String(order.tableNumber).replace(/^table\s*/i, '').trim();
+                const table = tableList.find(t => {
+                    return t.number === order.tableNumber || 
+                           String(t.number) === String(order.tableNumber) ||
+                           String(t.number) === normalized;
+                });
+                return table && myTables.includes(table.id);
+            });
+            
+            const visibleOrders = myReadyOrders.filter(o => !dismissedIds.includes(o.id));
+            
+            html += `My ready orders (filtered): ${myReadyOrders.length}<br>`;
+            html += `Visible ready orders (not dismissed): ${visibleOrders.length}<br>`;
+            
+            if (visibleOrders.length > 0) {
+                html += '<br>✅ BANNER SHOULD SHOW for these orders:<br>';
+                visibleOrders.forEach(o => {
+                    html += `  ✅ Order ${o.orderNumber} - Table ${o.tableNumber}<br>`;
+                });
+            } else {
+                html += '<br>❌ BANNER WILL NOT SHOW<br>';
+                if (myReadyOrders.length === 0) {
+                    html += 'Reason: No ready orders for my assigned tables<br>';
+                } else if (myReadyOrders.length > dismissedIds.length && visibleOrders.length === 0) {
+                    html += 'Reason: All my orders are dismissed<br>';
+                }
+            }
+            
+            output.innerHTML = html;
+        }
+        
+        function clearDismissed() {
+            localStorage.removeItem('dismissedReadyOrderIds');
+            alert('✅ Cleared dismissed order IDs!\n\nClick DEBUG NOW to verify.');
+        }
+        
+        // Auto-run on load
+        window.onload = debug;
+    </script>
+</body>
+</html>

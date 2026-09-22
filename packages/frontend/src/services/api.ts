@@ -58,8 +58,8 @@ export const getApiClient = (): AxiosInstance => {
 
 // Auth API
 export const authAPI = {
-  login: (email: string, password: string) =>
-    getApiClient().post('/auth/login', { email, password }),
+  login: (username: string, password: string) =>
+    getApiClient().post('/auth/login', { username, password }),
   register: (data: any) =>
     getApiClient().post('/auth/register', data),
   refresh: (refreshToken: string) =>
@@ -191,4 +191,55 @@ export const auditAPI = {
     getApiClient().get('/audit', { params: { userId, action, entity, page, limit } }),
   getEntityTrail: (entityId: string) =>
     getApiClient().get(`/audit/entity/${entityId}`),
+};
+
+// Robot API
+export const robotAPI = {
+  // Robot management
+  getAll: () => getApiClient().get('/robots'),
+  getById: (robotId: string) => getApiClient().get(`/robots/${robotId}`),
+  create: (data: any) => getApiClient().post('/robots', data),
+  update: (robotId: string, data: any) => getApiClient().put(`/robots/${robotId}`, data),
+  delete: (robotId: string) => getApiClient().delete(`/robots/${robotId}`),
+  
+  // Robot control commands
+  sendCommand: (robotId: string, command: string, params?: any) =>
+    getApiClient().post(`/robots/${robotId}/command`, { command, params }),
+  emergencyStop: (robotId: string) =>
+    getApiClient().post(`/robots/${robotId}/emergency-stop`),
+  clearEmergency: (robotId: string) =>
+    getApiClient().post(`/robots/${robotId}/clear-emergency`),
+  
+  // Missions
+  getMissions: (robotId?: string) =>
+    getApiClient().get('/robots/missions', { params: { robotId } }),
+  createMission: (data: any) =>
+    getApiClient().post('/robots/missions', data),
+  updateMission: (missionId: string, data: any) =>
+    getApiClient().put(`/robots/missions/${missionId}`, data),
+  cancelMission: (missionId: string) =>
+    getApiClient().post(`/robots/missions/${missionId}/cancel`),
+  
+  // Events and errors
+  getEvents: (robotId?: string) =>
+    getApiClient().get('/robots/events', { params: { robotId } }),
+  getErrors: (robotId?: string) =>
+    getApiClient().get('/robots/errors', { params: { robotId } }),
+  acknowledgeError: (errorId: string) =>
+    getApiClient().post(`/robots/errors/${errorId}/acknowledge`),
+  resolveError: (errorId: string) =>
+    getApiClient().post(`/robots/errors/${errorId}/resolve`),
+  
+  // Destinations
+  getDestinations: () => getApiClient().get('/robots/destinations'),
+  createDestination: (data: any) => getApiClient().post('/robots/destinations', data),
+  updateDestination: (id: string, data: any) =>
+    getApiClient().put(`/robots/destinations/${id}`, data),
+  deleteDestination: (id: string) =>
+    getApiClient().delete(`/robots/destinations/${id}`),
+  
+  // Configuration
+  getConfig: (robotId: string) => getApiClient().get(`/robots/${robotId}/config`),
+  updateConfig: (robotId: string, data: any) =>
+    getApiClient().put(`/robots/${robotId}/config`, data),
 };

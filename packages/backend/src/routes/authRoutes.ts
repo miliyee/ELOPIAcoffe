@@ -15,7 +15,7 @@ router.post(
   asyncHandler(async (req: Request, res: Response) => {
     const body = loginSchema.parse(req.body);
 
-    const { user, tokens } = await AuthService.login(body.email, body.password);
+    const { user, tokens } = await AuthService.login(body.username, body.password);
 
     // Log audit
     await AuditService.logAction(user.id, AuditAction.LOGIN, 'users', user.id);
@@ -45,7 +45,7 @@ router.post(
     const body = registerSchema.parse(req.body);
 
     const { user, tokens } = await AuthService.register(
-      body.email,
+      body.username,
       body.password,
       body.firstName,
       body.lastName,

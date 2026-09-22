@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🔥 ULTIMATE ORDER FIX 🔥</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1a1a1a;
+            color: #0f0;
+            padding: 20px;
+        }
+        button {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 20px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background: #0c0;
+        }
+        #log {
+            background: #000;
+            border: 2px solid #0f0;
+            padding: 20px;
+            margin-top: 20px;
+            height: 400px;
+            overflow-y: scroll;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔥 ULTIMATE ORDER TABLE FIX 🔥</h1>
+    <p>This will forcefully update the order table assignments.</p>
+    
+    <button onclick="fixOrders()">🔧 FIX ORDERS NOW</button>
+    <button onclick="verifyOrders()">🔍 VERIFY ORDERS</button>
+    
+    <div id="log"></div>
+    
+    <script>
+        function log(msg) {
+            const logDiv = document.getElementById('log');
+            logDiv.innerHTML += msg + '<br>';
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(msg);
+        }
+        
+        function fixOrders() {
+            log('🔥 STARTING FIX...');
+            
+            // Get raw string
+            const ordersStr = localStorage.getItem('restaurant-orders');
+            if (!ordersStr) {
+                log('❌ No orders found in localStorage!');
+                return;
+            }
+            
+            // Parse
+            let orders;
+            try {
+                orders = JSON.parse(ordersStr);
+                log('✅ Parsed ' + orders.length + ' orders');
+            } catch (e) {
+                log('❌ Error parsing orders: ' + e.message);
+                return;
+            }
+            
+            // Find ready orders
+            const readyOrders = [];
+            for (let i = 0; i < orders.length; i++) {
+                if (orders[i].status === 'ready') {
+                    readyOrders.push(orders[i]);
+                }
+            }
+            log('📦 Found ' + readyOrders.length + ' ready orders');
+            
+            if (readyOrders.length === 0) {
+                log('❌ No ready orders to fix!');
+                return;
+            }
+            
+            // Show BEFORE
+            log('\n📦 BEFORE:');
+            for (let i = 0; i < readyOrders.length; i++) {
+                log('  ' + (i+1) + '. Order ' + readyOrders[i].orderNumber + ': "' + readyOrders[i].tableNumber + '"');
+            }
+            
+            // FIX - assign to different tables
+            const tables = ['Table 1', 'Table 2', 'Table 3', 'Table 4', 'Table 5', 'Table 6'];
+            log('\n🔧 APPLYING FIX:');
+            for (let i = 0; i < readyOrders.length; i++) {
+                const oldTable = readyOrders[i].tableNumber;
+                const newTable = tables[i % 6];
+                readyOrders[i].tableNumber = newTable;
+                log('  ✓ Order ' + readyOrders[i].orderNumber + ': "' + oldTable + '" → "' + newTable + '"');
+            }
+            
+            // Show AFTER
+            log('\n📦 AFTER:');
+            for (let i = 0; i < readyOrders.length; i++) {
+                log('  ' + (i+1) + '. Order ' + readyOrders[i].orderNumber + ': "' + readyOrders[i].tableNumber + '"');
+            }
+            
+            // SAVE
+            log('\n💾 SAVING...');
+            const newOrdersStr = JSON.stringify(orders);
+            localStorage.setItem('restaurant-orders', newOrdersStr);
+            log('✅ SAVED TO LOCALSTORAGE!');
+            
+            // VERIFY
+            log('\n🔍 VERIFYING SAVE...');
+            const verifyStr = localStorage.getItem('restaurant-orders');
+            const verifyOrders = JSON.parse(verifyStr);
+            const verifyReady = verifyOrders.filter(o => o.status === 'ready');
+            log('📦 Verified ' + verifyReady.length + ' ready orders:');
+            for (let i = 0; i < verifyReady.length; i++) {
+                log('  ' + (i+1) + '. Order ' + verifyReady[i].orderNumber + ': "' + verifyReady[i].tableNumber + '"');
+            }
+            
+            log('\n✅✅✅ FIX COMPLETE! ✅✅✅');
+            log('🔄 Close this page and refresh the waiter dashboard!');
+        }
+        
+        function verifyOrders() {
+            log('🔍 VERIFYING ORDERS...');
+            
+            const ordersStr = localStorage.getItem('restaurant-orders');
+            if (!ordersStr) {
+                log('❌ No orders found!');
+                return;
+            }
+            
+            const orders = JSON.parse(ordersStr);
+            const readyOrders = orders.filter(o => o.status === 'ready');
+            
+            log('📦 Total orders: ' + orders.length);
+            log('📦 Ready orders: ' + readyOrders.length);
+            log('\n📦 Ready order details:');
+            for (let i = 0; i < readyOrders.length; i++) {
+                log('  ' + (i+1) + '. Order ' + readyOrders[i].orderNumber + ': Table "' + readyOrders[i].tableNumber + '"');
+            }
+        }
+    </script>
+</body>
+</html>

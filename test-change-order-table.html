@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Change Order Table Number - Test Tool</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .container {
+      background: white;
+      color: #333;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #667eea;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .section {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border-left: 4px solid #667eea;
+    }
+    .order-item {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 2px solid #e0e0e0;
+    }
+    .order-item.ready {
+      border-color: #4caf50;
+      background: #f1f8f4;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      margin: 5px;
+      transition: transform 0.2s;
+    }
+    button:hover {
+      transform: scale(1.05);
+    }
+    button.danger {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    button.success {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    .info {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 5px;
+    }
+    .warning {
+      background: #fff3e0;
+      border-left: 4px solid #ff9800;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 5px;
+    }
+    .success {
+      background: #e8f5e9;
+      border-left: 4px solid #4caf50;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 5px;
+    }
+    select, input {
+      padding: 10px;
+      border-radius: 5px;
+      border: 2px solid #ddd;
+      font-size: 14px;
+      margin: 5px 0;
+      width: 200px;
+    }
+    .label {
+      font-weight: bold;
+      color: #667eea;
+      display: inline-block;
+      min-width: 120px;
+    }
+    #output {
+      margin-top: 20px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      background: #263238;
+      color: #aed581;
+      padding: 20px;
+      border-radius: 8px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔧 Change Order Table Number</h1>
+    
+    <div class="info">
+      <strong>📋 Purpose:</strong> This tool helps you change an existing ready order's table number to test waiter-specific filtering.
+    </div>
+
+    <div class="section">
+      <h2>📦 Ready Orders</h2>
+      <div id="ordersList"></div>
+    </div>
+
+    <div class="section">
+      <h2>🔄 Change Order Table</h2>
+      <p>
+        <span class="label">Select Order:</span>
+        <select id="orderSelect">
+          <option value="">-- Select Order --</option>
+        </select>
+      </p>
+      <p>
+        <span class="label">New Table:</span>
+        <input type="text" id="newTable" placeholder="e.g., Table 4 or 4" />
+      </p>
+      <button class="success" onclick="changeOrderTable()">🔄 Change Table</button>
+      <button onclick="location.reload()">🔄 Refresh</button>
+    </div>
+
+    <div class="section">
+      <h2>⚡ Quick Actions</h2>
+      <button onclick="changeToTable(4)">Move 1st Ready Order to Table 4</button>
+      <button onclick="changeToTable(5)">Move 1st Ready Order to Table 5</button>
+      <button onclick="changeToTable(6)">Move 1st Ready Order to Table 6</button>
+      <button class="danger" onclick="changeToTable(1)">Move 1st Ready Order to Table 1</button>
+    </div>
+
+    <div class="warning">
+      <strong>⚠️ Note:</strong> Changes are immediate! After changing, go to the waiter dashboard and refresh to see the banner appear for the assigned waiter.
+    </div>
+
+    <div id="output"></div>
+  </div>
+
+  <script>
+    function log(message, type = 'info') {
+      const output = document.getElementById('output');
+      const timestamp = new Date().toLocaleTimeString();
+      const prefix = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+      output.innerHTML += `[${timestamp}] ${prefix} ${message}\n`;
+      output.scrollTop = output.scrollHeight;
+    }
+
+    function loadOrders() {
+      const orders = JSON.parse(localStorage.getItem('restaurant-orders') || '[]');
+      const readyOrders = orders.filter(o => o.status === 'ready');
+      
+      const ordersList = document.getElementById('ordersList');
+      const orderSelect = document.getElementById('orderSelect');
+      
+      ordersList.innerHTML = '';
+      orderSelect.innerHTML = '<option value="">-- Select Order --</option>';
+      
+      if (readyOrders.length === 0) {
+        ordersList.innerHTML = '<p style="color: #999;">No ready orders found. Go to kitchen and mark an order as ready first.</p>';
+        log('No ready orders found', 'error');
+        return;
+      }
+      
+      readyOrders.forEach((order, index) => {
+        const div = document.createElement('div');
+        div.className = 'order-item ready';
+        div.innerHTML = `
+          <strong>Order ${order.orderNumber}</strong><br>
+          📍 Current Table: <strong>${order.tableNumber}</strong><br>
+          📦 Items: ${order.items?.length || 0}<br>
+          💰 Amount: ${order.totalAmount} IQD
+        `;
+        ordersList.appendChild(div);
+        
+        const option = document.createElement('option');
+        option.value = order.id;
+        option.textContent = `Order ${order.orderNumber} - ${order.tableNumber}`;
+        orderSelect.appendChild(option);
+      });
+      
+      log(`Found ${readyOrders.length} ready orders`, 'success');
+    }
+
+    function changeOrderTable() {
+      const orderId = document.getElementById('orderSelect').value;
+      const newTable = document.getElementById('newTable').value.trim();
+      
+      if (!orderId) {
+        alert('Please select an order!');
+        log('No order selected', 'error');
+        return;
+      }
+      
+      if (!newTable) {
+        alert('Please enter a table number!');
+        log('No table number entered', 'error');
+        return;
+      }
+      
+      const orders = JSON.parse(localStorage.getItem('restaurant-orders') || '[]');
+      const order = orders.find(o => o.id === orderId);
+      
+      if (!order) {
+        alert('Order not found!');
+        log('Order not found: ' + orderId, 'error');
+        return;
+      }
+      
+      const oldTable = order.tableNumber;
+      
+      // Normalize table number - add "Table " prefix if not present
+      let normalizedTable = newTable;
+      if (!/^table\s+/i.test(newTable)) {
+        normalizedTable = 'Table ' + newTable.replace(/^table\s*/i, '').trim();
+      }
+      
+      order.tableNumber = normalizedTable;
+      
+      localStorage.setItem('restaurant-orders', JSON.stringify(orders));
+      
+      log(`Order ${order.orderNumber}: "${oldTable}" → "${normalizedTable}"`, 'success');
+      alert(`✅ Success!\n\nOrder ${order.orderNumber}\nChanged from: ${oldTable}\nTo: ${normalizedTable}\n\nGo to waiter dashboard and refresh!`);
+      
+      setTimeout(() => location.reload(), 1500);
+    }
+
+    function changeToTable(tableNumber) {
+      const orders = JSON.parse(localStorage.getItem('restaurant-orders') || '[]');
+      const readyOrders = orders.filter(o => o.status === 'ready');
+      
+      if (readyOrders.length === 0) {
+        alert('No ready orders found!');
+        log('No ready orders to change', 'error');
+        return;
+      }
+      
+      const order = readyOrders[0];
+      const oldTable = order.tableNumber;
+      const newTable = 'Table ' + tableNumber;
+      
+      order.tableNumber = newTable;
+      
+      localStorage.setItem('restaurant-orders', JSON.stringify(orders));
+      
+      log(`Order ${order.orderNumber}: "${oldTable}" → "${newTable}"`, 'success');
+      alert(`✅ Success!\n\nOrder ${order.orderNumber}\nChanged to: ${newTable}\n\nNow:\n- If Table ${tableNumber} is assigned to Milion → He will see it\n- If Table ${tableNumber} is assigned to Zeryehun → He will see it\n\nGo to that waiter's dashboard and refresh!`);
+      
+      setTimeout(() => location.reload(), 1500);
+    }
+
+    // Load orders on page load
+    window.onload = function() {
+      log('Tool loaded successfully', 'success');
+      loadOrders();
+    };
+  </script>
+</body>
+</html>

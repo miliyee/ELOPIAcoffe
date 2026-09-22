@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Change Order Table - Test Tool</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #667eea;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+    }
+    .section {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border-left: 5px solid #667eea;
+    }
+    .section h2 {
+      margin-top: 0;
+      color: #667eea;
+    }
+    .order-card {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 2px solid #e0e0e0;
+      transition: all 0.3s;
+    }
+    .order-card:hover {
+      border-color: #667eea;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    }
+    .order-card.ready {
+      border-color: #4caf50;
+      background: #f1f8f4;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-right: 5px;
+    }
+    .badge-ready { background: #4caf50; color: white; }
+    .badge-table { background: #2196f3; color: white; }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      margin: 5px;
+      transition: all 0.3s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    button.danger {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    button.success {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    .alert {
+      padding: 15px 20px;
+      border-radius: 8px;
+      margin: 15px 0;
+      font-weight: 500;
+    }
+    .alert-info {
+      background: #e3f2fd;
+      border-left: 5px solid #2196f3;
+      color: #1565c0;
+    }
+    .alert-warning {
+      background: #fff3e0;
+      border-left: 5px solid #ff9800;
+      color: #e65100;
+    }
+    .alert-success {
+      background: #e8f5e9;
+      border-left: 5px solid #4caf50;
+      color: #2e7d32;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin: 15px 0;
+    }
+    .stat-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .stat-number {
+      font-size: 32px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    .stat-label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    #log {
+      background: #263238;
+      color: #aed581;
+      padding: 20px;
+      border-radius: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 20px;
+    }
+    .back-link {
+      display: inline-block;
+      color: #667eea;
+      text-decoration: none;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="back-link">← Back to App</a>
+    
+    <h1>🔧 Order Table Changer</h1>
+    <div class="subtitle">Testing Tool for Waiter-Specific Filtering</div>
+    
+    <div class="alert alert-info">
+      <strong>📋 How to Use:</strong> Change ready orders' table numbers to test that each waiter sees only their assigned tables' orders.
+    </div>
+
+    <div class="grid">
+      <div class="stat-box">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-number" id="totalOrders">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Ready Orders</div>
+        <div class="stat-number" id="readyOrders">0</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>📦 Ready Orders</h2>
+      <div id="ordersList">
+        <p style="color: #999; text-align: center;">Loading...</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>⚡ Quick Change Actions</h2>
+      <div class="alert alert-warning">
+        <strong>Milion:</strong> Tables 1, 2, 3 &nbsp;|&nbsp; <strong>Zeryehun:</strong> Tables 4, 5, 6
+      </div>
+      
+      <p><strong>Move First Ready Order To:</strong></p>
+      <button class="success" onclick="changeToTable(1)">📍 Table 1 (Milion)</button>
+      <button class="success" onclick="changeToTable(2)">📍 Table 2 (Milion)</button>
+      <button class="success" onclick="changeToTable(3)">📍 Table 3 (Milion)</button>
+      <br>
+      <button class="success" onclick="changeToTable(4)">📍 Table 4 (Zeryehun)</button>
+      <button class="success" onclick="changeToTable(5)">📍 Table 5 (Zeryehun)</button>
+      <button class="success" onclick="changeToTable(6)">📍 Table 6 (Zeryehun)</button>
+      <br>
+      <button onclick="location.reload()">🔄 Refresh Page</button>
+    </div>
+
+    <div class="section">
+      <h2>🧪 Test Steps</h2>
+      <ol>
+        <li>Click a table button above (e.g., "Table 4")</li>
+        <li>Go to waiter dashboard and refresh (F5)</li>
+        <li><strong>Expected:</strong>
+          <ul>
+            <li>Milion sees orders for Tables 1, 2, 3 only</li>
+            <li>Zeryehun sees orders for Tables 4, 5, 6 only</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+
+    <div class="alert alert-success" id="successMessage" style="display: none;"></div>
+    
+    <div id="log"></div>
+  </div>
+
+  <script>
+    function log(message, type = 'info') {
+      const logDiv = document.getElementById('log');
+      const time = new Date().toLocaleTimeString();
+      const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+      logDiv.innerHTML += `<div>[${time}] ${icon} ${message}</div>`;
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+
+    function loadOrders() {
+      try {
+        const orders = JSON.parse(localStorage.getItem('restaurant-orders') || '[]');
+        const readyOrders = orders.filter(o => o.status === 'ready');
+        
+        document.getElementById('totalOrders').textContent = orders.length;
+        document.getElementById('readyOrders').textContent = readyOrders.length;
+        
+        const ordersList = document.getElementById('ordersList');
+        
+        if (readyOrders.length === 0) {
+          ordersList.innerHTML = '<p style="color: #999; text-align: center;">❌ No ready orders found.<br>Go to Kitchen page and mark an order as "Ready".</p>';
+          log('No ready orders found', 'warning');
+          return;
+        }
+        
+        ordersList.innerHTML = '';
+        
+        readyOrders.forEach((order, index) => {
+          const card = document.createElement('div');
+          card.className = 'order-card ready';
+          card.innerHTML = `
+            <div>
+              <span class="badge badge-ready">READY</span>
+              <span class="badge badge-table">${order.tableNumber}</span>
+              <strong>Order ${order.orderNumber}</strong>
+            </div>
+            <div style="margin-top: 8px; color: #666; font-size: 14px;">
+              📦 ${order.items?.length || 0} items &nbsp;|&nbsp; 
+              💰 ${order.totalAmount || 0} IQD
+            </div>
+          `;
+          ordersList.appendChild(card);
+        });
+        
+        log(`Loaded ${readyOrders.length} ready orders`, 'success');
+        
+      } catch (error) {
+        log('Error loading orders: ' + error.message, 'error');
+      }
+    }
+
+    function changeToTable(tableNumber) {
+      try {
+        const orders = JSON.parse(localStorage.getItem('restaurant-orders') || '[]');
+        const readyOrders = orders.filter(o => o.status === 'ready');
+        
+        if (readyOrders.length === 0) {
+          alert('❌ No ready orders found!\n\nGo to Kitchen page and mark an order as "Ready" first.');
+          log('No ready orders to change', 'error');
+          return;
+        }
+        
+        const order = readyOrders[0];
+        const oldTable = order.tableNumber;
+        const newTable = 'Table ' + tableNumber;
+        
+        order.tableNumber = newTable;
+        
+        localStorage.setItem('restaurant-orders', JSON.stringify(orders));
+        
+        log(`Changed Order ${order.orderNumber}: "${oldTable}" → "${newTable}"`, 'success');
+        
+        // Show success message
+        const successMsg = document.getElementById('successMessage');
+        successMsg.style.display = 'block';
+        
+        const assignedTo = tableNumber <= 3 ? 'Milion' : 'Zeryehun';
+        successMsg.innerHTML = `
+          <strong>✅ Success!</strong><br>
+          Order ${order.orderNumber} changed to <strong>${newTable}</strong><br>
+          This table is assigned to: <strong>${assignedTo}</strong><br><br>
+          <strong>Next Steps:</strong><br>
+          1. Go to ${assignedTo}'s waiter dashboard<br>
+          2. Press F5 to refresh<br>
+          3. Green banner should appear with this order! 🟢
+        `;
+        
+        setTimeout(() => location.reload(), 3000);
+        
+      } catch (error) {
+        log('Error changing table: ' + error.message, 'error');
+        alert('❌ Error: ' + error.message);
+      }
+    }
+
+    // Load on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      log('Tool initialized', 'success');
+      loadOrders();
+    });
+  </script>
+</body>
+</html>

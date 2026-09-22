@@ -1,0 +1,343 @@
+import React, { useState } from 'react';
+import { useMenuContext } from '../contexts/MenuContext';
+import SystemLogo from '../components/SystemLogo';
+
+interface MenuCategory {
+  id: string;
+  name: string;
+  icon: string;
+}
+
+const MenuManagementPage: React.FC = () => {
+  const { items, addItem, deleteItem, updateItem } = useMenuContext();
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [formData, setFormData] = useState<any>({});
+
+  const menuCategories: MenuCategory[] = [
+    { id: 'hot-drink', name: 'Hot Drink', icon: '☕' },
+    { id: 'ice-drink', name: 'Ice Drink', icon: '🧊' },
+    { id: 'juice', name: 'Juice', icon: '🥤' },
+    { id: 'food', name: 'Food', icon: '🍽️' },
+  ];
+
+  const handleAddItem = () => {
+    if (!selectedCategory) {
+      alert('Please select a category first');
+      return;
+    }
+    setEditingItemId(null);
+    setShowForm(true);
+    setFormData({ categoryId: selectedCategory, price: 0 });
+  };
+
+  const handleEditItem = (item: any) => {
+    setEditingItemId(item.id);
+    setShowForm(true);
+    setFormData({
+      categoryId: item.categoryId,
+      name: item.name,
+      description: item.description,
+      price: item.price,
+    });
+  };
+
+  const handleFormChange = (field: string, value: any) => {
+    setFormData({ ...formData, [field]: value });
+  };
+
+  const handleSaveItem = () => {
+    if (!formData.name || !formData.price) {
+      alert('Please fill in all required fields');
+      return;
+    }
+
+    if (editingItemId) {
+      // Update existing item
+      console.log('[MenuManagement] Updating item:', editingItemId);
+      updateItem(editingItemId, {
+        name: formData.name,
+        description: formData.description,
+        price: formData.price,
+      });
+      alert(`✅ ${formData.name} updated successfully!`);
+    } else {
+      // Add new item
+      const newItem = {
+        id: `item-${Date.now()}`,
+        categoryId: selectedCategory || '',
+        name: formData.name,
+        description: formData.description,
+        price: formData.price,
+      };
+
+      console.log('[MenuManagement] Adding new item:', newItem);
+      addItem(newItem);
+      alert(`✅ ${newItem.name} added successfully!`);
+    }
+
+    setShowForm(false);
+    setEditingItemId(null);
+    setFormData({});
+  };
+
+  const handleCancelForm = () => {
+    setShowForm(false);
+    setEditingItemId(null);
+    setFormData({});
+  };
+
+  const handleDeleteItem = (itemId: string) => {
+    if (confirm('Delete this item?')) {
+      console.log('[MenuManagement] Deleting item:', itemId);
+      deleteItem(itemId);
+    }
+  };
+
+  const filteredItems = selectedCategory
+    ? items.filter(item => item.categoryId === selectedCategory)
+    : items;
+
+  const getCategory = (categoryId: string) => {
+    return menuCategories.find(cat => cat.id === categoryId);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 pb-24">
+      <div className="w-full px-4 py-6 lg:px-8">{/* HEADER - Professional with Centered Title */}
+        <div className="mb-4 lg:mb-6">
+          <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
+            <div className="flex items-center justify-between gap-3">
+              {/* Logo - Left */}
+              <div className="flex-shrink-0">
+                <SystemLogo size="medium" />
+              </div>
+              {/* Title - Center */}
+              <div className="flex-1 text-center">
+                <h1 className="text-xl font-black bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent lg:text-3xl">
+                  Menu Management
+                </h1>
+                <p className="text-xs text-gray-600 font-medium lg:text-sm">Add & manage menu items</p>
+              </div>
+              {/* Icon - Right */}
+              <div className="p-2.5 bg-gradient-to-br from-purple-600 to-purple-700 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
+                <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Search Bar */}
+        <div className="mb-4 lg:mb-8">
+          <input
+            type="text"
+            placeholder="🔍 Search menu items..."
+            className="w-full px-3 py-2.5 lg:px-5 lg:py-4 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-all shadow-sm text-sm lg:text-lg font-medium"
+          />
+        </div>
+
+        {/* Category Buttons */}
+        <div className="mb-5 lg:mb-8 flex gap-2 lg:gap-3 overflow-x-auto pb-2">
+          <button
+            onClick={() => setSelectedCategory(null)}
+            className={`px-4 py-2 lg:px-8 lg:py-3.5 rounded-lg lg:rounded-xl text-xs lg:text-base font-bold whitespace-nowrap transition-all shadow-sm lg:shadow-md hover:shadow-lg ${
+              selectedCategory === null
+                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white'
+                : 'bg-white text-gray-700 border-2 border-gray-300 hover:border-blue-400 hover:bg-blue-50'
+            }`}
+          >
+            All
+          </button>
+          {menuCategories.map((category) => (
+            <button
+              key={category.id}
+              onClick={() => setSelectedCategory(category.id)}
+              className={`px-4 py-2 lg:px-8 lg:py-3.5 rounded-lg lg:rounded-xl text-xs lg:text-base font-bold whitespace-nowrap transition-all shadow-sm lg:shadow-md hover:shadow-lg flex items-center gap-1.5 lg:gap-2 ${
+                selectedCategory === category.id
+                  ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white'
+                  : 'bg-white text-gray-700 border-2 border-gray-300 hover:border-blue-400 hover:bg-blue-50'
+              }`}
+            >
+              <span className="text-base lg:text-lg">{category.icon}</span>
+              {category.name}
+            </button>
+          ))}
+        </div>
+
+        {/* Stats Cards - Professional & Compact */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-4 mb-4 lg:mb-6">
+          <div className="bg-white rounded-lg lg:rounded-xl p-3 lg:p-5 border border-blue-200 lg:border-2 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-center justify-between mb-1.5 lg:mb-2">
+              <p className="text-gray-600 text-xs font-bold uppercase">Items</p>
+              <div className="w-7 h-7 lg:w-10 lg:h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                <span className="text-white text-sm lg:text-lg">📋</span>
+              </div>
+            </div>
+            <p className="text-xl lg:text-3xl font-black text-blue-600">{items.length}</p>
+          </div>
+          <div className="bg-white rounded-lg lg:rounded-xl p-3 lg:p-5 border border-purple-200 lg:border-2 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-center justify-between mb-1.5 lg:mb-2">
+              <p className="text-gray-600 text-xs font-bold uppercase">Category</p>
+              <div className="w-7 h-7 lg:w-10 lg:h-10 bg-purple-600 rounded-lg flex items-center justify-center">
+                <span className="text-white text-sm lg:text-lg">📁</span>
+              </div>
+            </div>
+            <p className="text-base lg:text-2xl font-black text-purple-600 truncate">
+              {selectedCategory ? getCategory(selectedCategory)?.name : 'All'}
+            </p>
+          </div>
+          <div className="bg-white rounded-lg lg:rounded-xl p-3 lg:p-5 border border-green-200 lg:border-2 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-center justify-between mb-1.5 lg:mb-2">
+              <p className="text-gray-600 text-xs font-bold uppercase">In Category</p>
+              <div className="w-7 h-7 lg:w-10 lg:h-10 bg-green-600 rounded-lg flex items-center justify-center">
+                <span className="text-white text-sm lg:text-lg">✓</span>
+              </div>
+            </div>
+            <p className="text-xl lg:text-3xl font-black text-green-600">{filteredItems.length}</p>
+          </div>
+          <div className="bg-white rounded-lg lg:rounded-xl p-3 lg:p-5 border border-orange-200 lg:border-2 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-center justify-between mb-1.5 lg:mb-2">
+              <p className="text-gray-600 text-xs font-bold uppercase">Total</p>
+              <div className="w-7 h-7 lg:w-10 lg:h-10 bg-orange-600 rounded-lg flex items-center justify-center">
+                <span className="text-white text-sm lg:text-lg">💰</span>
+              </div>
+            </div>
+            <p className="text-base lg:text-2xl font-black text-orange-600">
+              {filteredItems.reduce((sum, item) => sum + item.price, 0).toFixed(0)} ብር
+            </p>
+          </div>
+        </div>
+
+        {/* Add Item Button - Professional & Compact */}
+        {!showForm && (
+          <div className="flex justify-end mb-4 lg:mb-6">
+            <button
+              onClick={handleAddItem}
+              className="inline-flex items-center gap-1.5 px-4 py-2 lg:px-5 lg:py-2.5 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition-all shadow-sm hover:shadow-md text-sm lg:text-base"
+            >
+              <span className="text-lg lg:text-xl">+</span>
+              <span>Add Item</span>
+            </button>
+          </div>
+        )}
+
+        {/* Add/Edit Item Form - Professional */}
+        {showForm && (
+          <div className="mb-6 lg:mb-8 p-4 lg:p-8 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl lg:rounded-2xl border-2 border-blue-300 shadow-lg lg:shadow-xl">
+            <h2 className="text-lg lg:text-3xl font-black text-gray-900 mb-4 lg:mb-6">
+              {editingItemId ? '✏️ Edit Item' : `➕ Add Item to ${selectedCategory ? getCategory(selectedCategory)?.name : 'Category'}`}
+            </h2>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 lg:gap-6 mb-4 lg:mb-6">
+              <div>
+                <label className="block text-xs lg:text-base font-bold text-gray-900 mb-2 lg:mb-3">Item Name *</label>
+                <input
+                  type="text"
+                  placeholder="e.g., Espresso"
+                  value={formData.name || ''}
+                  onChange={(e) => handleFormChange('name', e.target.value)}
+                  className="w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition-all text-sm lg:text-lg font-medium shadow-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs lg:text-base font-bold text-gray-900 mb-2 lg:mb-3">Description</label>
+                <input
+                  type="text"
+                  placeholder="e.g., Strong black coffee"
+                  value={formData.description || ''}
+                  onChange={(e) => handleFormChange('description', e.target.value)}
+                  className="w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition-all text-sm lg:text-lg font-medium shadow-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs lg:text-base font-bold text-gray-900 mb-2 lg:mb-3">Price (ብር) *</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="0.00"
+                  value={formData.price || ''}
+                  onChange={(e) => handleFormChange('price', parseFloat(e.target.value))}
+                  className="w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition-all text-sm lg:text-lg font-medium shadow-sm"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-3 lg:gap-4">
+              <button
+                onClick={handleSaveItem}
+                className="flex-1 px-4 py-3 lg:py-5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold rounded-lg lg:rounded-xl transition-all shadow-md lg:shadow-lg hover:shadow-xl text-sm lg:text-lg"
+              >
+                {editingItemId ? '✓ Update' : '✓ Save'}
+              </button>
+              <button
+                onClick={handleCancelForm}
+                className="flex-1 px-4 py-3 lg:py-5 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-bold rounded-lg lg:rounded-xl transition-all shadow-md lg:shadow-lg hover:shadow-xl text-sm lg:text-lg"
+              >
+                ✕ Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Items Display - Professional */}
+        {filteredItems.length > 0 ? (
+          <div className="space-y-3 lg:space-y-4">
+            {filteredItems.map((item) => (
+              <div
+                key={item.id}
+                className="bg-white p-3 lg:p-6 rounded-xl lg:rounded-2xl border border-gray-200 lg:border-2 shadow-md lg:shadow-lg hover:shadow-xl transition-all flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 lg:gap-4"
+              >
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-black text-gray-900 text-base lg:text-2xl">{item.name}</h3>
+                  {item.description && (
+                    <p className="text-xs lg:text-base text-gray-600 mt-1 lg:mt-2 font-medium">{item.description}</p>
+                  )}
+                  <div className="mt-2 lg:mt-3 inline-flex items-center gap-1.5 lg:gap-2 px-2 py-1 lg:px-3 lg:py-1.5 bg-gradient-to-r from-purple-100 to-indigo-100 rounded-lg border border-purple-200">
+                    <span className="text-sm lg:text-lg">{getCategory(item.categoryId)?.icon}</span>
+                    <p className="text-xs lg:text-sm text-purple-700 font-bold">
+                      {getCategory(item.categoryId)?.name}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 lg:gap-4 lg:ml-4 lg:flex-shrink-0">
+                  <div className="text-center bg-gradient-to-br from-green-50 to-green-100 px-3 py-2 lg:px-5 lg:py-3 rounded-lg lg:rounded-xl border border-green-200 lg:border-2 shadow-sm lg:shadow-md">
+                    <p className="text-xs lg:text-sm text-green-700 font-bold uppercase tracking-wide">Price</p>
+                    <p className="font-black text-lg lg:text-3xl text-green-600 mt-0.5 lg:mt-1">{item.price.toFixed(2)} ብር</p>
+                  </div>
+                  <button
+                    onClick={() => handleEditItem(item)}
+                    className="px-2.5 py-1.5 lg:px-4 lg:py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-bold text-xs lg:text-sm transition-all whitespace-nowrap shadow-sm hover:shadow-md"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDeleteItem(item.id)}
+                    className="px-2.5 py-1.5 lg:px-4 lg:py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-lg font-bold text-xs lg:text-sm transition-all whitespace-nowrap shadow-sm hover:shadow-md"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-16 lg:py-24 bg-white rounded-xl lg:rounded-2xl border-2 border-dashed border-gray-300 shadow-md lg:shadow-lg">
+            <p className="text-4xl lg:text-6xl mb-3 lg:mb-4">📭</p>
+            <p className="text-gray-700 font-bold text-base lg:text-2xl mb-1 lg:mb-2">
+              {selectedCategory ? 'No items in this category' : 'No items yet'}
+            </p>
+            <p className="text-sm lg:text-lg text-gray-500 font-medium">Click "Add New Item" to create one</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default MenuManagementPage;

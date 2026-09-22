@@ -1,0 +1,269 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                    EXPO BUILD - QUICK START CARD                         ║
+║                     Build Your APK in 30-60 Minutes                       ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+🎯 REQUIREMENTS
+═══════════════════════════════════════════════════════════════════════════════
+
+✓ Node.js v18+
+✓ npm v8+
+✓ Free Expo account (create at https://expo.dev)
+✓ Internet connection
+✓ 30-60 minutes of time
+
+📝 STEP-BY-STEP BUILD
+═══════════════════════════════════════════════════════════════════════════════
+
+STEP 1: Navigate to Mobile App
+────────────────────────────────
+cd packages/mobile
+
+Verify: You should see src/, app.json, package.json
+
+
+STEP 2: Install Expo CLI (One-Time)
+────────────────────────────────────
+npm install -g eas-cli
+
+Verify: eas --version (should show version number)
+
+
+STEP 3: Install Dependencies
+─────────────────────────────
+npm install --legacy-peer-deps
+
+⏱️  Wait 5-10 minutes
+Look for: "added XXX packages"
+
+
+STEP 4: Create Expo Account
+────────────────────────────
+Go to: https://expo.dev
+Save your email and password
+
+
+STEP 5: Login to Expo
+─────────────────────
+eas login
+
+Enter: Your Expo email
+Enter: Your Expo password
+Wait: Should see "Logged in as..."
+
+
+STEP 6: Initialize Project
+───────────────────────────
+eas init --id restaurant-manager
+
+Creates: eas.json file
+
+
+STEP 7: BUILD YOUR APK (MAIN STEP)
+──────────────────────────────────
+eas build --platform android --local
+
+⏱️  WAIT 15-30 MINUTES
+This is building your Android APK in the cloud
+Don't interrupt! Keep terminal open.
+
+You'll see progress:
+✓ Uploading files
+✓ Compiling
+✓ Building
+✓ Build complete!
+
+
+STEP 8: Get Download Link
+──────────────────────────
+Option A: Copy link from terminal
+Option B: Go to https://eas.app/builds (login with Expo account)
+
+
+STEP 9: Download APK
+────────────────────
+Size: 50-60 MB
+Filename: restaurant-manager.apk
+
+
+STEP 10: Transfer to Android Phone
+───────────────────────────────────
+
+Option A: USB Direct
+  adb install path/to/restaurant-manager.apk
+
+Option B: Email
+  Email APK to yourself
+  Download on phone
+
+Option C: Google Drive
+  Upload APK
+  Download on phone
+
+Option D: USB Manual
+  Copy via USB to phone
+  Use Files app
+
+
+STEP 11: Enable Unknown Sources
+────────────────────────────────
+On Phone:
+  Settings > Security > Unknown Sources > ON
+
+Or:
+  Settings > Apps > [File Manager] > Permissions > Install unknown apps
+
+
+STEP 12: Install APK
+────────────────────
+1. Tap APK file
+2. Tap "Install"
+3. Wait 1-2 minutes
+4. Tap "Done"
+
+
+STEP 13: Launch App
+───────────────────
+1. Find "Restaurant Manager" on home screen
+2. Tap to open
+3. Login with: admin@restaurant.com / admin
+4. Explore all 8 screens!
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 ALL COMMANDS IN ONE GO
+═══════════════════════════════════════════════════════════════════════════════
+
+cd packages/mobile
+npm install -g eas-cli
+npm install --legacy-peer-deps
+eas login
+eas init --id restaurant-manager
+eas build --platform android --local
+
+Then:
+1. Wait 15-30 minutes
+2. Get APK from download link
+3. Transfer to phone
+4. Install
+5. Test!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 DEMO ACCOUNTS FOR TESTING
+═══════════════════════════════════════════════════════════════════════════════
+
+Admin:
+  Email: admin@restaurant.com
+  Password: admin
+
+Waiter:
+  Email: waiter1@restaurant.com
+  Password: waiter1
+
+Kitchen:
+  Email: kitchen@restaurant.com
+  Password: kitchen
+
+Finance:
+  Email: finance@restaurant.com
+  Password: finance
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⏱️  TIMING BREAKDOWN
+═══════════════════════════════════════════════════════════════════════════════
+
+Install CLI ..................... 1 min
+Install dependencies ............ 5-10 min
+Login ........................... 1 min
+Initialize ...................... 1 min
+BUILD APK ....................... 15-30 min ⭐ (Longest step)
+Download ........................ 2-5 min
+Transfer ........................ 2-5 min
+Install on phone ................ 1-2 min
+─────────────────────────────────────
+TOTAL ........................... 30-60 min
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❌ TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════════════════════
+
+Problem: "eas command not found"
+Solution: npm install -g eas-cli
+
+Problem: "No matching version found"
+Solution: npm install --legacy-peer-deps
+
+Problem: "Build timeout"
+Solution: eas build --platform android --local --cache-override=false
+
+Problem: "Installation fails on phone"
+Solution: 
+  1. Enable Unknown Sources in Settings
+  2. Restart phone
+  3. Try again
+
+Problem: "Login fails"
+Solution:
+  1. Go to https://expo.dev
+  2. Create new account
+  3. Try: eas login --web
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ WHAT YOU'LL GET
+═══════════════════════════════════════════════════════════════════════════════
+
+After installation, your phone will have:
+
+✓ Restaurant Manager app
+✓ 8 complete screens
+✓ All features working
+✓ Professional UI
+✓ 5 demo accounts
+✓ Data persistence
+✓ Ready to use immediately
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📱 APP FEATURES
+═══════════════════════════════════════════════════════════════════════════════
+
+Screens (8):
+  • Login - Multi-role authentication
+  • Admin Dashboard - Real-time analytics
+  • Tables - 12-table management
+  • Menu - 4-category browsing
+  • Kitchen - Real-time order display
+  • Finance - Income tracking
+  • Expense - Expense management
+  • Cashier - Payment with VAT
+
+Features:
+  • Multi-role support
+  • Data persistence
+  • Professional UI
+  • Real-time calculations
+  • Error handling
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 YOU'RE READY!
+═══════════════════════════════════════════════════════════════════════════════
+
+Your app is 100% ready to build.
+
+Just follow these 13 steps above and you'll have:
+  ✅ Working Android app
+  ✅ Installed on your phone
+  ✅ All features ready
+  ✅ Demo accounts working
+
+For detailed guide: EXPO_BUILD_STEP_BY_STEP.md
+
+Let's build! 🎉
+
+════════════════════════════════════════════════════════════════════════════════

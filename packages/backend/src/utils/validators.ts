@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const emailSchema = z.string().email('Invalid email address');
+export const usernameSchema = z.string().min(3, 'Username must be at least 3 characters').max(100, 'Username must not exceed 100 characters');
 
 export const passwordSchema = z
   .string()
@@ -11,12 +11,12 @@ export const passwordSchema = z
   .regex(/[!@#$%^&*]/, 'Password must contain special characters');
 
 export const loginSchema = z.object({
-  email: emailSchema,
+  username: usernameSchema,
   password: z.string(),
 });
 
 export const registerSchema = z.object({
-  email: emailSchema,
+  username: usernameSchema,
   password: passwordSchema,
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
