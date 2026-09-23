@@ -18,7 +18,7 @@
     "start": "node server.js",
     "test": "npm run test -w backend && npm run test -w frontend",
     "install:all": "npm install && cd packages/frontend && npm install",
-    "render:build": "npm install && cd packages/frontend && npm install && npm run build",
+    "render:build": "npm install && cd packages/frontend && npm install --include=dev && npx vite build",
     "render:start": "node server.js"
   },
   "dependencies": {
