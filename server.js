@@ -14,6 +14,17 @@ const MONGODB_URI = process.env.MONGODB_URI
 console.log('🚀 Starting ELOPIA Coffee Server...');
 console.log('📦 Environment:', NODE_ENV);
 console.log('🔌 Port:', PORT);
+console.log('🔍 Debug - Environment Variables:');
+console.log('   MONGODB_URI exists:', !!process.env.MONGODB_URI);
+console.log('   DB_PASSWORD exists:', !!process.env.DB_PASSWORD);
+console.log('   Connecting to:', MONGODB_URI.includes('mongodb.net') ? 'MongoDB Atlas' : 'Local MongoDB');
+if (!process.env.MONGODB_URI) {
+  console.warn('⚠️  WARNING: MONGODB_URI not set! Using localhost fallback.');
+  console.warn('⚠️  Set MONGODB_URI in Render Environment Variables!');
+}
+if (!process.env.DB_PASSWORD) {
+  console.warn('⚠️  WARNING: DB_PASSWORD not set!');
+}
 
 // ===== MONGODB CONNECTION =====
 const connectDB = async () => {
