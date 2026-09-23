@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
+import { ElopiaLogo } from '../components/ElopiaLogo';
 
 interface OrderItem {
   id: string;
@@ -135,16 +136,16 @@ const OrdersPage: React.FC = () => {
         <div className="mb-4 lg:mb-6">
           <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-3">
-              {/* Logo - Left */}
+              {/* ELOPIA Logo - Left */}
               <div className="flex-shrink-0">
-                <SystemLogo size="medium" />
+                <ElopiaLogo size="md" showGlow />
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
                 <h1 className="text-xl font-black bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent lg:text-3xl">
                   Orders Dashboard
                 </h1>
-                <p className="text-xs text-gray-600 font-medium lg:text-sm">Order Tracking & Management</p>
+                <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Order Tracking</p>
               </div>
               {/* Icon - Right */}
               <div className="p-2.5 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">

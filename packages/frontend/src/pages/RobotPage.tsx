@@ -114,7 +114,8 @@ const RobotPage: React.FC = () => {
           
           <div className="relative flex items-center justify-between">
             <div className="flex items-center gap-4">
-              {/* Neon Robot Icon */}
+              {/* ELOPIA Logo + Robot Icon */}
+              <ElopiaLogo size="md" />
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-2xl blur-xl opacity-50 animate-pulse"></div>
                 <div className="relative p-4 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl shadow-2xl">
@@ -134,7 +135,7 @@ const RobotPage: React.FC = () => {
                   ROBOTICS CONTROL CENTER
                 </h1>
                 <p className="text-sm lg:text-base text-gray-400 mt-1 font-mono">
-                  Advanced Autonomous Systems Management
+                  ELOPIA Coffee - Advanced Autonomous Systems
                 </p>
               </div>
             </div>

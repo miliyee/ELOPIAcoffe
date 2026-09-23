@@ -3,6 +3,7 @@ import { useAuthStore } from '../store/authStore';
 import { userAPI } from '../services/api';
 import { formatEthiopianDate, formatEthiopianTime } from '../utils/ethiopianCalendar';
 import { getAllAttendanceRecords } from '../services/autoAttendance';
+import { ElopiaLogo } from '../components/ElopiaLogo';
 
 interface User {
   id: string;
@@ -200,14 +201,10 @@ const AttendancePage: React.FC = () => {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 lg:p-8 mb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-indigo-600 rounded-lg">
-                <svg className="w-6 h-6 lg:w-7 lg:h-7 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
+              <ElopiaLogo size="md" showGlow />
               <div>
                 <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">Attendance Management</h1>
-                <p className="text-sm text-gray-500 mt-1">{formatEthiopianDate(new Date())}</p>
+                <p className="text-sm text-gray-500 mt-1">ELOPIA Coffee - {formatEthiopianDate(new Date())}</p>
               </div>
             </div>
             <button

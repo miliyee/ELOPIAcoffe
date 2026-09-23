@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useFinanceContext } from '../contexts/FinanceContext';
 import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
+import { ElopiaLogo } from '../components/ElopiaLogo';
 
 const ExpensePage: React.FC = () => {
   const { transactions, addTransaction, deleteTransaction } = useFinanceContext();
@@ -91,16 +92,16 @@ const ExpensePage: React.FC = () => {
         <div className="mb-4 lg:mb-6">
           <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-3">
-              {/* Logo - Left */}
+              {/* ELOPIA Logo - Left */}
               <div className="flex-shrink-0">
-                <SystemLogo size="medium" />
+                <ElopiaLogo size="md" showGlow />
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
                 <h1 className="text-xl font-black bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent lg:text-3xl">
                   Expense Tracking
                 </h1>
-                <p className="text-xs text-gray-600 font-medium lg:text-sm">Monitor and manage all business expenses</p>
+                <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Business Expenses</p>
               </div>
               {/* Icon - Right */}
               <div className="p-2.5 bg-gradient-to-br from-red-600 to-red-700 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
