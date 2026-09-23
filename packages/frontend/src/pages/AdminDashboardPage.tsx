@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '../store/authStore';
-import { useLogoStore } from '../store/logoStore';
 import { API_ENDPOINTS } from '../config/api';
-import elopiaLogoPng from '../assets/elopia-logo.png';
+import { ElopiaLogo } from '../components/ElopiaLogo';
 
 // Ethiopian Time Converter
 const convertToEthiopianTime = (date: Date) => {
@@ -139,7 +138,6 @@ interface DashboardStats {
 
 const AdminDashboardPage: React.FC = () => {
   const user = useAuthStore((state) => state.user);
-  const { logoImage } = useLogoStore();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -372,13 +370,7 @@ const AdminDashboardPage: React.FC = () => {
               <div className="sm:hidden space-y-2">
                 {/* Logo + Title Row */}
                 <div className="flex items-center gap-2">
-                  <div className="w-10 h-10 rounded-lg overflow-hidden border border-gray-200 shadow-sm bg-white p-1 flex-shrink-0">
-                    <img
-                      src={logoImage || elopiaLogoPng}
-                      className="w-full h-full object-contain"
-                      alt="ELOPIA Coffee Logo"
-                    />
-                  </div>
+                  <ElopiaLogo size="sm" />
                   <div className="flex-1 min-w-0">
                     <h1 className="text-base font-black text-gray-900 truncate leading-tight">
                       Real-Time Dashboard
@@ -428,16 +420,7 @@ const AdminDashboardPage: React.FC = () => {
               <div className="hidden sm:flex items-center justify-between">
                 {/* Left: Logo & Title Section */}
                 <div className="flex items-center gap-5">
-                  <div className="relative group">
-                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl blur-md opacity-50 group-hover:opacity-70 transition-opacity"></div>
-                    <div className="relative w-20 h-20 rounded-2xl overflow-hidden border-3 border-white shadow-xl transform group-hover:scale-105 transition-transform bg-white p-2">
-                      <img
-                        src={logoImage || elopiaLogoPng}
-                        className="w-full h-full object-contain"
-                        alt="ELOPIA Coffee Logo"
-                      />
-                    </div>
-                  </div>
+                  <ElopiaLogo size="lg" showGlow />
                   <div>
                     <div className="flex items-center gap-3 mb-2">
                       <div className="h-12 w-1.5 bg-gradient-to-b from-blue-500 via-indigo-600 to-purple-600 rounded-full shadow-lg"></div>

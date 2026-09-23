@@ -2,9 +2,9 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { useTableStore, type WaiterCall } from '../store/tableStore';
-import { useLogoStore } from '../store/logoStore';
 import { useOrderContext } from '../contexts/OrderContext';
 import SystemLogo from '../components/SystemLogo';
+import { ElopiaLogo } from '../components/ElopiaLogo';
 import clsx from 'clsx';
 
 const WaiterPage: React.FC = () => {
@@ -448,14 +448,9 @@ const WaiterPage: React.FC = () => {
         <div className={`py-4 mb-4 transition-all ${visibleReadyOrders.length > 0 && showReadyBanner ? 'mt-28' : ''} lg:py-6 lg:mb-6 border-b border-gray-200`}>
           <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-4 lg:gap-8">
-              {/* Logo - Left - MAXIMIZED */}
-              <div className="flex-shrink-0" style={{ width: '120px', height: '120px' }}>
-                <img
-                  src={logoImage || ''}
-                  className="w-full h-full object-contain"
-                  alt="Restaurant Logo"
-                  style={{ maxWidth: '120px', maxHeight: '120px' }}
-                />
+              {/* 🏆 ELOPIA LOGO - Left - CRITICAL BRANDING */}
+              <div className="flex-shrink-0">
+                <ElopiaLogo size="lg" showGlow />
               </div>
               
               {/* Title - Center */}
@@ -463,7 +458,7 @@ const WaiterPage: React.FC = () => {
                 <h1 className="text-xl font-black bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent lg:text-3xl">
                   Waiter Dashboard
                 </h1>
-                <p className="text-xs text-gray-600 font-medium lg:text-sm">Service Management</p>
+                <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Service Management</p>
               </div>
 
               {/* Icon & Notifications - Right */}
