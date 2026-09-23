@@ -303,14 +303,14 @@ const TableLinkPage: React.FC = () => {
       {/* Main Content Container - Centered, No Scroll */}
       <div className="relative z-10 w-full max-w-3xl px-6 flex flex-col items-center justify-center">
         
-        {/* 🏆 ELOPIA COFFEE LOGO - BOLD AND PROMINENT */}
+        {/* 🏆 ELOPIA COFFEE LOGO - SEAMLESS WITH BACKGROUND */}
         <div className="mt-8 mb-12 animate-fade-in">
           <div className="flex justify-center items-center">
             <div className="relative">
-              {/* Glow effect */}
-              <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-orange-500 to-amber-600 rounded-3xl blur-2xl opacity-30 animate-pulse"></div>
-              {/* Logo container */}
-              <div className="relative bg-white rounded-3xl p-8 shadow-2xl border-4 border-orange-200">
+              {/* Subtle glow effect */}
+              <div className="absolute inset-0 bg-gradient-to-r from-amber-300 via-orange-400 to-amber-300 rounded-3xl blur-3xl opacity-20 animate-pulse"></div>
+              {/* Logo container - matches background */}
+              <div className="relative bg-gray-50 rounded-3xl p-8">
                 <div className="w-64 h-64 md:w-80 md:h-80">
                   <ElopiaLogo size="xl" className="!w-full !h-full" />
                 </div>
