@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { userAPI } from '../services/api';
 import SystemLogo from '../components/SystemLogo';
+import { ElopiaLogo } from '../components/ElopiaLogo';
 
 interface User {
   id: string;
@@ -238,20 +239,16 @@ const AccountPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 pb-24">
       <div className="max-w-7xl mx-auto px-2 lg:px-4">
-        {/* Professional Header */}
+        {/* 🏆 ELOPIA COFFEE - Professional Header */}
         <div className="py-3 lg:py-6 mb-3 lg:mb-6 border-b border-gray-200">
           <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 lg:p-4 lg:rounded-xl">
             <div className="flex items-center justify-between gap-3">
-              {/* Icon + Title */}
+              {/* ELOPIA Logo + Title */}
               <div className="flex items-center gap-3 flex-1 min-w-0">
-                <div className="p-2 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-lg flex-shrink-0 lg:p-2.5">
-                  <svg className="w-5 h-5 text-white lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
-                  </svg>
-                </div>
+                <ElopiaLogo size="md" showGlow />
                 <div className="flex-1 min-w-0">
-                  <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent lg:text-3xl">Account</h1>
-                  <p className="text-xs text-gray-600 lg:text-sm">Staff Management</p>
+                  <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent lg:text-3xl">Account Management</h1>
+                  <p className="text-xs text-gray-600 lg:text-sm">ELOPIA Coffee - Staff Management</p>
                 </div>
               </div>
               <button

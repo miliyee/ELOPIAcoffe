@@ -5,6 +5,7 @@ import { useTableStore } from '../store/tableStore';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
+import { ElopiaLogo } from '../components/ElopiaLogo';
 
 interface MenuItemWithDetails extends MenuItem {
   ingredients?: string[];
@@ -294,16 +295,16 @@ const MenuPage: React.FC = () => {
         <div className="mb-4 lg:mb-6">
           <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-3">
-              {/* Logo - Left */}
+              {/* ELOPIA Logo - Left */}
               <div className="flex-shrink-0">
-                <SystemLogo size="medium" />
+                <ElopiaLogo size="md" showGlow />
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
                 <h1 className="text-xl font-black bg-gradient-to-r from-amber-700 to-orange-600 bg-clip-text text-transparent lg:text-3xl">
                   Menu Management
                 </h1>
-                <p className="text-xs text-gray-600 font-medium lg:text-sm">Discover & Order Your Favorites</p>
+                <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Discover & Order</p>
               </div>
               {/* Cart Icon - Right */}
               {cartCount > 0 ? (

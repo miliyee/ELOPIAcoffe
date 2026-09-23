@@ -3,6 +3,7 @@ import { useAuthStore } from '../store/authStore';
 import { useRobotStore, Robot, RobotMission } from '../store/robotStore';
 import { startDemoSimulation, stopDemoSimulation, executeMockCommand } from '../services/robotMock';
 import { robotAPI } from '../services/api';
+import { ElopiaLogo } from '../components/ElopiaLogo';
 
 const RobotPage: React.FC = () => {
   const user = useAuthStore((state) => state.user);

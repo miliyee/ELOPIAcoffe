@@ -3,6 +3,7 @@ import { useAuthStore } from '../store/authStore';
 import { useTableStore, Table, WaiterCall } from '../store/tableStore';
 import { QRCodeSVG } from 'qrcode.react';
 import SystemLogo from '../components/SystemLogo';
+import { ElopiaLogo } from '../components/ElopiaLogo';
 import jsPDF from 'jspdf';
 
 const TablesPage: React.FC = () => {
@@ -510,18 +511,18 @@ const TablesPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-slate-50 pb-24">
       <div className="max-w-7xl mx-auto px-2 lg:px-4">
-        {/* Professional Header - Centered Layout with Logo */}
+        {/* 🏆 ELOPIA COFFEE - Professional Header */}
         <div className="py-2 lg:py-6 mb-2 lg:mb-6 border-b border-gray-200">
           <div className="bg-white rounded-lg p-2 shadow-sm border border-gray-100 lg:p-4 lg:rounded-xl">
             <div className="flex items-center justify-between gap-3 lg:gap-6">
-              {/* Logo - Left */}
+              {/* ELOPIA Logo - Left */}
               <div className="flex-shrink-0">
-                <SystemLogo size="medium" />
+                <ElopiaLogo size="md" showGlow />
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
                 <h1 className="text-sm font-black bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent lg:text-3xl">Table Management</h1>
-                <p className="text-[9px] text-gray-600 font-medium lg:text-sm">Create & manage tables</p>
+                <p className="text-[9px] text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Manage tables & seating</p>
               </div>
               {/* Icon - Right */}
               <div className="p-1.5 bg-gradient-to-br from-indigo-600 to-purple-700 rounded-lg flex-shrink-0 lg:p-2.5 shadow-lg">
