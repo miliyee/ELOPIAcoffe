@@ -248,100 +248,194 @@ const CashierPage: React.FC = () => {
           </button>
         </div>
 
-        {/* ORDERS TABLE/CARDS - Mobile Optimized */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-          {/* Table Header */}
-          <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b-2 border-gray-200 lg:px-8 lg:py-5">
-            <h2 className="text-lg font-bold text-gray-900 lg:text-xl">Orders</h2>
+        {/* ORDERS - Mobile Cards & Desktop Table */}
+        {displayedOrders.length === 0 ? (
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-16 text-center lg:p-20">
+            <p className="text-gray-600 font-bold text-xl lg:text-2xl">No orders found</p>
+            <p className="text-gray-500 text-base mt-2 lg:text-lg">Orders will appear here</p>
           </div>
+        ) : (
+          <>
+            {/* MOBILE CARDS - Hidden on Desktop */}
+            <div className="space-y-4 lg:hidden">
+              {displayedOrders.map((order) => (
+                <div
+                  key={order.id}
+                  className="bg-white rounded-xl border-2 border-gray-200 shadow-sm overflow-hidden"
+                >
+                  {/* Card Header */}
+                  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-4 py-3 border-b-2 border-gray-200 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <span className="text-lg font-bold text-gray-900">#{order.orderNumber}</span>
+                      <span className="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-sm">
+                        Table {order.tableNumber}
+                      </span>
+                    </div>
+                    <span className="text-sm font-semibold text-gray-600">
+                      {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
 
-          {/* Content */}
-          <div className="overflow-x-auto">
-            {displayedOrders.length === 0 ? (
-              <div className="p-16 text-center lg:p-20">
-                <p className="text-gray-600 font-bold text-xl lg:text-2xl">No orders found</p>
-                <p className="text-gray-500 text-base mt-2 lg:text-lg">Orders will appear here</p>
-              </div>
-            ) : (
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b-2 border-gray-200 bg-gray-50">
-                    <th className="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase lg:text-base">ID</th>
-                    <th className="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase lg:text-base">Table</th>
-                    <th className="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase lg:text-base">Items</th>
-                    <th className="px-6 py-4 text-right text-sm font-bold text-gray-700 uppercase lg:text-base">Amount</th>
-                    <th className="px-6 py-4 text-center text-sm font-bold text-gray-700 uppercase lg:text-base">Status</th>
-                    <th className="px-6 py-4 text-center text-sm font-bold text-gray-700 uppercase lg:text-base">Time</th>
-                    <th className="px-6 py-4 text-right text-sm font-bold text-gray-700 uppercase lg:text-base">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {displayedOrders.map((order, idx) => (
-                    <tr
-                      key={order.id}
-                      className={`border-b border-gray-100 transition-colors hover:bg-blue-50 ${idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}
-                    >
-                      <td className="px-6 py-5 lg:py-6">
-                        <span className="font-bold text-gray-900 text-base lg:text-lg">{order.orderNumber}</span>
-                      </td>
-                      <td className="px-6 py-5 lg:py-6">
-                        <span className="inline-flex px-3 py-2 rounded-lg bg-blue-100 text-blue-700 font-bold text-sm lg:text-base">
-                          Table {order.tableNumber}
-                        </span>
-                      </td>
-                      <td className="px-6 py-5 lg:py-6">
-                        <p className="text-sm font-semibold text-gray-900 lg:text-base">
-                          {order.items.length} item{order.items.length !== 1 ? 's' : ''}
+                  {/* Card Body */}
+                  <div className="p-4 space-y-4">
+                    {/* Items List */}
+                    <div>
+                      <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Order Items</p>
+                      <div className="space-y-2">
+                        {order.items.map((item, itemIdx) => (
+                          <div key={itemIdx} className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
+                            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex-shrink-0">
+                              {item.quantity}×
+                            </span>
+                            <span className="text-sm font-semibold text-gray-900 flex-1">
+                              {item.name}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Amount & Status */}
+                    <div className="flex items-center justify-between pt-3 border-t-2 border-gray-200">
+                      <div>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Total Amount</p>
+                        <p className="text-2xl font-black text-gray-900">
+                          {order.totalAmount.toFixed(0)} <span className="text-lg">ብር</span>
                         </p>
-                      </td>
-                      <td className="px-6 py-5 text-right lg:py-6">
-                        <span className="text-xl font-black text-gray-900 lg:text-2xl">
-                          {order.totalAmount.toFixed(0)} ብር
-                        </span>
-                      </td>
-                      <td className="px-6 py-5 text-center lg:py-6">
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Status</p>
                         <span
                           className={clsx(
-                            'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold lg:text-base',
+                            'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-bold',
                             order.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'
                           )}
                         >
                           {order.status === 'paid' ? '✓ Paid' : '⏳ Pending'}
                         </span>
-                      </td>
-                      <td className="px-6 py-5 text-center lg:py-6">
-                        <span className="text-sm font-semibold text-gray-600 lg:text-base">
-                          {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                      </td>
-                      <td className="px-6 py-5 text-right lg:py-6">
-                        {order.status !== 'paid' && (
-                          <button
-                            onClick={() => {
-                              setPaymentData({
-                                orderId: order.id,
-                                amount: order.totalAmount,
-                                selectedBank: '',
-                                transactionId: '',
-                                paymentReason: '',
-                                vatRate: 15,
-                              });
-                              setShowBankDropdown(false);
-                              setPaymentModal(true);
-                            }}
-                            className="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-sm transition-all shadow-md hover:shadow-lg lg:text-base"
-                          >
-                            Mark Paid
-                          </button>
-                        )}
-                      </td>
+                      </div>
+                    </div>
+
+                    {/* Action Button */}
+                    {order.status !== 'paid' && (
+                      <button
+                        onClick={() => {
+                          setPaymentData({
+                            orderId: order.id,
+                            amount: order.totalAmount,
+                            selectedBank: '',
+                            transactionId: '',
+                            paymentReason: '',
+                            vatRate: 15,
+                          });
+                          setShowBankDropdown(false);
+                          setPaymentModal(true);
+                        }}
+                        className="w-full px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg"
+                      >
+                        💳 Mark as Paid
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* DESKTOP TABLE - Hidden on Mobile */}
+            <div className="hidden lg:block bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+              <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-8 py-5 border-b-2 border-gray-200">
+                <h2 className="text-xl font-bold text-gray-900">Orders</h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b-2 border-gray-200 bg-gray-50">
+                      <th className="px-6 py-4 text-left text-base font-bold text-gray-700 uppercase">ID</th>
+                      <th className="px-6 py-4 text-left text-base font-bold text-gray-700 uppercase">Table</th>
+                      <th className="px-6 py-4 text-left text-base font-bold text-gray-700 uppercase">Items</th>
+                      <th className="px-6 py-4 text-right text-base font-bold text-gray-700 uppercase">Amount</th>
+                      <th className="px-6 py-4 text-center text-base font-bold text-gray-700 uppercase">Status</th>
+                      <th className="px-6 py-4 text-center text-base font-bold text-gray-700 uppercase">Time</th>
+                      <th className="px-6 py-4 text-right text-base font-bold text-gray-700 uppercase">Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        </div>
+                  </thead>
+                  <tbody>
+                    {displayedOrders.map((order, idx) => (
+                      <tr
+                        key={order.id}
+                        className={`border-b border-gray-100 transition-colors hover:bg-blue-50 ${idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}
+                      >
+                        <td className="px-6 py-6">
+                          <span className="font-bold text-gray-900 text-lg">{order.orderNumber}</span>
+                        </td>
+                        <td className="px-6 py-6">
+                          <span className="inline-flex px-3 py-2 rounded-lg bg-blue-100 text-blue-700 font-bold text-base">
+                            Table {order.tableNumber}
+                          </span>
+                        </td>
+                        <td className="px-6 py-6">
+                          <div className="space-y-1">
+                            {order.items.map((item, itemIdx) => (
+                              <div key={itemIdx} className="flex items-center gap-2">
+                                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+                                  {item.quantity}×
+                                </span>
+                                <span className="text-base font-semibold text-gray-900">
+                                  {item.name}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="px-6 py-6 text-right">
+                          <span className="text-2xl font-black text-gray-900">
+                            {order.totalAmount.toFixed(0)} ብር
+                          </span>
+                        </td>
+                        <td className="px-6 py-6 text-center">
+                          <span
+                            className={clsx(
+                              'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-base font-bold',
+                              order.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'
+                            )}
+                          >
+                            {order.status === 'paid' ? '✓ Paid' : '⏳ Pending'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-6 text-center">
+                          <span className="text-base font-semibold text-gray-600">
+                            {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </td>
+                        <td className="px-6 py-6 text-right">
+                          {order.status !== 'paid' && (
+                            <button
+                              onClick={() => {
+                                setPaymentData({
+                                  orderId: order.id,
+                                  amount: order.totalAmount,
+                                  selectedBank: '',
+                                  transactionId: '',
+                                  paymentReason: '',
+                                  vatRate: 15,
+                                });
+                                setShowBankDropdown(false);
+                                setPaymentModal(true);
+                              }}
+                              className="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg"
+                            >
+                              Mark Paid
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )}
 
         {/* SIMPLE PAYMENT MODAL */}
         {paymentModal && (

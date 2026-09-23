@@ -84,7 +84,12 @@ const WaiterPage: React.FC = () => {
           const data = await response.json();
           const calls = data.data || data;
           if (Array.isArray(calls)) {
-            setWaiterCalls(calls);
+            // Map MongoDB _id to id for consistency
+            const mappedCalls = calls.map((call: any) => ({
+              ...call,
+              id: call._id || call.id, // Use MongoDB _id or fallback to id
+            }));
+            setWaiterCalls(mappedCalls);
             setForceUpdate(prev => prev + 1);
           }
         }
@@ -685,50 +690,8 @@ const WaiterPage: React.FC = () => {
             {/* Orders List - Professional Design */}
             {orders.length > 0 ? (
               <div className="bg-white rounded-xl border-2 border-gray-200 shadow-lg overflow-hidden lg:rounded-2xl">
-                <div className="bg-gradient-to-r from-gray-100 to-gray-200 px-4 py-3 border-b-2 border-gray-300 lg:px-6 lg:py-4 flex items-center justify-between">
+                <div className="bg-gradient-to-r from-gray-100 to-gray-200 px-4 py-3 border-b-2 border-gray-300 lg:px-6 lg:py-4">
                   <h3 className="text-sm font-bold text-gray-900 lg:text-lg">All Orders</h3>
-                  <button
-                    onClick={async () => {
-                      // Get waiter's orders (orders from assigned tables)
-                      const waiterOrderIds = orders.map(o => o.id);
-                      
-                      if (waiterOrderIds.length === 0) {
-                        alert('No orders to delete');
-                        return;
-                      }
-                      
-                      if (window.confirm(`Are you sure you want to delete ${waiterOrderIds.length} order${waiterOrderIds.length > 1 ? 's' : ''} from your assigned tables? This action cannot be undone.`)) {
-                        try {
-                          // Get all orders from localStorage
-                          const allOrdersData = localStorage.getItem('restaurant-orders');
-                          if (allOrdersData) {
-                            const allOrders = JSON.parse(allOrdersData);
-                            
-                            // Filter out only THIS WAITER's orders (keep other waiters' orders)
-                            const remainingOrders = allOrders.filter(order => !waiterOrderIds.includes(order.id));
-                            
-                            // Save back to localStorage
-                            localStorage.setItem('restaurant-orders', JSON.stringify(remainingOrders));
-                            
-                            // Force reload orders for this waiter
-                            setOrders([]);
-                            
-                            // Show success message
-                            alert(`Successfully deleted ${waiterOrderIds.length} order${waiterOrderIds.length > 1 ? 's' : ''} from your tables!`);
-                          }
-                        } catch (error) {
-                          console.error('Error deleting orders:', error);
-                          alert('Failed to delete orders. Please try again.');
-                        }
-                      }
-                    }}
-                    className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-bold text-xs lg:text-sm lg:px-4 lg:py-2 shadow-md hover:shadow-lg transition-all"
-                  >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                    Delete All
-                  </button>
                 </div>
                 <div className="divide-y-2 divide-gray-100">
                   {orders.map((order, idx) => (

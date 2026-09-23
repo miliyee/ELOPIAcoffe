@@ -63,10 +63,10 @@ const AttendancePage: React.FC = () => {
       setLoading(true);
       const response = await userAPI.getAll();
       const fetchedUsers = response.data.data.map((u: any) => ({
-        id: u.id,
+        id: u._id || u.id, // Use MongoDB _id or fallback to id
         username: u.username,
-        firstName: u.first_name,
-        lastName: u.last_name,
+        firstName: u.first_name || u.firstName,
+        lastName: u.last_name || u.lastName,
         role: u.role,
         status: u.status,
       }));

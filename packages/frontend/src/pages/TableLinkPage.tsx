@@ -17,14 +17,13 @@ const TableLinkPage: React.FC = () => {
   const [showCallConfirmation, setShowCallConfirmation] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [debugInfo, setDebugInfo] = useState<string>('');
+  const [processedCallId, setProcessedCallId] = useState<string | null>(null);
 
   // Auto-reset to "available" 7 seconds after waiter accepts
   useEffect(() => {
     if (selectedTable?.status === 'call-accepted') {
-      console.log('[AUTO-RESET] ⏰ Waiter accepted! Starting 7-second countdown...');
       
       const timer = setTimeout(async () => {
-        console.log('[AUTO-RESET] ⏰ 7 seconds elapsed, resetting to available...');
         
         try {
           // Delete all calls for this table
@@ -35,7 +34,9 @@ const TableLinkPage: React.FC = () => {
             const callsForThisTable = allCalls.filter((c: any) => c.tableId === selectedTable.id);
             
             for (const call of callsForThisTable) {
-              await fetch(`http://localhost:3001/api/waiter-calls/${call.id}`, {
+              // Use _id from MongoDB, not id
+              const callId = call._id || call.id;
+              await fetch(`http://localhost:3001/api/waiter-calls/${callId}`, {
                 method: 'DELETE',
               });
             }
@@ -52,6 +53,9 @@ const TableLinkPage: React.FC = () => {
             }),
           });
           
+          // Clear the processed call ID to allow new calls
+          setProcessedCallId(null);
+          
           // Update local state
           setSelectedTable({
             ...selectedTable,
@@ -60,7 +64,6 @@ const TableLinkPage: React.FC = () => {
             acceptedTime: undefined,
           });
           
-          console.log('[AUTO-RESET] ✅ Table reset to available - ready for new calls!');
         } catch (error) {
           console.error('[AUTO-RESET] ❌ Error:', error);
         }
@@ -72,7 +75,6 @@ const TableLinkPage: React.FC = () => {
 
   useEffect(() => {
     try {
-      console.log('tableData param:', tableData);
       setDebugInfo(`Raw param: ${tableData?.substring(0, 50)}...`);
       
       if (tableData) {
@@ -80,12 +82,10 @@ const TableLinkPage: React.FC = () => {
         try {
           const decodedData = atob(tableData);
           const table = JSON.parse(decodedData);
-          console.log('Successfully decoded table:', table);
           setSelectedTable(table);
           setDebugInfo('Decoded from base64 ✓');
         } catch (decodeError) {
           // If base64 decode fails, treat it as plain table ID and create a dummy table
-          console.log('Not base64, treating as table ID:', tableData);
           const dummyTable: Table = {
             id: tableData,
             number: tableData.replace('table-', 'Table '),
@@ -107,41 +107,40 @@ const TableLinkPage: React.FC = () => {
   useEffect(() => {
     if (!selectedTable?.id) return;
 
-    console.log('[TableLinkPage] 🔄 Starting ultra aggressive polling for table:', selectedTable.id);
-
     const interval = setInterval(async () => {
       try {
-        console.log('[TableLinkPage] 🔄 Polling table AND call status...');
-        
         // Check table status
         const tableResponse = await fetch(`http://localhost:3001/api/tables/${selectedTable.id}`);
         if (tableResponse.ok) {
           const tableData = await tableResponse.json();
           const tableFromAPI = tableData.data || tableData;
           
-          console.log('[TableLinkPage] 📊 Table - Current:', selectedTable.status, '| API:', tableFromAPI.status);
-          
-          // 🚨 CRITICAL: Also check if any calls for this table were accepted
+          // Check if any calls for this table were accepted
           const callsResponse = await fetch('http://localhost:3001/api/waiter-calls');
           if (callsResponse.ok) {
             const callsData = await callsResponse.json();
             const allCalls = callsData.data || [];
             const myCall = allCalls.find((c: any) => c.tableId === selectedTable.id);
             
-            console.log('[TableLinkPage] 📞 Call for my table:', myCall ? `${myCall.id} (${myCall.status})` : 'NONE');
+            // Use _id from MongoDB
+            const myCallId = myCall ? (myCall._id || myCall.id) : null;
             
-            // If call was accepted, update table status immediately
-            if (myCall && myCall.status === 'accepted' && selectedTable.status !== 'call-accepted') {
-              console.log('[TableLinkPage] 🟢🟢🟢 CALL WAS ACCEPTED! Updating table status...');
+            // If call was accepted AND we haven't processed this exact call yet, update table status
+            if (myCall && myCall.status === 'accepted' && selectedTable.status !== 'call-accepted' && processedCallId !== myCallId) {
+              // Mark this call as processed to prevent infinite loop
+              setProcessedCallId(myCallId);
               setSelectedTable((prev) => ({
                 ...prev!,
                 status: 'call-accepted',
                 acceptedTime: myCall.acceptedAt || new Date().toLocaleTimeString(),
               }));
             }
-            // If no call exists or it was completed, table should be available
-            else if (!myCall && (selectedTable.status === 'call-pending' || selectedTable.status === 'call-accepted')) {
-              console.log('[TableLinkPage] ✅ No active call, resetting to available');
+            // If no call exists but table thinks there is one, reset to available
+            // BUT only if status is 'call-pending' (not 'call-accepted')
+            // The 7-second auto-reset timer handles 'call-accepted' → 'available'
+            else if (!myCall && selectedTable.status === 'call-pending') {
+              // Pending call disappeared (waiter rejected/call deleted), reset immediately
+              setProcessedCallId(null); // Clear processed call ID
               setSelectedTable((prev) => ({
                 ...prev!,
                 status: 'available',
@@ -149,9 +148,9 @@ const TableLinkPage: React.FC = () => {
                 acceptedTime: undefined,
               }));
             }
-            // Normal update from API
-            else if (JSON.stringify(tableFromAPI) !== JSON.stringify(selectedTable)) {
-              console.log('[TableLinkPage] 🔄 Updating table from API');
+            // Normal update from API only if status is available or occupied
+            else if ((selectedTable.status === 'available' || selectedTable.status === 'occupied') && 
+                     JSON.stringify(tableFromAPI) !== JSON.stringify(selectedTable)) {
               setSelectedTable((prev) => ({
                 ...prev!,
                 id: tableFromAPI.id || prev!.id,
@@ -169,44 +168,32 @@ const TableLinkPage: React.FC = () => {
     }, 1000); // Poll every 1 second for instant updates
 
     return () => {
-      console.log('[TableLinkPage] 🛑 Stopping polling');
       clearInterval(interval);
     };
-  }, [selectedTable?.id, selectedTable?.status]);
+  }, [selectedTable?.id, selectedTable?.status, processedCallId]);
 
   const handleCallWaiter = async () => {
     if (selectedTable) {
       try {
-        // ULTRA AGGRESSIVE: Find which waiter is assigned to this table
+        // Find which waiter is assigned to this table
         const waiterTableAssignments = (() => {
           try {
             const saved = localStorage.getItem('waiter-table-assignments');
             const assignments = saved ? JSON.parse(saved) : {};
-            console.log('[TableLinkPage] 🎯 WAITER ASSIGNMENTS:', assignments);
             return assignments;
           } catch {
-            console.log('[TableLinkPage] ⚠️ No assignments found');
             return {};
           }
         })();
 
-        // Find the waiter assigned to this table - ULTRA AGGRESSIVE
+        // Find the waiter assigned to this table
         let assignedWaiterId: string | null = null;
         for (const [waiterId, tableIds] of Object.entries(waiterTableAssignments)) {
-          console.log('[TableLinkPage] 🔍 Checking waiter:', waiterId, 'tables:', tableIds);
           if ((tableIds as string[]).includes(selectedTable.id)) {
             assignedWaiterId = waiterId;
-            console.log('[TableLinkPage] ✅ FOUND: Table', selectedTable.id, 'assigned to waiter:', waiterId);
             break;
           }
         }
-
-        if (!assignedWaiterId) {
-          console.log('[TableLinkPage] ⚠️ NO WAITER ASSIGNED to table:', selectedTable.id);
-          console.log('[TableLinkPage] ℹ️  Call will be visible to ALL waiters');
-        }
-
-        console.log('[TableLinkPage] 🎯 Final assignment - Table:', selectedTable.id, '→ Waiter:', assignedWaiterId || 'ALL');
 
         const newCall = {
           id: `call-${Date.now()}`,
@@ -217,15 +204,7 @@ const TableLinkPage: React.FC = () => {
           ...(assignedWaiterId && { assignedWaiterId }), // Include waiter assignment if available
         };
 
-        console.log('[TableLinkPage] 🔥🔥🔥 CREATING CALL WITH ASSIGNMENT:');
-        console.log('[TableLinkPage] 🔥 Call ID:', newCall.id);
-        console.log('[TableLinkPage] 🔥 Table ID:', newCall.tableId);
-        console.log('[TableLinkPage] 🔥 Table Number:', newCall.tableNumber);
-        console.log('[TableLinkPage] 🔥 Assigned Waiter ID:', assignedWaiterId || 'NONE (visible to all)');
-        console.log('[TableLinkPage] 🔥 Full call object:', newCall);
-
-        // AGGRESSIVE FIX: Add table to frontend store FIRST
-        console.log('[TableLinkPage] 🔴 ADDING TABLE TO STORE:', selectedTable.id);
+        // Add table to frontend store FIRST
         const store = useTableStore.getState();
         const existingTable = store.tables.find(t => t.id === selectedTable.id);
         if (!existingTable) {
@@ -235,9 +214,6 @@ const TableLinkPage: React.FC = () => {
             status: 'call-pending',
             callTime: newCall.timestamp,
           });
-          console.log('[TableLinkPage] 🟢 TABLE ADDED TO STORE');
-        } else {
-          console.log('[TableLinkPage] ℹ️ TABLE ALREADY IN STORE');
         }
 
         // Save call to API
@@ -249,9 +225,9 @@ const TableLinkPage: React.FC = () => {
 
         if (callResponse.ok) {
           // Update table status locally and on API
-          const updatedTable = {
+          const updatedTable: Table = {
             ...selectedTable,
-            status: 'call-pending',
+            status: 'call-pending' as const,
             callTime: newCall.timestamp,
           };
           setSelectedTable(updatedTable);

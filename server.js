@@ -27,7 +27,8 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true },
   firstName: { type: String, required: true },
   lastName: { type: String, required: true },
-  role: { type: String, enum: ['admin', 'waiter', 'kitchen', 'finance'], default: 'waiter' },
+  role: { type: String, enum: ['admin', 'waiter', 'kitchen', 'finance', 'cashier'], default: 'waiter' },
+  status: { type: String, enum: ['active', 'suspended'], default: 'active' },
   createdAt: { type: Date, default: Date.now }
 });
 
@@ -181,13 +182,22 @@ const server = http.createServer(async (req, res) => {
         const user = await User.findOne({ username, password });
 
         if (user) {
+          // Check if user is suspended
+          if (user.status === 'suspended') {
+            res.writeHead(403);
+            res.end(JSON.stringify({ success: false, error: 'Account is suspended. Please contact administrator.' }));
+            return;
+          }
+
+          const token = `token-${user._id}`;
           res.writeHead(200);
           res.end(JSON.stringify({
             success: true,
             data: {
-              token: `token-${user._id}`,
+              accessToken: token,
+              refreshToken: token, // Using same token for simplicity
               user: {
-                id: user._id,
+                id: user._id.toString(),
                 username: user.username,
                 firstName: user.firstName,
                 lastName: user.lastName,
@@ -253,6 +263,13 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const updates = JSON.parse(body);
+        
+        // 🔒 SAFETY: Never accidentally clear the password
+        // If password is undefined, null, or empty string, don't update it
+        if (!updates.password || updates.password.trim() === '') {
+          delete updates.password;
+        }
+        
         const user = await User.findByIdAndUpdate(userId, updates, { new: true }).select('-password');
         
         if (user) {
@@ -336,6 +353,15 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const tableData = JSON.parse(body);
+        
+        // Check if table number already exists
+        const existingTable = await Table.findOne({ number: tableData.number });
+        if (existingTable) {
+          res.writeHead(400);
+          res.end(JSON.stringify({ success: false, error: `Table ${tableData.number} already exists` }));
+          return;
+        }
+        
         const table = new Table(tableData);
         await table.save();
         
@@ -424,6 +450,39 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
     });
+    return;
+  }
+
+  // Delete table
+  if (pathname.startsWith('/api/tables/') && req.method === 'DELETE') {
+    const tableId = pathname.split('/')[3];
+    try {
+      // Try to find by MongoDB _id first, then by custom id field
+      let table = await Table.findById(tableId).catch(() => null);
+      
+      // If not found by _id, try finding by custom id field
+      if (!table) {
+        table = await Table.findOne({ id: tableId });
+      }
+      
+      if (table) {
+        // Delete the table
+        await Table.deleteOne({ _id: table._id });
+        
+        // Also delete all waiter calls associated with this table
+        const deletedCalls = await WaiterCall.deleteMany({ tableId: tableId });
+        console.log(`[DELETE TABLE] Deleted ${deletedCalls.deletedCount} waiter calls for table ${tableId}`);
+        
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Table deleted', callsDeleted: deletedCalls.deletedCount }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Table not found' }));
+      }
+    } catch (err) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 

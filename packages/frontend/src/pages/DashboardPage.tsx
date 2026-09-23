@@ -1,67 +1,251 @@
 import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '../store/authStore';
-import { useTableStore } from '../store/tableStore';
 import { useLogoStore } from '../store/logoStore';
-import { adminAPI } from '../services/api';
-import SystemLogo from '../components/SystemLogo';
+
+interface DashboardStats {
+  // Finance
+  totalIncome: number;
+  totalVAT: number;
+  totalExpense: number;
+  profit: number;
+  
+  // Cashier
+  cashierPending: number;
+  
+  // Waiter
+  currentTableCalls: number;
+  
+  // Kitchen
+  pendingOrders: number;
+  preparingOrders: number;
+  readyOrders: number;
+  deliveredOrders: number;
+  
+  // Tables
+  totalTables: number;
+  availableTables: number;
+  
+  // Waiters
+  waiters: Array<{ name: string; assignedTables: number }>;
+  
+  // Menu
+  totalMenuItems: number;
+  
+  // Orders
+  totalOrders: number;
+  
+  // Attendance
+  totalStaff: number;
+  present: number;
+  late: number;
+  absent: number;
+  
+  // Robot
+  robotStatus: string;
+  robotBattery?: number;
+}
 
 const DashboardPage: React.FC = () => {
   const user = useAuthStore((state) => state.user);
   const { logoImage } = useLogoStore();
-  const waiterCalls = useTableStore((state) => state.waiterCalls);
-  const acceptCall = useTableStore((state) => state.acceptCall);
-  const [overview, setOverview] = useState<any>(null);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  // Update clock every second
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
-    const fetchData = async () => {
-      if (user?.role === 'admin') {
-        try {
-          const response = await adminAPI.getDashboardOverview();
-          setOverview(response.data.data);
-        } catch (error) {
-          console.error('Failed to fetch dashboard data:', error);
-          // Set default mock data if API fails
-          setOverview({
-            todayOrders: 342,
-            todayRevenue: 45200,
-            activeTables: 6,
-            pendingOrders: 12,
-            totalTables: 8,
-            activeStaff: 12,
-            completedOrders: 285,
-            avgOrderValue: 450
+    const fetchDashboardStats = async () => {
+      try {
+        setLoading(true);
+        
+        // Fetch all data in parallel
+        const [
+          financeResponse,
+          cashierResponse,
+          waiterCallsResponse,
+          kitchenResponse,
+          tablesResponse,
+          waitersResponse,
+          menuResponse,
+          ordersResponse,
+          attendanceResponse,
+          robotResponse
+        ] = await Promise.allSettled([
+          fetch('http://localhost:3001/api/finance/summary'),
+          fetch('http://localhost:3001/api/cashier/pending'),
+          fetch('http://localhost:3001/api/waiter-calls'),
+          fetch('http://localhost:3001/api/kitchen/orders'),
+          fetch('http://localhost:3001/api/tables'),
+          fetch('http://localhost:3001/api/users?role=waiter'),
+          fetch('http://localhost:3001/api/menu-items'),
+          fetch('http://localhost:3001/api/orders'),
+          fetch('http://localhost:3001/api/attendance/today'),
+          fetch('http://localhost:3001/api/robots')
+        ]);
+
+        // Parse Finance Data
+        let financeData = { totalIncome: 0, totalVAT: 0, totalExpense: 0, profit: 0 };
+        if (financeResponse.status === 'fulfilled' && financeResponse.value.ok) {
+          const data = await financeResponse.value.json();
+          const transactions = data.data || [];
+          const storedTransactions = JSON.parse(localStorage.getItem('finance-transactions') || '[]');
+          const allTransactions = [...transactions, ...storedTransactions];
+          
+          financeData.totalIncome = allTransactions
+            .filter((t: any) => t.type === 'income')
+            .reduce((sum: number, t: any) => sum + (t.amountExclVAT || t.amount || 0), 0);
+          
+          financeData.totalVAT = allTransactions
+            .filter((t: any) => t.type === 'income')
+            .reduce((sum: number, t: any) => sum + (t.vatAmount || 0), 0);
+          
+          financeData.totalExpense = allTransactions
+            .filter((t: any) => t.type === 'expense')
+            .reduce((sum: number, t: any) => sum + (t.amount || 0), 0);
+          
+          financeData.profit = financeData.totalIncome - financeData.totalExpense;
+        } else {
+          // Fallback to localStorage
+          const storedTransactions = JSON.parse(localStorage.getItem('finance-transactions') || '[]');
+          financeData.totalIncome = storedTransactions
+            .filter((t: any) => t.type === 'income')
+            .reduce((sum: number, t: any) => sum + (t.amountExclVAT || t.amount || 0), 0);
+          
+          financeData.totalVAT = storedTransactions
+            .filter((t: any) => t.type === 'income')
+            .reduce((sum: number, t: any) => sum + (t.vatAmount || 0), 0);
+          
+          financeData.totalExpense = storedTransactions
+            .filter((t: any) => t.type === 'expense')
+            .reduce((sum: number, t: any) => sum + (t.amount || 0), 0);
+          
+          financeData.profit = financeData.totalIncome - financeData.totalExpense;
+        }
+
+        // Parse Cashier Data
+        let cashierPending = 0;
+        const pendingOrders = JSON.parse(localStorage.getItem('restaurant-orders') || '[]')
+          .filter((o: any) => o.status === 'pending' || !o.paid);
+        cashierPending = pendingOrders.reduce((sum: number, o: any) => sum + (o.total || 0), 0);
+
+        // Parse Waiter Calls
+        let currentTableCalls = 0;
+        if (waiterCallsResponse.status === 'fulfilled' && waiterCallsResponse.value.ok) {
+          const data = await waiterCallsResponse.value.json();
+          const calls = data.data || [];
+          currentTableCalls = calls.filter((c: any) => c.status === 'pending').length;
+        }
+
+        // Parse Kitchen Orders
+        let kitchenData = { pendingOrders: 0, preparingOrders: 0, readyOrders: 0, deliveredOrders: 0 };
+        const kitchenOrders = JSON.parse(localStorage.getItem('kitchen-orders') || '[]');
+        const restaurantOrders = JSON.parse(localStorage.getItem('restaurant-orders') || '[]');
+        
+        kitchenData.pendingOrders = restaurantOrders.filter((o: any) => o.status === 'pending' || o.status === 'submitted').length;
+        kitchenData.preparingOrders = kitchenOrders.filter((o: any) => o.status === 'preparing').length;
+        kitchenData.readyOrders = kitchenOrders.filter((o: any) => o.status === 'ready').length;
+        kitchenData.deliveredOrders = JSON.parse(localStorage.getItem('delivered-orders') || '[]').length;
+
+        // Parse Tables
+        let tableData = { totalTables: 0, availableTables: 0 };
+        if (tablesResponse.status === 'fulfilled' && tablesResponse.value.ok) {
+          const data = await tablesResponse.value.json();
+          const tables = data.data || [];
+          tableData.totalTables = tables.length;
+          tableData.availableTables = tables.filter((t: any) => t.status === 'available').length;
+        }
+
+        // Parse Waiters and their assigned tables
+        let waitersData: Array<{ name: string; assignedTables: number }> = [];
+        if (waitersResponse.status === 'fulfilled' && waitersResponse.value.ok) {
+          const data = await waitersResponse.value.json();
+          const waiters = data.data || [];
+          const assignments = JSON.parse(localStorage.getItem('waiter-table-assignments') || '{}');
+          
+          waitersData = waiters.map((w: any) => {
+            const waiterId = w._id || w.id;
+            const assignedTableIds = assignments[waiterId] || [];
+            return {
+              name: `${w.firstName} ${w.lastName}`,
+              assignedTables: assignedTableIds.length
+            };
           });
         }
-      } else {
-        // For non-admin users, show mock data
-        setOverview({
-          todayOrders: 342,
-          todayRevenue: 45200,
-          activeTables: 6,
-          pendingOrders: 12,
-          totalTables: 8,
-          activeStaff: 12,
-          completedOrders: 285,
-          avgOrderValue: 450
+
+        // Parse Menu Items
+        let totalMenuItems = 0;
+        const menuItems = JSON.parse(localStorage.getItem('menu-items') || '[]');
+        totalMenuItems = menuItems.length;
+
+        // Parse Total Orders
+        let totalOrders = restaurantOrders.length + kitchenOrders.length;
+
+        // Parse Attendance
+        let attendanceData = { totalStaff: 0, present: 0, late: 0, absent: 0 };
+        const todayAttendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+        const today = new Date().toISOString().split('T')[0];
+        const todayRecords = todayAttendance.filter((a: any) => 
+          new Date(a.date || a.timestamp).toISOString().split('T')[0] === today
+        );
+        
+        if (waitersResponse.status === 'fulfilled' && waitersResponse.value.ok) {
+          const data = await waitersResponse.value.json();
+          attendanceData.totalStaff = (data.data || []).length;
+        }
+        
+        attendanceData.present = todayRecords.filter((a: any) => a.status === 'present' || a.status === 'on-time').length;
+        attendanceData.late = todayRecords.filter((a: any) => a.status === 'late').length;
+        attendanceData.absent = attendanceData.totalStaff - attendanceData.present - attendanceData.late;
+
+        // Parse Robot Status
+        let robotStatus = 'Offline';
+        let robotBattery = 0;
+        const robots = JSON.parse(localStorage.getItem('robots') || '[]');
+        if (robots.length > 0) {
+          const activeRobot = robots[0];
+          robotStatus = activeRobot.status || 'Idle';
+          robotBattery = activeRobot.battery || 0;
+        }
+
+        setStats({
+          ...financeData,
+          cashierPending,
+          currentTableCalls,
+          ...kitchenData,
+          ...tableData,
+          waiters: waitersData,
+          totalMenuItems,
+          totalOrders,
+          ...attendanceData,
+          robotStatus,
+          robotBattery
         });
+
+      } catch (error) {
+        console.error('Failed to fetch dashboard stats:', error);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
-    fetchData();
+    fetchDashboardStats();
     
-    // Refresh every 30 seconds
-    const interval = setInterval(fetchData, 30000);
+    // Refresh every 5 seconds for real-time updates
+    const interval = setInterval(fetchDashboardStats, 5000);
     return () => clearInterval(interval);
-  }, [user]);
+  }, []);
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-white">
+      <div className="flex items-center justify-center h-screen bg-gradient-to-br from-slate-50 to-white">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600 font-medium">Loading...</p>
+          <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600 font-semibold text-lg">Loading Dashboard...</p>
         </div>
       </div>
     );
@@ -69,255 +253,328 @@ const DashboardPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 pb-24">
-      <div className="max-w-7xl mx-auto px-4">
-        {/* Premium Header */}
-        <div className="py-8 mb-8 border-b border-gray-200">
+      <div className="max-w-[1800px] mx-auto px-4 lg:px-6">
+        {/* Header */}
+        <div className="py-6 mb-6 border-b-2 border-gray-200">
           <div className="flex items-center justify-between">
-            {/* System Logo - MAXIMIZED */}
-            <div className="flex items-center gap-3 mb-2" style={{ width: '120px', height: '120px' }}>
-              <img
-                src={logoImage || ''}
-                className="w-full h-full object-contain"
-                alt="Restaurant Logo"
-                style={{ maxWidth: '120px', maxHeight: '120px' }}
-              />
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
-                <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
-                </svg>
-              </div>
+            <div className="flex items-center gap-6">
+              {logoImage && (
+                <img
+                  src={logoImage}
+                  className="w-24 h-24 object-contain"
+                  alt="Logo"
+                />
+              )}
               <div>
-                <h1 className="text-4xl font-bold text-gray-900">Dashboard</h1>
-                <p className="text-sm text-gray-600 mt-2">Welcome back, <span className="font-semibold">{user?.name || 'Admin'}</span></p>
+                <h1 className="text-4xl font-black text-gray-900">Real-Time Dashboard</h1>
+                <p className="text-sm text-gray-600 mt-2">Welcome back, <span className="font-bold text-blue-600">{user?.firstName || 'Admin'}</span></p>
               </div>
             </div>
             <div className="text-right">
-              <p className="text-sm font-semibold text-gray-900">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>
-              <p className="text-xs text-gray-500 mt-2">{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</p>
+              <p className="text-2xl font-bold text-gray-900">
+                {currentTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              </p>
+              <p className="text-sm text-gray-600 mt-1">
+                {currentTime.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+              </p>
             </div>
           </div>
         </div>
 
-        {overview && (
+        {stats && (
           <>
-            {/* Secondary Metrics */}
-            <div className="grid grid-cols-3 gap-6 mb-8">
-              <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm hover:shadow-lg transition-all hover:border-blue-200">
-                <p className="text-gray-600 text-xs font-bold uppercase tracking-widest mb-3">Average Order Value</p>
-                <p className="text-4xl font-bold text-gray-900 mb-2">320</p>
-                <p className="text-sm text-gray-600">Birr per order</p>
-              </div>
-              <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm hover:shadow-lg transition-all hover:border-blue-200">
-                <p className="text-gray-600 text-xs font-bold uppercase tracking-widest mb-3">Conversion Rate</p>
-                <p className="text-4xl font-bold text-gray-900 mb-2">68%</p>
-                <p className="text-sm text-gray-600">Table to order</p>
-              </div>
-              <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm hover:shadow-lg transition-all hover:border-blue-200">
-                <p className="text-gray-600 text-xs font-bold uppercase tracking-widest mb-3">Current Customers</p>
-                <p className="text-4xl font-bold text-gray-900 mb-2">24</p>
-                <p className="text-sm text-gray-600">Currently dining</p>
-              </div>
-            </div>
-
-            {/* Advanced Charts */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-              {/* Orders Chart */}
-              <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm hover:shadow-lg transition-all">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-900">Orders Trend</h3>
-                    <p className="text-sm text-gray-600 mt-1">Last 7 days performance</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xl font-bold text-gray-900">245</p>
-                    <p className="text-xs font-medium text-green-600">↑ 12.5%</p>
-                  </div>
-                </div>
-                <div className="flex items-end justify-between h-64 gap-3">
-                  {[20, 50, 40, 30, 45, 60, 35].map((val, idx) => (
-                    <div key={idx} className="flex-1 group cursor-pointer">
-                      <div className="relative h-full flex flex-col items-center justify-end">
-                        <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-3 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap shadow-lg">
-                          {Math.round(val / 5)} orders
-                        </div>
-                        <div className="w-full bg-gradient-to-t from-blue-600 via-blue-500 to-blue-400 rounded-t-xl transition-all group-hover:from-blue-700 group-hover:via-blue-600 group-hover:to-blue-500" style={{ height: `${val * 2}px` }}></div>
-                      </div>
-                      <p className="text-xs text-gray-600 font-semibold mt-3 text-center">Day {idx + 1}</p>
+            {/* Finance Section */}
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span className="w-2 h-8 bg-gradient-to-b from-green-500 to-emerald-600 rounded-full"></span>
+                Financial Overview
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-bold text-gray-600 uppercase">Income (excl. VAT)</p>
+                    <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                      <span className="text-xl">💰</span>
                     </div>
-                  ))}
+                  </div>
+                  <p className="text-3xl font-black text-green-600">
+                    {stats.totalIncome.toLocaleString()} Br
+                  </p>
                 </div>
-              </div>
 
-              {/* Revenue Chart */}
-              <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm hover:shadow-lg transition-all">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-900">Revenue Trend</h3>
-                    <p className="text-sm text-gray-600 mt-1">Last 7 days performance</p>
+                <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-bold text-gray-600 uppercase">Total VAT</p>
+                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <span className="text-xl">📊</span>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-xl font-bold text-gray-900">2450M</p>
-                    <p className="text-xs font-medium text-green-600">↑ 8.2%</p>
-                  </div>
+                  <p className="text-3xl font-black text-blue-600">
+                    {stats.totalVAT.toLocaleString()} Br
+                  </p>
                 </div>
-                <div className="relative h-64">
-                  <svg width="100%" height="100%" viewBox="0 0 400 220" preserveAspectRatio="none" className="drop-shadow-sm">
-                    <defs>
-                      <linearGradient id="revenueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor="#10b981" stopOpacity="0.25" />
-                        <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
-                      </linearGradient>
-                    </defs>
-                    <polyline points="0,160 50,125 100,85 150,105 200,65 250,95 300,75 350,40 400,25" fill="none" stroke="#10b981" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
-                    <polygon points="0,160 50,125 100,85 150,105 200,65 250,95 300,75 350,40 400,25 400,220 0,220" fill="url(#revenueGrad)"/>
-                    <circle cx="0" cy="160" r="6" fill="#10b981" stroke="white" strokeWidth="2"/>
-                    <circle cx="50" cy="125" r="6" fill="#10b981" stroke="white" strokeWidth="2"/>
-                    <circle cx="100" cy="85" r="6" fill="#10b981" stroke="white" strokeWidth="2"/>
-                    <circle cx="150" cy="105" r="6" fill="#10b981" stroke="white" strokeWidth="2"/>
-                    <circle cx="200" cy="65" r="6" fill="#10b981" stroke="white" strokeWidth="2"/>
-                    <circle cx="250" cy="95" r="6" fill="#10b981" stroke="white" strokeWidth="2"/>
-                    <circle cx="300" cy="75" r="6" fill="#10b981" stroke="white" strokeWidth="2"/>
-                    <circle cx="350" cy="40" r="6" fill="#10b981" stroke="white" strokeWidth="2"/>
-                    <circle cx="400" cy="25" r="6" fill="#10b981" stroke="white" strokeWidth="2"/>
-                  </svg>
+
+                <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-bold text-gray-600 uppercase">Expenses</p>
+                    <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                      <span className="text-xl">💸</span>
+                    </div>
+                  </div>
+                  <p className="text-3xl font-black text-red-600">
+                    {stats.totalExpense.toLocaleString()} Br
+                  </p>
+                </div>
+
+                <div className="bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl p-6 border-2 border-emerald-400 shadow-lg hover:shadow-xl transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-bold text-white uppercase">Net Profit</p>
+                    <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                      <span className="text-xl">🎯</span>
+                    </div>
+                  </div>
+                  <p className="text-3xl font-black text-white">
+                    {stats.profit.toLocaleString()} Br
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Pending Waiter Calls Management */}
-            {waiterCalls.filter(c => c.status === 'pending').length > 0 && (
-              <div className="mb-8 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-2xl p-6 border-2 border-yellow-300 shadow-md">
-                <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <svg className="w-6 h-6 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
-                  </svg>
-                  Pending Waiter Calls ({waiterCalls.filter(c => c.status === 'pending').length})
+            {/* Operations Section */}
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span className="w-2 h-8 bg-gradient-to-b from-blue-500 to-indigo-600 rounded-full"></span>
+                Operations
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-white rounded-xl p-6 border-2 border-yellow-200 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-bold text-gray-600 uppercase">Cashier Pending</p>
+                    <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                      <span className="text-xl">🏦</span>
+                    </div>
+                  </div>
+                  <p className="text-3xl font-black text-yellow-600">
+                    {stats.cashierPending.toLocaleString()} Br
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-bold text-gray-600 uppercase">Table Calls</p>
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                      <span className="text-xl">🔔</span>
+                    </div>
+                  </div>
+                  <p className="text-3xl font-black text-orange-600">
+                    {stats.currentTableCalls}
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-bold text-gray-600 uppercase">Total Orders</p>
+                    <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                      <span className="text-xl">📋</span>
+                    </div>
+                  </div>
+                  <p className="text-3xl font-black text-purple-600">
+                    {stats.totalOrders}
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-bold text-gray-600 uppercase">Menu Items</p>
+                    <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
+                      <span className="text-xl">🍽️</span>
+                    </div>
+                  </div>
+                  <p className="text-3xl font-black text-teal-600">
+                    {stats.totalMenuItems}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Kitchen Section */}
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span className="w-2 h-8 bg-gradient-to-b from-orange-500 to-red-600 rounded-full"></span>
+                Kitchen Status
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-white rounded-xl p-6 border-2 border-red-200 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-bold text-gray-600 uppercase">Pending</p>
+                    <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                      <span className="text-xl">⏳</span>
+                    </div>
+                  </div>
+                  <p className="text-3xl font-black text-red-600">
+                    {stats.pendingOrders}
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-xl p-6 border-2 border-yellow-200 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-bold text-gray-600 uppercase">Preparing</p>
+                    <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                      <span className="text-xl">👨‍🍳</span>
+                    </div>
+                  </div>
+                  <p className="text-3xl font-black text-yellow-600">
+                    {stats.preparingOrders}
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-xl p-6 border-2 border-green-200 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-bold text-gray-600 uppercase">Ready</p>
+                    <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                      <span className="text-xl">✅</span>
+                    </div>
+                  </div>
+                  <p className="text-3xl font-black text-green-600">
+                    {stats.readyOrders}
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-xl p-6 border-2 border-blue-200 shadow-sm hover:shadow-md transition-all">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-bold text-gray-600 uppercase">Delivered</p>
+                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <span className="text-xl">🎉</span>
+                    </div>
+                  </div>
+                  <p className="text-3xl font-black text-blue-600">
+                    {stats.deliveredOrders}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Tables & Waiters Section */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+              {/* Tables */}
+              <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
+                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <span className="text-xl">🪑</span>
+                  Table Management
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {waiterCalls.filter(c => c.status === 'pending').map((call) => (
-                    <div key={call.id} className="bg-white rounded-xl p-4 border-2 border-yellow-200 flex items-center justify-between">
-                      <div>
-                        <p className="font-bold text-gray-900">Table {call.tableNumber}</p>
-                        <p className="text-sm text-gray-600 mt-1">Called: {call.timestamp}</p>
-                        <p className="text-xs text-gray-500 mt-1">Assigned to: {call.assignedWaiterId ? call.assignedWaiterId : 'Unassigned'}</p>
-                      </div>
-                      <button
-                        onClick={() => acceptCall(call.id)}
-                        className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-bold transition-all shadow-md hover:shadow-lg"
-                      >
-                        Assign
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Bottom Analytics Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Order Status */}
-              <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm hover:shadow-lg transition-all">
-                <h3 className="text-lg font-bold text-gray-900 mb-6">Order Status</h3>
-                <div className="space-y-5">
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-3">
-                        <div className="w-3 h-3 rounded-full bg-gradient-to-r from-blue-600 to-blue-400"></div>
-                        <span className="text-sm font-semibold text-gray-700">Completed</span>
-                      </div>
-                      <span className="text-sm font-bold text-gray-900">180</span>
-                    </div>
-                    <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-blue-600 to-blue-400 rounded-full" style={{ width: '75%' }}></div>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-3">
-                        <div className="w-3 h-3 rounded-full bg-gradient-to-r from-yellow-600 to-yellow-400"></div>
-                        <span className="text-sm font-semibold text-gray-700">In Progress</span>
-                      </div>
-                      <span className="text-sm font-bold text-gray-900">45</span>
-                    </div>
-                    <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-yellow-600 to-yellow-400 rounded-full" style={{ width: '18%' }}></div>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-3">
-                        <div className="w-3 h-3 rounded-full bg-gradient-to-r from-red-600 to-red-400"></div>
-                        <span className="text-sm font-semibold text-gray-700">Pending</span>
-                      </div>
-                      <span className="text-sm font-bold text-gray-900">20</span>
-                    </div>
-                    <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-red-600 to-red-400 rounded-full" style={{ width: '8%' }}></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Peak Hours */}
-              <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm hover:shadow-lg transition-all">
-                <h3 className="text-lg font-bold text-gray-900 mb-6">Peak Hours</h3>
-                <div className="space-y-3">
-                  <div className="p-4 bg-gray-50 rounded-xl border-2 border-gray-200 hover:border-blue-400 transition-all cursor-pointer group">
-                    <p className="text-sm font-bold text-gray-900">12:00 - 14:00</p>
-                    <p className="text-xs text-gray-600 mt-1 group-hover:text-gray-700">45 orders</p>
-                  </div>
-                  <div className="p-4 bg-green-50 rounded-xl border-2 border-green-300 hover:border-green-500 transition-all cursor-pointer group">
-                    <p className="text-sm font-bold text-green-900">19:00 - 21:00</p>
-                    <p className="text-xs text-green-700 font-semibold mt-1">78 orders (Peak)</p>
-                  </div>
-                  <div className="p-4 bg-gray-50 rounded-xl border-2 border-gray-200 hover:border-blue-400 transition-all cursor-pointer group">
-                    <p className="text-sm font-bold text-gray-900">18:00 - 19:00</p>
-                    <p className="text-xs text-gray-600 mt-1 group-hover:text-gray-700">32 orders</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Recent Activity */}
-              <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm hover:shadow-lg transition-all">
-                <h3 className="text-lg font-bold text-gray-900 mb-6">Recent Activity</h3>
                 <div className="space-y-4">
-                  <div className="flex items-start gap-4 pb-4 border-b-2 border-gray-200">
-                    <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center flex-shrink-0 shadow-md">
-                      <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900">Order #245 completed</p>
-                      <p className="text-xs text-gray-500 mt-1">2 minutes ago</p>
-                    </div>
+                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <span className="text-sm font-semibold text-gray-700">Total Tables</span>
+                    <span className="text-2xl font-black text-gray-900">{stats.totalTables}</span>
                   </div>
-                  <div className="flex items-start gap-4 pb-4 border-b-2 border-gray-200">
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center flex-shrink-0 shadow-md">
-                      <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900">New order from Table 7</p>
-                      <p className="text-xs text-gray-500 mt-1">5 minutes ago</p>
-                    </div>
+                  <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                    <span className="text-sm font-semibold text-green-700">Available</span>
+                    <span className="text-2xl font-black text-green-600">{stats.availableTables}</span>
                   </div>
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0 shadow-md">
-                      <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900">Revenue +2450M</p>
-                      <p className="text-xs text-gray-500 mt-1">10 minutes ago</p>
-                    </div>
+                  <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
+                    <span className="text-sm font-semibold text-red-700">Occupied</span>
+                    <span className="text-2xl font-black text-red-600">{stats.totalTables - stats.availableTables}</span>
                   </div>
                 </div>
               </div>
+
+              {/* Attendance */}
+              <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
+                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <span className="text-xl">👥</span>
+                  Staff Attendance
+                </h3>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <span className="text-sm font-semibold text-gray-700">Total Staff</span>
+                    <span className="text-2xl font-black text-gray-900">{stats.totalStaff}</span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                    <span className="text-sm font-semibold text-green-700">Present</span>
+                    <span className="text-2xl font-black text-green-600">{stats.present}</span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                    <span className="text-sm font-semibold text-yellow-700">Late</span>
+                    <span className="text-2xl font-black text-yellow-600">{stats.late}</span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
+                    <span className="text-sm font-semibold text-red-700">Absent</span>
+                    <span className="text-2xl font-black text-red-600">{stats.absent}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Robot Status */}
+              <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl p-6 border-2 border-indigo-400 shadow-lg hover:shadow-xl transition-all">
+                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                  <span className="text-xl">🤖</span>
+                  Robot Status
+                </h3>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-white/20 rounded-lg backdrop-blur-sm">
+                    <span className="text-sm font-semibold text-white">Status</span>
+                    <span className="text-xl font-black text-white">{stats.robotStatus}</span>
+                  </div>
+                  {stats.robotBattery !== undefined && (
+                    <div className="p-4 bg-white/20 rounded-lg backdrop-blur-sm">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-semibold text-white">Battery</span>
+                        <span className="text-xl font-black text-white">{stats.robotBattery}%</span>
+                      </div>
+                      <div className="w-full h-3 bg-white/30 rounded-full overflow-hidden">
+                        <div 
+                          className={`h-full rounded-full transition-all ${
+                            stats.robotBattery > 60 ? 'bg-green-400' :
+                            stats.robotBattery > 30 ? 'bg-yellow-400' : 'bg-red-400'
+                          }`}
+                          style={{ width: `${stats.robotBattery}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Waiters Section */}
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span className="w-2 h-8 bg-gradient-to-b from-blue-500 to-cyan-600 rounded-full"></span>
+                Waiter Assignments
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {stats.waiters.length === 0 ? (
+                  <div className="col-span-full bg-gray-50 rounded-xl p-8 text-center border-2 border-dashed border-gray-300">
+                    <p className="text-gray-500 font-semibold">No waiters assigned yet</p>
+                  </div>
+                ) : (
+                  stats.waiters.map((waiter, index) => (
+                    <div 
+                      key={index}
+                      className="bg-white rounded-xl p-6 border-2 border-blue-200 shadow-sm hover:shadow-md hover:border-blue-400 transition-all"
+                    >
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-md">
+                          {waiter.name.charAt(0)}
+                        </div>
+                        <div className="px-3 py-1 bg-blue-100 rounded-full">
+                          <span className="text-sm font-bold text-blue-700">{waiter.assignedTables} Tables</span>
+                        </div>
+                      </div>
+                      <p className="text-lg font-bold text-gray-900">{waiter.name}</p>
+                      <p className="text-sm text-gray-600 mt-1">Waiter</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            {/* Auto-refresh indicator */}
+            <div className="text-center mt-8">
+              <p className="text-xs text-gray-500 flex items-center justify-center gap-2">
+                <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                Auto-refreshing every 5 seconds
+              </p>
             </div>
           </>
         )}

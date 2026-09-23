@@ -9,7 +9,7 @@ interface User {
   username: string;
   firstName: string;
   lastName: string;
-  role: 'admin' | 'waiter' | 'kitchen' | 'finance';
+  role: 'admin' | 'waiter' | 'kitchen' | 'finance' | 'cashier';
   status: 'active' | 'suspended';
   createdAt: string;
 }
@@ -20,7 +20,7 @@ interface FormData {
   lastName: string;
   password: string;
   verifyPassword: string;
-  role: 'admin' | 'waiter' | 'kitchen' | 'finance';
+  role: 'admin' | 'waiter' | 'kitchen' | 'finance' | 'cashier';
 }
 
 const AccountPage: React.FC = () => {
@@ -46,8 +46,9 @@ const AccountPage: React.FC = () => {
   const roleNavigation: Record<string, string[]> = {
     admin: ['Dashboard', 'Waiter', 'Tables', 'Menu', 'Orders', 'Kitchen', 'Finance', 'Account'],
     waiter: ['Waiter'],
-    kitchen: ['Dashboard', 'Kitchen'],
-    finance: ['Dashboard', 'Finance'],
+    kitchen: ['Kitchen'],
+    finance: ['Finance'],
+    cashier: ['Cashier'],
   };
 
   // Load users from backend
@@ -62,13 +63,13 @@ const AccountPage: React.FC = () => {
       const response = await userAPI.getAll();
       setUsers(
         response.data.data.map((u: any) => ({
-          id: u.id,
+          id: u._id || u.id, // Use MongoDB _id or fallback to id
           username: u.username,
-          firstName: u.first_name,
-          lastName: u.last_name,
+          firstName: u.first_name || u.firstName,
+          lastName: u.last_name || u.lastName,
           role: u.role,
           status: u.status === 'active' ? 'active' : 'suspended',
-          createdAt: new Date(u.created_at).toISOString().split('T')[0],
+          createdAt: u.created_at || u.createdAt ? new Date(u.created_at || u.createdAt).toISOString().split('T')[0] : 'N/A',
         }))
       );
     } catch (error: any) {
@@ -177,17 +178,34 @@ const AccountPage: React.FC = () => {
   };
 
   const handleSuspendUser = async (id: string, currentStatus: string) => {
+    const newStatus = currentStatus === 'active' ? 'suspended' : 'active';
+    const actionText = newStatus === 'suspended' ? 'suspend' : 'activate';
+    
+    if (!window.confirm(`Are you sure you want to ${actionText} this user?`)) {
+      return;
+    }
+
     try {
       setLoading(true);
       setApiError(null);
-      const newStatus = currentStatus === 'active' ? 'suspended' : 'active';
-      await userAPI.update(id, {
+      
+      console.log(`Updating user ${id} from ${currentStatus} to ${newStatus}`);
+      
+      const response = await userAPI.update(id, {
         status: newStatus,
       });
+      
+      console.log('Update response:', response);
+      
       await loadUsers();
+      
+      // Show success message
+      alert(`User ${newStatus === 'suspended' ? 'suspended' : 'activated'} successfully!`);
     } catch (error: any) {
       console.error('Failed to update user status:', error);
-      setApiError('Failed to update user status');
+      console.error('Error details:', error.response?.data);
+      setApiError(error.response?.data?.error || 'Failed to update user status');
+      alert(`Error: ${error.response?.data?.error || 'Failed to update user status'}`);
     } finally {
       setLoading(false);
     }
@@ -199,6 +217,7 @@ const AccountPage: React.FC = () => {
       waiter: { bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-300' },
       kitchen: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300' },
       finance: { bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-300' },
+      cashier: { bg: 'bg-teal-100', text: 'text-teal-700', border: 'border-teal-300' },
     };
     return colors[role] || colors.waiter;
   };
@@ -612,7 +631,7 @@ const AccountPage: React.FC = () => {
                 <div>
                   <label className="block text-sm font-bold text-gray-900 mb-3">Select Role & Access</label>
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4">
-                    {(Object.keys(roleNavigation) as Array<'admin' | 'waiter' | 'kitchen' | 'finance'>).map(
+                    {(Object.keys(roleNavigation) as Array<'admin' | 'waiter' | 'kitchen' | 'finance' | 'cashier'>).map(
                       (roleKey) => {
                         const roleColor = getRoleColor(roleKey);
                         return (

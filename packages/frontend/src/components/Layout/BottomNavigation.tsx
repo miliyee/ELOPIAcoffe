@@ -99,8 +99,8 @@ const BottomNavigation: React.FC = () => {
         { path: '/orders', label: 'Orders', icon: OrdersIcon },
         { path: '/kitchen', label: 'Kitchen', icon: KitchenIcon },
         { path: '/cashier', label: 'Cashier', icon: CashierIcon },
-        { path: '/finance', label: 'Finance', icon: FinanceIcon },
         { path: '/expense', label: 'Expense', icon: ExpenseIcon },
+        { path: '/finance', label: 'Finance', icon: FinanceIcon },
         { path: '/attendance', label: 'Attendance', icon: AttendanceIcon },
         { path: '/robot', label: 'Robot', icon: RobotIcon },
         { path: '/account', label: 'Account', icon: AccountIcon },
@@ -115,8 +115,8 @@ const BottomNavigation: React.FC = () => {
       finance: [
         { path: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
         { path: '/cashier', label: 'Cashier', icon: CashierIcon },
-        { path: '/finance', label: 'Finance', icon: FinanceIcon },
         { path: '/expense', label: 'Expense', icon: ExpenseIcon },
+        { path: '/finance', label: 'Finance', icon: FinanceIcon },
       ],
       public: [
         { path: '/browse-menu', label: 'Menu', icon: MenuIcon },

@@ -3,6 +3,8 @@ import { useFinanceContext } from '../contexts/FinanceContext';
 import { useOrderContext } from '../contexts/OrderContext';
 import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
+import { formatEthiopianDate } from '../utils/ethiopianCalendar';
+import * as XLSX from 'xlsx';
 
 const FinancePage: React.FC = () => {
   const { transactions, getTotalIncome, getTotalExpense, getTotalVAT, getIncomeWithoutVAT, clearAllTransactions } = useFinanceContext();
@@ -273,11 +275,154 @@ const FinancePage: React.FC = () => {
 
         {/* TRANSACTIONS TABLE - Professional Size with VAT Column */}
         <div className="bg-white rounded-xl border-2 border-gray-200 shadow-lg overflow-hidden lg:rounded-2xl">
-          {/* Table Header */}
-          <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-5 py-4 border-b-2 border-gray-200 lg:px-6 lg:py-4">
+          {/* Table Header with Download Button */}
+          <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-5 py-4 border-b-2 border-gray-200 lg:px-6 lg:py-4 flex items-center justify-between">
             <h2 className="text-base font-bold text-gray-900 lg:text-xl">
               {filterType === 'vat' ? 'VAT Transaction Details' : 'Transaction History'}
             </h2>
+            {transactions.length > 0 && (
+              <button
+                onClick={() => {
+                  // Get current Ethiopian date
+                  const currentDate = new Date();
+                  const ethiopianDate = formatEthiopianDate(currentDate, true); // Includes day name
+                  
+                  // Create header data with Ethiopian date
+                  const headerData = [
+                    { A: 'ELOPIA Coffee - Transaction Report' },
+                    { A: `Report Date: ${ethiopianDate}` },
+                    { A: '' }, // Empty row
+                  ];
+                  
+                  // Prepare transaction data for Excel
+                  const excelData = transactions.map((t, index) => ({
+                    '#': index + 1,
+                    'Date': new Date(t.timestamp || Date.now()).toLocaleString(),
+                    'Type': t.type.toUpperCase(),
+                    'Category': t.category || (t.type === 'income' ? 'Sales' : 'N/A'),
+                    'Payment Method': t.bankName || 'N/A',
+                    'Transaction ID': t.transactionRef || 'N/A',
+                    'Amount Before VAT': t.amountBeforeVat ? t.amountBeforeVat.toFixed(2) : t.amount.toFixed(2),
+                    'VAT Rate': t.vatRate ? `${t.vatRate}%` : '0%',
+                    'VAT Amount': t.vatAmount ? t.vatAmount.toFixed(2) : '0.00',
+                    'Total Amount': t.amount.toFixed(2),
+                    'Status': t.status.toUpperCase(),
+                  }));
+                  
+                  // Add summary row
+                  excelData.push({});
+                  excelData.push({
+                    '#': '',
+                    'Date': 'SUMMARY',
+                    'Type': '',
+                    'Category': '',
+                    'Payment Method': '',
+                    'Transaction ID': '',
+                    'Amount Before VAT': '',
+                    'VAT Rate': '',
+                    'VAT Amount': '',
+                    'Total Amount': '',
+                    'Status': '',
+                  });
+                  excelData.push({
+                    '#': '',
+                    'Date': 'Total Income (excl. VAT)',
+                    'Type': '',
+                    'Category': '',
+                    'Payment Method': '',
+                    'Transaction ID': '',
+                    'Amount Before VAT': '',
+                    'VAT Rate': '',
+                    'VAT Amount': '',
+                    'Total Amount': incomeWithoutVAT.toFixed(2),
+                    'Status': '',
+                  });
+                  excelData.push({
+                    '#': '',
+                    'Date': 'Total VAT',
+                    'Type': '',
+                    'Category': '',
+                    'Payment Method': '',
+                    'Transaction ID': '',
+                    'Amount Before VAT': '',
+                    'VAT Rate': '',
+                    'VAT Amount': totalVAT.toFixed(2),
+                    'Total Amount': '',
+                    'Status': '',
+                  });
+                  excelData.push({
+                    '#': '',
+                    'Date': 'Total Expenses',
+                    'Type': '',
+                    'Category': '',
+                    'Payment Method': '',
+                    'Transaction ID': '',
+                    'Amount Before VAT': '',
+                    'VAT Rate': '',
+                    'VAT Amount': '',
+                    'Total Amount': totalExpense.toFixed(2),
+                    'Status': '',
+                  });
+                  excelData.push({
+                    '#': '',
+                    'Date': 'Net Profit',
+                    'Type': '',
+                    'Category': '',
+                    'Payment Method': '',
+                    'Transaction ID': '',
+                    'Amount Before VAT': '',
+                    'VAT Rate': '',
+                    'VAT Amount': '',
+                    'Total Amount': netProfit.toFixed(2),
+                    'Status': '',
+                  });
+                  
+                  // Create worksheet from header
+                  const ws = XLSX.utils.json_to_sheet(headerData, { skipHeader: true });
+                  
+                  // Add transaction data starting from row 4 (after header)
+                  XLSX.utils.sheet_add_json(ws, excelData, { origin: 'A4' });
+                  
+                  // Set column widths
+                  ws['!cols'] = [
+                    { wch: 5 },   // #
+                    { wch: 20 },  // Date
+                    { wch: 10 },  // Type
+                    { wch: 15 },  // Category
+                    { wch: 15 },  // Payment Method
+                    { wch: 20 },  // Transaction ID
+                    { wch: 15 },  // Amount Before VAT
+                    { wch: 10 },  // VAT Rate
+                    { wch: 12 },  // VAT Amount
+                    { wch: 15 },  // Total Amount
+                    { wch: 12 },  // Status
+                  ];
+                  
+                  // Merge cells for title (A1:K1)
+                  ws['!merges'] = [
+                    { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } }, // Title row
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } }, // Ethiopian date row
+                  ];
+                  
+                  // Create workbook
+                  const wb = XLSX.utils.book_new();
+                  XLSX.utils.book_append_sheet(wb, ws, 'Transactions');
+                  
+                  // Generate filename with current date
+                  const filename = `ELOPIA_Transactions_${new Date().toISOString().split('T')[0]}.xlsx`;
+                  
+                  // Download
+                  XLSX.writeFile(wb, filename);
+                }}
+                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl font-bold text-sm transition-all shadow-md hover:shadow-lg lg:px-5 lg:py-2.5 lg:text-base"
+              >
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+                <span className="hidden sm:inline">Download Excel</span>
+                <span className="sm:hidden">Excel</span>
+              </button>
+            )}
           </div>
 
           {/* Table Content */}
@@ -563,31 +708,39 @@ const FinancePage: React.FC = () => {
               {/* Content */}
               <div className="p-6 space-y-4">
                 <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4">
-                  <p className="text-red-900 font-bold text-base mb-2">⚠️ Warning</p>
+                  <p className="text-red-900 font-bold text-base mb-2">⚠️ Warning - Complete System Reset</p>
                   <p className="text-red-700 text-sm">
                     You are about to approve and clear <span className="font-bold">{transactions.length} transactions</span>.
-                    All data will be permanently deleted and financial totals will reset to zero.
+                    All financial data, waiter orders, and kitchen records will be permanently deleted.
                   </p>
                 </div>
 
                 <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-                  <p className="text-sm font-semibold text-gray-700">This will clear:</p>
+                  <p className="text-sm font-semibold text-gray-700">This will AGGRESSIVELY clear:</p>
                   <ul className="text-sm text-gray-600 space-y-1 ml-4">
                     <li className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
+                      <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
                       {transactions.filter(t => t.type === 'income').length} Income transactions
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
+                      <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
                       {transactions.filter(t => t.type === 'expense').length} Expense transactions
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
+                      <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
                       All VAT records
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
+                      <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
                       All payment records
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                      <strong>ALL Waiter orders (Order Status section)</strong>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                      <strong>ALL Kitchen delivered orders</strong>
                     </li>
                   </ul>
                 </div>
@@ -607,9 +760,102 @@ const FinancePage: React.FC = () => {
                 </button>
                 <button
                   onClick={() => {
+                    // ULTRA ULTRA AGGRESSIVE RESET - Clear EVERYTHING MULTIPLE TIMES
+                    
+                    console.log('🔥 STARTING ULTRA AGGRESSIVE RESET');
+                    
+                    // 1. Clear finance transactions
                     clearAllTransactions();
+                    console.log('✅ Step 1: Finance transactions cleared');
+                    
+                    // 2. Clear paid orders from context
                     clearPaidOrders();
+                    console.log('✅ Step 2: Paid orders cleared from context');
+                    
+                    // 3. SUPER AGGRESSIVELY clear ALL orders from localStorage MULTIPLE TIMES
+                    for (let i = 0; i < 5; i++) {
+                      try {
+                        localStorage.removeItem('restaurant-orders');
+                        localStorage.setItem('restaurant-orders', '[]');
+                        console.log(`✅ Step 3.${i+1}: restaurant-orders cleared`);
+                      } catch (err) {
+                        console.error('Error clearing restaurant-orders:', err);
+                      }
+                    }
+                    
+                    // 4. SUPER AGGRESSIVELY clear ALL kitchen orders MULTIPLE TIMES
+                    for (let i = 0; i < 5; i++) {
+                      try {
+                        localStorage.removeItem('kitchen-orders');
+                        localStorage.setItem('kitchen-orders', '[]');
+                        console.log(`✅ Step 4.${i+1}: kitchen-orders cleared`);
+                      } catch (err) {
+                        console.error('Error clearing kitchen-orders:', err);
+                      }
+                    }
+                    
+                    // 5. Clear ALL possible order-related keys AGGRESSIVELY
+                    const orderKeys = [
+                      'restaurant-orders',
+                      'kitchen-orders',
+                      'completed-orders',
+                      'delivered-orders',
+                      'pending-orders',
+                      'ready-orders',
+                      'paid-orders',
+                      'dismissedReadyOrderIds'
+                    ];
+                    
+                    orderKeys.forEach(key => {
+                      try {
+                        localStorage.removeItem(key);
+                        localStorage.setItem(key, '[]');
+                        console.log(`✅ Step 5: Cleared ${key}`);
+                      } catch (err) {
+                        console.error(`Error clearing ${key}:`, err);
+                      }
+                    });
+                    
+                    // 6. Force clear from SessionStorage too
+                    try {
+                      sessionStorage.clear();
+                      console.log('✅ Step 6: SessionStorage cleared');
+                    } catch (err) {
+                      console.error('Error clearing sessionStorage:', err);
+                    }
+                    
+                    // 7. Dispatch storage event to force all tabs to sync
+                    try {
+                      window.dispatchEvent(new StorageEvent('storage', {
+                        key: 'restaurant-orders',
+                        newValue: '[]',
+                        oldValue: null,
+                        storageArea: localStorage
+                      }));
+                      console.log('✅ Step 7: Storage event dispatched');
+                    } catch (err) {
+                      console.error('Error dispatching storage event:', err);
+                    }
+                    
+                    // 8. Close modal
                     setApproveModal(false);
+                    
+                    // 9. Show aggressive success message
+                    alert('🔥 ULTRA AGGRESSIVE RESET COMPLETE! 🔥\n\n' +
+                          '✅ All financial transactions cleared\n' +
+                          '✅ ALL waiter orders DELETED\n' +
+                          '✅ ALL kitchen orders DELETED\n' +
+                          '✅ ALL localStorage data WIPED\n' +
+                          '✅ System completely reset to ZERO\n\n' +
+                          '⚡ Page will reload in 1 second...');
+                    
+                    console.log('🔥 ULTRA AGGRESSIVE RESET COMPLETE - RELOADING PAGE');
+                    
+                    // 10. Force HARD page reload (clear cache)
+                    setTimeout(() => {
+                      window.location.href = window.location.href;
+                      window.location.reload(true);
+                    }, 1000);
                   }}
                   className="flex-1 px-4 py-2.5 rounded-lg bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-bold text-sm transition-all flex items-center justify-center gap-2"
                 >
