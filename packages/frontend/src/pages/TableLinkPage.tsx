@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTableStore } from '../store/tableStore';
-import SystemLogo from '../components/SystemLogo';
+import { ElopiaLogo } from '../components/ElopiaLogo';
 
 interface Table {
   id: string;
@@ -303,9 +303,27 @@ const TableLinkPage: React.FC = () => {
       {/* Main Content Container - Centered, No Scroll */}
       <div className="relative z-10 w-full max-w-3xl px-6 flex flex-col items-center justify-center">
         
-        {/* Logo - Maximized for Branding */}
-        <div className="mt-20 mb-32 animate-fade-in transform hover:scale-105 transition-transform duration-300">
-          <SystemLogo size="large" className="transform scale-[3]" />
+        {/* 🏆 ELOPIA COFFEE LOGO - BOLD AND PROMINENT */}
+        <div className="mt-8 mb-12 animate-fade-in">
+          <div className="flex justify-center items-center">
+            <div className="relative">
+              {/* Glow effect */}
+              <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-orange-500 to-amber-600 rounded-3xl blur-2xl opacity-30 animate-pulse"></div>
+              {/* Logo container */}
+              <div className="relative bg-white rounded-3xl p-8 shadow-2xl border-4 border-orange-200">
+                <div className="w-64 h-64 md:w-80 md:h-80">
+                  <ElopiaLogo size="xl" className="!w-full !h-full" />
+                </div>
+              </div>
+            </div>
+          </div>
+          {/* Brand name */}
+          <div className="text-center mt-6">
+            <h2 className="text-3xl md:text-4xl font-black bg-gradient-to-r from-amber-700 via-orange-600 to-amber-700 bg-clip-text text-transparent">
+              ELOPIA Coffee
+            </h2>
+            <p className="text-sm md:text-base text-gray-600 font-medium mt-2">Premium Ethiopian Coffee Experience</p>
+          </div>
         </div>
 
         {/* Welcome Text with Animation */}
