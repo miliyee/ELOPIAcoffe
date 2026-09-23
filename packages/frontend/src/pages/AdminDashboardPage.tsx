@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { useLogoStore } from '../store/logoStore';
+import { API_ENDPOINTS } from '../config/api';
 
 // Ethiopian Time Converter
 const convertToEthiopianTime = (date: Date) => {
@@ -188,7 +189,7 @@ const AdminDashboardPage: React.FC = () => {
         // Parse Waiter Calls from API
         let currentTableCalls = 0;
         try {
-          const waiterCallsRes = await fetch('http://localhost:3001/api/waiter-calls');
+          const waiterCallsRes = await fetch(API_ENDPOINTS.waiterCalls);
           if (waiterCallsRes.ok) {
             const data = await waiterCallsRes.json();
             const calls = data.data || [];
@@ -213,7 +214,7 @@ const AdminDashboardPage: React.FC = () => {
         // Parse Tables from API
         let tableData = { totalTables: 0, availableTables: 0 };
         try {
-          const tablesRes = await fetch('http://localhost:3001/api/tables');
+          const tablesRes = await fetch(API_ENDPOINTS.tables);
           if (tablesRes.ok) {
             const data = await tablesRes.json();
             const tables = data.data || [];
@@ -228,7 +229,7 @@ const AdminDashboardPage: React.FC = () => {
         // Parse Waiters from API
         let waitersData: Array<{ name: string; assignedTables: number }> = [];
         try {
-          const waitersRes = await fetch('http://localhost:3001/api/users?role=waiter');
+          const waitersRes = await fetch(`${API_ENDPOINTS.users}?role=waiter`);
           if (waitersRes.ok) {
             const data = await waitersRes.json();
             const waiters = data.data || [];
@@ -263,7 +264,7 @@ const AdminDashboardPage: React.FC = () => {
         );
         
         try {
-          const usersRes = await fetch('http://localhost:3001/api/users');
+          const usersRes = await fetch(API_ENDPOINTS.users);
           if (usersRes.ok) {
             const data = await usersRes.json();
             attendanceData.totalStaff = (data.data || []).length;

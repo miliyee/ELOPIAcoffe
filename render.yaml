@@ -1,28 +1,12 @@
 services:
-  # Frontend - Static Site
-  - type: web
-    name: elopia-coffee-frontend
-    env: static
-    buildCommand: cd packages/frontend && npm install && npm run build
-    staticPublishPath: packages/frontend/dist
-    headers:
-      - path: /*
-        name: X-Frame-Options
-        value: DENY
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-
-  # Backend API - Web Service
+  # Backend API Service
   - type: web
     name: elopia-coffee-api
     env: node
-    buildCommand: npm install
-    startCommand: node server.js
+    region: oregon
+    plan: free
+    buildCommand: npm run render:build
+    startCommand: npm run render:start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
@@ -30,5 +14,34 @@ services:
       - key: PORT
         value: 3001
       - key: MONGODB_URI
-        sync: false
-        # Add your MongoDB connection string in Render Dashboard
+        value: mongodb+srv://ELOPIA:<db_password>@cluster0.ty0i0cb.mongodb.net/?appName=Cluster0
+      - key: DB_PASSWORD
+        sync: false  # Set this in Render dashboard as secret
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: elopia-coffee-frontend
+          property: host
+
+  # Frontend Static Site
+  - type: web
+    name: elopia-coffee-frontend
+    env: static
+    region: oregon
+    plan: free
+    buildCommand: cd packages/frontend && npm install && npm run build
+    staticPublishPath: packages/frontend/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: elopia-coffee-api
+          property: host

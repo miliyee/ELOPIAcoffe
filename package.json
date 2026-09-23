@@ -1,7 +1,7 @@
 {
   "name": "restaurant-management-system",
   "version": "1.0.0",
-  "description": "Professional full-stack restaurant management system",
+  "description": "ELOPIA Coffee - Professional full-stack restaurant management system",
   "private": true,
   "workspaces": [
     "packages/backend",
@@ -13,10 +13,13 @@
     "dev:mobile": "npm run start -w mobile",
     "server": "node server.js",
     "server:dev": "nodemon server.js",
-    "build": "npm run build -w backend && npm run build -w frontend",
+    "build": "npm run build -w frontend",
     "build:mobile": "npm run build:android -w mobile",
     "start": "node server.js",
-    "test": "npm run test -w backend && npm run test -w frontend"
+    "test": "npm run test -w backend && npm run test -w frontend",
+    "install:all": "npm install && npm install -w frontend",
+    "render:build": "npm install && npm run build",
+    "render:start": "node server.js"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
@@ -24,10 +27,12 @@
   },
   "devDependencies": {
     "concurrently": "^8.2.0",
-    "puppeteer": "25.11.0"
+    "nodemon": "^3.0.1",
+    "puppeteer": "^25.11.0"
   },
-  "dependencies": {
-    "dotenv": "18.0.2",
-    "mongoose": "9.10.1"
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
   }
 }
+

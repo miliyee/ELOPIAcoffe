@@ -5,18 +5,50 @@ const url = require('url');
 const mongoose = require('mongoose');
 
 const PORT = process.env.PORT || 3001;
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/elopia-coffee';
+const NODE_ENV = process.env.NODE_ENV || 'development';
+const DB_PASSWORD = process.env.DB_PASSWORD || '';
+const MONGODB_URI = process.env.MONGODB_URI 
+  ? process.env.MONGODB_URI.replace('<db_password>', DB_PASSWORD)
+  : 'mongodb://localhost:27017/elopia-coffee';
+
+console.log('🚀 Starting ELOPIA Coffee Server...');
+console.log('📦 Environment:', NODE_ENV);
+console.log('🔌 Port:', PORT);
 
 // ===== MONGODB CONNECTION =====
-mongoose.connect(MONGODB_URI)
-.then(() => {
-  console.log('✅ MongoDB connected successfully');
-  console.log('📍 Database:', MONGODB_URI.split('/').pop().split('?')[0]);
-})
-.catch((err) => {
-  console.error('❌ MongoDB connection error:', err.message);
-  console.log('⚠️  Using local fallback - data will not persist between restarts');
-  console.log('💡 To use MongoDB: Set MONGODB_URI in .env file');
+const connectDB = async () => {
+  try {
+    await mongoose.connect(MONGODB_URI, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    });
+    console.log('✅ MongoDB connected successfully');
+    console.log('📍 Database:', MONGODB_URI.includes('mongodb.net') ? 'MongoDB Atlas' : 'Local MongoDB');
+    
+    // Initialize default data after connection
+    await initializeDefaultData();
+  } catch (err) {
+    console.error('❌ MongoDB connection error:', err.message);
+    console.error('💡 Check your MONGODB_URI and DB_PASSWORD environment variables');
+    process.exit(1); // Exit in production if DB fails
+  }
+};
+
+// Handle MongoDB connection events
+mongoose.connection.on('error', (err) => {
+  console.error('❌ MongoDB error:', err);
+});
+
+mongoose.connection.on('disconnected', () => {
+  console.warn('⚠️  MongoDB disconnected');
+});
+
+process.on('SIGINT', async () => {
+  await mongoose.connection.close();
+  console.log('👋 MongoDB connection closed through app termination');
+  process.exit(0);
 });
 
 // ===== MONGOOSE SCHEMAS =====
@@ -597,18 +629,29 @@ const server = http.createServer(async (req, res) => {
   res.end(JSON.stringify({ success: false, error: 'Endpoint not found' }));
 });
 
-// Start server
-server.listen(PORT, () => {
-  console.log('🚀 ELOPIA Coffee Server Started');
-  console.log(`📡 Server running on port ${PORT}`);
-  console.log(`🌐 Health check: http://localhost:${PORT}/health`);
-  console.log(`💾 Database: ${mongoose.connection.readyState === 1 ? 'Connected' : 'Connecting...'}`);
-  console.log('');
-  console.log('📋 Default Credentials:');
-  console.log('   Admin: admin/admin');
-  console.log('   Waiter 1: waiter1/waiter1');
-  console.log('   Waiter 2: waiter2/waiter2');
-  console.log('');
+// Start server and connect to database
+const startServer = async () => {
+  await connectDB();
+  
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log('');
+    console.log('🚀 ELOPIA Coffee Server Started');
+    console.log(`📡 Server running on port ${PORT}`);
+    console.log(`🌐 Health check: http://localhost:${PORT}/health`);
+    console.log(`💾 Database: ${mongoose.connection.readyState === 1 ? 'Connected ✅' : 'Connecting...'}`);
+    console.log(`🌍 Environment: ${NODE_ENV}`);
+    console.log('');
+    console.log('📋 Default Credentials:');
+    console.log('   Admin: admin/admin');
+    console.log('   Waiter 1: waiter1/waiter1');
+    console.log('   Waiter 2: waiter2/waiter2');
+    console.log('');
+  });
+};
+
+startServer().catch(err => {
+  console.error('❌ Failed to start server:', err);
+  process.exit(1);
 });
 
 // Graceful shutdown
