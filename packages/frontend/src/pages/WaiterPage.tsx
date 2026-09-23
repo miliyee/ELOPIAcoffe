@@ -13,7 +13,6 @@ const WaiterPage: React.FC = () => {
   const waiterId = user?.id || '';
   
   const tables = useTableStore((state) => state.tables);
-  const { logoImage } = useLogoStore();
   
   // Direct reading from localStorage for real-time updates
   const [orders, setOrders] = React.useState<any[]>([]);
