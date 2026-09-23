@@ -2,6 +2,8 @@
 require('dotenv').config();
 const http = require('http');
 const url = require('url');
+const fs = require('fs');
+const path = require('path');
 const mongoose = require('mongoose');
 
 const PORT = process.env.PORT || 3001;
@@ -180,6 +182,52 @@ const initializeDefaultData = async () => {
 
 // Initialize on startup
 initializeDefaultData();
+
+// ===== STATIC FILE SERVING =====
+const DIST_DIR = path.join(__dirname, 'packages', 'frontend', 'dist');
+const MIME_TYPES = {
+  '.html': 'text/html',
+  '.js': 'application/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.eot': 'application/vnd.ms-fontobject'
+};
+
+const serveStaticFile = (filePath, res) => {
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      if (err.code === 'ENOENT') {
+        // File not found, serve index.html for SPA routing
+        fs.readFile(path.join(DIST_DIR, 'index.html'), (err, data) => {
+          if (err) {
+            res.writeHead(404, { 'Content-Type': 'text/plain' });
+            res.end('404 Not Found');
+          } else {
+            res.writeHead(200, { 'Content-Type': 'text/html' });
+            res.end(data);
+          }
+        });
+      } else {
+        res.writeHead(500, { 'Content-Type': 'text/plain' });
+        res.end('500 Internal Server Error');
+      }
+    } else {
+      const ext = path.extname(filePath);
+      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+      res.writeHead(200, { 'Content-Type': contentType });
+      res.end(data);
+    }
+  });
+};
 
 // ===== HTTP SERVER =====
 const server = http.createServer(async (req, res) => {
@@ -636,8 +684,30 @@ const server = http.createServer(async (req, res) => {
   }
 
   // ===== 404 NOT FOUND =====
-  res.writeHead(404);
-  res.end(JSON.stringify({ success: false, error: 'Endpoint not found' }));
+  // If we reach here and it's an API request, return 404 JSON
+  if (pathname.startsWith('/api/')) {
+    res.writeHead(404);
+    res.end(JSON.stringify({ success: false, error: 'Endpoint not found' }));
+    return;
+  }
+  
+  // For non-API requests, serve static files (frontend)
+  let filePath = path.join(DIST_DIR, pathname);
+  
+  // If requesting root or directory, serve index.html
+  if (pathname === '/' || pathname.endsWith('/')) {
+    filePath = path.join(DIST_DIR, 'index.html');
+  }
+  
+  // Check if it's a file request (has extension) or SPA route (no extension)
+  const hasExtension = path.extname(filePath) !== '';
+  
+  if (!hasExtension) {
+    // No extension = SPA route, serve index.html
+    filePath = path.join(DIST_DIR, 'index.html');
+  }
+  
+  serveStaticFile(filePath, res);
 });
 
 // Start server and connect to database
