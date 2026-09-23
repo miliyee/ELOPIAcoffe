@@ -5,8 +5,8 @@ services:
     env: node
     region: oregon
     plan: free
-    buildCommand: npm run render:build
-    startCommand: npm run render:start
+    buildCommand: npm install && cd packages/frontend && npm install && npm run build
+    startCommand: node server.js
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
@@ -21,11 +21,6 @@ services:
         generateValue: true
       - key: SESSION_SECRET
         generateValue: true
-      - key: FRONTEND_URL
-        fromService:
-          type: web
-          name: elopia-coffee-frontend
-          property: host
 
   # Frontend Static Site
   - type: web

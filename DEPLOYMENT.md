@@ -93,8 +93,8 @@ Password: zeryehun102030
 
 2. **Configure Build Settings**
    ```
-   Build Command: npm run render:build
-   Start Command: npm run render:start
+   Build Command: npm install && cd packages/frontend && npm install && npm run build
+   Start Command: node server.js
    ```
 
 3. **Set Environment Variables**
