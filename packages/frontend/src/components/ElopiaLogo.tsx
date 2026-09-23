@@ -18,7 +18,8 @@ const sizeClasses = {
 
 /**
  * ELOPIA Coffee Logo Component
- * Critical branding element - displays the official ELOPIA Coffee logo
+ * Critical branding element - displays the official ELOPIA Coffee logo with full color design
+ * 🏆 HIGH RESOLUTION: 1.3MB PNG file with coffee cup, steam, bean, and leaves
  * Use this component everywhere to maintain consistent branding
  */
 export const ElopiaLogo: React.FC<ElopiaLogoProps> = ({ 
