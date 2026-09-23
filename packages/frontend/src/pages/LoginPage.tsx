@@ -4,6 +4,8 @@ import { useAuthStore } from '../store/authStore';
 import { useLogoStore } from '../store/logoStore';
 import { authAPI } from '../services/api';
 import { recordAttendanceOnLogin } from '../services/autoAttendance';
+import elopiaLogoSvg from '../assets/elopia-logo.svg';
+import elopiaLogoPng from '../assets/elopia-logo.png';
 
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -71,20 +73,27 @@ const LoginPage: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-primary-600 to-primary-900 flex items-center justify-center p-4">
       <div className="card w-full max-w-md shadow-xl">
         <div className="text-center mb-8">
-          {/* MAXIMIZED LOGO - System File Integration */}
+          {/* ELOPIA COFFEE LOGO - Critical System Branding */}
           <div className="mb-8 flex flex-col items-center">
             {logoImage ? (
+              // Custom uploaded logo (admin can override)
               <img 
                 src={logoImage} 
                 className="w-full max-w-md h-64 object-contain"
                 alt="System Logo"
               />
             ) : (
-              <div className="w-full max-w-md h-64 border-2 border-dashed border-gray-300 rounded-lg bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
-                <div className="text-center text-gray-400">
-                  <span className="text-8xl">🏪</span>
-                  <p className="text-xl mt-4 font-semibold">Restaurant System</p>
-                </div>
+              // Default ELOPIA Coffee Logo
+              <div className="w-full max-w-md h-64 flex items-center justify-center bg-white rounded-lg p-6 shadow-inner">
+                <img 
+                  src={elopiaLogoPng} 
+                  className="w-full h-full object-contain"
+                  alt="ELOPIA Coffee Logo"
+                  onError={(e) => {
+                    // Fallback to SVG if PNG fails
+                    e.currentTarget.src = elopiaLogoSvg;
+                  }}
+                />
               </div>
             )}
           </div>
