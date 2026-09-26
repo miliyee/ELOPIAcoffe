@@ -1,7 +1,9 @@
 import axios, { AxiosInstance } from 'axios';
 import { useAuthStore } from '../store/authStore';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
+console.log('[API CONFIG] Base URL:', API_URL);
 
 let api: AxiosInstance | null = null;
 
