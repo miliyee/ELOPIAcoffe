@@ -41,8 +41,11 @@ const LoginPage: React.FC = () => {
 
     try {
       console.log('[LOGIN] Attempting login with:', { username: formData.username, password: formData.password });
+      console.log('[LOGIN] API URL:', import.meta.env.VITE_API_URL || 'http://localhost:3001');
+      
       const response = await authAPI.login(formData.username, formData.password);
       console.log('[LOGIN] Success:', response.data);
+      
       const { user, accessToken, refreshToken } = response.data.data;
 
       setUser(user);
@@ -53,8 +56,13 @@ const LoginPage: React.FC = () => {
 
       navigate('/dashboard');
     } catch (err: any) {
-      console.error('[LOGIN] Failed:', err.response?.data || err.message);
-      setError(err.response?.data?.error || 'Login failed');
+      console.error('[LOGIN] Failed:', err);
+      console.error('[LOGIN] Error response:', err.response?.data);
+      console.error('[LOGIN] Error status:', err.response?.status);
+      console.error('[LOGIN] Request URL:', err.config?.url);
+      
+      const errorMessage = err.response?.data?.error || err.message || 'Login failed';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
