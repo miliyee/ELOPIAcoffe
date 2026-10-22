@@ -5,6 +5,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import jsPDF from 'jspdf';
+import { API_ENDPOINTS } from '../config/api';
 
 const TablesPage: React.FC = () => {
   const user = useAuthStore((state) => state.user);

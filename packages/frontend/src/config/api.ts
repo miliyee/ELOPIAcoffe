@@ -1,8 +1,22 @@
 // API Configuration
 // Automatically uses the correct API URL based on environment
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-export const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:3001';
+// CRITICAL FIX: Force production URL if on deployed domain
+const isProduction = 
+  typeof window !== 'undefined' && 
+  window.location.hostname !== 'localhost' && 
+  window.location.hostname !== '127.0.0.1';
+
+const productionAPIURL = 'https://elopiacoffe.onrender.com';
+const developmentAPIURL = 'http://localhost:3001';
+
+export const API_BASE_URL = isProduction 
+  ? productionAPIURL 
+  : (import.meta.env.VITE_API_URL || developmentAPIURL);
+
+export const SOCKET_URL = isProduction 
+  ? productionAPIURL 
+  : (import.meta.env.VITE_SOCKET_URL || developmentAPIURL);
 
 // API Endpoints
 export const API_ENDPOINTS = {
