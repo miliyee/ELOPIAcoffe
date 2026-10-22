@@ -30,62 +30,62 @@ const BottomNavigation: React.FC = () => {
 
   if (!user) return null;
 
-  // Define unique color schemes for each button
+  // ELOPIA Coffee Theme - Professional Colors Inspired by Logo
   const buttonColors: Record<string, {
     active: { from: string; via: string; to: string; text: string; shadow: string };
     inactive: { bg: string; text: string; hoverBg: string; hoverText: string };
   }> = {
     '/dashboard': {
-      active: { from: 'from-blue-500', via: 'via-blue-600', to: 'to-indigo-600', text: 'from-blue-600 to-indigo-600', shadow: 'shadow-blue-500/50' },
-      inactive: { bg: 'bg-blue-50', text: 'text-blue-600', hoverBg: 'group-hover:bg-blue-100', hoverText: 'group-hover:text-blue-700' }
+      active: { from: 'from-coffee-600', via: 'via-coffee-500', to: 'to-coffee-400', text: 'from-coffee-600 to-coffee-400', shadow: 'shadow-coffee-600/50' },
+      inactive: { bg: 'bg-coffee-50', text: 'text-coffee-600', hoverBg: 'group-hover:bg-coffee-100', hoverText: 'group-hover:text-coffee-700' }
     },
     '/waiter': {
-      active: { from: 'from-emerald-500', via: 'via-green-600', to: 'to-teal-600', text: 'from-emerald-600 to-teal-600', shadow: 'shadow-emerald-500/50' },
-      inactive: { bg: 'bg-emerald-50', text: 'text-emerald-600', hoverBg: 'group-hover:bg-emerald-100', hoverText: 'group-hover:text-emerald-700' }
+      active: { from: 'from-leaf-600', via: 'via-leaf-500', to: 'to-leaf-400', text: 'from-leaf-600 to-leaf-400', shadow: 'shadow-leaf-500/50' },
+      inactive: { bg: 'bg-leaf-50', text: 'text-leaf-600', hoverBg: 'group-hover:bg-leaf-100', hoverText: 'group-hover:text-leaf-700' }
     },
     '/tables': {
-      active: { from: 'from-purple-500', via: 'via-purple-600', to: 'to-pink-600', text: 'from-purple-600 to-pink-600', shadow: 'shadow-purple-500/50' },
-      inactive: { bg: 'bg-purple-50', text: 'text-purple-600', hoverBg: 'group-hover:bg-purple-100', hoverText: 'group-hover:text-purple-700' }
+      active: { from: 'from-coffee-700', via: 'via-leaf-600', to: 'to-leaf-500', text: 'from-coffee-700 to-leaf-500', shadow: 'shadow-coffee-700/50' },
+      inactive: { bg: 'bg-coffee-100', text: 'text-coffee-700', hoverBg: 'group-hover:bg-coffee-200', hoverText: 'group-hover:text-coffee-800' }
     },
     '/menu-management': {
-      active: { from: 'from-orange-500', via: 'via-amber-600', to: 'to-yellow-600', text: 'from-orange-600 to-yellow-600', shadow: 'shadow-orange-500/50' },
-      inactive: { bg: 'bg-orange-50', text: 'text-orange-600', hoverBg: 'group-hover:bg-orange-100', hoverText: 'group-hover:text-orange-700' }
+      active: { from: 'from-coffee-500', via: 'via-coffee-400', to: 'to-coffee-300', text: 'from-coffee-500 to-coffee-300', shadow: 'shadow-coffee-500/50' },
+      inactive: { bg: 'bg-coffee-100', text: 'text-coffee-500', hoverBg: 'group-hover:bg-coffee-200', hoverText: 'group-hover:text-coffee-600' }
     },
     '/browse-menu': {
-      active: { from: 'from-orange-500', via: 'via-amber-600', to: 'to-yellow-600', text: 'from-orange-600 to-yellow-600', shadow: 'shadow-orange-500/50' },
-      inactive: { bg: 'bg-orange-50', text: 'text-orange-600', hoverBg: 'group-hover:bg-orange-100', hoverText: 'group-hover:text-orange-700' }
+      active: { from: 'from-coffee-500', via: 'via-coffee-400', to: 'to-coffee-300', text: 'from-coffee-500 to-coffee-300', shadow: 'shadow-coffee-500/50' },
+      inactive: { bg: 'bg-coffee-100', text: 'text-coffee-500', hoverBg: 'group-hover:bg-coffee-200', hoverText: 'group-hover:text-coffee-600' }
     },
     '/orders': {
-      active: { from: 'from-rose-500', via: 'via-red-600', to: 'to-pink-600', text: 'from-rose-600 to-pink-600', shadow: 'shadow-rose-500/50' },
-      inactive: { bg: 'bg-rose-50', text: 'text-rose-600', hoverBg: 'group-hover:bg-rose-100', hoverText: 'group-hover:text-rose-700' }
+      active: { from: 'from-cherry-600', via: 'via-cherry-500', to: 'to-cherry-400', text: 'from-cherry-600 to-cherry-400', shadow: 'shadow-cherry-600/50' },
+      inactive: { bg: 'bg-cherry-50', text: 'text-cherry-600', hoverBg: 'group-hover:bg-cherry-100', hoverText: 'group-hover:text-cherry-700' }
     },
     '/kitchen': {
-      active: { from: 'from-red-500', via: 'via-orange-600', to: 'to-amber-600', text: 'from-red-600 to-amber-600', shadow: 'shadow-red-500/50' },
-      inactive: { bg: 'bg-red-50', text: 'text-red-600', hoverBg: 'group-hover:bg-red-100', hoverText: 'group-hover:text-red-700' }
+      active: { from: 'from-cherry-700', via: 'via-cherry-600', to: 'to-cherry-500', text: 'from-cherry-700 to-cherry-500', shadow: 'shadow-cherry-700/50' },
+      inactive: { bg: 'bg-cherry-100', text: 'text-cherry-700', hoverBg: 'group-hover:bg-cherry-200', hoverText: 'group-hover:text-cherry-800' }
     },
     '/cashier': {
-      active: { from: 'from-cyan-500', via: 'via-sky-600', to: 'to-blue-600', text: 'from-cyan-600 to-blue-600', shadow: 'shadow-cyan-500/50' },
-      inactive: { bg: 'bg-cyan-50', text: 'text-cyan-600', hoverBg: 'group-hover:bg-cyan-100', hoverText: 'group-hover:text-cyan-700' }
+      active: { from: 'from-leaf-500', via: 'via-coffee-500', to: 'to-coffee-400', text: 'from-leaf-500 to-coffee-400', shadow: 'shadow-leaf-500/50' },
+      inactive: { bg: 'bg-leaf-100', text: 'text-leaf-700', hoverBg: 'group-hover:bg-leaf-200', hoverText: 'group-hover:text-leaf-800' }
     },
     '/finance': {
-      active: { from: 'from-green-500', via: 'via-emerald-600', to: 'to-teal-600', text: 'from-green-600 to-teal-600', shadow: 'shadow-green-500/50' },
-      inactive: { bg: 'bg-green-50', text: 'text-green-600', hoverBg: 'group-hover:bg-green-100', hoverText: 'group-hover:text-green-700' }
+      active: { from: 'from-leaf-600', via: 'via-leaf-500', to: 'to-leaf-400', text: 'from-leaf-600 to-leaf-400', shadow: 'shadow-leaf-600/50' },
+      inactive: { bg: 'bg-leaf-50', text: 'text-leaf-700', hoverBg: 'group-hover:bg-leaf-100', hoverText: 'group-hover:text-leaf-800' }
     },
     '/expense': {
-      active: { from: 'from-amber-500', via: 'via-orange-600', to: 'to-red-600', text: 'from-amber-600 to-red-600', shadow: 'shadow-amber-500/50' },
-      inactive: { bg: 'bg-amber-50', text: 'text-amber-600', hoverBg: 'group-hover:bg-amber-100', hoverText: 'group-hover:text-amber-700' }
+      active: { from: 'from-coffee-600', via: 'via-cherry-600', to: 'to-cherry-500', text: 'from-coffee-600 to-cherry-500', shadow: 'shadow-coffee-600/50' },
+      inactive: { bg: 'bg-coffee-100', text: 'text-coffee-600', hoverBg: 'group-hover:bg-coffee-200', hoverText: 'group-hover:text-coffee-700' }
     },
     '/account': {
-      active: { from: 'from-indigo-500', via: 'via-violet-600', to: 'to-purple-600', text: 'from-indigo-600 to-purple-600', shadow: 'shadow-indigo-500/50' },
-      inactive: { bg: 'bg-indigo-50', text: 'text-indigo-600', hoverBg: 'group-hover:bg-indigo-100', hoverText: 'group-hover:text-indigo-700' }
+      active: { from: 'from-coffee-700', via: 'via-coffee-600', to: 'to-coffee-500', text: 'from-coffee-700 to-coffee-500', shadow: 'shadow-coffee-700/50' },
+      inactive: { bg: 'bg-coffee-100', text: 'text-coffee-700', hoverBg: 'group-hover:bg-coffee-200', hoverText: 'group-hover:text-coffee-800' }
     },
     '/attendance': {
-      active: { from: 'from-lime-500', via: 'via-green-600', to: 'to-emerald-600', text: 'from-lime-600 to-emerald-600', shadow: 'shadow-lime-500/50' },
-      inactive: { bg: 'bg-lime-50', text: 'text-lime-600', hoverBg: 'group-hover:bg-lime-100', hoverText: 'group-hover:text-lime-700' }
+      active: { from: 'from-leaf-500', via: 'via-leaf-400', to: 'to-leaf-300', text: 'from-leaf-500 to-leaf-300', shadow: 'shadow-leaf-500/50' },
+      inactive: { bg: 'bg-leaf-100', text: 'text-leaf-600', hoverBg: 'group-hover:bg-leaf-200', hoverText: 'group-hover:text-leaf-700' }
     },
     '/robot': {
-      active: { from: 'from-violet-500', via: 'via-fuchsia-600', to: 'to-pink-600', text: 'from-violet-600 to-pink-600', shadow: 'shadow-violet-500/50' },
-      inactive: { bg: 'bg-violet-50', text: 'text-violet-600', hoverBg: 'group-hover:bg-violet-100', hoverText: 'group-hover:text-violet-700' }
+      active: { from: 'from-coffee-600', via: 'via-leaf-600', to: 'to-cherry-600', text: 'from-coffee-600 to-cherry-600', shadow: 'shadow-coffee-600/50' },
+      inactive: { bg: 'bg-coffee-50', text: 'text-coffee-600', hoverBg: 'group-hover:bg-coffee-100', hoverText: 'group-hover:text-coffee-700' }
     },
   };
 
@@ -136,8 +136,8 @@ const BottomNavigation: React.FC = () => {
 
   return (
     <>
-      {/* Bottom Navigation - Compact Mobile Design */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40">
+      {/* Bottom Navigation - Compact Mobile Design with Coffee Theme */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-coffee-50 via-white to-coffee-50 border-t-2 border-coffee-200 shadow-elopia-lg z-40">
         <div className="flex items-center justify-around h-14 max-w-full px-0.5">
           {menuItems.map((item) => {
             const IconComponent = item.icon;

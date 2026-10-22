@@ -1,0 +1,281 @@
+/* ========================================
+   ELOPIA COFFEE - PROFESSIONAL THEME
+   Inspired by Logo Colors
+   ======================================== */
+
+/* Root Color Variables */
+:root {
+  /* Coffee Brown Palette */
+  --coffee-50: #FAF6F0;
+  --coffee-100: #F5F1E8;
+  --coffee-200: #E8DCC8;
+  --coffee-300: #C4A57B;
+  --coffee-400: #A0826D;
+  --coffee-500: #8B5A3C;
+  --coffee-600: #5D3A1A;
+  --coffee-700: #4A2C1A;
+  --coffee-800: #3D2416;
+  --coffee-900: #2A1810;
+  
+  /* Leaf Green Palette */
+  --leaf-50: #F0F9F4;
+  --leaf-100: #D1F4DD;
+  --leaf-200: #A7E9C0;
+  --leaf-300: #6FD89C;
+  --leaf-400: #4CAF50;
+  --leaf-500: #2E7D32;
+  --leaf-600: #1B5E20;
+  --leaf-700: #0D4715;
+  
+  /* Cherry Red Palette */
+  --cherry-50: #FFEBEE;
+  --cherry-100: #FFCDD2;
+  --cherry-200: #EF9A9A;
+  --cherry-300: #E57373;
+  --cherry-400: #EF5350;
+  --cherry-500: #C62828;
+  --cherry-600: #B71C1C;
+  --cherry-700: #8E0000;
+}
+
+/* Global Background */
+body {
+  background: linear-gradient(135deg, var(--coffee-50) 0%, #FFFFFF 50%, var(--leaf-50) 100%);
+}
+
+/* Professional Coffee Theme Overrides */
+
+/* Buttons - Coffee Brown Primary */
+.btn-primary {
+  background: linear-gradient(135deg, var(--coffee-600) 0%, var(--coffee-500) 100%);
+  color: white;
+  border: none;
+  box-shadow: 0 2px 8px rgba(93, 58, 26, 0.25);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--coffee-700) 0%, var(--coffee-600) 100%);
+  box-shadow: 0 4px 12px rgba(93, 58, 26, 0.35);
+}
+
+/* Buttons - Green Secondary */
+.btn-secondary {
+  background: linear-gradient(135deg, var(--leaf-500) 0%, var(--leaf-400) 100%);
+  color: white;
+  border: none;
+  box-shadow: 0 2px 8px rgba(46, 125, 50, 0.25);
+}
+
+.btn-secondary:hover {
+  background: linear-gradient(135deg, var(--leaf-600) 0%, var(--leaf-500) 100%);
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.35);
+}
+
+/* Buttons - Cherry Red Accent */
+.btn-accent {
+  background: linear-gradient(135deg, var(--cherry-600) 0%, var(--cherry-500) 100%);
+  color: white;
+  border: none;
+  box-shadow: 0 2px 8px rgba(198, 40, 40, 0.25);
+}
+
+.btn-accent:hover {
+  background: linear-gradient(135deg, var(--cherry-700) 0%, var(--cherry-600) 100%);
+  box-shadow: 0 4px 12px rgba(198, 40, 40, 0.35);
+}
+
+/* Cards - Coffee Cream Background */
+.card-elopia {
+  background: var(--coffee-50);
+  border: 2px solid var(--coffee-200);
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(93, 58, 26, 0.08);
+}
+
+.card-elopia:hover {
+  border-color: var(--coffee-400);
+  box-shadow: 0 4px 16px rgba(93, 58, 26, 0.15);
+}
+
+/* Headers - Coffee Brown */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--coffee-700);
+}
+
+/* Links - Coffee Brown with Green Hover */
+a {
+  color: var(--coffee-600);
+}
+
+a:hover {
+  color: var(--leaf-500);
+}
+
+/* Badges - Role-Based Colors */
+.badge-admin {
+  background: linear-gradient(135deg, var(--coffee-600), var(--coffee-500));
+  color: white;
+}
+
+.badge-waiter {
+  background: linear-gradient(135deg, var(--leaf-500), var(--leaf-400));
+  color: white;
+}
+
+.badge-kitchen {
+  background: linear-gradient(135deg, var(--cherry-600), var(--cherry-500));
+  color: white;
+}
+
+.badge-cashier {
+  background: linear-gradient(135deg, var(--coffee-500), var(--leaf-500));
+  color: white;
+}
+
+/* Input Fields - Coffee Theme */
+input, select, textarea {
+  border-color: var(--coffee-200);
+  background: white;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--coffee-500);
+  ring-color: var(--coffee-200);
+  outline: none;
+}
+
+/* Status Colors */
+.status-success {
+  background: var(--leaf-100);
+  color: var(--leaf-700);
+  border-left: 4px solid var(--leaf-500);
+}
+
+.status-warning {
+  background: var(--coffee-100);
+  color: var(--coffee-700);
+  border-left: 4px solid var(--coffee-500);
+}
+
+.status-error {
+  background: var(--cherry-100);
+  color: var(--cherry-700);
+  border-left: 4px solid var(--cherry-600);
+}
+
+/* Navigation - Professional Coffee Theme */
+.nav-link {
+  color: var(--coffee-600);
+  transition: all 0.2s;
+}
+
+.nav-link:hover {
+  color: var(--leaf-500);
+  background: var(--coffee-50);
+}
+
+.nav-link.active {
+  color: white;
+  background: linear-gradient(135deg, var(--coffee-600), var(--coffee-500));
+}
+
+/* Tables - Alternating Coffee Cream */
+.table-row:nth-child(even) {
+  background: var(--coffee-50);
+}
+
+.table-header {
+  background: var(--coffee-600);
+  color: white;
+  font-weight: 600;
+}
+
+/* Dividers */
+hr, .divider {
+  border-color: var(--coffee-200);
+}
+
+/* Shadows - Coffee Tinted */
+.shadow-elopia-sm {
+  box-shadow: 0 1px 3px rgba(93, 58, 26, 0.12);
+}
+
+.shadow-elopia {
+  box-shadow: 0 2px 8px rgba(93, 58, 26, 0.15);
+}
+
+.shadow-elopia-lg {
+  box-shadow: 0 4px 16px rgba(93, 58, 26, 0.18);
+}
+
+.shadow-elopia-xl {
+  box-shadow: 0 8px 24px rgba(93, 58, 26, 0.22);
+}
+
+/* Gradients - Professional Backgrounds */
+.bg-gradient-coffee {
+  background: linear-gradient(135deg, var(--coffee-600) 0%, var(--coffee-500) 50%, var(--coffee-400) 100%);
+}
+
+.bg-gradient-leaf {
+  background: linear-gradient(135deg, var(--leaf-600) 0%, var(--leaf-500) 50%, var(--leaf-400) 100%);
+}
+
+.bg-gradient-cherry {
+  background: linear-gradient(135deg, var(--cherry-600) 0%, var(--cherry-500) 50%, var(--cherry-400) 100%);
+}
+
+.bg-gradient-coffee-leaf {
+  background: linear-gradient(135deg, var(--coffee-600) 0%, var(--leaf-500) 100%);
+}
+
+/* Text Colors */
+.text-coffee { color: var(--coffee-600); }
+.text-coffee-light { color: var(--coffee-400); }
+.text-coffee-dark { color: var(--coffee-800); }
+.text-leaf { color: var(--leaf-500); }
+.text-leaf-dark { color: var(--leaf-700); }
+.text-cherry { color: var(--cherry-600); }
+
+/* Background Colors */
+.bg-coffee-50 { background-color: var(--coffee-50); }
+.bg-coffee-100 { background-color: var(--coffee-100); }
+.bg-coffee-600 { background-color: var(--coffee-600); }
+.bg-leaf-50 { background-color: var(--leaf-50); }
+.bg-leaf-100 { background-color: var(--leaf-100); }
+.bg-leaf-500 { background-color: var(--leaf-500); }
+.bg-cherry-50 { background-color: var(--cherry-50); }
+.bg-cherry-100 { background-color: var(--cherry-100); }
+.bg-cherry-600 { background-color: var(--cherry-600); }
+
+/* Border Colors */
+.border-coffee { border-color: var(--coffee-600); }
+.border-coffee-light { border-color: var(--coffee-200); }
+.border-leaf { border-color: var(--leaf-500); }
+.border-cherry { border-color: var(--cherry-600); }
+
+/* Hover Effects */
+.hover-coffee:hover {
+  background-color: var(--coffee-50);
+  border-color: var(--coffee-400);
+}
+
+.hover-leaf:hover {
+  background-color: var(--leaf-50);
+  border-color: var(--leaf-400);
+}
+
+/* Loading Spinner - Coffee Theme */
+.spinner-coffee {
+  border-color: var(--coffee-200);
+  border-top-color: var(--coffee-600);
+}
+
+/* Mobile Responsive Adjustments */
+@media (max-width: 640px) {
+  .shadow-elopia,
+  .shadow-elopia-lg,
+  .shadow-elopia-xl {
+    box-shadow: 0 2px 8px rgba(93, 58, 26, 0.12);
+  }
+}
