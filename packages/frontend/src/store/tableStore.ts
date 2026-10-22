@@ -39,28 +39,11 @@ interface TableStore {
 
 console.log('[STORE] Initializing Table Store...');
 
-// Manual localStorage wrapper
+// REMOVED: No localStorage - all data through MongoDB API
 const storage = {
-  getItem: (key: string) => {
-    try {
-      if (typeof window === 'undefined') return null;
-      const value = window.null /* REMOVED: Use API only */;
-      console.log(`[STORAGE] getItem("${key}"):`, value ? value.substring(0, 50) + '...' : 'null');
-      return value;
-    } catch (e) {
-      console.error(`[STORAGE] Error reading:`, e);
-      return null;
-    }
-  },
+  getItem: (key: string) => null,
   setItem: (key: string, value: string) => {
-    try {
-      if (typeof window === 'undefined') return;
-      console.log(`[STORAGE] setItem("${key}"): ${value.length} bytes`);
-      window.// REMOVED: Data syncs via MongoDB API
-      console.log(`[STORAGE] ✅ Data saved successfully`);
-    } catch (e) {
-      console.error(`[STORAGE] Error writing:`, e);
-    }
+    // NO-OP: Data syncs automatically through MongoDB API
   },
 };
 
@@ -77,8 +60,7 @@ export const useTableStore = create<TableStore>((set, get) => {
           waiterCalls: state.waiterCalls,
         };
         console.log('[STORE] New tables count:', newState.tables.length);
-        // Save immediately to localStorage
-        storage.setItem('restaurant-tables', JSON.stringify(newState));
+        // Data syncs automatically through MongoDB API
         return newState;
       }),
 
@@ -88,7 +70,7 @@ export const useTableStore = create<TableStore>((set, get) => {
           tables: state.tables.map((t) => (t.id === id ? { ...t, ...updates } : t)),
           waiterCalls: state.waiterCalls,
         };
-        storage.setItem('restaurant-tables', JSON.stringify(newState));
+        // Data syncs automatically through MongoDB API
         return newState;
       }),
 
@@ -100,7 +82,7 @@ export const useTableStore = create<TableStore>((set, get) => {
           waiterCalls: state.waiterCalls.filter((c) => c.tableId !== id),
         };
         console.log('[STORE] Remaining tables count:', newState.tables.length);
-        storage.setItem('restaurant-tables', JSON.stringify(newState));
+        // Data syncs automatically through MongoDB API
         return newState;
       }),
 
@@ -133,7 +115,7 @@ export const useTableStore = create<TableStore>((set, get) => {
               : t
           ),
         };
-        storage.setItem('restaurant-tables', JSON.stringify(newState));
+        // Data syncs via MongoDB API);
         
         // AGGRESSIVE FIX: Send call to API so polling can sync it
         console.log('[STORE] 📞 SENDING CALL TO API:', newCall.id);
@@ -197,7 +179,7 @@ export const useTableStore = create<TableStore>((set, get) => {
         console.log('[STORE] 🔴 VERIFICATION - NEW STATE tables:', newState.tables.map(t => ({ id: t.id, number: t.number, status: t.status })));
         console.log('[STORE] 🔴 Did table get updated?', newState.tables.find(t => t.id === call.tableId)?.status === 'call-accepted' ? 'YES ✅' : 'NO ❌');
         
-        storage.setItem('restaurant-tables', JSON.stringify(newState));
+        // Data syncs via MongoDB API);
         
         // 🚨 ULTRA AGGRESSIVE: Update in API IMMEDIATELY and WAIT for confirmation
         console.log('[STORE] 🔴🔴🔴 IMMEDIATELY UPDATING CALL IN API:', callId);
@@ -264,7 +246,7 @@ export const useTableStore = create<TableStore>((set, get) => {
           ),
         };
         console.log('[STORE] ✅ Removed call from local store:', callId);
-        storage.setItem('restaurant-tables', JSON.stringify(newState));
+        // Data syncs via MongoDB API);
         return newState;
       }),
 
@@ -276,7 +258,7 @@ export const useTableStore = create<TableStore>((set, get) => {
           ),
           waiterCalls: state.waiterCalls,
         };
-        storage.setItem('restaurant-tables', JSON.stringify(newState));
+        // Data syncs via MongoDB API);
         return newState;
       }),
 
@@ -382,7 +364,7 @@ export const useTableStore = create<TableStore>((set, get) => {
         };
         
         // Save updated state to localStorage
-        storage.setItem('restaurant-tables', JSON.stringify(newState));
+        // Data syncs via MongoDB API);
         
         return newState;
       }),
@@ -456,3 +438,4 @@ const cleanupStaleData = () => {
 };
 
 cleanupStaleData();
+
