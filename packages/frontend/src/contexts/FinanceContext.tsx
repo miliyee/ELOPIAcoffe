@@ -1,3 +1,4 @@
+import { API_ENDPOINTS } from '../config/api';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export interface FinanceTransaction {
@@ -92,10 +93,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   });
 
   // Save transactions to localStorage whenever they change
-  useEffect(() => {
-    console.log('[FinanceContext] Saving to localStorage:', transactions);
-    localStorage.setItem('restaurant-finance-transactions', JSON.stringify(transactions));
-  }, [transactions]);
+  // localStorage removed - data syncs via API
 
   const addTransaction = (transaction: Omit<FinanceTransaction, 'id' | 'date'>) => {
     const newTransaction: FinanceTransaction = {

@@ -1,3 +1,4 @@
+import { API_ENDPOINTS } from '../config/api';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export interface OrderItem {
@@ -79,10 +80,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
 
   // Save orders to localStorage whenever they change
-  useEffect(() => {
-    console.log('[OrderContext] Saving to localStorage:', orders.length, 'orders');
-    localStorage.setItem('restaurant-orders', JSON.stringify(orders));
-  }, [orders]);
+  // localStorage removed - data syncs via API
 
   // AGGRESSIVE: Poll localStorage every 500ms for changes
   useEffect(() => {

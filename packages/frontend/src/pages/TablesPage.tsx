@@ -54,7 +54,7 @@ const TablesPage: React.FC = () => {
     // AGGRESSIVE: Poll table statuses from API every 3 seconds
     const pollTableStatuses = async () => {
       try {
-        const response = await fetch('http://localhost:3001/api/tables');
+        const response = await fetch(API_ENDPOINTS.tables);
         if (response.ok) {
           const data = await response.json();
           const tablesFromAPI = data.data || data;
@@ -101,7 +101,7 @@ const TablesPage: React.FC = () => {
     addTableToStore(newTable);
     
     // Also save to API
-    fetch('http://localhost:3001/api/tables', {
+    fetch(API_ENDPOINTS.tables, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newTable),
@@ -126,7 +126,7 @@ const TablesPage: React.FC = () => {
       useTableStore.getState().deleteTable(tableId);
       
       // Also delete from API
-      fetch(`http://localhost:3001/api/tables/${tableId}`, {
+      fetch(API_ENDPOINTS.tableById(tableId), {
         method: 'DELETE',
       }).catch((err) => console.error('Error deleting table from API:', err));
     }
@@ -177,7 +177,7 @@ const TablesPage: React.FC = () => {
 
     // Update table status on API
     const timestamp = new Date().toLocaleTimeString();
-    fetch(`http://localhost:3001/api/tables/${tableId}`, {
+    fetch(API_ENDPOINTS.tableById(tableId), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -217,14 +217,14 @@ const TablesPage: React.FC = () => {
     console.log('[handleSendCallToWaiter] Creating call:', newCall);
 
     // Save call to API
-    fetch('http://localhost:3001/api/waiter-calls', {
+    fetch(API_ENDPOINTS.waiterCalls, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newCall),
     }).catch((err) => console.error('Error saving call to API:', err));
 
     // Update table on API
-    fetch(`http://localhost:3001/api/tables/${tableId}`, {
+    fetch(API_ENDPOINTS.tableById(tableId), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -425,7 +425,7 @@ const TablesPage: React.FC = () => {
     const fetchWaiters = async () => {
       try {
         setLoadingWaiters(true);
-        const response = await fetch('http://localhost:3001/api/users', {
+        const response = await fetch(API_ENDPOINTS.users, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -513,10 +513,10 @@ const TablesPage: React.FC = () => {
 
   const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-      available: '✓ Available',
-      occupied: '⊙ Occupied',
-      'call-pending': '📞 Call Pending',
-      'call-accepted': '✓ Call Accepted',
+      available: 'Available',
+      occupied: 'Occupied',
+      'call-pending': '<svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg> Call Pending',
+      'call-accepted': 'Call Accepted',
     };
     return labels[status] || status;
   };
@@ -589,7 +589,7 @@ const TablesPage: React.FC = () => {
           <p className="text-[9px] font-bold text-gray-900 uppercase tracking-widest mb-1.5 lg:text-sm lg:mb-3">Restaurant Tables</p>
           {tables.length === 0 ? (
             <div className="bg-white rounded-2xl border-2 border-dashed border-gray-300 p-8 lg:p-12 text-center">
-              <div className="text-5xl mb-4">🪑</div>
+              <div className="text-5xl mb-4"><svg className="w-20 h-20 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg></div>
               <p className="text-gray-600 font-semibold mb-2">No tables yet</p>
               <p className="text-gray-500 text-sm mb-6">Create your first table to get started</p>
               <button
@@ -642,13 +642,13 @@ const TablesPage: React.FC = () => {
                             if (assignedWaiterInfo) {
                               return (
                                 <p className="text-xs text-blue-600 font-semibold mt-1">
-                                  👤 Assigned to: {assignedWaiterInfo.name}
+                                  <svg className="w-3 h-3 inline mr-1" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" /></svg>Assigned to: {assignedWaiterInfo.name}
                                 </p>
                               );
                             } else {
                               return (
                                 <p className="text-xs text-red-600 font-semibold mt-1">
-                                  ⚠️ No waiter assigned
+                                  <svg className="w-3 h-3 inline mr-1" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" /></svg>No waiter assigned
                                 </p>
                               );
                             }
@@ -660,10 +660,10 @@ const TablesPage: React.FC = () => {
                               {getStatusLabel(table.status)}
                             </p>
                             {table.status === 'call-pending' && table.callTime && (
-                              <p className="text-xs text-yellow-600 mt-1">📞 Called at: {table.callTime}</p>
+                              <p className="text-xs text-yellow-600 mt-1"><svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg> Called at: {table.callTime}</p>
                             )}
                             {table.status === 'call-accepted' && table.acceptedTime && (
-                              <p className="text-xs text-green-600 mt-1">✓ Accepted at: {table.acceptedTime}</p>
+                              <p className="text-xs text-green-600 mt-1"><svg className="w-3 h-3 inline mr-1" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>Accepted at: {table.acceptedTime}</p>
                             )}
                           </div>
                         </div>
@@ -682,7 +682,7 @@ const TablesPage: React.FC = () => {
                               : 'bg-blue-100 hover:bg-blue-200 text-blue-700 border border-blue-300'
                           }`}
                         >
-                          🔗 {copiedTableId === table.id ? 'Copied!' : 'Link'}
+                          <svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.102m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg> {copiedTableId === table.id ? 'Copied!' : 'Link'}
                         </button>
                         <button
                           onClick={(e) => {
@@ -691,14 +691,14 @@ const TablesPage: React.FC = () => {
                           }}
                           className="px-3 py-2 bg-purple-100 hover:bg-purple-200 text-purple-700 border border-purple-300 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shadow-sm"
                         >
-                          📱 QR
+                          <svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg> QR
                         </button>
                         <button
                           onClick={(e) => handleDeleteTable(table.id, e)}
                           className="px-3 py-2 bg-red-100 hover:bg-red-200 text-red-700 border border-red-300 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shadow-sm hover:shadow-md"
                           title="Delete table"
                         >
-                          🗑️ Delete
+                          <svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg> Delete
                         </button>
                       </div>
 
@@ -712,7 +712,7 @@ const TablesPage: React.FC = () => {
                             }}
                             className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold rounded-lg text-sm shadow-md hover:shadow-lg transition-all whitespace-nowrap"
                           >
-                            📞 Call
+                            <svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg> Call
                           </button>
                         )}
                         {table.status === 'call-pending' && (
@@ -725,7 +725,7 @@ const TablesPage: React.FC = () => {
                               
                               // ULTRA AGGRESSIVE: Fetch ALL calls from API and delete matching ones
                               try {
-                                const response = await fetch('http://localhost:3001/api/waiter-calls');
+                                const response = await fetch(API_ENDPOINTS.waiterCalls);
                                 if (response.ok) {
                                   const data = await response.json();
                                   const allCalls = data.data || [];
@@ -746,7 +746,7 @@ const TablesPage: React.FC = () => {
                                     console.log('[RESET] 🗑️ Deleting call:', call.id);
                                     
                                     // Delete from API FIRST (await completion)
-                                    const deleteResponse = await fetch(`http://localhost:3001/api/waiter-calls/${call.id}`, {
+                                    const deleteResponse = await fetch(API_ENDPOINTS.waiterCallById(call.id), {
                                       method: 'DELETE',
                                     });
                                     
@@ -762,7 +762,7 @@ const TablesPage: React.FC = () => {
                                   
                                   // ULTRA AGGRESSIVE: Force IMMEDIATE re-fetch from API (no timeout)
                                   console.log('[RESET] 🔄🔄🔄 FORCING IMMEDIATE SYNC FROM API');
-                                  const syncResponse = await fetch('http://localhost:3001/api/waiter-calls');
+                                  const syncResponse = await fetch(API_ENDPOINTS.waiterCalls);
                                   if (syncResponse.ok) {
                                     const syncData = await syncResponse.json();
                                     const freshCalls = syncData.data || [];
@@ -795,7 +795,7 @@ const TablesPage: React.FC = () => {
                               });
                               
                               // Also update API to keep in sync
-                              fetch(`http://localhost:3001/api/tables/${table.id}`, {
+                              fetch(API_ENDPOINTS.tableById(table.id), {
                                 method: 'PUT',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({
@@ -822,7 +822,7 @@ const TablesPage: React.FC = () => {
                               
                               // ULTRA AGGRESSIVE: Fetch ALL calls and delete matching ones
                               try {
-                                const response = await fetch('http://localhost:3001/api/waiter-calls');
+                                const response = await fetch(API_ENDPOINTS.waiterCalls);
                                 if (response.ok) {
                                   const data = await response.json();
                                   const allCalls = data.data || [];
@@ -833,7 +833,7 @@ const TablesPage: React.FC = () => {
                                     console.log('[RESET-ACCEPTED] 🗑️ Deleting call:', call.id);
                                     
                                     // Delete from API
-                                    await fetch(`http://localhost:3001/api/waiter-calls/${call.id}`, {
+                                    await fetch(API_ENDPOINTS.waiterCallById(call.id), {
                                       method: 'DELETE',
                                     });
                                     
@@ -842,7 +842,7 @@ const TablesPage: React.FC = () => {
                                   }
                                   
                                   // Force sync
-                                  const syncResponse = await fetch('http://localhost:3001/api/waiter-calls');
+                                  const syncResponse = await fetch(API_ENDPOINTS.waiterCalls);
                                   if (syncResponse.ok) {
                                     const syncData = await syncResponse.json();
                                     useTableStore.setState({ 
@@ -862,7 +862,7 @@ const TablesPage: React.FC = () => {
                                 acceptedTime: undefined,
                               });
                               
-                              fetch(`http://localhost:3001/api/tables/${table.id}`, {
+                              fetch(API_ENDPOINTS.tableById(table.id), {
                                 method: 'PUT',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({

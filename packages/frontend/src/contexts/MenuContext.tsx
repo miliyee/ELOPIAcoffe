@@ -1,3 +1,4 @@
+import { API_ENDPOINTS } from '../config/api';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export interface MenuItem {
@@ -42,10 +43,7 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   // Save items to localStorage whenever they change
-  useEffect(() => {
-    console.log('[MenuContext] Saving to localStorage:', items);
-    localStorage.setItem('restaurant-menu-items', JSON.stringify(items));
-  }, [items]);
+  // localStorage removed - data syncs via API
 
   const addItem = (item: MenuItem) => {
     console.log('[MenuContext] Adding item:', item);

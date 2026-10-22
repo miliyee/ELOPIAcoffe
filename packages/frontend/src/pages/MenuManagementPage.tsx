@@ -17,10 +17,10 @@ const MenuManagementPage: React.FC = () => {
   const [formData, setFormData] = useState<any>({});
 
   const menuCategories: MenuCategory[] = [
-    { id: 'hot-drink', name: 'Hot Drink', icon: '☕' },
-    { id: 'ice-drink', name: 'Ice Drink', icon: '🧊' },
-    { id: 'juice', name: 'Juice', icon: '🥤' },
-    { id: 'food', name: 'Food', icon: '🍽️' },
+    { id: 'hot-drink', name: 'Hot Drink', icon: '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/><path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1V8a1 1 0 00-1-1h-3z"/></svg>' },
+    { id: 'ice-drink', name: 'Ice Drink', icon: '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm1 2a1 1 0 000 2h6a1 1 0 100-2H7zm6 7a1 1 0 011 1v3a1 1 0 11-2 0v-3a1 1 0 011-1zm-3 3a1 1 0 100 2h.01a1 1 0 100-2H10zm-4 1a1 1 0 011-1h.01a1 1 0 110 2H7a1 1 0 01-1-1zm1-4a1 1 0 100 2h.01a1 1 0 100-2H7zm2 1a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1zm4-4a1 1 0 100 2h.01a1 1 0 100-2H13zM9 9a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1zM7 8a1 1 0 000 2h.01a1 1 0 000-2H7z" clipRule="evenodd"/></svg>' },
+    { id: 'juice', name: 'Juice', icon: '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm11 1H6v8l4 2 4-2V6z" clipRule="evenodd"/></svg>' },
+    { id: 'food', name: 'Food', icon: '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>' },
   ];
 
   const handleAddItem = () => {
@@ -62,7 +62,7 @@ const MenuManagementPage: React.FC = () => {
         description: formData.description,
         price: formData.price,
       });
-      alert(`✅ ${formData.name} updated successfully!`);
+      alert(`${formData.name} updated successfully!`);
     } else {
       // Add new item
       const newItem = {
@@ -75,7 +75,7 @@ const MenuManagementPage: React.FC = () => {
 
       console.log('[MenuManagement] Adding new item:', newItem);
       addItem(newItem);
-      alert(`✅ ${newItem.name} added successfully!`);
+      alert(`${newItem.name} added successfully!`);
     }
 
     setShowForm(false);
@@ -132,11 +132,16 @@ const MenuManagementPage: React.FC = () => {
         </div>
 
         {/* Search Bar */}
-        <div className="mb-4 lg:mb-8">
+        <div className="mb-4 lg:mb-8 relative">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
           <input
             type="text"
-            placeholder="🔍 Search menu items..."
-            className="w-full px-3 py-2.5 lg:px-5 lg:py-4 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-all shadow-sm text-sm lg:text-lg font-medium"
+            placeholder="Search menu items..."
+            className="w-full pl-10 pr-3 py-2.5 lg:px-5 lg:py-4 lg:pl-12 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100 transition-all shadow-sm text-sm lg:text-lg font-medium"
           />
         </div>
 
@@ -162,7 +167,7 @@ const MenuManagementPage: React.FC = () => {
                   : 'bg-white text-gray-700 border-2 border-gray-300 hover:border-blue-400 hover:bg-blue-50'
               }`}
             >
-              <span className="text-base lg:text-lg">{category.icon}</span>
+              <span className="inline-flex" dangerouslySetInnerHTML={{ __html: category.icon }} />
               {category.name}
             </button>
           ))}
@@ -174,7 +179,7 @@ const MenuManagementPage: React.FC = () => {
             <div className="flex items-center justify-between mb-1.5 lg:mb-2">
               <p className="text-gray-600 text-xs font-bold uppercase">Items</p>
               <div className="w-7 h-7 lg:w-10 lg:h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                <span className="text-white text-sm lg:text-lg">📋</span>
+                <svg className="w-4 h-4 lg:w-5 lg:h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd"/></svg>
               </div>
             </div>
             <p className="text-xl lg:text-3xl font-black text-blue-600">{items.length}</p>
@@ -183,7 +188,7 @@ const MenuManagementPage: React.FC = () => {
             <div className="flex items-center justify-between mb-1.5 lg:mb-2">
               <p className="text-gray-600 text-xs font-bold uppercase">Category</p>
               <div className="w-7 h-7 lg:w-10 lg:h-10 bg-purple-600 rounded-lg flex items-center justify-center">
-                <span className="text-white text-sm lg:text-lg">📁</span>
+                <svg className="w-4 h-4 lg:w-5 lg:h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
               </div>
             </div>
             <p className="text-base lg:text-2xl font-black text-purple-600 truncate">
@@ -194,7 +199,7 @@ const MenuManagementPage: React.FC = () => {
             <div className="flex items-center justify-between mb-1.5 lg:mb-2">
               <p className="text-gray-600 text-xs font-bold uppercase">In Category</p>
               <div className="w-7 h-7 lg:w-10 lg:h-10 bg-green-600 rounded-lg flex items-center justify-center">
-                <span className="text-white text-sm lg:text-lg">✓</span>
+                <svg className="w-4 h-4 lg:w-5 lg:h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
               </div>
             </div>
             <p className="text-xl lg:text-3xl font-black text-green-600">{filteredItems.length}</p>
@@ -203,7 +208,7 @@ const MenuManagementPage: React.FC = () => {
             <div className="flex items-center justify-between mb-1.5 lg:mb-2">
               <p className="text-gray-600 text-xs font-bold uppercase">Total</p>
               <div className="w-7 h-7 lg:w-10 lg:h-10 bg-orange-600 rounded-lg flex items-center justify-center">
-                <span className="text-white text-sm lg:text-lg">💰</span>
+                <svg className="w-4 h-4 lg:w-5 lg:h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd"/></svg>
               </div>
             </div>
             <p className="text-base lg:text-2xl font-black text-orange-600">
@@ -229,7 +234,7 @@ const MenuManagementPage: React.FC = () => {
         {showForm && (
           <div className="mb-6 lg:mb-8 p-4 lg:p-8 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl lg:rounded-2xl border-2 border-blue-300 shadow-lg lg:shadow-xl">
             <h2 className="text-lg lg:text-3xl font-black text-gray-900 mb-4 lg:mb-6">
-              {editingItemId ? '✏️ Edit Item' : `➕ Add Item to ${selectedCategory ? getCategory(selectedCategory)?.name : 'Category'}`}
+              {editingItemId ? 'Edit Item' : `Add Item to ${selectedCategory ? getCategory(selectedCategory)?.name : 'Category'}`}
             </h2>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 lg:gap-6 mb-4 lg:mb-6">
@@ -274,13 +279,13 @@ const MenuManagementPage: React.FC = () => {
                 onClick={handleSaveItem}
                 className="flex-1 px-4 py-3 lg:py-5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold rounded-lg lg:rounded-xl transition-all shadow-md lg:shadow-lg hover:shadow-xl text-sm lg:text-lg"
               >
-                {editingItemId ? '✓ Update' : '✓ Save'}
+                {editingItemId ? 'Update' : 'Save'}
               </button>
               <button
                 onClick={handleCancelForm}
                 className="flex-1 px-4 py-3 lg:py-5 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-bold rounded-lg lg:rounded-xl transition-all shadow-md lg:shadow-lg hover:shadow-xl text-sm lg:text-lg"
               >
-                ✕ Cancel
+                Cancel
               </button>
             </div>
           </div>
@@ -300,7 +305,7 @@ const MenuManagementPage: React.FC = () => {
                     <p className="text-xs lg:text-base text-gray-600 mt-1 lg:mt-2 font-medium">{item.description}</p>
                   )}
                   <div className="mt-2 lg:mt-3 inline-flex items-center gap-1.5 lg:gap-2 px-2 py-1 lg:px-3 lg:py-1.5 bg-gradient-to-r from-purple-100 to-indigo-100 rounded-lg border border-purple-200">
-                    <span className="text-sm lg:text-lg">{getCategory(item.categoryId)?.icon}</span>
+                    <span className="inline-flex" dangerouslySetInnerHTML={{ __html: getCategory(item.categoryId)?.icon || '' }} />
                     <p className="text-xs lg:text-sm text-purple-700 font-bold">
                       {getCategory(item.categoryId)?.name}
                     </p>
@@ -329,7 +334,7 @@ const MenuManagementPage: React.FC = () => {
           </div>
         ) : (
           <div className="text-center py-16 lg:py-24 bg-white rounded-xl lg:rounded-2xl border-2 border-dashed border-gray-300 shadow-md lg:shadow-lg">
-            <p className="text-4xl lg:text-6xl mb-3 lg:mb-4">📭</p>
+            <div className="flex justify-center mb-3 lg:mb-4"><svg className="w-16 h-16 lg:w-24 lg:h-24 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg></div>
             <p className="text-gray-700 font-bold text-base lg:text-2xl mb-1 lg:mb-2">
               {selectedCategory ? 'No items in this category' : 'No items yet'}
             </p>

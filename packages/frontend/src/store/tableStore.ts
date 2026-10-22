@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { API_ENDPOINTS } from '../config/api';
 
 export interface Table {
   id: string;
@@ -136,7 +137,7 @@ export const useTableStore = create<TableStore>((set, get) => {
         
         // AGGRESSIVE FIX: Send call to API so polling can sync it
         console.log('[STORE] 📞 SENDING CALL TO API:', newCall.id);
-        fetch('http://localhost:3001/api/waiter-calls', {
+        fetch(API_ENDPOINTS.waiterCalls, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(newCall),
@@ -202,7 +203,7 @@ export const useTableStore = create<TableStore>((set, get) => {
         console.log('[STORE] 🔴🔴🔴 IMMEDIATELY UPDATING CALL IN API:', callId);
         (async () => {
           try {
-            const callResponse = await fetch(`http://localhost:3001/api/waiter-calls/${callId}`, {
+            const callResponse = await fetch(API_ENDPOINTS.waiterCallById(callId), {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ status: 'accepted', acceptedAt: acceptedTime }),
@@ -221,7 +222,7 @@ export const useTableStore = create<TableStore>((set, get) => {
           // Also update table status in API
           try {
             console.log('[STORE] 🔴 UPDATING TABLE IN API:', call.tableId);
-            const tableResponse = await fetch(`http://localhost:3001/api/tables/${call.tableId}`, {
+            const tableResponse = await fetch(API_ENDPOINTS.tableById(call.tableId), {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ status: 'call-accepted', acceptedTime: acceptedTime }),
@@ -389,7 +390,7 @@ export const useTableStore = create<TableStore>((set, get) => {
     deleteCallFromAPI: async (callId: string) => {
       try {
         console.log('[STORE] 🗑️ Deleting call from API:', callId);
-        const response = await fetch(`http://localhost:3001/api/waiter-calls/${callId}`, {
+        const response = await fetch(API_ENDPOINTS.waiterCallById(callId), {
           method: 'DELETE',
         });
         if (response.ok) {
@@ -407,7 +408,7 @@ export const useTableStore = create<TableStore>((set, get) => {
     updateCallInAPI: async (callId: string, updates: Partial<WaiterCall>) => {
       try {
         console.log('[STORE] 🔄 Updating call in API:', callId, updates);
-        const response = await fetch(`http://localhost:3001/api/waiter-calls/${callId}`, {
+        const response = await fetch(API_ENDPOINTS.waiterCallById(callId), {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(updates),
