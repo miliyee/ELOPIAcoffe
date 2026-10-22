@@ -1,14 +1,12 @@
 import axios, { AxiosInstance } from 'axios';
 import { useAuthStore } from '../store/authStore';
 
-// In development, use relative URL so Vite proxy works
-// In production, use full backend URL
-const API_URL = import.meta.env.MODE === 'development' 
-  ? '' // Empty string makes requests relative, Vite proxy handles /api/*
-  : (import.meta.env.VITE_API_URL || 'http://localhost:3001');
+// ALWAYS use relative URLs - works in both development and production
+// Development: Vite proxy routes /api/* to localhost:3001
+// Production (Render): Same server serves both frontend and API
+const API_URL = '';
 
-console.log('[API CONFIG] Mode:', import.meta.env.MODE);
-console.log('[API CONFIG] Base URL:', API_URL || '(relative - using Vite proxy)');
+console.log('[API CONFIG] Using relative URLs for same-origin API calls');
 
 let api: AxiosInstance | null = null;
 
