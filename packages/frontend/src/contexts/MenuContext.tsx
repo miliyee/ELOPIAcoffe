@@ -29,7 +29,7 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [items, setItems] = useState<MenuItem[]>(() => {
     // Initialize state from localStorage immediately (not in useEffect)
     try {
-      const saved = localStorage.getItem('restaurant-menu-items');
+      const saved = null /* REMOVED: Use API only */;
       if (saved) {
         const parsed = JSON.parse(saved);
         console.log('[MenuContext] Initialized from localStorage:', parsed);

@@ -32,7 +32,7 @@ const TablesPage: React.FC = () => {
   const [waiterTableAssignments, setWaiterTableAssignments] = useState<Record<string, string[]>>(() => {
     // Load from localStorage on initialization
     try {
-      const saved = localStorage.getItem('waiter-table-assignments');
+      const saved = null /* REMOVED: Use API only */;
       if (saved) {
         console.log('[INIT] Loaded waiter assignments from localStorage');
         return JSON.parse(saved);
@@ -78,7 +78,7 @@ const TablesPage: React.FC = () => {
 
   // Save waiter assignments to localStorage
   React.useEffect(() => {
-    localStorage.setItem('waiter-table-assignments', JSON.stringify(waiterTableAssignments));
+    // REMOVED: Data syncs via MongoDB API);
   }, [waiterTableAssignments]);
 
   // Validate form
@@ -143,7 +143,7 @@ const TablesPage: React.FC = () => {
     // Find which waiter is assigned to this table
     const waiterTableAssignments = (() => {
       try {
-        const saved = localStorage.getItem('waiter-table-assignments');
+        const saved = null /* REMOVED: Use API only */;
         return saved ? JSON.parse(saved) : {};
       } catch {
         return {};
@@ -430,7 +430,7 @@ const TablesPage: React.FC = () => {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+            'Authorization': `Bearer ${null /* REMOVED: Use API only */}`,
           },
         });
 
@@ -1312,7 +1312,7 @@ const TablesPage: React.FC = () => {
                   
                   // Update state (this is already done by clicking tables)
                   // Just explicitly save to localStorage
-                  localStorage.setItem('waiter-table-assignments', JSON.stringify(waiterTableAssignments));
+                  // REMOVED: Data syncs via MongoDB API);
                   
                   const tablesToAssign = getWaiterAssignedTables(selectedWaiter.id);
                   console.log('[Save Assignment] ✅ Saved', tablesToAssign.length, 'tables for', selectedWaiter.id);

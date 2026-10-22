@@ -194,7 +194,7 @@ const MenuPage: React.FC = () => {
     let currentTableNumber = 'Unknown';
     
     // 1. Try to get from localStorage (persisted from waiter page)
-    const storedTableNumber = localStorage.getItem('current-waiter-table');
+    const storedTableNumber = null /* REMOVED: Use API only */;
     if (storedTableNumber) {
       currentTableNumber = storedTableNumber;
       console.log('[MenuPage] ✅ Got table number from localStorage:', currentTableNumber);
@@ -216,7 +216,7 @@ const MenuPage: React.FC = () => {
     console.log('[MenuPage] 📍 Final order table number:', currentTableNumber);
     
     // Get waiter name from auth
-    const authData = localStorage.getItem('auth-user');
+    const authData = null /* REMOVED: Use API only */;
     let waiterName = 'Unknown Waiter';
     if (authData) {
       try {
@@ -278,7 +278,7 @@ const MenuPage: React.FC = () => {
 
     // Clear cart and localStorage
     setCartItems([]);
-    localStorage.removeItem('current-waiter-table'); // Clean up after order
+    // REMOVED: Use API for data management // Clean up after order
     
     // AGGRESSIVE: Use React Router navigate (keeps auth session)
     console.log('[MenuPage] 🟠 Showing alert and navigating');

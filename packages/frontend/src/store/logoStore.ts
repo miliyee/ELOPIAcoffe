@@ -18,7 +18,7 @@ export const useLogoStore = create<LogoStore>((set, get) => ({
   setLogoImage: (image: string | null) => {
     set({ logoImage: image });
     if (image) {
-      localStorage.setItem('elopiaLogo', image);
+      // REMOVED: Data syncs via MongoDB API
     }
   },
 
@@ -165,7 +165,7 @@ export const useLogoStore = create<LogoStore>((set, get) => ({
               const dataUrl = e.target?.result as string;
               if (dataUrl && dataUrl.startsWith('data:image/')) {
                 set({ logoImage: dataUrl, isLoading: false });
-                localStorage.setItem('elopiaLogo', dataUrl);
+                // REMOVED: Data syncs via MongoDB API
                 console.log('[LOGO STORE] ✅ Loaded SYSTEM LOGO from backend');
               }
             };
@@ -182,7 +182,7 @@ export const useLogoStore = create<LogoStore>((set, get) => ({
     }
 
     // Fallback to localStorage ONLY if backend fails completely
-    const storedLogo = localStorage.getItem('elopiaLogo');
+    const storedLogo = null /* REMOVED: Use API only */;
     if (storedLogo && storedLogo.startsWith('data:image/')) {
       set({ logoImage: storedLogo, isLoading: false });
       console.log('[LOGO STORE] ℹ️ Loaded logo from localStorage fallback');

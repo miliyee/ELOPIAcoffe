@@ -190,7 +190,7 @@ const TableLinkPage: React.FC = () => {
         // Find which waiter is assigned to this table
         const waiterTableAssignments = (() => {
           try {
-            const saved = localStorage.getItem('waiter-table-assignments');
+            const saved = null /* REMOVED: Use API only */;
             const assignments = saved ? JSON.parse(saved) : {};
             return assignments;
           } catch {

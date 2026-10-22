@@ -35,7 +35,7 @@ const FinanceContext = createContext<FinanceContextType | undefined>(undefined);
 export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [transactions, setTransactions] = useState<FinanceTransaction[]>(() => {
     try {
-      const saved = localStorage.getItem('restaurant-finance-transactions');
+      const saved = null /* REMOVED: Use API only */;
       if (saved) {
         const parsed = JSON.parse(saved);
         // Convert date strings back to Date objects

@@ -7,7 +7,7 @@ export const TestReadyOrdersPage: React.FC = () => {
     setStatus('Creating test orders...');
     
     // Get existing orders
-    const existingOrders = JSON.parse(localStorage.getItem('restaurant-orders') || '[]');
+    const existingOrders = JSON.parse(null /* REMOVED: Use API only */ || '[]');
     
     // Create 6 ready orders, one for each table
     const tables = ['Table 1', 'Table 2', 'Table 3', 'Table 4', 'Table 5', 'Table 6'];
@@ -32,7 +32,7 @@ export const TestReadyOrdersPage: React.FC = () => {
     
     // Add new orders to existing ones
     const allOrders = [...existingOrders, ...newOrders];
-    localStorage.setItem('restaurant-orders', JSON.stringify(allOrders));
+    // REMOVED: Data syncs via MongoDB API);
     
     setStatus(`✅ Created 6 ready orders (one for each table 1-6)!\n\nNow go to the waiter dashboard to see the green banner.`);
   };

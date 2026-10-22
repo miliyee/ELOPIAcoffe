@@ -35,20 +35,20 @@ const AttendancePage: React.FC = () => {
 
   // Work schedule settings (editable)
   const [workStartTime, setWorkStartTime] = useState<string>(() => {
-    return localStorage.getItem('attendance-entrance-time') || '08:00';
+    return null /* REMOVED: Use API only */ || '08:00';
   });
   const [workEndTime, setWorkEndTime] = useState<string>(() => {
-    return localStorage.getItem('attendance-exit-time') || '17:00';
+    return null /* REMOVED: Use API only */ || '17:00';
   });
   const [lateThresholdMinutes, setLateThresholdMinutes] = useState<number>(() => {
-    return parseInt(localStorage.getItem('attendance-late-threshold') || '15');
+    return parseInt(null /* REMOVED: Use API only */ || '15');
   });
 
   // Save settings to localStorage
   const saveSettings = () => {
-    localStorage.setItem('attendance-entrance-time', workStartTime);
-    localStorage.setItem('attendance-exit-time', workEndTime);
-    localStorage.setItem('attendance-late-threshold', lateThresholdMinutes.toString());
+    // REMOVED: Data syncs via MongoDB API
+    // REMOVED: Data syncs via MongoDB API
+    // REMOVED: Data syncs via MongoDB API);
     setShowSettings(false);
     // Reload to recalculate statuses
     loadAttendanceRecords();

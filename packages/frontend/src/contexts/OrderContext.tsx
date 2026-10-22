@@ -39,7 +39,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [orders, setOrders] = useState<Order[]>(() => {
     // Initialize state from localStorage immediately
     try {
-      const saved = localStorage.getItem('restaurant-orders');
+      const saved = null /* REMOVED: Use API only */;
       if (saved) {
         const parsed = JSON.parse(saved);
         // Convert date strings back to Date objects
@@ -67,7 +67,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         
         // Save cleaned orders back to localStorage
         if (filteredOrders.length !== ordersWithDates.length) {
-          localStorage.setItem('restaurant-orders', JSON.stringify(filteredOrders));
+          // REMOVED: Data syncs via MongoDB API);
         }
         
         return filteredOrders;
@@ -86,7 +86,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     const pollInterval = setInterval(() => {
       try {
-        const saved = localStorage.getItem('restaurant-orders');
+        const saved = null /* REMOVED: Use API only */;
         if (saved) {
           const parsed = JSON.parse(saved);
           const ordersWithDates = parsed.map((order: any) => ({

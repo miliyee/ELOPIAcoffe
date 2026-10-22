@@ -3,25 +3,25 @@ import React from 'react';
 const DebugPage: React.FC = () => {
   const handleTestLocalStorage = () => {
     const testData = { test: 'hello', timestamp: Date.now() };
-    localStorage.setItem('test-data', JSON.stringify(testData));
+    // REMOVED: Data syncs via MongoDB API);
     console.log('✅ Saved to localStorage:', testData);
     alert(`✅ Saved: ${JSON.stringify(testData)}`);
   };
 
   const handleReadLocalStorage = () => {
-    const data = localStorage.getItem('test-data');
+    const data = null /* REMOVED: Use API only */;
     console.log('✅ Read from localStorage:', data);
     alert(`✅ Read: ${data}`);
   };
 
   const handleCheckMenuItems = () => {
-    const menuItems = localStorage.getItem('restaurant-menu-items');
+    const menuItems = null /* REMOVED: Use API only */;
     console.log('Menu items in localStorage:', menuItems);
     alert(`Menu items: ${menuItems || 'EMPTY'}`);
   };
 
   const handleClearLocalStorage = () => {
-    localStorage.clear();
+    // REMOVED: Use API for data management
     console.log('✅ localStorage cleared');
     alert('✅ localStorage cleared');
   };

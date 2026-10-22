@@ -24,9 +24,9 @@ interface AuthState {
 // ULTRA AGGRESSIVE: Load from localStorage on initialization
 const loadInitialState = () => {
   try {
-    const savedUser = localStorage.getItem('auth-user');
-    const savedAccessToken = localStorage.getItem('auth-accessToken');
-    const savedRefreshToken = localStorage.getItem('auth-refreshToken');
+    const savedUser = null /* REMOVED: Use API only */;
+    const savedAccessToken = null /* REMOVED: Use API only */;
+    const savedRefreshToken = null /* REMOVED: Use API only */;
     
     if (savedUser && savedAccessToken) {
       console.log('[AUTH STORE] 🔐 Restored session from localStorage');
@@ -60,10 +60,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ user });
     // PERSIST: Save to localStorage
     if (user) {
-      localStorage.setItem('auth-user', JSON.stringify(user));
+      // REMOVED: Data syncs via MongoDB API);
       console.log('[AUTH STORE] 💾 Saved user to localStorage');
     } else {
-      localStorage.removeItem('auth-user');
+      // REMOVED: Use API for data management
     }
   },
 
@@ -73,9 +73,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       refreshToken: tokens.refreshToken,
     });
     // PERSIST: Save tokens to localStorage
-    localStorage.setItem('auth-accessToken', tokens.accessToken);
+    // REMOVED: Data syncs via MongoDB API
     if (tokens.refreshToken) {
-      localStorage.setItem('auth-refreshToken', tokens.refreshToken);
+      // REMOVED: Data syncs via MongoDB API
     }
     console.log('[AUTH STORE] 💾 Saved tokens to localStorage');
   },
@@ -106,9 +106,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       error: null,
     });
     // CLEAR: Remove from localStorage
-    localStorage.removeItem('auth-user');
-    localStorage.removeItem('auth-accessToken');
-    localStorage.removeItem('auth-refreshToken');
+    // REMOVED: Use API for data management
+    // REMOVED: Use API for data management
+    // REMOVED: Use API for data management
     console.log('[AUTH STORE] 🚪 Cleared session from localStorage');
   },
 

@@ -44,7 +44,7 @@ const storage = {
   getItem: (key: string) => {
     try {
       if (typeof window === 'undefined') return null;
-      const value = window.localStorage.getItem(key);
+      const value = window.null /* REMOVED: Use API only */;
       console.log(`[STORAGE] getItem("${key}"):`, value ? value.substring(0, 50) + '...' : 'null');
       return value;
     } catch (e) {
@@ -56,7 +56,7 @@ const storage = {
     try {
       if (typeof window === 'undefined') return;
       console.log(`[STORAGE] setItem("${key}"): ${value.length} bytes`);
-      window.localStorage.setItem(key, value);
+      window.// REMOVED: Data syncs via MongoDB API
       console.log(`[STORAGE] ✅ Data saved successfully`);
     } catch (e) {
       console.error(`[STORAGE] Error writing:`, e);

@@ -776,8 +776,8 @@ const FinancePage: React.FC = () => {
                     // 3. SUPER AGGRESSIVELY clear ALL orders from localStorage MULTIPLE TIMES
                     for (let i = 0; i < 5; i++) {
                       try {
-                        localStorage.removeItem('restaurant-orders');
-                        localStorage.setItem('restaurant-orders', '[]');
+                        // REMOVED: Use API for data management
+                        // REMOVED: Data syncs via MongoDB API
                         console.log(`✅ Step 3.${i+1}: restaurant-orders cleared`);
                       } catch (err) {
                         console.error('Error clearing restaurant-orders:', err);
@@ -787,8 +787,8 @@ const FinancePage: React.FC = () => {
                     // 4. SUPER AGGRESSIVELY clear ALL kitchen orders MULTIPLE TIMES
                     for (let i = 0; i < 5; i++) {
                       try {
-                        localStorage.removeItem('kitchen-orders');
-                        localStorage.setItem('kitchen-orders', '[]');
+                        // REMOVED: Use API for data management
+                        // REMOVED: Data syncs via MongoDB API
                         console.log(`✅ Step 4.${i+1}: kitchen-orders cleared`);
                       } catch (err) {
                         console.error('Error clearing kitchen-orders:', err);
@@ -809,8 +809,8 @@ const FinancePage: React.FC = () => {
                     
                     orderKeys.forEach(key => {
                       try {
-                        localStorage.removeItem(key);
-                        localStorage.setItem(key, '[]');
+                        // REMOVED: Use API for data management
+                        // REMOVED: Data syncs via MongoDB API
                         console.log(`✅ Step 5: Cleared ${key}`);
                       } catch (err) {
                         console.error(`Error clearing ${key}:`, err);

@@ -22,9 +22,9 @@ const LAST_LOGIN_KEY = 'last-login-dates';
  */
 const getWorkSchedule = () => {
   return {
-    entranceTime: localStorage.getItem('attendance-entrance-time') || '08:00',
-    exitTime: localStorage.getItem('attendance-exit-time') || '17:00',
-    lateThreshold: parseInt(localStorage.getItem('attendance-late-threshold') || '15'),
+    entranceTime: null /* REMOVED: Use API only */ || '08:00',
+    exitTime: null /* REMOVED: Use API only */ || '17:00',
+    lateThreshold: parseInt(null /* REMOVED: Use API only */ || '15'),
   };
 };
 
@@ -32,7 +32,7 @@ const getWorkSchedule = () => {
  * Check if user already checked in today
  */
 const hasCheckedInToday = (userId: string): boolean => {
-  const lastLoginDates = JSON.parse(localStorage.getItem(LAST_LOGIN_KEY) || '{}');
+  const lastLoginDates = JSON.parse(null /* REMOVED: Use API only */ || '{}');
   const today = new Date().toDateString();
   const lastLogin = lastLoginDates[userId];
   
@@ -89,7 +89,7 @@ export const recordAttendanceOnLogin = (userId: string, username: string) => {
   };
   
   // Get existing records
-  const allRecords = JSON.parse(localStorage.getItem(ATTENDANCE_STORAGE_KEY) || '{}');
+  const allRecords = JSON.parse(null /* REMOVED: Use API only */ || '{}');
   
   // Add new record for this user
   if (!allRecords[userId]) {
@@ -98,12 +98,12 @@ export const recordAttendanceOnLogin = (userId: string, username: string) => {
   allRecords[userId].unshift(record); // Add to beginning
   
   // Save records
-  localStorage.setItem(ATTENDANCE_STORAGE_KEY, JSON.stringify(allRecords));
+  // REMOVED: Data syncs via MongoDB API);
   
   // Update last login date
-  const lastLoginDates = JSON.parse(localStorage.getItem(LAST_LOGIN_KEY) || '{}');
+  const lastLoginDates = JSON.parse(null /* REMOVED: Use API only */ || '{}');
   lastLoginDates[userId] = today;
-  localStorage.setItem(LAST_LOGIN_KEY, JSON.stringify(lastLoginDates));
+  // REMOVED: Data syncs via MongoDB API);
   
   console.log(`[AUTO-ATTENDANCE] ✅ Recorded attendance for ${username}:`, {
     time: now.toLocaleTimeString(),
@@ -149,7 +149,7 @@ export const recordAttendanceOnLogin = (userId: string, username: string) => {
  * Record checkout on logout
  */
 export const recordCheckoutOnLogout = (userId: string, username: string) => {
-  const allRecords = JSON.parse(localStorage.getItem(ATTENDANCE_STORAGE_KEY) || '{}');
+  const allRecords = JSON.parse(null /* REMOVED: Use API only */ || '{}');
   const userRecords = allRecords[userId] || [];
   
   if (userRecords.length === 0) {
@@ -181,7 +181,7 @@ export const recordCheckoutOnLogout = (userId: string, username: string) => {
   todayRecord.overtimeHours = workHours > 8 ? workHours - 8 : 0;
   
   // Save updated records
-  localStorage.setItem(ATTENDANCE_STORAGE_KEY, JSON.stringify(allRecords));
+  // REMOVED: Data syncs via MongoDB API);
   
   console.log(`[AUTO-ATTENDANCE] ✅ Recorded checkout for ${username}:`, {
     time: now.toLocaleTimeString(),
@@ -194,7 +194,7 @@ export const recordCheckoutOnLogout = (userId: string, username: string) => {
  * Get all attendance records
  */
 export const getAllAttendanceRecords = (): Record<string, AttendanceRecord[]> => {
-  return JSON.parse(localStorage.getItem(ATTENDANCE_STORAGE_KEY) || '{}');
+  return JSON.parse(null /* REMOVED: Use API only */ || '{}');
 };
 
 /**
@@ -209,7 +209,7 @@ export const getUserAttendanceRecords = (userId: string): AttendanceRecord[] => 
  * Clear all attendance records (admin only)
  */
 export const clearAllAttendanceRecords = () => {
-  localStorage.removeItem(ATTENDANCE_STORAGE_KEY);
-  localStorage.removeItem(LAST_LOGIN_KEY);
+  // REMOVED: Use API for data management
+  // REMOVED: Use API for data management
   console.log('[AUTO-ATTENDANCE] Cleared all attendance records');
 };

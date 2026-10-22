@@ -81,7 +81,7 @@ const CustomerMenuPage: React.FC = () => {
   useEffect(() => {
     const fetchMenu = () => {
       try {
-        const saved = localStorage.getItem('restaurant-menu-items');
+        const saved = null /* REMOVED: Use API only */;
         if (saved) {
           const parsed = JSON.parse(saved);
           console.log('[CustomerMenu] Loaded menu from localStorage:', parsed);

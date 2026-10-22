@@ -28,7 +28,7 @@ const KitchenPage: React.FC = () => {
     
     // Fallback: try to get from current logged-in user
     try {
-      const authData = localStorage.getItem('auth-user');
+      const authData = null /* REMOVED: Use API only */;
       if (authData) {
         const user = JSON.parse(authData);
         if (user && user.name) {

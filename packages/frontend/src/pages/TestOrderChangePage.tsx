@@ -23,7 +23,7 @@ const TestOrderChangePage: React.FC = () => {
 
   const loadOrders = () => {
     try {
-      const ordersData = localStorage.getItem('restaurant-orders');
+      const ordersData = null /* REMOVED: Use API only */;
       if (ordersData) {
         const allOrders: Order[] = JSON.parse(ordersData);
         const ready = allOrders.filter(o => o.status === 'ready');
@@ -51,7 +51,7 @@ const TestOrderChangePage: React.FC = () => {
       order.tableNumber = newTable;
 
       // Save back to localStorage
-      localStorage.setItem('restaurant-orders', JSON.stringify(orders));
+      // REMOVED: Data syncs via MongoDB API);
 
       const assignedTo = tableNumber <= 3 ? 'MILION' : 'ZERYEHUN';
       

@@ -157,7 +157,7 @@ const AdminDashboardPage: React.FC = () => {
         
         // Parse Finance Data from localStorage
         let financeData = { totalIncome: 0, totalVAT: 0, totalExpense: 0, profit: 0 };
-        const storedTransactions = JSON.parse(localStorage.getItem('finance-transactions') || '[]');
+        const storedTransactions = JSON.parse(null /* REMOVED: Use API only */ || '[]');
         console.log('💰 Finance transactions:', storedTransactions.length);
         
         financeData.totalIncome = storedTransactions
@@ -178,7 +178,7 @@ const AdminDashboardPage: React.FC = () => {
 
         // Parse Cashier Data from localStorage
         let cashierPending = 0;
-        const restaurantOrders = JSON.parse(localStorage.getItem('restaurant-orders') || '[]');
+        const restaurantOrders = JSON.parse(null /* REMOVED: Use API only */ || '[]');
         console.log('📦 Restaurant orders:', restaurantOrders.length);
         
         const pendingOrders = restaurantOrders.filter((o: any) => o.status === 'pending' || !o.paid);
@@ -201,7 +201,7 @@ const AdminDashboardPage: React.FC = () => {
 
         // Parse Kitchen Orders from localStorage
         let kitchenData = { pendingOrders: 0, preparingOrders: 0, readyOrders: 0, deliveredOrders: 0 };
-        const kitchenOrders = JSON.parse(localStorage.getItem('kitchen-orders') || '[]');
+        const kitchenOrders = JSON.parse(null /* REMOVED: Use API only */ || '[]');
         console.log('🍳 Kitchen orders:', kitchenOrders.length);
         
         kitchenData.pendingOrders = restaurantOrders.filter((o: any) => o.status === 'pending' || o.status === 'submitted').length;
@@ -232,7 +232,7 @@ const AdminDashboardPage: React.FC = () => {
           if (waitersRes.ok) {
             const data = await waitersRes.json();
             const waiters = data.data || [];
-            const assignments = JSON.parse(localStorage.getItem('waiter-table-assignments') || '{}');
+            const assignments = JSON.parse(null /* REMOVED: Use API only */ || '{}');
             
             waitersData = waiters.map((w: any) => ({
               name: `${w.firstName || ''} ${w.lastName || ''}`.trim() || w.username || 'Waiter',
@@ -246,7 +246,7 @@ const AdminDashboardPage: React.FC = () => {
 
         // Parse Menu Items from localStorage
         let totalMenuItems = 0;
-        const menuItems = JSON.parse(localStorage.getItem('menu-items') || '[]');
+        const menuItems = JSON.parse(null /* REMOVED: Use API only */ || '[]');
         totalMenuItems = menuItems.length;
         console.log('📖 Menu items:', totalMenuItems);
 
@@ -256,7 +256,7 @@ const AdminDashboardPage: React.FC = () => {
 
         // Parse Attendance from localStorage
         let attendanceData = { totalStaff: 0, present: 0, late: 0, absent: 0 };
-        const todayAttendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+        const todayAttendance = JSON.parse(null /* REMOVED: Use API only */ || '[]');
         const today = new Date().toISOString().split('T')[0];
         const todayRecords = todayAttendance.filter((a: any) => 
           new Date(a.date || a.timestamp).toISOString().split('T')[0] === today
@@ -281,7 +281,7 @@ const AdminDashboardPage: React.FC = () => {
         // Parse Robot Status from localStorage
         let robotStatus = 'Offline';
         let robotBattery = 0;
-        const robots = JSON.parse(localStorage.getItem('robots') || '[]');
+        const robots = JSON.parse(null /* REMOVED: Use API only */ || '[]');
         if (robots.length > 0) {
           const activeRobot = robots[0];
           robotStatus = activeRobot.status || 'Idle';

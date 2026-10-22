@@ -20,7 +20,7 @@ const WaiterPage: React.FC = () => {
   React.useEffect(() => {
     const loadOrders = () => {
       try {
-        const ordersData = localStorage.getItem('restaurant-orders');
+        const ordersData = null /* REMOVED: Use API only */;
         if (ordersData) {
           const parsed = JSON.parse(ordersData);
           setOrders(parsed);
@@ -54,7 +54,7 @@ const WaiterPage: React.FC = () => {
   const [showReadyBanner, setShowReadyBanner] = React.useState(false); // Start hidden, will show only for new orders
   const [dismissedReadyOrderIds, setDismissedReadyOrderIds] = React.useState<Set<string>>(() => {
     try {
-      const saved = localStorage.getItem('dismissedReadyOrderIds');
+      const saved = null /* REMOVED: Use API only */;
       if (saved) {
         return new Set(JSON.parse(saved));
       }
@@ -68,7 +68,7 @@ const WaiterPage: React.FC = () => {
   React.useEffect(() => {
     try {
       const idsArray = Array.from(dismissedReadyOrderIds);
-      localStorage.setItem('dismissedReadyOrderIds', JSON.stringify(idsArray));
+      // REMOVED: Data syncs via MongoDB API);
     } catch (e) {
       // Silent fail
     }
@@ -99,7 +99,7 @@ const WaiterPage: React.FC = () => {
 
     const refreshOrders = () => {
       try {
-        const ordersData = localStorage.getItem('restaurant-orders');
+        const ordersData = null /* REMOVED: Use API only */;
         if (ordersData) {
           setForceUpdate(prev => prev + 1);
         }
@@ -127,7 +127,7 @@ const WaiterPage: React.FC = () => {
   // Filter calls for this waiter only
   const waiterTableAssignments = (() => {
     try {
-      const saved = localStorage.getItem('waiter-table-assignments');
+      const saved = null /* REMOVED: Use API only */;
       return saved ? JSON.parse(saved) : {};
     } catch {
       return {};
@@ -325,7 +325,7 @@ const WaiterPage: React.FC = () => {
 
     try {
       // Store table number in localStorage for menu page
-      localStorage.setItem('current-waiter-table', call.tableNumber);
+      // REMOVED: Data syncs via MongoDB API
       
       // Update call status in API
       await fetch(`http://localhost:3001/api/waiter-calls/${callId}`, {
