@@ -18,7 +18,7 @@ const convertToEthiopianTime = (date: Date) => {
   hours = (hours + 18) % 24; // Shift by 6 hours back (24 - 6 = 18)
   
   // Determine day/night in Ethiopian context
-  const period = hours >= 12 ? 'ማታ' : 'ቀን'; // ማታ = night (PM), ቀን = day (AM)
+  const period = hours >= 12 ? 'ማታ' : 'ሰዓት'; // ማታ = night (PM), ሰዓት = hour/time (AM)
   
   // Convert to 12-hour format
   const displayHours = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
@@ -89,7 +89,7 @@ const convertToEthiopianDate = (date: Date) => {
     day: ethDay,
     weekday,
     monthName,
-    formatted: `${weekday}, ${monthName} ${ethDay}, ${ethYear}`
+    formatted: `ዕለተ : ${weekday}, ${monthName} ${ethDay}, ${ethYear}`
   };
 };
 

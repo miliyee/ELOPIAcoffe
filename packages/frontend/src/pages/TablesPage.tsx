@@ -244,10 +244,15 @@ const TablesPage: React.FC = () => {
     }, 2000);
   };
 
+  // Generate the canonical public URL for a table — used by both Link and QR code
+  const getTableUrl = (table: Table): string => {
+    const tableData = btoa(JSON.stringify({ id: table.id, number: table.number }));
+    return `${window.location.origin}/table-link/${tableData}`;
+  };
+
   // Copy table link to clipboard
   const handleCopyTableLink = (table: Table) => {
-    const tableData = btoa(JSON.stringify(table));
-    const link = `${window.location.origin}/table-link/${tableData}`;
+    const link = getTableUrl(table);
     navigator.clipboard.writeText(link);
     setCopiedTableId(table.id);
     setTimeout(() => setCopiedTableId(null), 2000);
@@ -266,6 +271,8 @@ const TablesPage: React.FC = () => {
     
     const svg = qrElement.querySelector('svg');
     if (!svg) return;
+
+    const tableUrl = getTableUrl(table);
 
     // Create PDF (A4 size: 210mm x 297mm)
     const pdf = new jsPDF('p', 'mm', 'a4');
@@ -368,6 +375,12 @@ const TablesPage: React.FC = () => {
         pdf.setFontSize(12);
         pdf.setFont('helvetica', 'normal');
         pdf.text('Point your camera at the QR code to view menu & place order', 105, footerY + 22, { align: 'center' });
+
+        // URL text below QR — confirms the link matches what the QR encodes
+        pdf.setTextColor(120, 120, 120);
+        pdf.setFontSize(7);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text(tableUrl, 105, footerY - 5, { align: 'center' });
         
         // Save
         pdf.save(`ELOPIA-Coffee-Table-${table.number}.pdf`);
@@ -1162,7 +1175,7 @@ const TablesPage: React.FC = () => {
                 <div className="bg-white rounded-lg p-3 flex justify-center border-2 border-teal-100">
                   <div id={`qr-${qrTable.id}`}>
                     <QRCodeSVG
-                      value={btoa(JSON.stringify(qrTable))}
+                      value={getTableUrl(qrTable)}
                       size={200}
                       level="H"
                       includeMargin={true}
@@ -1171,6 +1184,10 @@ const TablesPage: React.FC = () => {
                     />
                   </div>
                 </div>
+                {/* Show the URL under the QR so it's verifiable */}
+                <p className="text-center text-[10px] text-gray-400 mt-2 break-all px-2 font-mono">
+                  {getTableUrl(qrTable)}
+                </p>
               </div>
 
               {/* Compact Info */}
@@ -1195,8 +1212,7 @@ const TablesPage: React.FC = () => {
 
                 <button
                   onClick={() => {
-                    const tableData = btoa(JSON.stringify(qrTable));
-                    const link = `${window.location.origin}/table-link/${tableData}`;
+                    const link = getTableUrl(qrTable);
                     navigator.clipboard.writeText(link);
                     alert('✓ Link copied!');
                   }}

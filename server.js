@@ -43,7 +43,10 @@ const connectDB = async () => {
   } catch (err) {
     console.error('❌ MongoDB connection error:', err.message);
     console.error('💡 Check your MONGODB_URI and DB_PASSWORD environment variables');
-    process.exit(1); // Exit in production if DB fails
+    console.warn('⚠️  WARNING: Continuing WITHOUT database - data will be in-memory only!');
+    console.warn('⚠️  To enable multi-device access, provide a valid MongoDB Atlas URL');
+    // DON'T EXIT - continue without DB for now
+    await initializeDefaultData();
   }
 };
 

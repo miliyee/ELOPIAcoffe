@@ -10,6 +10,7 @@ interface User {
   username: string;
   firstName: string;
   lastName: string;
+  password: string;
   role: 'admin' | 'waiter' | 'kitchen' | 'finance' | 'cashier';
   status: 'active' | 'suspended';
   createdAt: string;
@@ -44,6 +45,9 @@ const AccountPage: React.FC = () => {
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [showVerifyPassword, setShowVerifyPassword] = useState(false);
+
   const roleNavigation: Record<string, string[]> = {
     admin: ['Dashboard', 'Waiter', 'Tables', 'Menu', 'Orders', 'Kitchen', 'Finance', 'Account'],
     waiter: ['Waiter'],
@@ -64,10 +68,11 @@ const AccountPage: React.FC = () => {
       const response = await userAPI.getAll();
       setUsers(
         response.data.data.map((u: any) => ({
-          id: u._id || u.id, // Use MongoDB _id or fallback to id
+          id: u._id || u.id,
           username: u.username,
           firstName: u.first_name || u.firstName,
           lastName: u.last_name || u.lastName,
+          password: u.password || '',
           role: u.role,
           status: u.status === 'active' ? 'active' : 'suspended',
           createdAt: u.created_at || u.createdAt ? new Date(u.created_at || u.createdAt).toISOString().split('T')[0] : 'N/A',
@@ -92,6 +97,8 @@ const AccountPage: React.FC = () => {
       role: 'waiter',
     });
     setFormErrors({});
+    setShowPassword(false);
+    setShowVerifyPassword(false);
     setShowModal(true);
   };
 
@@ -101,11 +108,13 @@ const AccountPage: React.FC = () => {
       username: selectedUser.username,
       firstName: selectedUser.firstName,
       lastName: selectedUser.lastName,
-      password: '',
-      verifyPassword: '',
+      password: selectedUser.password,
+      verifyPassword: selectedUser.password,
       role: selectedUser.role,
     });
     setFormErrors({});
+    setShowPassword(false);
+    setShowVerifyPassword(false);
     setShowModal(true);
   };
 
@@ -134,11 +143,16 @@ const AccountPage: React.FC = () => {
 
       if (editingId) {
         // Update existing user
-        await userAPI.update(editingId, {
+        const updateData: any = {
           firstName: formData.firstName,
           lastName: formData.lastName,
           role: formData.role,
-        });
+        };
+        // Only send password if it was changed
+        if (formData.password) {
+          updateData.password = formData.password;
+        }
+        await userAPI.update(editingId, updateData);
       } else {
         // Create new user
         await userAPI.create({
@@ -587,38 +601,80 @@ const AccountPage: React.FC = () => {
                 {/* Password */}
                 <div>
                   <label className="block text-sm font-bold text-gray-900 mb-2">
-                    Password {editingId && <span className="text-xs text-gray-500">(Leave blank to keep current)</span>}
+                    Password {editingId && <span className="text-xs text-gray-500 font-normal">(Leave blank to keep current)</span>}
                   </label>
-                  <input
-                    type="password"
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    disabled={loading}
-                    className={`w-full px-3 lg:px-4 py-2 lg:py-3 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
-                      formErrors.password
-                        ? 'border-red-500 bg-red-50'
-                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-indigo-600'
-                    } focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed`}
-                    placeholder="Enter password"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={formData.password}
+                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                      disabled={loading}
+                      className={`w-full px-3 lg:px-4 py-2 lg:py-3 pr-11 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
+                        formErrors.password
+                          ? 'border-red-500 bg-red-50'
+                          : 'border-gray-200 bg-white hover:border-gray-300 focus:border-indigo-600'
+                      } focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed`}
+                      placeholder="Enter password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      tabIndex={-1}
+                      className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-indigo-600 transition-colors"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? (
+                        /* Eye-off icon */
+                        <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                        </svg>
+                      ) : (
+                        /* Eye icon */
+                        <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
                   {formErrors.password && <p className="text-red-600 text-xs font-bold mt-1">{formErrors.password}</p>}
                 </div>
 
                 {/* Verify Password */}
                 <div>
                   <label className="block text-sm font-bold text-gray-900 mb-2">Verify Password</label>
-                  <input
-                    type="password"
-                    value={formData.verifyPassword}
-                    onChange={(e) => setFormData({ ...formData, verifyPassword: e.target.value })}
-                    disabled={loading}
-                    className={`w-full px-3 lg:px-4 py-2 lg:py-3 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
-                      formErrors.verifyPassword
-                        ? 'border-red-500 bg-red-50'
-                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-indigo-600'
-                    } focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed`}
-                    placeholder="Re-enter password"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showVerifyPassword ? 'text' : 'password'}
+                      value={formData.verifyPassword}
+                      onChange={(e) => setFormData({ ...formData, verifyPassword: e.target.value })}
+                      disabled={loading}
+                      className={`w-full px-3 lg:px-4 py-2 lg:py-3 pr-11 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
+                        formErrors.verifyPassword
+                          ? 'border-red-500 bg-red-50'
+                          : 'border-gray-200 bg-white hover:border-gray-300 focus:border-indigo-600'
+                      } focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed`}
+                      placeholder="Re-enter password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowVerifyPassword((v) => !v)}
+                      tabIndex={-1}
+                      className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-indigo-600 transition-colors"
+                      aria-label={showVerifyPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showVerifyPassword ? (
+                        <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                        </svg>
+                      ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
                   {formErrors.verifyPassword && (
                     <p className="text-red-600 text-xs font-bold mt-1">{formErrors.verifyPassword}</p>
                   )}

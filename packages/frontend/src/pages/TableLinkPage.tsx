@@ -19,13 +19,14 @@ const TableLinkPage: React.FC = () => {
   const [debugInfo, setDebugInfo] = useState<string>('');
   const [processedCallId, setProcessedCallId] = useState<string | null>(null);
 
-  // Auto-reset to "available" 7 seconds after waiter accepts
+  // Auto-reset to "available" 5 seconds after waiter accepts
   useEffect(() => {
     if (selectedTable?.status === 'call-accepted') {
       
       const timer = setTimeout(async () => {
         
         try {
+          console.log('[AUTO-RESET] 🔄 Starting auto-reset after 5 seconds');
           // Delete all calls for this table
           const response = await fetch('http://localhost:3001/api/waiter-calls');
           if (response.ok) {
@@ -64,10 +65,11 @@ const TableLinkPage: React.FC = () => {
             acceptedTime: undefined,
           });
           
+          console.log('[AUTO-RESET] ✅ Reset complete');
         } catch (error) {
           console.error('[AUTO-RESET] ❌ Error:', error);
         }
-      }, 7000); // 7 seconds
+      }, 5000); // 5 seconds (reduced from 7)
       
       return () => clearTimeout(timer);
     }
@@ -82,9 +84,19 @@ const TableLinkPage: React.FC = () => {
         try {
           const decodedData = atob(tableData);
           const table = JSON.parse(decodedData);
-          setSelectedTable(table);
+          console.log('[TableLinkPage] Decoded table:', table);
+          
+          // Ensure status field exists - default to 'available'
+          setSelectedTable({
+            id: table.id,
+            number: table.number,
+            status: table.status || 'available',
+            callTime: table.callTime,
+            acceptedTime: table.acceptedTime,
+          });
           setDebugInfo('Decoded from base64 ✓');
         } catch (decodeError) {
+          console.error('[TableLinkPage] Decode error:', decodeError);
           // If base64 decode fails, treat it as plain table ID and create a dummy table
           const dummyTable: Table = {
             id: tableData,
@@ -458,7 +470,62 @@ const TableLinkPage: React.FC = () => {
                   <p className="text-base text-white/90 font-semibold">
                     Someone will be right with you
                   </p>
+                  <p className="text-sm text-white/80 font-medium mt-2">
+                    Resetting in 5 seconds...
+                  </p>
                 </div>
+                
+                {/* Manual Reset Button */}
+                <button
+                  onClick={async () => {
+                    try {
+                      console.log('[MANUAL-RESET] 🔄 User triggered reset');
+                      // Delete all calls for this table
+                      const response = await fetch('http://localhost:3001/api/waiter-calls');
+                      if (response.ok) {
+                        const data = await response.json();
+                        const allCalls = data.data || [];
+                        const callsForThisTable = allCalls.filter((c: any) => c.tableId === selectedTable.id);
+                        
+                        for (const call of callsForThisTable) {
+                          const callId = call._id || call.id;
+                          await fetch(`http://localhost:3001/api/waiter-calls/${callId}`, {
+                            method: 'DELETE',
+                          });
+                        }
+                      }
+                      
+                      // Update table status to available
+                      await fetch(`http://localhost:3001/api/tables/${selectedTable.id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          status: 'available',
+                          callTime: undefined,
+                          acceptedTime: undefined,
+                        }),
+                      });
+                      
+                      // Clear the processed call ID
+                      setProcessedCallId(null);
+                      
+                      // Update local state immediately
+                      setSelectedTable({
+                        ...selectedTable,
+                        status: 'available',
+                        callTime: undefined,
+                        acceptedTime: undefined,
+                      });
+                      
+                      console.log('[MANUAL-RESET] ✅ Reset complete');
+                    } catch (error) {
+                      console.error('[MANUAL-RESET] ❌ Error:', error);
+                    }
+                  }}
+                  className="mt-4 px-8 py-3 bg-white hover:bg-gray-100 text-emerald-600 font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all text-lg border-2 border-emerald-200"
+                >
+                  🔄 Reset Now
+                </button>
               </div>
             </div>
           )}

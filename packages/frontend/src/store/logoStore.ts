@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
 interface LogoStore {
   logoImage: string | null;
   isLoading: boolean;
@@ -111,7 +113,7 @@ export const useLogoStore = create<LogoStore>((set, get) => ({
           // AGGRESSIVE: Save to backend with retry logic
           const saveToBackend = async (retries = 3) => {
             try {
-              const response = await fetch('/api/system/logo', {
+              const response = await fetch(`${API_BASE}/api/system/logo`, {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -153,7 +155,7 @@ export const useLogoStore = create<LogoStore>((set, get) => ({
     // ULTRA AGGRESSIVE: Try backend FIRST with retry
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
-        const response = await fetch('/api/system/logo');
+        const response = await fetch(`${API_BASE}/api/system/logo`);
         if (response.ok && response.status === 200) {
           const blob = await response.blob();
           if (blob.size > 0) {

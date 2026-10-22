@@ -127,26 +127,9 @@ const server = http.createServer((req, res) => {
     }));
     return;
   }
-  // Enable CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Content-Type', 'application/json');
 
-  // Handle CORS preflight
-  if (req.method === 'OPTIONS') {
-    res.writeHead(200);
-    res.end();
-    return;
-  }
-
-  const parsedUrl = url.parse(req.url, true);
-  const pathname = parsedUrl.pathname;
-
-  console.log(`${req.method} ${pathname}`);
-
-  // Login endpoint
-  if (pathname === '/api/auth/login' && req.method === 'POST') {
+  // Login endpoint (handles both /auth/login and /api/auth/login)
+  if ((pathname === '/auth/login' || pathname === '/api/auth/login') && req.method === 'POST') {
     let body = '';
     req.on('data', (chunk) => {
       body += chunk.toString();
@@ -211,8 +194,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Get current user
-  if (pathname === '/api/auth/me' && req.method === 'GET') {
+  // Get current user (handles both /auth/me and /api/auth/me)
+  if ((pathname === '/auth/me' || pathname === '/api/auth/me') && req.method === 'GET') {
     const authHeader = req.headers.authorization;
     if (authHeader) {
       res.writeHead(200);
@@ -243,8 +226,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Get all users (admin only)
-  if (pathname === '/api/users' && req.method === 'GET') {
+  // Get all users (admin only) - handles /users and /api/users
+  if ((pathname === '/users' || pathname === '/api/users') && req.method === 'GET') {
     const authHeader = req.headers.authorization;
     if (!authHeader) {
       res.writeHead(401);
@@ -267,6 +250,7 @@ const server = http.createServer((req, res) => {
           username: u.username,
           first_name: u.firstName,
           last_name: u.lastName,
+          password: u.password,
           role: u.role,
           status: 'active',
           created_at: new Date().toISOString(),
@@ -277,8 +261,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Create new user (admin only)
-  if (pathname === '/api/users' && req.method === 'POST') {
+  // Create new user (admin only) - handles /users and /api/users
+  if ((pathname === '/users' || pathname === '/api/users') && req.method === 'POST') {
     const authHeader = req.headers.authorization;
     if (!authHeader) {
       res.writeHead(401);
@@ -361,8 +345,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Update user (admin only)
-  if (pathname.match(/^\/api\/users\/[a-zA-Z0-9\-]+$/) && req.method === 'PUT') {
+  // Update user (admin only) - handles /users/:id and /api/users/:id
+  if (pathname.match(/^\/(api\/)?users\/[a-zA-Z0-9\-]+$/) && req.method === 'PUT') {
     const authHeader = req.headers.authorization;
     if (!authHeader) {
       res.writeHead(401);
@@ -402,6 +386,7 @@ const server = http.createServer((req, res) => {
         if (data.lastName) user.lastName = data.lastName;
         if (data.role) user.role = data.role;
         if (data.status) user.status = data.status;
+        if (data.password) user.password = data.password;
         
         // Save users to file
         saveUsers();
@@ -415,6 +400,7 @@ const server = http.createServer((req, res) => {
               username: user.username,
               first_name: user.firstName,
               last_name: user.lastName,
+              password: user.password,
               role: user.role,
               status: 'active',
               created_at: new Date().toISOString(),
@@ -436,8 +422,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Delete user (admin only)
-  if (pathname.match(/^\/api\/users\/[a-zA-Z0-9\-]+$/) && req.method === 'DELETE') {
+  // Delete user (admin only) - handles /users/:id and /api/users/:id
+  if (pathname.match(/^\/(api\/)?users\/[a-zA-Z0-9\-]+$/) && req.method === 'DELETE') {
     const authHeader = req.headers.authorization;
     if (!authHeader) {
       res.writeHead(401);
