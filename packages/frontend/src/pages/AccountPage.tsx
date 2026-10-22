@@ -66,13 +66,17 @@ const AccountPage: React.FC = () => {
       setLoading(true);
       setApiError(null);
       const response = await userAPI.getAll();
+      
+      // Handle different response structures
+      const userData = response.data?.data || response.data || [];
+      
       setUsers(
-        response.data.data.map((u: any) => ({
+        userData.map((u: any) => ({
           id: u._id || u.id,
           username: u.username,
           firstName: u.first_name || u.firstName,
           lastName: u.last_name || u.lastName,
-          password: u.password || '',
+          password: u.password || '', // Password not returned by server for security
           role: u.role,
           status: u.status === 'active' ? 'active' : 'suspended',
           createdAt: u.created_at || u.createdAt ? new Date(u.created_at || u.createdAt).toISOString().split('T')[0] : 'N/A',
@@ -80,7 +84,7 @@ const AccountPage: React.FC = () => {
       );
     } catch (error: any) {
       console.error('Failed to load users:', error);
-      setApiError('Failed to load users');
+      setApiError('Failed to load users: ' + (error.message || 'Unknown error'));
     } finally {
       setLoading(false);
     }
