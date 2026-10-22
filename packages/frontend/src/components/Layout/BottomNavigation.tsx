@@ -136,72 +136,48 @@ const BottomNavigation: React.FC = () => {
 
   return (
     <>
-      {/* Bottom Navigation Bar - Professional & Attractive with Unique Colors */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t-2 border-gray-100 shadow-2xl backdrop-blur-lg z-40">
-        <div className="flex items-center justify-between h-20 max-w-full px-1">
-          {/* Navigation Items */}
+      {/* Bottom Navigation - Compact Mobile Design */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40">
+        <div className="flex items-center justify-around h-14 max-w-full px-0.5">
           {menuItems.map((item) => {
             const IconComponent = item.icon;
             const isActive = location.pathname.startsWith(item.path);
-            const colors = buttonColors[item.path] || buttonColors['/dashboard']; // Fallback to dashboard colors
+            const colors = buttonColors[item.path] || buttonColors['/dashboard'];
             
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className={clsx(
-                  'flex-1 h-full flex flex-col items-center justify-center gap-1.5 transition-all duration-300 ease-in-out relative group mx-0.5',
-                  'hover:scale-105 active:scale-95'
-                )}
+                className="flex-1 h-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 relative active:scale-95"
               >
-                {/* Active indicator bar with unique color */}
+                {/* Active indicator */}
                 {isActive && (
                   <div className={clsx(
-                    'absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 rounded-b-full shadow-lg',
-                    `bg-gradient-to-r ${colors.active.from} ${colors.active.via} ${colors.active.to}`
+                    'absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b',
+                    `bg-gradient-to-r ${colors.active.from} ${colors.active.to}`
                   )} />
                 )}
                 
-                {/* Icon container with gradient/colored background */}
+                {/* Icon */}
                 <div className={clsx(
-                  'relative p-2.5 rounded-xl transition-all duration-300 shadow-md',
+                  'p-1.5 rounded-lg transition-all',
                   isActive
-                    ? `bg-gradient-to-br ${colors.active.from} ${colors.active.via} ${colors.active.to} shadow-lg ${colors.active.shadow}`
-                    : `${colors.inactive.bg} ${colors.inactive.hoverBg} group-hover:shadow-lg`
+                    ? `bg-gradient-to-br ${colors.active.from} ${colors.active.to}`
+                    : colors.inactive.bg
                 )}>
                   <IconComponent 
-                    size={22} 
-                    className={clsx(
-                      'transition-colors duration-300',
-                      isActive 
-                        ? 'text-white drop-shadow-md' 
-                        : `${colors.inactive.text} ${colors.inactive.hoverText}`
-                    )}
+                    size={18} 
+                    className={isActive ? 'text-white' : colors.inactive.text}
                   />
-                  
-                  {/* Animated dot indicator with matching color */}
-                  {isActive && (
-                    <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-white rounded-full animate-pulse shadow-lg" />
-                  )}
                 </div>
                 
-                {/* Label with unique gradient text */}
+                {/* Label */}
                 <span className={clsx(
-                  'text-xs font-semibold text-center truncate px-1 transition-all duration-300',
-                  isActive 
-                    ? `text-transparent bg-clip-text bg-gradient-to-r ${colors.active.text}` 
-                    : `${colors.inactive.text} ${colors.inactive.hoverText} font-medium`
+                  'text-[10px] font-medium truncate max-w-full px-0.5',
+                  isActive ? colors.inactive.text : 'text-gray-500'
                 )}>
                   {item.label}
                 </span>
-                
-                {/* Hover glow effect with matching color */}
-                <div className={clsx(
-                  'absolute inset-0 rounded-xl transition-opacity duration-300',
-                  isActive 
-                    ? 'opacity-0' 
-                    : `opacity-0 group-hover:opacity-100 ${colors.inactive.bg}`
-                )} />
               </Link>
             );
           })}

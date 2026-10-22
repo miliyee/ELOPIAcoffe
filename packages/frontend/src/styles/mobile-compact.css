@@ -1,0 +1,126 @@
+/* Mobile-First Compact UI Optimizations */
+
+/* Reduce all page paddings */
+@media (max-width: 640px) {
+  /* Page containers */
+  .min-h-screen {
+    @apply pb-14 !important;
+  }
+
+  /* Headers - Make compact */
+  h1 {
+    @apply text-base !important;
+    @apply leading-tight !important;
+  }
+
+  h2 {
+    @apply text-sm !important;
+    @apply leading-tight !important;
+  }
+
+  h3 {
+    @apply text-xs !important;
+  }
+
+  /* Cards - Reduce padding */
+  [class*="p-4"],
+  [class*="p-5"],
+  [class*="p-6"],
+  [class*="p-8"] {
+    @apply p-2 !important;
+  }
+
+  [class*="px-4"],
+  [class*="px-5"],
+  [class*="px-6"],
+  [class*="px-8"] {
+    @apply px-2 !important;
+  }
+
+  [class*="py-4"],
+  [class*="py-5"],
+  [class*="py-6"],
+  [class*="py-8"] {
+    @apply py-1.5 !important;
+  }
+
+  /* Rounded corners - Less aggressive */
+  [class*="rounded-xl"],
+  [class*="rounded-2xl"],
+  [class*="rounded-3xl"] {
+    @apply rounded-lg !important;
+  }
+
+  /* Gaps - Reduce spacing */
+  [class*="gap-4"],
+  [class*="gap-5"],
+  [class*="gap-6"] {
+    @apply gap-2 !important;
+  }
+
+  [class*="gap-3"] {
+    @apply gap-1.5 !important;
+  }
+
+  /* Margins - Reduce spacing */
+  [class*="mb-4"],
+  [class*="mb-5"],
+  [class*="mb-6"],
+  [class*="mb-8"] {
+    @apply mb-2 !important;
+  }
+
+  [class*="mt-4"],
+  [class*="mt-5"],
+  [class*="mt-6"],
+  [class*="mt-8"] {
+    @apply mt-2 !important;
+  }
+
+  /* Text sizes - Make smaller */
+  [class*="text-xl"] {
+    @apply text-sm !important;
+  }
+
+  [class*="text-2xl"] {
+    @apply text-base !important;
+  }
+
+  [class*="text-3xl"] {
+    @apply text-lg !important;
+  }
+
+  [class*="text-4xl"] {
+    @apply text-xl !important;
+  }
+
+  [class*="text-5xl"],
+  [class*="text-6xl"],
+  [class*="text-7xl"] {
+    @apply text-2xl !important;
+  }
+
+  /* Buttons - Compact */
+  button {
+    @apply text-xs !important;
+    @apply py-1.5 !important;
+    @apply px-2.5 !important;
+  }
+
+  /* Icons - Smaller */
+  svg:not(.logo-svg) {
+    @apply w-4 !important;
+    @apply h-4 !important;
+  }
+
+  /* Stats cards - Compact */
+  [class*="grid-cols-"] {
+    @apply gap-2 !important;
+  }
+
+  /* Shadows - Less dramatic */
+  [class*="shadow-xl"],
+  [class*="shadow-2xl"] {
+    @apply shadow-md !important;
+  }
+}

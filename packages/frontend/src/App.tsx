@@ -49,7 +49,7 @@ const AppContent: React.FC = () => {
     <div className="flex flex-col h-screen bg-gray-50">
       {isAuthenticated && !shouldHideNav && <BottomNavigation />}
 
-      <main className={isAuthenticated && !shouldHideNav ? 'flex-1 overflow-y-auto pb-24' : 'w-full flex-1 overflow-y-auto'}>
+      <main className={isAuthenticated && !shouldHideNav ? 'flex-1 overflow-y-auto pb-14' : 'w-full flex-1 overflow-y-auto'}>
         <Routes>
             {/* Public Routes */}
             <Route path="/login" element={<LoginPage />} />
