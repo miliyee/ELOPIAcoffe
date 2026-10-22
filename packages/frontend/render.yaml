@@ -2,11 +2,16 @@ services:
   - type: web
     name: elopia-coffee-frontend
     env: static
-    buildCommand: npm install && npm run build
+    buildCommand: |
+      npm install
+      export VITE_API_URL=https://elopiacoffe.onrender.com
+      npm run build
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_URL
         value: https://elopiacoffe.onrender.com
+      - key: NODE_ENV
+        value: production
     routes:
       - type: rewrite
         source: /*

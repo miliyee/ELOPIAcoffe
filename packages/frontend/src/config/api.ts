@@ -49,8 +49,21 @@ export const API_ENDPOINTS = {
   logout: `${API_BASE_URL}/api/auth/logout`,
 };
 
-console.log('🌐 API Configuration:', {
-  baseURL: API_BASE_URL,
-  socketURL: SOCKET_URL,
-  environment: import.meta.env.MODE
-});
+// Log API configuration for debugging
+console.log('═══════════════════════════════════════════');
+console.log('🌐 ELOPIA API CONFIGURATION');
+console.log('═══════════════════════════════════════════');
+console.log('Base URL:', API_BASE_URL);
+console.log('Socket URL:', SOCKET_URL);
+console.log('Environment:', import.meta.env.MODE);
+console.log('VITE_API_URL:', import.meta.env.VITE_API_URL);
+console.log('Window Location:', window.location.origin);
+console.log('═══════════════════════════════════════════');
+
+// CRITICAL: Alert if using localhost in production
+if (API_BASE_URL.includes('localhost') && window.location.hostname !== 'localhost') {
+  console.error('🚨 CRITICAL ERROR: App is deployed but using localhost API!');
+  console.error('🚨 This will cause cross-device sync to fail!');
+  console.error('🚨 Expected API URL: https://elopiacoffe.onrender.com');
+  console.error('🚨 Actual API URL:', API_BASE_URL);
+}

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELOPIA - Config Check</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #8B4513; margin-bottom: 30px; }
+        .check-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #ddd;
+        }
+        .success {
+            background: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border-left-color: #17a2b8;
+            color: #0c5460;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        button {
+            background: #8B4513;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #654321;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🔍 ELOPIA Coffee - Configuration Diagnostic</h1>
+        <div id="results">
+            <p>Checking configuration...</p>
+        </div>
+        <button onclick="runTests()">🔄 Run Tests Again</button>
+    </div>
+
+    <script>
+        async function runTests() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<p>🔍 Running diagnostics...</p>';
+            
+            const results = [];
+            
+            // Check 1: Current URL
+            results.push({
+                type: 'info',
+                title: 'Current Location',
+                message: `Running at: <code>${window.location.origin}</code>`
+            });
+            
+            // Check 2: LocalStorage check
+            const hasLocalStorage = localStorage.length > 0;
+            results.push({
+                type: hasLocalStorage ? 'error' : 'success',
+                title: 'LocalStorage Status',
+                message: hasLocalStorage 
+                    ? `⚠️ LocalStorage contains ${localStorage.length} items (this might cause sync issues)`
+                    : '✅ LocalStorage is clean'
+            });
+            
+            // Check 3: Try to detect API URL from built app
+            try {
+                const response = await fetch('/assets/index-*.js', { method: 'HEAD' });
+                results.push({
+                    type: 'info',
+                    title: 'Build Status',
+                    message: 'Production build detected'
+                });
+            } catch (e) {
+                results.push({
+                    type: 'error',
+                    title: 'Build Status',
+                    message: 'Could not verify build'
+                });
+            }
+            
+            // Check 4: Test API connection
+            const apiURLs = [
+                'https://elopiacoffe.onrender.com/api/health',
+                'http://localhost:3001/api/health'
+            ];
+            
+            for (const url of apiURLs) {
+                try {
+                    const response = await fetch(url);
+                    const data = await response.json();
+                    results.push({
+                        type: 'success',
+                        title: `API Test: ${url}`,
+                        message: `✅ Connected! Status: ${data.status || 'OK'}`
+                    });
+                    break;
+                } catch (e) {
+                    results.push({
+                        type: 'error',
+                        title: `API Test: ${url}`,
+                        message: `❌ Failed: ${e.message}`
+                    });
+                }
+            }
+            
+            // Check 5: Check for hardcoded localhost
+            results.push({
+                type: 'info',
+                title: 'Expected API URL',
+                message: window.location.hostname === 'localhost' 
+                    ? '<code>http://localhost:3001</code>'
+                    : '<code>https://elopiacoffe.onrender.com</code>'
+            });
+            
+            // Check 6: Test tables endpoint
+            try {
+                const tableURL = window.location.hostname === 'localhost'
+                    ? 'http://localhost:3001/api/tables'
+                    : 'https://elopiacoffe.onrender.com/api/tables';
+                    
+                const response = await fetch(tableURL);
+                const data = await response.json();
+                results.push({
+                    type: 'success',
+                    title: 'Tables API Test',
+                    message: `✅ Got ${Array.isArray(data) ? data.length : 0} tables from API`
+                });
+            } catch (e) {
+                results.push({
+                    type: 'error',
+                    title: 'Tables API Test',
+                    message: `❌ Failed to fetch tables: ${e.message}`
+                });
+            }
+            
+            // Display results
+            resultsDiv.innerHTML = results.map(r => `
+                <div class="check-item ${r.type}">
+                    <strong>${r.title}</strong><br>
+                    ${r.message}
+                </div>
+            `).join('');
+        }
+        
+        // Run tests on load
+        runTests();
+    </script>
+</body>
+</html>
