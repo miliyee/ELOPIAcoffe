@@ -1,42 +1,23 @@
 services:
-  # Backend API Service
+  # Combined Backend + Frontend Service
   - type: web
-    name: elopia-coffee-api
+    name: elopiacoffe
     env: node
     region: oregon
     plan: free
-    buildCommand: npm install --production=false && cd packages/frontend && npm install --production=false && npx vite build
+    buildCommand: npm install && cd packages/frontend && npm install && npm run build && cd ../..
     startCommand: node server.js
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
-        value: 3001
+        value: 10000
       - key: MONGODB_URI
         value: mongodb+srv://ELOPIA:zeryehun102030@cluster0.ty0i0cb.mongodb.net/elopia-coffee?retryWrites=true&w=majority&appName=Cluster0
       - key: DB_PASSWORD
-        sync: false  # Set this in Render dashboard as secret
+        value: zeryehun102030
       - key: JWT_SECRET
         generateValue: true
       - key: SESSION_SECRET
         generateValue: true
-
-  # Frontend Static Site
-  - type: web
-    name: elopia-coffee-frontend
-    env: static
-    region: oregon
-    plan: free
-    buildCommand: cd packages/frontend && npm install && npm run build
-    staticPublishPath: packages/frontend/dist
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    envVars:
-      - key: VITE_API_URL
-        fromService:
-          type: web
-          name: elopia-coffee-api
-          property: host
