@@ -1,9 +1,14 @@
 import axios, { AxiosInstance } from 'axios';
 import { useAuthStore } from '../store/authStore';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+// In development, use relative URL so Vite proxy works
+// In production, use full backend URL
+const API_URL = import.meta.env.MODE === 'development' 
+  ? '' // Empty string makes requests relative, Vite proxy handles /api/*
+  : (import.meta.env.VITE_API_URL || 'http://localhost:3001');
 
-console.log('[API CONFIG] Base URL:', API_URL);
+console.log('[API CONFIG] Mode:', import.meta.env.MODE);
+console.log('[API CONFIG] Base URL:', API_URL || '(relative - using Vite proxy)');
 
 let api: AxiosInstance | null = null;
 
@@ -61,187 +66,187 @@ export const getApiClient = (): AxiosInstance => {
 // Auth API
 export const authAPI = {
   login: (username: string, password: string) =>
-    getApiClient().post('/auth/login', { username, password }),
+    getApiClient().post('/api/auth/login', { username, password }),
   register: (data: any) =>
-    getApiClient().post('/auth/register', data),
+    getApiClient().post('/api/auth/register', data),
   refresh: (refreshToken: string) =>
-    getApiClient().post('/auth/refresh', { refreshToken }),
+    getApiClient().post('/api/auth/refresh', { refreshToken }),
   changePassword: (currentPassword: string, newPassword: string) =>
-    getApiClient().post('/auth/change-password', { currentPassword, newPassword }),
-  getMe: () => getApiClient().get('/auth/me'),
+    getApiClient().post('/api/auth/change-password', { currentPassword, newPassword }),
+  getMe: () => getApiClient().get('/api/auth/me'),
 };
 
 // Table API
 export const tableAPI = {
   getByBranch: (branchId: string) =>
-    getApiClient().get(`/tables/branch/${branchId}`),
+    getApiClient().get(`/api/tables/branch/${branchId}`),
   getByQRCode: (code: string) =>
-    getApiClient().get(`/tables/qr/${code}`),
+    getApiClient().get(`/api/tables/qr/${code}`),
   getById: (tableId: string) =>
-    getApiClient().get(`/tables/${tableId}`),
+    getApiClient().get(`/api/tables/${tableId}`),
   create: (data: any) =>
-    getApiClient().post('/tables', data),
+    getApiClient().post('/api/tables', data),
   update: (tableId: string, data: any) =>
-    getApiClient().put(`/tables/${tableId}`, data),
+    getApiClient().put(`/api/tables/${tableId}`, data),
   assignWaiter: (tableId: string, waiterId: string) =>
-    getApiClient().post(`/tables/${tableId}/assign-waiter`, { waiterId }),
+    getApiClient().post(`/api/tables/${tableId}/assign-waiter`, { waiterId }),
 };
 
 // Menu API
 export const menuAPI = {
   getCategories: (restaurantId: string) =>
-    getApiClient().get(`/menu/categories/${restaurantId}`),
+    getApiClient().get(`/api/menu/categories/${restaurantId}`),
   getItemsByCategory: (categoryId: string) =>
-    getApiClient().get(`/menu/items/category/${categoryId}`),
+    getApiClient().get(`/api/menu/items/category/${categoryId}`),
   getItemsByRestaurant: (restaurantId: string) =>
-    getApiClient().get(`/menu/items/restaurant/${restaurantId}`),
+    getApiClient().get(`/api/menu/items/restaurant/${restaurantId}`),
   createCategory: (data: any) =>
-    getApiClient().post('/menu/categories', data),
+    getApiClient().post('/api/menu/categories', data),
   createItem: (data: any) =>
-    getApiClient().post('/menu/items', data),
+    getApiClient().post('/api/menu/items', data),
   updateItem: (itemId: string, data: any) =>
-    getApiClient().put(`/menu/items/${itemId}`, data),
+    getApiClient().put(`/api/menu/items/${itemId}`, data),
 };
 
 // Order API
 export const orderAPI = {
   create: (data: any) =>
-    getApiClient().post('/orders', data),
+    getApiClient().post('/api/orders', data),
   getById: (orderId: string) =>
-    getApiClient().get(`/orders/${orderId}`),
+    getApiClient().get(`/api/orders/${orderId}`),
   getByTable: (tableId: string) =>
-    getApiClient().get(`/orders/table/${tableId}`),
+    getApiClient().get(`/api/orders/table/${tableId}`),
   submit: (orderId: string) =>
-    getApiClient().post(`/orders/${orderId}/submit`, {}),
+    getApiClient().post(`/api/orders/${orderId}/submit`, {}),
 };
 
 // Kitchen API
 export const kitchenAPI = {
   getTickets: (branchId: string) =>
-    getApiClient().get(`/kitchen/tickets/branch/${branchId}`),
+    getApiClient().get(`/api/kitchen/tickets/branch/${branchId}`),
   acceptTicket: (ticketId: string) =>
-    getApiClient().post(`/kitchen/tickets/${ticketId}/accept`, {}),
+    getApiClient().post(`/api/kitchen/tickets/${ticketId}/accept`, {}),
   startPreparing: (ticketId: string, estimatedMinutes: number) =>
-    getApiClient().post(`/kitchen/tickets/${ticketId}/start`, { estimatedMinutes }),
+    getApiClient().post(`/api/kitchen/tickets/${ticketId}/start`, { estimatedMinutes }),
   complete: (ticketId: string) =>
-    getApiClient().post(`/kitchen/tickets/${ticketId}/complete`, {}),
+    getApiClient().post(`/api/kitchen/tickets/${ticketId}/complete`, {}),
 };
 
 // Payment API
 export const paymentAPI = {
   getPending: () =>
-    getApiClient().get('/payments/pending'),
+    getApiClient().get('/api/payments/pending'),
   create: (data: any) =>
-    getApiClient().post('/payments', data),
+    getApiClient().post('/api/payments', data),
   approve: (paymentId: string) =>
-    getApiClient().post(`/payments/${paymentId}/approve`, {}),
+    getApiClient().post(`/api/payments/${paymentId}/approve`, {}),
   reject: (paymentId: string, reason: string) =>
-    getApiClient().post(`/payments/${paymentId}/reject`, { reason }),
+    getApiClient().post(`/api/payments/${paymentId}/reject`, { reason }),
   getTotalAsset: () =>
-    getApiClient().get('/payments/analytics/total-asset'),
+    getApiClient().get('/api/payments/analytics/total-asset'),
 };
 
 // Feedback API
 export const feedbackAPI = {
   submit: (data: any) =>
-    getApiClient().post('/feedback', data),
+    getApiClient().post('/api/feedback', data),
   getAll: (page?: number, limit?: number) =>
-    getApiClient().get('/feedback', { params: { page, limit } }),
+    getApiClient().get('/api/feedback', { params: { page, limit } }),
   getAnalytics: () =>
-    getApiClient().get('/feedback/analytics/summary'),
+    getApiClient().get('/api/feedback/analytics/summary'),
 };
 
 // Notification API
 export const notificationAPI = {
   getAll: (page?: number, limit?: number, unreadOnly?: boolean) =>
-    getApiClient().get('/notifications', { params: { page, limit, unreadOnly } }),
+    getApiClient().get('/api/notifications', { params: { page, limit, unreadOnly } }),
   markAsRead: (notificationId: string) =>
-    getApiClient().post(`/notifications/${notificationId}/read`, {}),
+    getApiClient().post(`/api/notifications/${notificationId}/read`, {}),
   markAllAsRead: () =>
-    getApiClient().post('/notifications/mark-all-read', {}),
+    getApiClient().post('/api/notifications/mark-all-read', {}),
   delete: (notificationId: string) =>
-    getApiClient().delete(`/notifications/${notificationId}`),
+    getApiClient().delete(`/api/notifications/${notificationId}`),
 };
 
 // User API
 export const userAPI = {
   getAll: (role?: string, status?: string) =>
-    getApiClient().get('/users', { params: { role, status } }),
+    getApiClient().get('/api/users', { params: { role, status } }),
   getById: (userId: string) =>
-    getApiClient().get(`/users/${userId}`),
+    getApiClient().get(`/api/users/${userId}`),
   create: (data: any) =>
-    getApiClient().post('/users', data),
+    getApiClient().post('/api/users', data),
   update: (userId: string, data: any) =>
-    getApiClient().put(`/users/${userId}`, data),
+    getApiClient().put(`/api/users/${userId}`, data),
   delete: (userId: string) =>
-    getApiClient().delete(`/users/${userId}`),
+    getApiClient().delete(`/api/users/${userId}`),
 };
 
 // Admin API
 export const adminAPI = {
   getDashboardOverview: () =>
-    getApiClient().get('/admin/dashboard/overview'),
+    getApiClient().get('/api/admin/dashboard/overview'),
   getOrdersAnalytics: () =>
-    getApiClient().get('/admin/orders/analytics'),
+    getApiClient().get('/api/admin/orders/analytics'),
   getFinancialReports: () =>
-    getApiClient().get('/admin/reports/financial'),
+    getApiClient().get('/api/admin/reports/financial'),
 };
 
 // Audit API
 export const auditAPI = {
   getLogs: (userId?: string, action?: string, entity?: string, page?: number, limit?: number) =>
-    getApiClient().get('/audit', { params: { userId, action, entity, page, limit } }),
+    getApiClient().get('/api/audit', { params: { userId, action, entity, page, limit } }),
   getEntityTrail: (entityId: string) =>
-    getApiClient().get(`/audit/entity/${entityId}`),
+    getApiClient().get(`/api/audit/entity/${entityId}`),
 };
 
 // Robot API
 export const robotAPI = {
   // Robot management
-  getAll: () => getApiClient().get('/robots'),
-  getById: (robotId: string) => getApiClient().get(`/robots/${robotId}`),
-  create: (data: any) => getApiClient().post('/robots', data),
-  update: (robotId: string, data: any) => getApiClient().put(`/robots/${robotId}`, data),
-  delete: (robotId: string) => getApiClient().delete(`/robots/${robotId}`),
+  getAll: () => getApiClient().get('/api/robots'),
+  getById: (robotId: string) => getApiClient().get(`/api/robots/${robotId}`),
+  create: (data: any) => getApiClient().post('/api/robots', data),
+  update: (robotId: string, data: any) => getApiClient().put(`/api/robots/${robotId}`, data),
+  delete: (robotId: string) => getApiClient().delete(`/api/robots/${robotId}`),
   
   // Robot control commands
   sendCommand: (robotId: string, command: string, params?: any) =>
-    getApiClient().post(`/robots/${robotId}/command`, { command, params }),
+    getApiClient().post(`/api/robots/${robotId}/command`, { command, params }),
   emergencyStop: (robotId: string) =>
-    getApiClient().post(`/robots/${robotId}/emergency-stop`),
+    getApiClient().post(`/api/robots/${robotId}/emergency-stop`),
   clearEmergency: (robotId: string) =>
-    getApiClient().post(`/robots/${robotId}/clear-emergency`),
+    getApiClient().post(`/api/robots/${robotId}/clear-emergency`),
   
   // Missions
   getMissions: (robotId?: string) =>
-    getApiClient().get('/robots/missions', { params: { robotId } }),
+    getApiClient().get('/api/robots/missions', { params: { robotId } }),
   createMission: (data: any) =>
-    getApiClient().post('/robots/missions', data),
+    getApiClient().post('/api/robots/missions', data),
   updateMission: (missionId: string, data: any) =>
-    getApiClient().put(`/robots/missions/${missionId}`, data),
+    getApiClient().put(`/api/robots/missions/${missionId}`, data),
   cancelMission: (missionId: string) =>
-    getApiClient().post(`/robots/missions/${missionId}/cancel`),
+    getApiClient().post(`/api/robots/missions/${missionId}/cancel`),
   
   // Events and errors
   getEvents: (robotId?: string) =>
-    getApiClient().get('/robots/events', { params: { robotId } }),
+    getApiClient().get('/api/robots/events', { params: { robotId } }),
   getErrors: (robotId?: string) =>
-    getApiClient().get('/robots/errors', { params: { robotId } }),
+    getApiClient().get('/api/robots/errors', { params: { robotId } }),
   acknowledgeError: (errorId: string) =>
-    getApiClient().post(`/robots/errors/${errorId}/acknowledge`),
+    getApiClient().post(`/api/robots/errors/${errorId}/acknowledge`),
   resolveError: (errorId: string) =>
-    getApiClient().post(`/robots/errors/${errorId}/resolve`),
+    getApiClient().post(`/api/robots/errors/${errorId}/resolve`),
   
   // Destinations
-  getDestinations: () => getApiClient().get('/robots/destinations'),
-  createDestination: (data: any) => getApiClient().post('/robots/destinations', data),
+  getDestinations: () => getApiClient().get('/api/robots/destinations'),
+  createDestination: (data: any) => getApiClient().post('/api/robots/destinations', data),
   updateDestination: (id: string, data: any) =>
-    getApiClient().put(`/robots/destinations/${id}`, data),
+    getApiClient().put(`/api/robots/destinations/${id}`, data),
   deleteDestination: (id: string) =>
-    getApiClient().delete(`/robots/destinations/${id}`),
+    getApiClient().delete(`/api/robots/destinations/${id}`),
   
   // Configuration
-  getConfig: (robotId: string) => getApiClient().get(`/robots/${robotId}/config`),
+  getConfig: (robotId: string) => getApiClient().get(`/api/robots/${robotId}/config`),
   updateConfig: (robotId: string, data: any) =>
-    getApiClient().put(`/robots/${robotId}/config`, data),
+    getApiClient().put(`/api/robots/${robotId}/config`, data),
 };

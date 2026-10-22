@@ -67,19 +67,32 @@ const AccountPage: React.FC = () => {
       setApiError(null);
       const response = await userAPI.getAll();
       
-      // Handle different response structures
-      const userData = response.data?.data || response.data || [];
+      console.log('Full response:', response);
+      console.log('response.data:', response.data);
+      
+      // The API returns: response.data = {success: true, data: [...]}
+      // So we need response.data.data to get the array
+      let userData: any[] = [];
+      
+      if (response.data?.data && Array.isArray(response.data.data)) {
+        userData = response.data.data;
+      } else if (Array.isArray(response.data)) {
+        userData = response.data;
+      } else {
+        console.error('Unexpected response structure:', response);
+        throw new Error('Invalid response format from server');
+      }
       
       setUsers(
         userData.map((u: any) => ({
           id: u._id || u.id,
           username: u.username,
-          firstName: u.first_name || u.firstName,
-          lastName: u.last_name || u.lastName,
-          password: u.password || '', // Password not returned by server for security
+          firstName: u.firstName || u.first_name || '',
+          lastName: u.lastName || u.last_name || '',
+          password: '', // Password not returned by server for security
           role: u.role,
           status: u.status === 'active' ? 'active' : 'suspended',
-          createdAt: u.created_at || u.createdAt ? new Date(u.created_at || u.createdAt).toISOString().split('T')[0] : 'N/A',
+          createdAt: u.createdAt || u.created_at ? new Date(u.createdAt || u.created_at).toISOString().split('T')[0] : 'N/A',
         }))
       );
     } catch (error: any) {
@@ -112,8 +125,8 @@ const AccountPage: React.FC = () => {
       username: selectedUser.username,
       firstName: selectedUser.firstName,
       lastName: selectedUser.lastName,
-      password: selectedUser.password,
-      verifyPassword: selectedUser.password,
+      password: '', // Leave empty - user can change if needed
+      verifyPassword: '',
       role: selectedUser.role,
     });
     setFormErrors({});
@@ -618,7 +631,7 @@ const AccountPage: React.FC = () => {
                           ? 'border-red-500 bg-red-50'
                           : 'border-gray-200 bg-white hover:border-gray-300 focus:border-indigo-600'
                       } focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed`}
-                      placeholder="Enter password"
+                      placeholder={editingId ? "Leave blank to keep current password" : "Enter password"}
                     />
                     <button
                       type="button"
@@ -658,7 +671,7 @@ const AccountPage: React.FC = () => {
                           ? 'border-red-500 bg-red-50'
                           : 'border-gray-200 bg-white hover:border-gray-300 focus:border-indigo-600'
                       } focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed`}
-                      placeholder="Re-enter password"
+                      placeholder={editingId ? "Re-enter new password (if changing)" : "Re-enter password"}
                     />
                     <button
                       type="button"
