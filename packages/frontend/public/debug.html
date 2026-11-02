@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELOPIA - API Debug</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #00ff00;
+        }
+        .box {
+            background: #000;
+            border: 2px solid #00ff00;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .error { color: #ff0000; }
+        .success { color: #00ff00; }
+        .warning { color: #ffaa00; }
+        h1 { color: #00ffff; }
+        h2 { color: #ffff00; }
+    </style>
+</head>
+<body>
+    <h1>🔍 ELOPIA Coffee - API Configuration Debug</h1>
+    
+    <div class="box">
+        <h2>Current Environment</h2>
+        <p><strong>Hostname:</strong> <span id="hostname"></span></p>
+        <p><strong>Origin:</strong> <span id="origin"></span></p>
+        <p><strong>URL:</strong> <span id="url"></span></p>
+    </div>
+
+    <div class="box">
+        <h2>API Detection Logic</h2>
+        <p><strong>Is Production Domain?</strong> <span id="isProd"></span></p>
+        <p><strong>Expected API URL:</strong> <span id="apiUrl"></span></p>
+    </div>
+
+    <div class="box">
+        <h2>Test API Call</h2>
+        <p><strong>Status:</strong> <span id="status">Testing...</span></p>
+        <p><strong>Response:</strong> <pre id="response"></pre></p>
+    </div>
+
+    <script>
+        // Display current location
+        document.getElementById('hostname').textContent = window.location.hostname;
+        document.getElementById('origin').textContent = window.location.origin;
+        document.getElementById('url').textContent = window.location.href;
+
+        // Check production detection logic (SAME AS api.ts)
+        const isProductionDomain = 
+          window.location.hostname.includes('render.com') ||
+          window.location.hostname.includes('netlify.app') ||
+          window.location.hostname.includes('vercel.app') ||
+          (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1');
+
+        document.getElementById('isProd').textContent = isProductionDomain ? 'YES ✅' : 'NO ❌';
+        document.getElementById('isProd').className = isProductionDomain ? 'success' : 'error';
+
+        // Determine API URL (SAME AS api.ts)
+        const API_URL = isProductionDomain 
+          ? 'https://elopiacoffe.onrender.com'
+          : 'http://localhost:3001';
+
+        document.getElementById('apiUrl').textContent = API_URL;
+        document.getElementById('apiUrl').className = API_URL.includes('localhost') ? 'error' : 'success';
+
+        // Test API call
+        fetch(`${API_URL}/health`)
+          .then(res => res.json())
+          .then(data => {
+            document.getElementById('status').textContent = 'SUCCESS ✅';
+            document.getElementById('status').className = 'success';
+            document.getElementById('response').textContent = JSON.stringify(data, null, 2);
+          })
+          .catch(err => {
+            document.getElementById('status').textContent = 'FAILED ❌';
+            document.getElementById('status').className = 'error';
+            document.getElementById('response').textContent = err.toString();
+          });
+    </script>
+</body>
+</html>
