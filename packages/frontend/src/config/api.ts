@@ -1,20 +1,23 @@
 // API Configuration
 // Automatically uses the correct API URL based on environment
 
-// CRITICAL FIX: Force production URL if on deployed domain
-const isProduction = 
+// ULTRA AGGRESSIVE FIX: Force production URL detection
+const isProductionDomain = 
   typeof window !== 'undefined' && 
-  window.location.hostname !== 'localhost' && 
-  window.location.hostname !== '127.0.0.1';
+  (window.location.hostname.includes('render.com') ||
+   window.location.hostname.includes('netlify.app') ||
+   window.location.hostname.includes('vercel.app') ||
+   (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'));
 
 const productionAPIURL = 'https://elopiacoffe.onrender.com';
 const developmentAPIURL = 'http://localhost:3001';
 
-export const API_BASE_URL = isProduction 
+// FORCE production URL if on production domain
+export const API_BASE_URL = isProductionDomain 
   ? productionAPIURL 
   : (import.meta.env.VITE_API_URL || developmentAPIURL);
 
-export const SOCKET_URL = isProduction 
+export const SOCKET_URL = isProductionDomain 
   ? productionAPIURL 
   : (import.meta.env.VITE_SOCKET_URL || developmentAPIURL);
 
