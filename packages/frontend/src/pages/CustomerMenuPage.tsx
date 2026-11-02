@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import SystemLogo from '../components/SystemLogo';
+import { useMenuContext } from '../contexts/MenuContext';
 
 interface MenuItem {
   id: string;
@@ -17,10 +18,15 @@ interface MenuItem {
 }
 
 const CustomerMenuPage: React.FC = () => {
-  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  // 🔥 AGGRESSIVE FIX: Use MenuContext instead of localStorage
+  const { items: menuItems, loading } = useMenuContext();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Log when menu items change
+  React.useEffect(() => {
+    console.log('🔥 [CustomerMenu] Menu items loaded:', menuItems.length);
+  }, [menuItems]);
 
   // Custom categories
   const customCategories = [
