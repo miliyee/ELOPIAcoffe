@@ -30,63 +30,20 @@ const BottomNavigation: React.FC = () => {
 
   if (!user) return null;
 
-  // ELOPIA Coffee Theme - Professional Colors Inspired by Logo
-  const buttonColors: Record<string, {
-    active: { from: string; via: string; to: string; text: string; shadow: string };
-    inactive: { bg: string; text: string; hoverBg: string; hoverText: string };
-  }> = {
-    '/dashboard': {
-      active: { from: 'from-coffee-600', via: 'via-coffee-500', to: 'to-coffee-400', text: 'from-coffee-600 to-coffee-400', shadow: 'shadow-coffee-600/50' },
-      inactive: { bg: 'bg-coffee-50', text: 'text-coffee-600', hoverBg: 'group-hover:bg-coffee-100', hoverText: 'group-hover:text-coffee-700' }
+  // Professional Brown Color Theme for All Buttons
+  const brownTheme = {
+    active: {
+      bg: 'bg-gradient-to-br from-amber-700 via-amber-600 to-amber-500',
+      text: 'text-white',
+      border: 'border-amber-600',
+      indicator: 'bg-amber-600'
     },
-    '/waiter': {
-      active: { from: 'from-leaf-600', via: 'via-leaf-500', to: 'to-leaf-400', text: 'from-leaf-600 to-leaf-400', shadow: 'shadow-leaf-500/50' },
-      inactive: { bg: 'bg-leaf-50', text: 'text-leaf-600', hoverBg: 'group-hover:bg-leaf-100', hoverText: 'group-hover:text-leaf-700' }
-    },
-    '/tables': {
-      active: { from: 'from-coffee-700', via: 'via-leaf-600', to: 'to-leaf-500', text: 'from-coffee-700 to-leaf-500', shadow: 'shadow-coffee-700/50' },
-      inactive: { bg: 'bg-coffee-100', text: 'text-coffee-700', hoverBg: 'group-hover:bg-coffee-200', hoverText: 'group-hover:text-coffee-800' }
-    },
-    '/menu-management': {
-      active: { from: 'from-coffee-500', via: 'via-coffee-400', to: 'to-coffee-300', text: 'from-coffee-500 to-coffee-300', shadow: 'shadow-coffee-500/50' },
-      inactive: { bg: 'bg-coffee-100', text: 'text-coffee-500', hoverBg: 'group-hover:bg-coffee-200', hoverText: 'group-hover:text-coffee-600' }
-    },
-    '/browse-menu': {
-      active: { from: 'from-coffee-500', via: 'via-coffee-400', to: 'to-coffee-300', text: 'from-coffee-500 to-coffee-300', shadow: 'shadow-coffee-500/50' },
-      inactive: { bg: 'bg-coffee-100', text: 'text-coffee-500', hoverBg: 'group-hover:bg-coffee-200', hoverText: 'group-hover:text-coffee-600' }
-    },
-    '/orders': {
-      active: { from: 'from-cherry-600', via: 'via-cherry-500', to: 'to-cherry-400', text: 'from-cherry-600 to-cherry-400', shadow: 'shadow-cherry-600/50' },
-      inactive: { bg: 'bg-cherry-50', text: 'text-cherry-600', hoverBg: 'group-hover:bg-cherry-100', hoverText: 'group-hover:text-cherry-700' }
-    },
-    '/kitchen': {
-      active: { from: 'from-cherry-700', via: 'via-cherry-600', to: 'to-cherry-500', text: 'from-cherry-700 to-cherry-500', shadow: 'shadow-cherry-700/50' },
-      inactive: { bg: 'bg-cherry-100', text: 'text-cherry-700', hoverBg: 'group-hover:bg-cherry-200', hoverText: 'group-hover:text-cherry-800' }
-    },
-    '/cashier': {
-      active: { from: 'from-leaf-500', via: 'via-coffee-500', to: 'to-coffee-400', text: 'from-leaf-500 to-coffee-400', shadow: 'shadow-leaf-500/50' },
-      inactive: { bg: 'bg-leaf-100', text: 'text-leaf-700', hoverBg: 'group-hover:bg-leaf-200', hoverText: 'group-hover:text-leaf-800' }
-    },
-    '/finance': {
-      active: { from: 'from-leaf-600', via: 'via-leaf-500', to: 'to-leaf-400', text: 'from-leaf-600 to-leaf-400', shadow: 'shadow-leaf-600/50' },
-      inactive: { bg: 'bg-leaf-50', text: 'text-leaf-700', hoverBg: 'group-hover:bg-leaf-100', hoverText: 'group-hover:text-leaf-800' }
-    },
-    '/expense': {
-      active: { from: 'from-coffee-600', via: 'via-cherry-600', to: 'to-cherry-500', text: 'from-coffee-600 to-cherry-500', shadow: 'shadow-coffee-600/50' },
-      inactive: { bg: 'bg-coffee-100', text: 'text-coffee-600', hoverBg: 'group-hover:bg-coffee-200', hoverText: 'group-hover:text-coffee-700' }
-    },
-    '/account': {
-      active: { from: 'from-coffee-700', via: 'via-coffee-600', to: 'to-coffee-500', text: 'from-coffee-700 to-coffee-500', shadow: 'shadow-coffee-700/50' },
-      inactive: { bg: 'bg-coffee-100', text: 'text-coffee-700', hoverBg: 'group-hover:bg-coffee-200', hoverText: 'group-hover:text-coffee-800' }
-    },
-    '/attendance': {
-      active: { from: 'from-leaf-500', via: 'via-leaf-400', to: 'to-leaf-300', text: 'from-leaf-500 to-leaf-300', shadow: 'shadow-leaf-500/50' },
-      inactive: { bg: 'bg-leaf-100', text: 'text-leaf-600', hoverBg: 'group-hover:bg-leaf-200', hoverText: 'group-hover:text-leaf-700' }
-    },
-    '/robot': {
-      active: { from: 'from-coffee-600', via: 'via-leaf-600', to: 'to-cherry-600', text: 'from-coffee-600 to-cherry-600', shadow: 'shadow-coffee-600/50' },
-      inactive: { bg: 'bg-coffee-50', text: 'text-coffee-600', hoverBg: 'group-hover:bg-coffee-100', hoverText: 'group-hover:text-coffee-700' }
-    },
+    inactive: {
+      bg: 'bg-amber-50',
+      text: 'text-amber-800',
+      hoverBg: 'hover:bg-amber-100',
+      hoverText: 'hover:text-amber-900'
+    }
   };
 
   const getMenuItems = () => {
@@ -136,45 +93,44 @@ const BottomNavigation: React.FC = () => {
 
   return (
     <>
-      {/* Bottom Navigation - Compact Mobile Design with Coffee Theme */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-coffee-50 via-white to-coffee-50 border-t-2 border-coffee-200 shadow-elopia-lg z-40">
-        <div className="flex items-center justify-around h-14 max-w-full px-0.5">
+      {/* Bottom Navigation - Ultra Compact Mobile Design with Brown Theme */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-amber-200 shadow-lg z-40">
+        <div className="flex items-center justify-around h-16 sm:h-14 max-w-full overflow-x-auto overflow-y-hidden">
           {menuItems.map((item) => {
             const IconComponent = item.icon;
             const isActive = location.pathname.startsWith(item.path);
-            const colors = buttonColors[item.path] || buttonColors['/dashboard'];
             
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className="flex-1 h-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 relative active:scale-95"
+                className="flex-shrink-0 min-w-[60px] h-full flex flex-col items-center justify-center gap-1 transition-all duration-200 relative active:scale-95 px-1"
               >
                 {/* Active indicator */}
                 {isActive && (
                   <div className={clsx(
-                    'absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-b',
-                    `bg-gradient-to-r ${colors.active.from} ${colors.active.to}`
+                    'absolute top-0 left-1/2 -translate-x-1/2 w-10 h-1 rounded-b',
+                    brownTheme.active.indicator
                   )} />
                 )}
                 
-                {/* Icon */}
+                {/* Icon Container */}
                 <div className={clsx(
-                  'p-1.5 rounded-lg transition-all',
+                  'p-1.5 rounded-lg transition-all duration-200',
                   isActive
-                    ? `bg-gradient-to-br ${colors.active.from} ${colors.active.to}`
-                    : colors.inactive.bg
+                    ? brownTheme.active.bg
+                    : clsx(brownTheme.inactive.bg, brownTheme.inactive.hoverBg)
                 )}>
                   <IconComponent 
-                    size={18} 
-                    className={isActive ? 'text-white' : colors.inactive.text}
+                    size={16}
+                    className={isActive ? brownTheme.active.text : brownTheme.inactive.text}
                   />
                 </div>
                 
                 {/* Label */}
                 <span className={clsx(
-                  'text-[10px] font-medium truncate max-w-full px-0.5',
-                  isActive ? colors.inactive.text : 'text-gray-500'
+                  'text-[9px] sm:text-[10px] font-medium truncate max-w-full leading-tight',
+                  isActive ? brownTheme.inactive.text : 'text-gray-500'
                 )}>
                   {item.label}
                 </span>
