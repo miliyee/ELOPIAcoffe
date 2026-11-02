@@ -39,7 +39,7 @@ const FinancePage: React.FC = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed':
-        return 'bg-green-100 text-green-700 border border-green-300';
+        return 'bg-amber-100 text-amber-700 border border-amber-300';
       case 'pending':
         return 'bg-yellow-100 text-yellow-700 border border-yellow-300';
       case 'failed':
@@ -82,7 +82,7 @@ const FinancePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50 pb-24">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-amber-50 to-slate-50 pb-24">
       <div className="w-full px-4 py-4 lg:px-8 lg:py-6">
         
         {/* HEADER - Professional Size with Logo */}
@@ -95,13 +95,13 @@ const FinancePage: React.FC = () => {
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
-                <h1 className="text-xl font-black bg-gradient-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent lg:text-3xl">
+                <h1 className="text-xl font-black bg-gradient-to-r from-emerald-600 to-amber-600 bg-clip-text text-transparent lg:text-3xl">
                   Finance Dashboard
                 </h1>
                 <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Financial Analysis</p>
               </div>
               {/* Icon - Right */}
-              <div className="p-2.5 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
+              <div className="p-2.5 bg-gradient-to-br from-emerald-500 to-amber-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
                 <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
@@ -115,14 +115,14 @@ const FinancePage: React.FC = () => {
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4 lg:gap-5 lg:mb-6">
           
           {/* Income Card (without VAT) */}
-          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-3 border-2 border-green-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
+          <div className="bg-gradient-to-br from-amber-50 to-emerald-50 rounded-xl p-3 border-2 border-amber-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-2 lg:gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide lg:text-sm mb-1 lg:mb-2">Income (excl. VAT)</p>
-                <p className="text-xl font-black text-green-600 lg:text-4xl">{incomeWithoutVAT.toFixed(0)}</p>
-                <p className="text-xs text-green-600/80 font-medium mt-0.5 lg:text-base lg:mt-1">ብር</p>
+                <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wide lg:text-sm mb-1 lg:mb-2">Income (excl. VAT)</p>
+                <p className="text-xl font-black text-amber-600 lg:text-4xl">{incomeWithoutVAT.toFixed(0)}</p>
+                <p className="text-xs text-amber-600/80 font-medium mt-0.5 lg:text-base lg:mt-1">ብር</p>
               </div>
-              <div className="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
+              <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
                 <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
                 </svg>
@@ -164,16 +164,16 @@ const FinancePage: React.FC = () => {
           </div>
 
           {/* Profit Card */}
-          <div className={`rounded-xl p-3 border-2 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl ${netProfit >= 0 ? 'bg-gradient-to-br from-blue-50 to-cyan-50 border-blue-200' : 'bg-gradient-to-br from-red-50 to-orange-50 border-red-200'}`}>
+          <div className={`rounded-xl p-3 border-2 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl ${netProfit >= 0 ? 'bg-gradient-to-br from-amber-50 to-cyan-50 border-amber-200' : 'bg-gradient-to-br from-red-50 to-orange-50 border-red-200'}`}>
             <div className="flex items-center justify-between gap-2 lg:gap-3">
               <div className="flex-1 min-w-0">
-                <p className={`text-[10px] font-bold uppercase tracking-wide lg:text-sm mb-1 lg:mb-2 ${netProfit >= 0 ? 'text-blue-700' : 'text-red-700'}`}>Profit</p>
-                <p className={`text-xl font-black lg:text-4xl ${netProfit >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
+                <p className={`text-[10px] font-bold uppercase tracking-wide lg:text-sm mb-1 lg:mb-2 ${netProfit >= 0 ? 'text-amber-700' : 'text-red-700'}`}>Profit</p>
+                <p className={`text-xl font-black lg:text-4xl ${netProfit >= 0 ? 'text-amber-600' : 'text-red-600'}`}>
                   {netProfit >= 0 ? '+' : ''}{netProfit.toFixed(0)}
                 </p>
-                <p className={`text-xs font-medium mt-0.5 lg:text-base lg:mt-1 ${netProfit >= 0 ? 'text-blue-600/80' : 'text-red-600/80'}`}>ብር</p>
+                <p className={`text-xs font-medium mt-0.5 lg:text-base lg:mt-1 ${netProfit >= 0 ? 'text-amber-600/80' : 'text-red-600/80'}`}>ብር</p>
               </div>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl ${netProfit >= 0 ? 'bg-blue-500' : 'bg-red-500'}`}>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl ${netProfit >= 0 ? 'bg-amber-500' : 'bg-red-500'}`}>
                 <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
                 </svg>
@@ -182,14 +182,14 @@ const FinancePage: React.FC = () => {
           </div>
 
           {/* Margin Card */}
-          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-3 border-2 border-purple-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
+          <div className="bg-gradient-to-br from-amber-50 to-amber-50 rounded-xl p-3 border-2 border-amber-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-2 lg:gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-bold text-purple-700 uppercase tracking-wide lg:text-sm mb-1 lg:mb-2">Margin</p>
-                <p className="text-xl font-black text-purple-600 lg:text-4xl">{profitMargin}%</p>
-                <p className="text-xs text-purple-600/80 font-medium mt-0.5 lg:text-base lg:mt-1">ROI</p>
+                <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wide lg:text-sm mb-1 lg:mb-2">Margin</p>
+                <p className="text-xl font-black text-amber-600 lg:text-4xl">{profitMargin}%</p>
+                <p className="text-xs text-amber-600/80 font-medium mt-0.5 lg:text-base lg:mt-1">ROI</p>
               </div>
-              <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
+              <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
                 <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
                 </svg>
@@ -223,15 +223,15 @@ const FinancePage: React.FC = () => {
             className={clsx(
               'px-5 py-3 text-sm font-bold transition-all border-b-4 flex items-center gap-2 whitespace-nowrap flex-shrink-0 lg:px-6 lg:py-3 lg:text-base',
               filterType === 'income'
-                ? 'text-green-600 border-green-600 bg-green-50'
-                : 'text-gray-600 border-transparent hover:text-green-600 hover:bg-green-50'
+                ? 'text-amber-600 border-amber-600 bg-amber-50'
+                : 'text-gray-600 border-transparent hover:text-amber-600 hover:bg-amber-50'
             )}
           >
             <svg className="w-5 h-5 lg:w-5 lg:h-5" fill="currentColor" viewBox="0 0 20 20">
               <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
             </svg>
             Income
-            <span className="ml-1 bg-green-600 text-white rounded-full px-2.5 py-0.5 text-xs font-bold">
+            <span className="ml-1 bg-amber-600 text-white rounded-full px-2.5 py-0.5 text-xs font-bold">
               {transactions.filter(t => t.type === 'income').length}
             </span>
           </button>
@@ -415,7 +415,7 @@ const FinancePage: React.FC = () => {
                   // Download
                   XLSX.writeFile(wb, filename);
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl font-bold text-sm transition-all shadow-md hover:shadow-lg lg:px-5 lg:py-2.5 lg:text-base"
+                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-600 to-emerald-600 hover:from-amber-700 hover:to-emerald-700 text-white rounded-xl font-bold text-sm transition-all shadow-md hover:shadow-lg lg:px-5 lg:py-2.5 lg:text-base"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -468,7 +468,7 @@ const FinancePage: React.FC = () => {
                   {filteredTransactions.map((transaction, idx) => (
                     <tr
                       key={transaction.id}
-                      className={`border-b border-gray-100 transition-colors hover:bg-blue-50 ${
+                      className={`border-b border-gray-100 transition-colors hover:bg-amber-50 ${
                         idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'
                       }`}
                     >
@@ -476,10 +476,10 @@ const FinancePage: React.FC = () => {
                         <div className="flex items-center gap-1.5 lg:gap-3">
                           <div className={clsx(
                             'w-8 h-8 rounded-lg flex items-center justify-center shadow-sm lg:w-11 lg:h-11 lg:rounded-xl',
-                            transaction.type === 'income' ? 'bg-green-100' : 'bg-red-100'
+                            transaction.type === 'income' ? 'bg-amber-100' : 'bg-red-100'
                           )}>
                             {transaction.type === 'income' ? (
-                              <svg className="w-4 h-4 text-green-600 lg:w-5 lg:h-5" fill="currentColor" viewBox="0 0 20 20">
+                              <svg className="w-4 h-4 text-amber-600 lg:w-5 lg:h-5" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
                               </svg>
                             ) : (
@@ -499,9 +499,9 @@ const FinancePage: React.FC = () => {
                               <div className="flex items-center gap-1 lg:gap-2">
                                 <div className={clsx(
                                   'p-1.5 rounded-lg lg:p-2',
-                                  transaction.bankName.toLowerCase() === 'cash' ? 'bg-green-100 text-green-700' :
-                                  transaction.bankName.toLowerCase().includes('telebirr') || transaction.bankName.toLowerCase().includes('pesa') ? 'bg-blue-100 text-blue-700' :
-                                  'bg-purple-100 text-purple-700'
+                                  transaction.bankName.toLowerCase() === 'cash' ? 'bg-amber-100 text-amber-700' :
+                                  transaction.bankName.toLowerCase().includes('telebirr') || transaction.bankName.toLowerCase().includes('pesa') ? 'bg-amber-100 text-amber-700' :
+                                  'bg-amber-100 text-amber-700'
                                 )}>
                                   {getBankIcon(transaction.bankName)}
                                 </div>
@@ -516,7 +516,7 @@ const FinancePage: React.FC = () => {
                             {transaction.type === 'income' && transaction.transactionRef ? (
                               <button
                                 onClick={() => setTransactionModal({ isOpen: true, transaction })}
-                                className="inline-flex items-center gap-1 px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg font-medium text-[10px] transition-all border border-blue-200 lg:gap-2 lg:px-3 lg:py-1.5 lg:text-sm"
+                                className="inline-flex items-center gap-1 px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg font-medium text-[10px] transition-all border border-amber-200 lg:gap-2 lg:px-3 lg:py-1.5 lg:text-sm"
                               >
                                 <svg className="w-3 h-3 lg:w-4 lg:h-4" fill="currentColor" viewBox="0 0 20 20">
                                   <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
@@ -559,7 +559,7 @@ const FinancePage: React.FC = () => {
                       <td className="px-3 py-3 text-right lg:px-6 lg:py-4">
                         <span className={clsx(
                           'text-sm font-black lg:text-xl',
-                          transaction.type === 'income' ? 'text-green-600' : 'text-red-600'
+                          transaction.type === 'income' ? 'text-amber-600' : 'text-red-600'
                         )}>
                           {transaction.type === 'income' ? '+' : '-'}
                           {filterType === 'income' && transaction.amountBeforeVat 
@@ -593,12 +593,12 @@ const FinancePage: React.FC = () => {
         {/* TOTAL SUMMARY WITH APPROVE BUTTON - Only for "All Transactions" */}
         {filterType === 'all' && transactions.length > 0 && (
           <div className="mt-4 lg:mt-6">
-            <div className="bg-gradient-to-r from-slate-900 via-indigo-900 to-slate-900 rounded-xl p-5 shadow-2xl border-2 border-indigo-500 lg:p-6">
+            <div className="bg-gradient-to-r from-slate-900 via-indigo-900 to-slate-900 rounded-xl p-5 shadow-2xl border-2 border-amber-500 lg:p-6">
               {/* Header */}
               <div className="flex items-center justify-between mb-4 pb-4 border-b border-slate-700">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-indigo-500/20 rounded-lg">
-                    <svg className="w-6 h-6 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+                  <div className="p-2.5 bg-amber-500/20 rounded-lg">
+                    <svg className="w-6 h-6 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
                       <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
                     </svg>
@@ -617,15 +617,15 @@ const FinancePage: React.FC = () => {
               {/* Summary Grid */}
               <div className="grid grid-cols-2 gap-4 mb-5 lg:grid-cols-4 lg:gap-5 lg:mb-6">
                 {/* Income */}
-                <div className="bg-gradient-to-br from-green-500/20 to-emerald-500/20 rounded-lg p-4 border border-green-500/30">
+                <div className="bg-gradient-to-br from-amber-500/20 to-emerald-500/20 rounded-lg p-4 border border-amber-500/30">
                   <div className="flex items-center gap-2 mb-2">
-                    <svg className="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
                     </svg>
-                    <p className="text-xs font-bold text-green-400 uppercase tracking-wide lg:text-sm">Income (excl. VAT)</p>
+                    <p className="text-xs font-bold text-amber-400 uppercase tracking-wide lg:text-sm">Income (excl. VAT)</p>
                   </div>
-                  <p className="text-2xl font-black text-green-300 lg:text-3xl">{incomeWithoutVAT.toFixed(0)}</p>
-                  <p className="text-xs text-green-400/70 mt-1 lg:text-sm">ብር</p>
+                  <p className="text-2xl font-black text-amber-300 lg:text-3xl">{incomeWithoutVAT.toFixed(0)}</p>
+                  <p className="text-xs text-amber-400/70 mt-1 lg:text-sm">ብር</p>
                 </div>
 
                 {/* VAT */}
@@ -653,17 +653,17 @@ const FinancePage: React.FC = () => {
                 </div>
 
                 {/* Net Profit */}
-                <div className={`rounded-lg p-4 border ${netProfit >= 0 ? 'bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border-blue-500/30' : 'bg-gradient-to-br from-orange-500/20 to-red-500/20 border-orange-500/30'}`}>
+                <div className={`rounded-lg p-4 border ${netProfit >= 0 ? 'bg-gradient-to-br from-amber-500/20 to-cyan-500/20 border-amber-500/30' : 'bg-gradient-to-br from-orange-500/20 to-red-500/20 border-orange-500/30'}`}>
                   <div className="flex items-center gap-2 mb-2">
-                    <svg className={`w-5 h-5 ${netProfit >= 0 ? 'text-blue-400' : 'text-orange-400'}`} fill="currentColor" viewBox="0 0 20 20">
+                    <svg className={`w-5 h-5 ${netProfit >= 0 ? 'text-amber-400' : 'text-orange-400'}`} fill="currentColor" viewBox="0 0 20 20">
                       <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
                     </svg>
-                    <p className={`text-xs font-bold uppercase tracking-wide lg:text-sm ${netProfit >= 0 ? 'text-blue-400' : 'text-orange-400'}`}>Net Profit</p>
+                    <p className={`text-xs font-bold uppercase tracking-wide lg:text-sm ${netProfit >= 0 ? 'text-amber-400' : 'text-orange-400'}`}>Net Profit</p>
                   </div>
-                  <p className={`text-2xl font-black lg:text-3xl ${netProfit >= 0 ? 'text-blue-300' : 'text-orange-300'}`}>
+                  <p className={`text-2xl font-black lg:text-3xl ${netProfit >= 0 ? 'text-amber-300' : 'text-orange-300'}`}>
                     {netProfit >= 0 ? '+' : ''}{netProfit.toFixed(0)}
                   </p>
-                  <p className={`text-xs mt-1 lg:text-sm ${netProfit >= 0 ? 'text-blue-400/70' : 'text-orange-400/70'}`}>ብር</p>
+                  <p className={`text-xs mt-1 lg:text-sm ${netProfit >= 0 ? 'text-amber-400/70' : 'text-orange-400/70'}`}>ብር</p>
                 </div>
               </div>
 
@@ -675,7 +675,7 @@ const FinancePage: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setApproveModal(true)}
-                  className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl font-bold text-sm transition-all flex items-center gap-2 shadow-lg hover:shadow-xl lg:px-8 lg:py-3.5 lg:text-base"
+                  className="px-6 py-3 bg-gradient-to-r from-amber-600 to-amber-600 hover:from-amber-700 hover:to-amber-700 text-white rounded-xl font-bold text-sm transition-all flex items-center gap-2 shadow-lg hover:shadow-xl lg:px-8 lg:py-3.5 lg:text-base"
                 >
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -875,7 +875,7 @@ const FinancePage: React.FC = () => {
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-fadeIn">
               {/* Header */}
-              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-5 flex items-center justify-between">
+              <div className="bg-gradient-to-r from-amber-600 to-amber-600 px-6 py-5 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-white/20 rounded-lg">
                     <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -884,7 +884,7 @@ const FinancePage: React.FC = () => {
                   </div>
                   <div>
                     <h2 className="text-xl font-bold text-white">Transaction Details</h2>
-                    <p className="text-blue-100 text-sm">Payment Reference Information</p>
+                    <p className="text-amber-100 text-sm">Payment Reference Information</p>
                   </div>
                 </div>
                 <button
@@ -906,7 +906,7 @@ const FinancePage: React.FC = () => {
                       <p className="text-sm font-semibold text-gray-600 uppercase tracking-wide">Order Information</p>
                       <p className="text-lg font-black text-gray-900 mt-1">{transactionModal.transaction.description}</p>
                     </div>
-                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-300">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-300">
                       Completed
                     </span>
                   </div>
@@ -933,9 +933,9 @@ const FinancePage: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <div className={clsx(
                       'p-3 rounded-xl',
-                      transactionModal.transaction.bankName?.toLowerCase() === 'cash' ? 'bg-green-100 text-green-700' :
-                      transactionModal.transaction.bankName?.toLowerCase().includes('telebirr') || transactionModal.transaction.bankName?.toLowerCase().includes('pesa') ? 'bg-blue-100 text-blue-700' :
-                      'bg-purple-100 text-purple-700'
+                      transactionModal.transaction.bankName?.toLowerCase() === 'cash' ? 'bg-amber-100 text-amber-700' :
+                      transactionModal.transaction.bankName?.toLowerCase().includes('telebirr') || transactionModal.transaction.bankName?.toLowerCase().includes('pesa') ? 'bg-amber-100 text-amber-700' :
+                      'bg-amber-100 text-amber-700'
                     )}>
                       {getBankIcon(transactionModal.transaction.bankName)}
                     </div>
@@ -947,19 +947,19 @@ const FinancePage: React.FC = () => {
                 </div>
 
                 {/* Transaction ID - Highlighted */}
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-5 border-2 border-blue-200">
+                <div className="bg-gradient-to-br from-amber-50 to-amber-50 rounded-xl p-5 border-2 border-amber-200">
                   <div className="flex items-center gap-2 mb-3">
-                    <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                     </svg>
-                    <p className="text-sm font-bold text-blue-700 uppercase tracking-wide">Transaction Reference ID</p>
+                    <p className="text-sm font-bold text-amber-700 uppercase tracking-wide">Transaction Reference ID</p>
                   </div>
-                  <div className="bg-white rounded-lg p-4 border border-blue-300">
+                  <div className="bg-white rounded-lg p-4 border border-amber-300">
                     <p className="text-base font-mono font-bold text-gray-900 break-all select-all">
                       {transactionModal.transaction.transactionRef}
                     </p>
                   </div>
-                  <p className="text-xs text-blue-600 mt-2 flex items-center gap-1">
+                  <p className="text-xs text-amber-600 mt-2 flex items-center gap-1">
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
                       <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
@@ -969,18 +969,18 @@ const FinancePage: React.FC = () => {
                 </div>
 
                 {/* Amount Info */}
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border-2 border-green-200">
-                  <p className="text-xs font-semibold text-green-700 uppercase tracking-wide mb-2">Transaction Amount</p>
+                <div className="bg-gradient-to-br from-amber-50 to-emerald-50 rounded-xl p-4 border-2 border-amber-200">
+                  <p className="text-xs font-semibold text-amber-700 uppercase tracking-wide mb-2">Transaction Amount</p>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-black text-green-600">
+                    <span className="text-3xl font-black text-amber-600">
                       {transactionModal.transaction.amount.toFixed(2)}
                     </span>
-                    <span className="text-lg font-bold text-green-600/70">ብር</span>
+                    <span className="text-lg font-bold text-amber-600/70">ብር</span>
                   </div>
                   {transactionModal.transaction.vatAmount && transactionModal.transaction.vatAmount > 0 && (
-                    <div className="mt-3 pt-3 border-t border-green-200">
+                    <div className="mt-3 pt-3 border-t border-amber-200">
                       <div className="flex justify-between text-sm">
-                        <span className="text-green-700 font-medium">Base Amount:</span>
+                        <span className="text-amber-700 font-medium">Base Amount:</span>
                         <span className="font-bold text-gray-900">{(transactionModal.transaction.amountBeforeVat || 0).toFixed(2)} ብር</span>
                       </div>
                       <div className="flex justify-between text-sm mt-1">
@@ -1005,7 +1005,7 @@ const FinancePage: React.FC = () => {
                     navigator.clipboard.writeText(transactionModal.transaction.transactionRef || '');
                     // You could add a toast notification here
                   }}
-                  className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition-all flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm transition-all flex items-center gap-2"
                 >
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />

@@ -37,7 +37,7 @@ export const menuCategories: MenuCategory[] = [
     name: 'Salads',
     description: 'Fresh and elegant salad selections',
     icon: '🥗',
-    color: 'bg-green-50',
+    color: 'bg-amber-50',
   },
   {
     id: 'mains',
@@ -51,7 +51,7 @@ export const menuCategories: MenuCategory[] = [
     name: 'Seafood',
     description: 'Premium fresh seafood delicacies',
     icon: '🦞',
-    color: 'bg-blue-50',
+    color: 'bg-amber-50',
   },
   {
     id: 'pasta',
@@ -72,7 +72,7 @@ export const menuCategories: MenuCategory[] = [
     name: 'Beverages',
     description: 'Premium wines and beverages',
     icon: '🍷',
-    color: 'bg-purple-50',
+    color: 'bg-amber-50',
   },
 ];
 

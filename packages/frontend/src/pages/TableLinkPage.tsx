@@ -279,7 +279,7 @@ const TableLinkPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-amber-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600">Loading table...</p>
         </div>
       </div>
@@ -361,17 +361,17 @@ const TableLinkPage: React.FC = () => {
           animation: 'fadeIn 1s ease-out 0.6s backwards'
         }}>
           <div className={`inline-flex items-center gap-3 px-10 py-5 rounded-full font-bold text-xl shadow-xl border-2 ${
-            selectedTable.status === 'available' ? 'bg-green-50 text-green-700 border-green-200' :
+            selectedTable.status === 'available' ? 'bg-amber-50 text-amber-700 border-amber-200' :
             selectedTable.status === 'call-pending' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
-            selectedTable.status === 'call-accepted' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+            selectedTable.status === 'call-accepted' ? 'bg-amber-50 text-amber-700 border-emerald-200' :
             'bg-gray-50 text-gray-700 border-gray-200'
           }`}>
             <span className={`w-4 h-4 rounded-full ${
               selectedTable.status === 'call-pending' ? 'animate-pulse' : ''
             } ${
-              selectedTable.status === 'available' ? 'bg-green-500' :
+              selectedTable.status === 'available' ? 'bg-amber-500' :
               selectedTable.status === 'call-pending' ? 'bg-yellow-500' :
-              selectedTable.status === 'call-accepted' ? 'bg-emerald-500' :
+              selectedTable.status === 'call-accepted' ? 'bg-amber-500' :
               'bg-gray-500'
             }`}></span>
             {getStatusLabel(selectedTable.status)}
@@ -460,7 +460,7 @@ const TableLinkPage: React.FC = () => {
 
           {selectedTable.status === 'call-accepted' && (
             <div className="relative w-full rounded-3xl shadow-2xl overflow-hidden border-4 border-emerald-300">
-              <div className="absolute inset-0 bg-gradient-to-br from-emerald-400 to-green-500"></div>
+              <div className="absolute inset-0 bg-gradient-to-br from-emerald-400 to-amber-500"></div>
               <div className="relative px-12 py-10 flex flex-col items-center gap-5">
                 <div className="text-8xl animate-bounce filter drop-shadow-2xl">✓</div>
                 <div className="text-center">
@@ -522,7 +522,7 @@ const TableLinkPage: React.FC = () => {
                       console.error('[MANUAL-RESET] ❌ Error:', error);
                     }
                   }}
-                  className="mt-4 px-8 py-3 bg-white hover:bg-gray-100 text-emerald-600 font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all text-lg border-2 border-emerald-200"
+                  className="mt-4 px-8 py-3 bg-white hover:bg-gray-100 text-amber-600 font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all text-lg border-2 border-emerald-200"
                 >
                   🔄 Reset Now
                 </button>
@@ -536,7 +536,7 @@ const TableLinkPage: React.FC = () => {
           animation: 'fadeIn 1s ease-out 1.2s backwards'
         }}>
           <div className="flex items-center gap-3 px-6 py-3 bg-white rounded-full shadow-md border border-gray-200">
-            <span className="w-3 h-3 rounded-full bg-green-500 animate-pulse shadow-lg shadow-green-500/50"></span>
+            <span className="w-3 h-3 rounded-full bg-amber-500 animate-pulse shadow-lg shadow-green-500/50"></span>
             <p className="text-base text-gray-700 font-semibold">Service Available</p>
           </div>
         </div>
@@ -545,11 +545,11 @@ const TableLinkPage: React.FC = () => {
       {/* Success Toast */}
       {showCallConfirmation && (
         <div className="fixed top-8 left-1/2 transform -translate-x-1/2 z-50 animate-slide-down-fade">
-          <div className="bg-green-500 text-white px-10 py-5 rounded-2xl shadow-2xl flex items-center gap-5 border-2 border-green-600">
+          <div className="bg-amber-500 text-white px-10 py-5 rounded-2xl shadow-2xl flex items-center gap-5 border-2 border-amber-600">
             <div className="text-4xl">✓</div>
             <div>
               <p className="font-black text-xl">Request Sent!</p>
-              <p className="text-base text-green-100 font-medium">Your waiter has been notified</p>
+              <p className="text-base text-amber-100 font-medium">Your waiter has been notified</p>
             </div>
           </div>
         </div>

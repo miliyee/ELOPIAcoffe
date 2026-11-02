@@ -51,20 +51,20 @@ export const TestReadyOrdersPage: React.FC = () => {
         
         <button
           onClick={createTestOrders}
-          className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg"
+          className="bg-amber-600 hover:bg-amber-700 text-white font-bold py-3 px-6 rounded-lg"
         >
           Create Test Orders
         </button>
         
         {status && (
-          <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-            <pre className="text-green-800 whitespace-pre-wrap">{status}</pre>
+          <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+            <pre className="text-amber-800 whitespace-pre-wrap">{status}</pre>
           </div>
         )}
         
-        <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <h2 className="font-bold text-blue-900 mb-2">Expected Results:</h2>
-          <ul className="text-blue-800 space-y-1 text-sm">
+        <div className="mt-8 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+          <h2 className="font-bold text-amber-900 mb-2">Expected Results:</h2>
+          <ul className="text-amber-800 space-y-1 text-sm">
             <li>• Milion (Tables 1,2,3): Should see 3 orders</li>
             <li>• Zeryehun (Tables 4,5,6): Should see 3 orders</li>
             <li>• Each waiter sees only their assigned tables</li>

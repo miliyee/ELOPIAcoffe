@@ -352,28 +352,28 @@ const WaiterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-gray-100 pb-24">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-amber-50 to-gray-100 pb-24">
       <div className="max-w-7xl mx-auto px-2 py-2 lg:px-6 lg:py-4">
         {/* Incoming Call Modal */}
         {activeCall && (
           <div className="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden transform animate-scale-in">
               {/* Header */}
-              <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-8 py-6 text-center">
+              <div className="bg-gradient-to-r from-amber-600 via-indigo-600 to-amber-600 px-8 py-6 text-center">
                 <div className="inline-flex items-center justify-center w-20 h-20 bg-white rounded-full mb-4 shadow-lg animate-bounce">
-                  <svg className="w-10 h-10 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-10 h-10 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
                   </svg>
                 </div>
                 <h2 className="text-2xl font-bold text-white mb-1">Incoming Call</h2>
-                <p className="text-blue-100 text-sm">Customer needs assistance</p>
+                <p className="text-amber-100 text-sm">Customer needs assistance</p>
               </div>
 
               {/* Content */}
               <div className="px-8 py-8 text-center">
                 <p className="text-gray-600 text-sm font-semibold uppercase tracking-wide mb-2">Table Number</p>
-                <div className="inline-flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl px-12 py-6 border-2 border-blue-200 mb-6">
-                  <span className="text-7xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                <div className="inline-flex items-center justify-center bg-gradient-to-br from-amber-50 to-amber-50 rounded-2xl px-12 py-6 border-2 border-amber-200 mb-6">
+                  <span className="text-7xl font-black bg-gradient-to-r from-amber-600 to-amber-600 bg-clip-text text-transparent">
                     {activeCall.tableNumber}
                   </span>
                 </div>
@@ -381,7 +381,7 @@ const WaiterPage: React.FC = () => {
 
                 <button
                   onClick={() => handleAcceptCall(activeCall.id)}
-                  className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold text-lg py-4 rounded-xl shadow-lg hover:shadow-xl transition-all"
+                  className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-lg py-4 rounded-xl shadow-lg hover:shadow-xl transition-all"
                 >
                   Accept Call
                 </button>
@@ -392,11 +392,11 @@ const WaiterPage: React.FC = () => {
 
         {/* Ready Orders Banner */}
         {visibleReadyOrders.length > 0 && showReadyBanner && (
-          <div className="fixed top-0 left-0 right-0 z-40 bg-gradient-to-r from-green-500 via-emerald-500 to-green-600 text-white py-5 px-6 shadow-2xl border-b-4 border-green-700 animate-pulse-opaque">
+          <div className="fixed top-0 left-0 right-0 z-40 bg-gradient-to-r from-amber-500 via-emerald-500 to-amber-600 text-white py-5 px-6 shadow-2xl border-b-4 border-amber-700 animate-pulse-opaque">
             <div className="max-w-7xl mx-auto flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center animate-bounce shadow-xl">
-                  <svg className="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-8 h-8 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                   </svg>
                 </div>
@@ -454,7 +454,7 @@ const WaiterPage: React.FC = () => {
               
               {/* Title - Center */}
               <div className="flex-1 text-center">
-                <h1 className="text-xl font-black bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent lg:text-3xl">
+                <h1 className="text-xl font-black bg-gradient-to-r from-amber-600 via-amber-600 to-pink-600 bg-clip-text text-transparent lg:text-3xl">
                   Waiter Dashboard
                 </h1>
                 <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Service Management</p>
@@ -470,7 +470,7 @@ const WaiterPage: React.FC = () => {
                 )}
                 <button
                   onClick={() => setShowNotificationPanel(!showNotificationPanel)}
-                  className="relative p-2.5 bg-gradient-to-br from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 rounded-xl transition-all shadow-lg lg:p-3"
+                  className="relative p-2.5 bg-gradient-to-br from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 rounded-xl transition-all shadow-lg lg:p-3"
                 >
                   <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
@@ -514,7 +514,7 @@ const WaiterPage: React.FC = () => {
             className={clsx(
               'flex-1 px-4 py-3 font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 lg:px-6 lg:py-4 lg:text-lg lg:gap-3',
               activeTab === 'orders'
-                ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg'
+                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-lg'
                 : 'text-gray-600 hover:bg-gray-50'
             )}
           >
@@ -524,7 +524,7 @@ const WaiterPage: React.FC = () => {
             <span className="hidden sm:inline">Order Status</span>
             <span className="sm:hidden">Orders</span>
             {totalOrders > 0 && (
-              <span className="ml-1 bg-white text-blue-600 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold lg:ml-2 lg:w-7 lg:h-7 lg:text-sm">
+              <span className="ml-1 bg-white text-amber-600 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold lg:ml-2 lg:w-7 lg:h-7 lg:text-sm">
                 {totalOrders}
               </span>
             )}
@@ -555,13 +555,13 @@ const WaiterPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border-2 border-green-200 shadow-md lg:p-6 lg:rounded-2xl">
+              <div className="bg-gradient-to-br from-amber-50 to-emerald-50 rounded-xl p-4 border-2 border-amber-200 shadow-md lg:p-6 lg:rounded-2xl">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-green-700 uppercase tracking-wide lg:text-sm">Active</p>
-                    <p className="text-2xl font-black text-green-600 mt-1 lg:text-4xl lg:mt-2">0</p>
+                    <p className="text-xs font-bold text-amber-700 uppercase tracking-wide lg:text-sm">Active</p>
+                    <p className="text-2xl font-black text-amber-600 mt-1 lg:text-4xl lg:mt-2">0</p>
                   </div>
-                  <div className="w-10 h-10 bg-green-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg lg:w-14 lg:h-14">
+                  <div className="w-10 h-10 bg-amber-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg lg:w-14 lg:h-14">
                     <svg className="w-5 h-5 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
@@ -605,7 +605,7 @@ const WaiterPage: React.FC = () => {
 
                     <button
                       onClick={() => handleAcceptCall(call.id)}
-                      className="px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-lg flex items-center gap-1 transition-all shadow-sm font-bold text-[9px] lg:px-5 lg:py-2.5 lg:gap-2 lg:text-sm lg:rounded-xl"
+                      className="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-emerald-600 hover:from-amber-600 hover:to-emerald-700 text-white rounded-lg flex items-center gap-1 transition-all shadow-sm font-bold text-[9px] lg:px-5 lg:py-2.5 lg:gap-2 lg:text-sm lg:rounded-xl"
                     >
                       <svg className="w-2.5 h-2.5 lg:w-4 lg:h-4" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -639,15 +639,15 @@ const WaiterPage: React.FC = () => {
 
             {/* Stats - Professional 2x2 Grid on Mobile, 4 columns on Desktop */}
             <div className="grid grid-cols-2 gap-3 mb-5 lg:grid-cols-4 lg:gap-5 lg:mb-8">
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 border-2 border-blue-200 shadow-md lg:p-6 lg:rounded-2xl hover:shadow-lg transition-shadow">
+              <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl p-4 border-2 border-amber-200 shadow-md lg:p-6 lg:rounded-2xl hover:shadow-lg transition-shadow">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-bold text-blue-700 uppercase tracking-wide lg:text-sm">Pending</p>
-                  <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center lg:w-10 lg:h-10">
+                  <p className="text-xs font-bold text-amber-700 uppercase tracking-wide lg:text-sm">Pending</p>
+                  <div className="w-8 h-8 bg-amber-600 rounded-lg flex items-center justify-center lg:w-10 lg:h-10">
                     <span className="text-white text-base lg:text-xl">⏱️</span>
                   </div>
                 </div>
-                <p className="text-3xl font-black text-blue-600 mb-1 lg:text-5xl">{pendingOrders}</p>
-                <p className="text-xs text-blue-600/80 font-medium lg:text-sm">In queue</p>
+                <p className="text-3xl font-black text-amber-600 mb-1 lg:text-5xl">{pendingOrders}</p>
+                <p className="text-xs text-amber-600/80 font-medium lg:text-sm">In queue</p>
               </div>
               <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl p-4 border-2 border-yellow-200 shadow-md lg:p-6 lg:rounded-2xl hover:shadow-lg transition-shadow">
                 <div className="flex items-center justify-between mb-2">
@@ -659,25 +659,25 @@ const WaiterPage: React.FC = () => {
                 <p className="text-3xl font-black text-yellow-600 mb-1 lg:text-5xl">{startedOrders}</p>
                 <p className="text-xs text-yellow-600/80 font-medium lg:text-sm">Cooking</p>
               </div>
-              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-4 border-2 border-green-200 shadow-md lg:p-6 lg:rounded-2xl hover:shadow-lg transition-shadow">
+              <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl p-4 border-2 border-amber-200 shadow-md lg:p-6 lg:rounded-2xl hover:shadow-lg transition-shadow">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-bold text-green-700 uppercase tracking-wide lg:text-sm">Ready</p>
-                  <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center lg:w-10 lg:h-10 animate-pulse">
+                  <p className="text-xs font-bold text-amber-700 uppercase tracking-wide lg:text-sm">Ready</p>
+                  <div className="w-8 h-8 bg-amber-600 rounded-lg flex items-center justify-center lg:w-10 lg:h-10 animate-pulse">
                     <span className="text-white text-base lg:text-xl">✓</span>
                   </div>
                 </div>
-                <p className="text-3xl font-black text-green-600 mb-1 lg:text-5xl">{readyOrders}</p>
-                <p className="text-xs text-green-600/80 font-medium lg:text-sm">Serve now</p>
+                <p className="text-3xl font-black text-amber-600 mb-1 lg:text-5xl">{readyOrders}</p>
+                <p className="text-xs text-amber-600/80 font-medium lg:text-sm">Serve now</p>
               </div>
-              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-4 border-2 border-purple-200 shadow-md lg:p-6 lg:rounded-2xl hover:shadow-lg transition-shadow">
+              <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl p-4 border-2 border-amber-200 shadow-md lg:p-6 lg:rounded-2xl hover:shadow-lg transition-shadow">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-bold text-purple-700 uppercase tracking-wide lg:text-sm">Total</p>
-                  <div className="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center lg:w-10 lg:h-10">
+                  <p className="text-xs font-bold text-amber-700 uppercase tracking-wide lg:text-sm">Total</p>
+                  <div className="w-8 h-8 bg-amber-600 rounded-lg flex items-center justify-center lg:w-10 lg:h-10">
                     <span className="text-white text-base lg:text-xl">📊</span>
                   </div>
                 </div>
-                <p className="text-3xl font-black text-purple-600 mb-1 lg:text-5xl">{totalOrders}</p>
-                <p className="text-xs text-purple-600/80 font-medium lg:text-sm">All orders</p>
+                <p className="text-3xl font-black text-amber-600 mb-1 lg:text-5xl">{totalOrders}</p>
+                <p className="text-xs text-amber-600/80 font-medium lg:text-sm">All orders</p>
               </div>
             </div>
 
@@ -691,7 +691,7 @@ const WaiterPage: React.FC = () => {
                   {orders.map((order, idx) => (
                     <div
                       key={order.id}
-                      className="p-4 hover:bg-blue-50 transition-all cursor-pointer lg:p-5 hover:shadow-inner"
+                      className="p-4 hover:bg-amber-50 transition-all cursor-pointer lg:p-5 hover:shadow-inner"
                     >
                       <div className="flex justify-between items-start gap-3">
                         <div className="flex-1 min-w-0">
@@ -703,7 +703,7 @@ const WaiterPage: React.FC = () => {
                           </div>
                           <p className="text-sm text-gray-700 font-medium mb-1 lg:text-base">
                             {order.items.slice(0, 2).map((item) => item.name).join(', ')}
-                            {order.items.length > 2 && <span className="text-blue-600 font-bold"> +{order.items.length - 2} more</span>}
+                            {order.items.length > 2 && <span className="text-amber-600 font-bold"> +{order.items.length - 2} more</span>}
                           </p>
                           <div className="flex items-center gap-2 mt-2">
                             <svg className="w-3.5 h-3.5 text-gray-500 lg:w-4 lg:h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -718,9 +718,9 @@ const WaiterPage: React.FC = () => {
                           <span
                             className={clsx(
                               'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold shadow-md lg:px-4 lg:py-2 lg:text-sm',
-                              order.status === 'pending' ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white' :
+                              order.status === 'pending' ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white' :
                               order.status === 'preparing' ? 'bg-gradient-to-r from-yellow-500 to-yellow-600 text-white' :
-                              order.status === 'ready' ? 'bg-gradient-to-r from-green-500 to-green-600 text-white animate-pulse' :
+                              order.status === 'ready' ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white animate-pulse' :
                               'bg-gradient-to-r from-gray-500 to-gray-600 text-white'
                             )}
                           >

@@ -55,7 +55,7 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
       {/* Category Info */}
       {selectedCategory && (
         <div className="mt-5 pt-5 border-t border-gray-200">
-          <div className="bg-gradient-to-r from-primary-50 to-blue-50 p-4 rounded-xl border border-primary-200">
+          <div className="bg-gradient-to-r from-primary-50 to-amber-50 p-4 rounded-xl border border-primary-200">
             <p className="text-sm text-gray-700 leading-relaxed">
               <span className="font-bold text-primary-600">
                 {categories.find((c) => c.id === selectedCategory)?.name}:

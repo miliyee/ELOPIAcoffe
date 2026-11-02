@@ -141,7 +141,7 @@ const MenuItemCard: React.FC<MenuItemCardProps> = ({ item, onAddToCart }) => {
         {(item.isVegetarian || item.isSpicy) && (
           <div className="flex gap-2 mt-4 pt-4 border-t border-gray-200/50">
             {item.isVegetarian && (
-              <span className="inline-flex items-center gap-1 bg-green-100/80 text-green-700 px-2.5 py-1 rounded-full text-xs font-bold">
+              <span className="inline-flex items-center gap-1 bg-amber-100/80 text-amber-700 px-2.5 py-1 rounded-full text-xs font-bold">
                 🌱 Vegetarian
               </span>
             )}

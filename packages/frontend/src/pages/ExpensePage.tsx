@@ -65,13 +65,13 @@ const ExpensePage: React.FC = () => {
       case 'Staff':
         return 'bg-pink-100 text-pink-700 border-pink-300';
       case 'Maintenance':
-        return 'bg-purple-100 text-purple-700 border-purple-300';
+        return 'bg-amber-100 text-amber-700 border-amber-300';
       case 'Equipment':
-        return 'bg-blue-100 text-blue-700 border-blue-300';
+        return 'bg-amber-100 text-amber-700 border-amber-300';
       case 'Marketing':
-        return 'bg-green-100 text-green-700 border-green-300';
+        return 'bg-amber-100 text-amber-700 border-amber-300';
       case 'Transportation':
-        return 'bg-indigo-100 text-indigo-700 border-indigo-300';
+        return 'bg-amber-100 text-amber-700 border-amber-300';
       default:
         return 'bg-gray-100 text-gray-700 border-gray-300';
     }
@@ -165,14 +165,14 @@ const ExpensePage: React.FC = () => {
           </div>
 
           {/* Categories Card */}
-          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-5 border-2 border-purple-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
+          <div className="bg-gradient-to-br from-amber-50 to-amber-50 rounded-xl p-5 border-2 border-amber-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-purple-700 uppercase tracking-wide lg:text-sm mb-2">Categories</p>
-                <p className="text-3xl font-black text-purple-600 lg:text-4xl">{expensesByCategory.length}</p>
-                <p className="text-sm text-purple-600/80 font-medium mt-1 lg:text-base">active</p>
+                <p className="text-xs font-bold text-amber-700 uppercase tracking-wide lg:text-sm mb-2">Categories</p>
+                <p className="text-3xl font-black text-amber-600 lg:text-4xl">{expensesByCategory.length}</p>
+                <p className="text-sm text-amber-600/80 font-medium mt-1 lg:text-base">active</p>
               </div>
-              <div className="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
+              <div className="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
                 <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM15 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2h-2zM5 13a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM15 13a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2h-2z" />
                 </svg>
@@ -319,7 +319,7 @@ const ExpensePage: React.FC = () => {
                         <span className="text-xs text-gray-500 ml-1 font-medium lg:text-sm"> ብር</span>
                       </td>
                       <td className="px-5 py-4 text-center lg:px-6 lg:py-4">
-                        <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm bg-green-100 text-green-700 border border-green-300 lg:text-sm lg:px-4 lg:py-2">
+                        <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm bg-amber-100 text-amber-700 border border-amber-300 lg:text-sm lg:px-4 lg:py-2">
                           Completed
                         </span>
                       </td>

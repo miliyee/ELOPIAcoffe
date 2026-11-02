@@ -63,7 +63,7 @@ const KitchenPage: React.FC = () => {
       case 'medium':
         return 'bg-yellow-100 text-yellow-700 border-yellow-300';
       case 'low':
-        return 'bg-green-100 text-green-700 border-green-300';
+        return 'bg-amber-100 text-amber-700 border-amber-300';
       default:
         return 'bg-gray-100 text-gray-700 border-gray-300';
     }
@@ -74,9 +74,9 @@ const KitchenPage: React.FC = () => {
       case 'pending':
         return 'bg-yellow-100 text-yellow-700';
       case 'preparing':
-        return 'bg-blue-100 text-blue-700';
+        return 'bg-amber-100 text-amber-700';
       case 'ready':
-        return 'bg-green-100 text-green-700';
+        return 'bg-amber-100 text-amber-700';
       case 'completed':
         return 'bg-gray-100 text-gray-700';
       default:
@@ -96,13 +96,13 @@ const KitchenPage: React.FC = () => {
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
-                <h1 className="text-xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent lg:text-3xl">
+                <h1 className="text-xl font-black bg-gradient-to-r from-amber-600 to-amber-600 bg-clip-text text-transparent lg:text-3xl">
                   Kitchen Dashboard
                 </h1>
                 <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Order Preparation</p>
               </div>
               {/* Icon - Right */}
-              <div className="p-2.5 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
+              <div className="p-2.5 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
                 <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
                   <path fillRule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2H3a1 1 0 00-1 1v10a1 1 0 001 1h14a1 1 0 001-1V6a1 1 0 00-1-1h-3a1 1 0 000-2 2 2 0 00-2-2H6a2 2 0 00-2 2zm9 6a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
@@ -119,8 +119,8 @@ const KitchenPage: React.FC = () => {
             className={clsx(
               'flex-1 px-4 py-3 lg:px-6 lg:py-4 text-sm lg:text-lg font-bold transition-all rounded-xl flex items-center justify-center gap-2 lg:gap-3 shadow-sm',
               activeTab === 'active'
-                ? 'text-white bg-gradient-to-r from-blue-600 to-indigo-600 shadow-lg'
-                : 'text-gray-600 bg-white border-2 border-gray-200 hover:border-blue-400 hover:text-blue-600'
+                ? 'text-white bg-gradient-to-r from-amber-600 to-amber-600 shadow-lg'
+                : 'text-gray-600 bg-white border-2 border-gray-200 hover:border-amber-400 hover:text-amber-600'
             )}
           >
             <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -132,7 +132,7 @@ const KitchenPage: React.FC = () => {
               'ml-1 lg:ml-2 rounded-full px-2.5 py-1 lg:px-3 lg:py-1.5 text-xs lg:text-sm font-bold',
               activeTab === 'active'
                 ? 'bg-white/20 text-white'
-                : 'bg-blue-100 text-blue-700'
+                : 'bg-amber-100 text-amber-700'
             )}>
               {activeOrders.length}
             </span>
@@ -143,8 +143,8 @@ const KitchenPage: React.FC = () => {
             className={clsx(
               'flex-1 px-4 py-3 lg:px-6 lg:py-4 text-sm lg:text-lg font-bold transition-all rounded-xl flex items-center justify-center gap-2 lg:gap-3 shadow-sm',
               activeTab === 'delivered'
-                ? 'text-white bg-gradient-to-r from-green-600 to-emerald-600 shadow-lg'
-                : 'text-gray-600 bg-white border-2 border-gray-200 hover:border-green-400 hover:text-green-600'
+                ? 'text-white bg-gradient-to-r from-amber-600 to-emerald-600 shadow-lg'
+                : 'text-gray-600 bg-white border-2 border-gray-200 hover:border-amber-400 hover:text-amber-600'
             )}
           >
             <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -155,7 +155,7 @@ const KitchenPage: React.FC = () => {
               'ml-1 lg:ml-2 rounded-full px-2.5 py-1 lg:px-3 lg:py-1.5 text-xs lg:text-sm font-bold',
               activeTab === 'delivered'
                 ? 'bg-white/20 text-white'
-                : 'bg-green-100 text-green-700'
+                : 'bg-amber-100 text-amber-700'
             )}>
               {completedTickets}
             </span>
@@ -183,7 +183,7 @@ const KitchenPage: React.FC = () => {
             {/* Preparing */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M3 12v3c0 1.657 3.134 3 7 3s7-1.343 7-3v-3c0 1.657-3.134 3-7 3s-7-1.343-7-3z" />
                     <path d="M3 7v3c0 1.657 3.134 3 7 3s7-1.343 7-3V7c0 1.657-3.134 3-7 3S3 8.657 3 7z" />
@@ -200,7 +200,7 @@ const KitchenPage: React.FC = () => {
             {/* Ready */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
@@ -215,7 +215,7 @@ const KitchenPage: React.FC = () => {
             {/* Total */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
                     <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
@@ -233,7 +233,7 @@ const KitchenPage: React.FC = () => {
             {/* Completed */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
@@ -248,7 +248,7 @@ const KitchenPage: React.FC = () => {
             {/* Total */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
                     <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
@@ -298,8 +298,8 @@ const KitchenPage: React.FC = () => {
                     'rounded-2xl shadow-lg hover:shadow-2xl overflow-hidden transition-all border-l-8',
                     {
                       'bg-gradient-to-r from-yellow-50 to-amber-50 border-yellow-500': order.status === 'pending',
-                      'bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-500': order.status === 'preparing',
-                      'bg-gradient-to-r from-green-50 to-emerald-50 border-green-500': order.status === 'ready',
+                      'bg-gradient-to-r from-amber-50 to-amber-50 border-amber-500': order.status === 'preparing',
+                      'bg-gradient-to-r from-amber-50 to-emerald-50 border-amber-500': order.status === 'ready',
                     }
                   )}
                 >
@@ -315,8 +315,8 @@ const KitchenPage: React.FC = () => {
                           'px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider shadow-md',
                           {
                             'bg-yellow-500 text-white': order.status === 'pending',
-                            'bg-blue-500 text-white': order.status === 'preparing',
-                            'bg-green-500 text-white': order.status === 'ready',
+                            'bg-amber-500 text-white': order.status === 'preparing',
+                            'bg-amber-500 text-white': order.status === 'ready',
                           }
                         )}>
                           {order.status === 'preparing' ? 'PREPARING' : order.status.toUpperCase()}
@@ -324,11 +324,11 @@ const KitchenPage: React.FC = () => {
                       </div>
                       
                       {/* Table Badge */}
-                      <div className="flex items-center gap-2 bg-white px-5 py-3 rounded-xl shadow-md border-2 border-blue-400">
-                        <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                      <div className="flex items-center gap-2 bg-white px-5 py-3 rounded-xl shadow-md border-2 border-amber-400">
+                        <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                         </svg>
-                        <span className="text-xl font-black text-blue-900">
+                        <span className="text-xl font-black text-amber-900">
                           Table {order.tableNumber || '?'}
                         </span>
                       </div>
@@ -348,8 +348,8 @@ const KitchenPage: React.FC = () => {
                               'w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 font-black text-white text-sm shadow-md',
                               {
                                 'bg-yellow-500': order.status === 'pending',
-                                'bg-blue-500': order.status === 'preparing',
-                                'bg-green-500': order.status === 'ready',
+                                'bg-amber-500': order.status === 'preparing',
+                                'bg-amber-500': order.status === 'ready',
                               }
                             )}>
                               {idx + 1}
@@ -363,8 +363,8 @@ const KitchenPage: React.FC = () => {
                               'px-4 py-2 rounded-xl text-base font-black shadow-sm',
                               {
                                 'bg-yellow-100 text-yellow-700': order.status === 'pending',
-                                'bg-blue-100 text-blue-700': order.status === 'preparing',
-                                'bg-green-100 text-green-700': order.status === 'ready',
+                                'bg-amber-100 text-amber-700': order.status === 'preparing',
+                                'bg-amber-100 text-amber-700': order.status === 'ready',
                               }
                             )}>
                               × {item.quantity}
@@ -378,7 +378,7 @@ const KitchenPage: React.FC = () => {
                         {order.status === 'pending' && (
                           <button
                             onClick={() => updateOrderStatus(order.id, 'preparing')}
-                            className="px-10 py-5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
+                            className="px-10 py-5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
                           >
                             Start
                           </button>
@@ -386,7 +386,7 @@ const KitchenPage: React.FC = () => {
                         {order.status === 'preparing' && (
                           <button
                             onClick={() => updateOrderStatus(order.id, 'ready')}
-                            className="px-10 py-5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
+                            className="px-10 py-5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
                           >
                             Ready
                           </button>
@@ -438,7 +438,7 @@ const KitchenPage: React.FC = () => {
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-4">
                         {/* Checkmark */}
-                        <div className="w-14 h-14 bg-green-500 rounded-full flex items-center justify-center shadow-lg">
+                        <div className="w-14 h-14 bg-amber-500 rounded-full flex items-center justify-center shadow-lg">
                           <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                           </svg>
@@ -455,11 +455,11 @@ const KitchenPage: React.FC = () => {
                       
                       <div className="flex items-center gap-3">
                         {/* Table Badge */}
-                        <div className="flex items-center gap-2 bg-white px-5 py-3 rounded-xl shadow-md border-2 border-blue-400">
-                          <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                        <div className="flex items-center gap-2 bg-white px-5 py-3 rounded-xl shadow-md border-2 border-amber-400">
+                          <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                           </svg>
-                          <span className="text-xl font-black text-blue-900">
+                          <span className="text-xl font-black text-amber-900">
                             Table {order.tableNumber || '?'}
                           </span>
                         </div>

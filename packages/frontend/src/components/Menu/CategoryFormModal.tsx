@@ -87,15 +87,15 @@ const iconOptions: { key: IconKey; label: string }[] = [
 
 const colorOptions = [
   { name: 'Amber', value: 'bg-amber-50' },
-  { name: 'Green', value: 'bg-green-50' },
+  { name: 'Green', value: 'bg-amber-50' },
   { name: 'Red', value: 'bg-red-50' },
-  { name: 'Blue', value: 'bg-blue-50' },
+  { name: 'Blue', value: 'bg-amber-50' },
   { name: 'Yellow', value: 'bg-yellow-50' },
   { name: 'Pink', value: 'bg-pink-50' },
-  { name: 'Cyan', value: 'bg-cyan-50' },
-  { name: 'Purple', value: 'bg-purple-50' },
+  { name: 'Cyan', value: 'bg-amber-50' },
+  { name: 'Purple', value: 'bg-amber-50' },
   { name: 'Orange', value: 'bg-orange-50' },
-  { name: 'Indigo', value: 'bg-indigo-50' },
+  { name: 'Indigo', value: 'bg-amber-50' },
 ];
 
 const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
@@ -230,7 +230,7 @@ const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
               </label>
               <div className={clsx(
                 'p-6 rounded-xl border-l-4 border-primary-600',
-                categoryForm.color || 'bg-blue-50'
+                categoryForm.color || 'bg-amber-50'
               )}>
                 <div className="flex items-start gap-4">
                   <div className="text-5xl">
@@ -254,7 +254,7 @@ const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
         <div className="flex gap-3 mt-8 pt-8 border-t border-gray-200">
           <button
             onClick={onSubmit}
-            className="flex-1 px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-xl hover:shadow-lg transition-all duration-200 font-bold text-lg hover:scale-105 active:scale-95"
+            className="flex-1 px-6 py-3 bg-gradient-to-r from-amber-600 to-amber-700 text-white rounded-xl hover:shadow-lg transition-all duration-200 font-bold text-lg hover:scale-105 active:scale-95"
           >
             {isEdit ? 'Update Category' : 'Create Category'}
           </button>

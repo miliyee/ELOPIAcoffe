@@ -61,10 +61,10 @@ const RobotPage: React.FC = () => {
   
   const getStatusColor = (status: string) => {
     const colors = {
-      ONLINE: 'from-emerald-400 to-green-500',
-      AVAILABLE: 'from-cyan-400 to-blue-500',
+      ONLINE: 'from-emerald-400 to-amber-500',
+      AVAILABLE: 'from-cyan-400 to-amber-500',
       BUSY: 'from-amber-400 to-yellow-500',
-      CHARGING: 'from-purple-400 to-violet-500',
+      CHARGING: 'from-amber-400 to-violet-500',
       WARNING: 'from-orange-400 to-red-400',
       ERROR: 'from-red-500 to-rose-600',
       EMERGENCY_STOP: 'from-red-600 to-rose-700',
@@ -74,7 +74,7 @@ const RobotPage: React.FC = () => {
   };
   
   const getBatteryColor = (percentage: number) => {
-    if (percentage > 50) return 'from-emerald-400 to-green-500';
+    if (percentage > 50) return 'from-emerald-400 to-amber-500';
     if (percentage > 20) return 'from-amber-400 to-yellow-500';
     return 'from-red-500 to-rose-600';
   };
@@ -90,10 +90,10 @@ const RobotPage: React.FC = () => {
       <div className="w-full px-4 lg:px-8 py-6 lg:py-8">
         {/* Demo Mode Banner */}
         {isDemoMode && (
-          <div className="mb-6 p-4 bg-gradient-to-r from-cyan-500/10 to-blue-500/10 border border-cyan-500/30 rounded-xl backdrop-blur-sm">
+          <div className="mb-6 p-4 bg-gradient-to-r from-cyan-500/10 to-amber-500/10 border border-cyan-500/30 rounded-xl backdrop-blur-sm">
             <div className="flex items-center gap-3">
               <div className="flex-shrink-0">
-                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-400 to-amber-500 flex items-center justify-center">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                   </svg>
@@ -101,7 +101,7 @@ const RobotPage: React.FC = () => {
               </div>
               <div className="flex-1">
                 <p className="font-bold text-white text-lg">DEMO MODE - Simulation Active</p>
-                <p className="text-cyan-300 text-sm">Simulated robot data • No physical hardware connected</p>
+                <p className="text-amber-300 text-sm">Simulated robot data • No physical hardware connected</p>
               </div>
             </div>
           </div>
@@ -110,15 +110,15 @@ const RobotPage: React.FC = () => {
         {/* Futuristic Header */}
         <div className="relative mb-6 p-6 lg:p-8 bg-gradient-to-r from-slate-800/50 to-gray-900/50 rounded-2xl border border-cyan-500/30 backdrop-blur-xl overflow-hidden">
           {/* Animated Background */}
-          <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-blue-500/5 to-purple-500/5 animate-pulse"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-amber-500/5 to-amber-500/5 animate-pulse"></div>
           
           <div className="relative flex items-center justify-between">
             <div className="flex items-center gap-4">
               {/* ELOPIA Logo + Robot Icon */}
               <ElopiaLogo size="md" />
               <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-2xl blur-xl opacity-50 animate-pulse"></div>
-                <div className="relative p-4 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl shadow-2xl">
+                <div className="absolute inset-0 bg-gradient-to-r from-cyan-400 to-amber-500 rounded-2xl blur-xl opacity-50 animate-pulse"></div>
+                <div className="relative p-4 bg-gradient-to-br from-cyan-500 to-amber-600 rounded-2xl shadow-2xl">
                   <svg className="w-8 h-8 lg:w-10 lg:h-10 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                     <rect x="4" y="8" width="16" height="12" rx="2"></rect>
                     <path d="M12 8V5"></path>
@@ -131,7 +131,7 @@ const RobotPage: React.FC = () => {
               </div>
               
               <div>
-                <h1 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600">
+                <h1 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-amber-500 to-amber-600">
                   ROBOTICS CONTROL CENTER
                 </h1>
                 <p className="text-sm lg:text-base text-gray-400 mt-1 font-mono">
@@ -144,15 +144,15 @@ const RobotPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <div className={`relative px-4 py-2 rounded-lg border ${
                 wsConnected 
-                  ? 'bg-emerald-500/10 border-emerald-500/30' 
+                  ? 'bg-amber-500/10 border-emerald-500/30' 
                   : 'bg-red-500/10 border-red-500/30'
               }`}>
                 <div className="flex items-center gap-2">
                   <div className={`w-3 h-3 rounded-full ${
-                    wsConnected ? 'bg-emerald-400' : 'bg-red-400'
+                    wsConnected ? 'bg-amber-400' : 'bg-red-400'
                   } ${wsConnected ? 'animate-pulse' : ''}`}></div>
                   <span className={`text-sm font-bold ${
-                    wsConnected ? 'text-emerald-400' : 'text-red-400'
+                    wsConnected ? 'text-amber-400' : 'text-red-400'
                   }`}>
                     {wsConnected ? 'LIVE' : 'OFFLINE'}
                   </span>
@@ -166,28 +166,28 @@ const RobotPage: React.FC = () => {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4 mb-6">
           {/* Total Robots */}
           <div className="relative group">
-            <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 to-blue-500/20 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 to-amber-500/20 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
             <div className="relative bg-gradient-to-br from-slate-800/80 to-gray-900/80 border border-cyan-500/30 rounded-xl p-4 backdrop-blur-sm">
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Total Units</p>
-              <p className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">{stats.total}</p>
+              <p className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-amber-500">{stats.total}</p>
             </div>
           </div>
           
           {/* Online */}
           <div className="relative group">
-            <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/20 to-green-500/20 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/20 to-amber-500/20 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
             <div className="relative bg-gradient-to-br from-slate-800/80 to-gray-900/80 border border-emerald-500/30 rounded-xl p-4 backdrop-blur-sm">
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Online</p>
-              <p className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-green-500">{stats.online}</p>
+              <p className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-500">{stats.online}</p>
             </div>
           </div>
           
           {/* Available */}
           <div className="relative group">
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-400/20 to-indigo-500/20 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div className="relative bg-gradient-to-br from-slate-800/80 to-gray-900/80 border border-blue-500/30 rounded-xl p-4 backdrop-blur-sm">
+            <div className="absolute inset-0 bg-gradient-to-r from-amber-400/20 to-amber-500/20 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <div className="relative bg-gradient-to-br from-slate-800/80 to-gray-900/80 border border-amber-500/30 rounded-xl p-4 backdrop-blur-sm">
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Available</p>
-              <p className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-500">{stats.available}</p>
+              <p className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-500">{stats.available}</p>
             </div>
           </div>
           
@@ -202,10 +202,10 @@ const RobotPage: React.FC = () => {
           
           {/* Charging */}
           <div className="relative group">
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-400/20 to-violet-500/20 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div className="relative bg-gradient-to-br from-slate-800/80 to-gray-900/80 border border-purple-500/30 rounded-xl p-4 backdrop-blur-sm">
+            <div className="absolute inset-0 bg-gradient-to-r from-amber-400/20 to-violet-500/20 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <div className="relative bg-gradient-to-br from-slate-800/80 to-gray-900/80 border border-amber-500/30 rounded-xl p-4 backdrop-blur-sm">
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Charging</p>
-              <p className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-violet-500">{stats.charging}</p>
+              <p className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-violet-500">{stats.charging}</p>
             </div>
           </div>
         </div>
@@ -219,13 +219,13 @@ const RobotPage: React.FC = () => {
                 onClick={() => setViewMode(mode)}
                 className={`relative px-6 py-3 rounded-lg font-bold text-sm whitespace-nowrap transition-all ${
                   viewMode === mode
-                    ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/50'
+                    ? 'bg-gradient-to-r from-cyan-500 to-amber-600 text-white shadow-lg shadow-cyan-500/50'
                     : 'text-gray-400 hover:text-white hover:bg-slate-700/50'
                 }`}
               >
                 {mode.toUpperCase()}
                 {viewMode === mode && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-lg blur opacity-50 -z-10"></div>
+                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-400 to-amber-500 rounded-lg blur opacity-50 -z-10"></div>
                 )}
               </button>
             ))}
@@ -306,7 +306,7 @@ const RobotDashboardView: React.FC<{
       {/* Robot Status Card - Futuristic */}
       <div className="relative group">
         {/* Glow Effect */}
-        <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/10 via-blue-500/10 to-purple-500/10 rounded-2xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/10 via-amber-500/10 to-amber-500/10 rounded-2xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
         
         <div className="relative bg-gradient-to-br from-slate-800/80 to-gray-900/80 border border-cyan-500/30 rounded-2xl p-6 lg:p-8 backdrop-blur-sm">
           <div className="flex flex-col lg:flex-row gap-6">
@@ -314,9 +314,9 @@ const RobotDashboardView: React.FC<{
             <div className="flex-shrink-0">
               <div className="relative w-32 h-32 lg:w-40 lg:h-40 mx-auto">
                 {/* Rotating Border */}
-                <div className="absolute inset-0 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 rounded-3xl animate-spin" style={{ animationDuration: '3s' }}></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-cyan-400 via-amber-500 to-amber-600 rounded-3xl animate-spin" style={{ animationDuration: '3s' }}></div>
                 <div className="absolute inset-1 bg-gradient-to-br from-slate-800 to-gray-900 rounded-3xl flex items-center justify-center">
-                  <svg className="w-16 h-16 lg:w-20 lg:h-20 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <svg className="w-16 h-16 lg:w-20 lg:h-20 text-amber-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                     <rect x="4" y="8" width="16" height="12" rx="2"></rect>
                     <path d="M12 8V5"></path>
                     <circle cx="12" cy="3" r="1"></circle>
@@ -326,12 +326,12 @@ const RobotDashboardView: React.FC<{
                   </svg>
                 </div>
               </div>
-              <p className="text-center text-sm font-mono font-bold text-cyan-400 mt-3">{robot.id}</p>
+              <p className="text-center text-sm font-mono font-bold text-amber-400 mt-3">{robot.id}</p>
             </div>
             
             {/* Robot Details */}
             <div className="flex-1">
-              <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 mb-6">
+              <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-amber-500 mb-6">
                 {robot.name}
               </h2>
               
@@ -361,10 +361,10 @@ const RobotDashboardView: React.FC<{
                 
                 {/* Position */}
                 <div className="relative group/stat">
-                  <div className="absolute inset-0 bg-gradient-to-r from-purple-400/20 to-pink-500/20 rounded-xl blur opacity-0 group-hover/stat:opacity-50 transition-opacity"></div>
+                  <div className="absolute inset-0 bg-gradient-to-r from-amber-400/20 to-pink-500/20 rounded-xl blur opacity-0 group-hover/stat:opacity-50 transition-opacity"></div>
                   <div className="relative bg-slate-900/50 border border-gray-700 rounded-xl p-4">
                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Position</p>
-                    <p className="text-sm font-mono font-bold text-purple-400">
+                    <p className="text-sm font-mono font-bold text-amber-400">
                       X:{robot.position.x.toFixed(1)} Y:{robot.position.y.toFixed(1)}
                     </p>
                   </div>
@@ -372,10 +372,10 @@ const RobotDashboardView: React.FC<{
                 
                 {/* Speed */}
                 <div className="relative group/stat">
-                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 to-blue-500/20 rounded-xl blur opacity-0 group-hover/stat:opacity-50 transition-opacity"></div>
+                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/20 to-amber-500/20 rounded-xl blur opacity-0 group-hover/stat:opacity-50 transition-opacity"></div>
                   <div className="relative bg-slate-900/50 border border-gray-700 rounded-xl p-4">
                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Speed</p>
-                    <p className="text-sm font-mono font-bold text-cyan-400">
+                    <p className="text-sm font-mono font-bold text-amber-400">
                       {robot.position.speed.toFixed(2)} m/s
                     </p>
                   </div>
@@ -385,18 +385,18 @@ const RobotDashboardView: React.FC<{
               {/* Current Mission */}
               {robot.currentMission && (
                 <div className="mt-6 relative group/mission">
-                  <div className="absolute inset-0 bg-gradient-to-r from-blue-400/20 to-cyan-500/20 rounded-xl blur opacity-50"></div>
-                  <div className="relative bg-slate-900/50 border border-blue-500/30 rounded-xl p-4 backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-gradient-to-r from-amber-400/20 to-cyan-500/20 rounded-xl blur opacity-50"></div>
+                  <div className="relative bg-slate-900/50 border border-amber-500/30 rounded-xl p-4 backdrop-blur-sm">
                     <div className="flex items-center justify-between mb-3">
                       <div>
-                        <p className="text-xs font-semibold text-blue-400 uppercase tracking-wider">Active Mission</p>
+                        <p className="text-xs font-semibold text-amber-400 uppercase tracking-wider">Active Mission</p>
                         <p className="text-lg font-bold text-white mt-1">
                           {robot.currentMission.destination}
                         </p>
                         <p className="text-sm text-gray-400">{robot.currentMission.status}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
+                        <p className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-amber-500">
                           {robot.currentMission.progress.toFixed(0)}%
                         </p>
                       </div>
@@ -404,7 +404,7 @@ const RobotDashboardView: React.FC<{
                     {/* Progress Bar */}
                     <div className="relative w-full h-3 bg-slate-800 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 transition-all duration-500 relative"
+                        className="h-full bg-gradient-to-r from-cyan-400 via-amber-500 to-amber-600 transition-all duration-500 relative"
                         style={{ width: `${robot.currentMission.progress}%` }}
                       >
                         <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent animate-pulse"></div>
@@ -422,13 +422,13 @@ const RobotDashboardView: React.FC<{
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Quick Actions */}
         <div className="relative bg-gradient-to-br from-slate-800/80 to-gray-900/80 border border-cyan-500/30 rounded-2xl p-6 backdrop-blur-sm">
-          <h3 className="text-xl font-bold text-cyan-400 mb-4 uppercase tracking-wider">Quick Controls</h3>
+          <h3 className="text-xl font-bold text-amber-400 mb-4 uppercase tracking-wider">Quick Controls</h3>
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => onSendCommand('START')}
-              className="relative group/btn px-4 py-3 bg-slate-900 border border-emerald-500/30 rounded-xl text-emerald-400 font-bold hover:bg-emerald-500/10 transition-all"
+              className="relative group/btn px-4 py-3 bg-slate-900 border border-emerald-500/30 rounded-xl text-amber-400 font-bold hover:bg-amber-500/10 transition-all"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/0 to-green-500/0 rounded-xl blur group-hover/btn:from-emerald-400/20 group-hover/btn:to-green-500/20 transition-all"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/0 to-amber-500/0 rounded-xl blur group-hover/btn:from-emerald-400/20 group-hover/btn:to-amber-500/20 transition-all"></div>
               <span className="relative">START</span>
             </button>
             
@@ -442,9 +442,9 @@ const RobotDashboardView: React.FC<{
             
             <button
               onClick={() => onSendCommand('RETURN_HOME')}
-              className="relative group/btn px-4 py-3 bg-slate-900 border border-blue-500/30 rounded-xl text-blue-400 font-bold hover:bg-blue-500/10 transition-all"
+              className="relative group/btn px-4 py-3 bg-slate-900 border border-amber-500/30 rounded-xl text-amber-400 font-bold hover:bg-amber-500/10 transition-all"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-400/0 to-cyan-500/0 rounded-xl blur group-hover/btn:from-blue-400/20 group-hover/btn:to-cyan-500/20 transition-all"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-amber-400/0 to-cyan-500/0 rounded-xl blur group-hover/btn:from-amber-400/20 group-hover/btn:to-cyan-500/20 transition-all"></div>
               <span className="relative">RETURN HOME</span>
             </button>
             
@@ -460,19 +460,19 @@ const RobotDashboardView: React.FC<{
 
         {/* System Info */}
         <div className="relative bg-gradient-to-br from-slate-800/80 to-gray-900/80 border border-cyan-500/30 rounded-2xl p-6 backdrop-blur-sm">
-          <h3 className="text-xl font-bold text-cyan-400 mb-4 uppercase tracking-wider">System Status</h3>
+          <h3 className="text-xl font-bold text-amber-400 mb-4 uppercase tracking-wider">System Status</h3>
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 bg-slate-900/50 rounded-lg border border-gray-700">
               <span className="text-sm text-gray-400 font-mono">Voltage</span>
-              <span className="text-sm font-bold text-cyan-400">{robot.battery.voltage.toFixed(1)}V</span>
+              <span className="text-sm font-bold text-amber-400">{robot.battery.voltage.toFixed(1)}V</span>
             </div>
             <div className="flex items-center justify-between p-3 bg-slate-900/50 rounded-lg border border-gray-700">
               <span className="text-sm text-gray-400 font-mono">Temperature</span>
-              <span className="text-sm font-bold text-cyan-400">{robot.battery.temperature.toFixed(1)}°C</span>
+              <span className="text-sm font-bold text-amber-400">{robot.battery.temperature.toFixed(1)}°C</span>
             </div>
             <div className="flex items-center justify-between p-3 bg-slate-900/50 rounded-lg border border-gray-700">
               <span className="text-sm text-gray-400 font-mono">Heading</span>
-              <span className="text-sm font-bold text-cyan-400">{robot.position.heading.toFixed(0)}°</span>
+              <span className="text-sm font-bold text-amber-400">{robot.position.heading.toFixed(0)}°</span>
             </div>
           </div>
         </div>

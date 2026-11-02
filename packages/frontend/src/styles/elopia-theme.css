@@ -238,15 +238,15 @@ hr, .divider {
 .text-cherry { color: var(--cherry-600); }
 
 /* Background Colors */
-.bg-coffee-50 { background-color: var(--coffee-50); }
-.bg-coffee-100 { background-color: var(--coffee-100); }
-.bg-coffee-600 { background-color: var(--coffee-600); }
-.bg-leaf-50 { background-color: var(--leaf-50); }
-.bg-leaf-100 { background-color: var(--leaf-100); }
-.bg-leaf-500 { background-color: var(--leaf-500); }
-.bg-cherry-50 { background-color: var(--cherry-50); }
-.bg-cherry-100 { background-color: var(--cherry-100); }
-.bg-cherry-600 { background-color: var(--cherry-600); }
+.bg-amber-50 { background-color: var(--coffee-50); }
+.bg-amber-100 { background-color: var(--coffee-100); }
+.bg-amber-600 { background-color: var(--coffee-600); }
+.bg-amber-50 { background-color: var(--leaf-50); }
+.bg-amber-100 { background-color: var(--leaf-100); }
+.bg-amber-500 { background-color: var(--leaf-500); }
+.bg-amber-50 { background-color: var(--cherry-50); }
+.bg-amber-100 { background-color: var(--cherry-100); }
+.bg-amber-600 { background-color: var(--cherry-600); }
 
 /* Border Colors */
 .border-coffee { border-color: var(--coffee-600); }
