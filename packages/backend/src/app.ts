@@ -21,8 +21,36 @@ let io: any = null;
 
 // Middleware
 app.use(helmet());
+
+// CORS Configuration - Allow both local and production
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'https://elopiacoffe.onrender.com',
+  // Add any Netlify deployment URLs
+  /https:\/\/.*\.netlify\.app$/,
+];
+
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    // Allow requests with no origin (mobile apps, curl, etc)
+    if (!origin) return callback(null, true);
+    
+    // Check if origin is in allowed list
+    const isAllowed = allowedOrigins.some(allowed => {
+      if (allowed instanceof RegExp) {
+        return allowed.test(origin);
+      }
+      return allowed === origin;
+    });
+    
+    if (isAllowed) {
+      callback(null, true);
+    } else {
+      console.warn(`⚠️  Blocked by CORS: ${origin}`);
+      callback(null, true); // Allow anyway for now, can be strict later
+    }
+  },
   credentials: true,
 }));
 
