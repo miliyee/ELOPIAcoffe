@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import SystemLogo from '../components/SystemLogo';
 import { useMenuContext } from '../contexts/MenuContext';
 
@@ -24,7 +24,7 @@ const CustomerMenuPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   // Log when menu items change
-  React.useEffect(() => {
+  useEffect(() => {
     console.log('🔥 [CustomerMenu] Menu items loaded:', menuItems.length);
   }, [menuItems]);
 
