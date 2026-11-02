@@ -82,6 +82,7 @@ const User = mongoose.model('User', userSchema);
 
 // Menu Item Schema
 const menuItemSchema = new mongoose.Schema({
+  id: { type: String, unique: true, sparse: true }, // Custom ID field for frontend compatibility
   categoryId: { type: String, required: true },
   name: { type: String, required: true },
   description: String,
@@ -402,6 +403,113 @@ const server = http.createServer(async (req, res) => {
   // ===== MENU ENDPOINTS =====
   
   // Get all menu items
+  if (pathname === '/api/menu-items' && req.method === 'GET') {
+    try {
+      const items = await MenuItem.find({});
+      console.log(`✅ [MENU] Fetched ${items.length} items from MongoDB`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: items }));
+    } catch (err) {
+      console.error('❌ [MENU] Error fetching items:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create menu item
+  if (pathname === '/api/menu-items' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const itemData = JSON.parse(body);
+        console.log('🔥 [MENU] Creating new item:', itemData);
+        
+        const item = new MenuItem(itemData);
+        await item.save();
+        
+        console.log('✅ [MENU] Item created in MongoDB:', item._id);
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: item }));
+      } catch (err) {
+        console.error('❌ [MENU] Error creating item:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Update menu item
+  if (pathname.startsWith('/api/menu-items/') && req.method === 'PUT') {
+    const itemId = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        console.log('🔥 [MENU] Updating item:', itemId, updates);
+        
+        // Try to find by id field first (custom ID), then by MongoDB _id
+        let item = await MenuItem.findOne({ id: itemId });
+        
+        if (!item) {
+          item = await MenuItem.findById(itemId).catch(() => null);
+        }
+        
+        if (!item) {
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'Item not found' }));
+          return;
+        }
+        
+        Object.assign(item, updates);
+        await item.save();
+        
+        console.log('✅ [MENU] Item updated in MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: item }));
+      } catch (err) {
+        console.error('❌ [MENU] Error updating item:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Delete menu item
+  if (pathname.startsWith('/api/menu-items/') && req.method === 'DELETE') {
+    const itemId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [MENU] Deleting item:', itemId);
+      
+      // Try to find by id field first (custom ID), then by MongoDB _id
+      let item = await MenuItem.findOne({ id: itemId });
+      
+      if (!item) {
+        item = await MenuItem.findById(itemId).catch(() => null);
+      }
+      
+      if (item) {
+        await MenuItem.deleteOne({ _id: item._id });
+        console.log('✅ [MENU] Item deleted from MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Item deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Item not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [MENU] Error deleting item:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Legacy endpoint compatibility - redirect /api/menu to /api/menu-items
   if (pathname === '/api/menu' && req.method === 'GET') {
     try {
       const items = await MenuItem.find({});

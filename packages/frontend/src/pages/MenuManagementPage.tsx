@@ -10,11 +10,12 @@ interface MenuCategory {
 }
 
 const MenuManagementPage: React.FC = () => {
-  const { items, addItem, deleteItem, updateItem } = useMenuContext();
+  const { items, loading, addItem, deleteItem, updateItem } = useMenuContext();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [formData, setFormData] = useState<any>({});
+  const [saving, setSaving] = useState(false);
 
   const menuCategories: MenuCategory[] = [
     { id: 'hot-drink', name: 'Hot Drink', icon: '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/><path d="M3 4a1 1 0 00-1 1v10a1 1 0 001 1h1.05a2.5 2.5 0 014.9 0H10a1 1 0 001-1V5a1 1 0 00-1-1H3zM14 7a1 1 0 00-1 1v6.05A2.5 2.5 0 0115.95 16H17a1 1 0 001-1V8a1 1 0 00-1-1h-3z"/></svg>' },
@@ -48,39 +49,47 @@ const MenuManagementPage: React.FC = () => {
     setFormData({ ...formData, [field]: value });
   };
 
-  const handleSaveItem = () => {
+  const handleSaveItem = async () => {
     if (!formData.name || !formData.price) {
       alert('Please fill in all required fields');
       return;
     }
 
-    if (editingItemId) {
-      // Update existing item
-      console.log('[MenuManagement] Updating item:', editingItemId);
-      updateItem(editingItemId, {
-        name: formData.name,
-        description: formData.description,
-        price: formData.price,
-      });
-      alert(`${formData.name} updated successfully!`);
-    } else {
-      // Add new item
-      const newItem = {
-        id: `item-${Date.now()}`,
-        categoryId: selectedCategory || '',
-        name: formData.name,
-        description: formData.description,
-        price: formData.price,
-      };
+    setSaving(true);
 
-      console.log('[MenuManagement] Adding new item:', newItem);
-      addItem(newItem);
-      alert(`${newItem.name} added successfully!`);
+    try {
+      if (editingItemId) {
+        // Update existing item
+        console.log('[MenuManagement] Updating item:', editingItemId);
+        await updateItem(editingItemId, {
+          name: formData.name,
+          description: formData.description,
+          price: formData.price,
+        });
+        alert(`${formData.name} updated successfully!`);
+      } else {
+        // Add new item
+        const newItem = {
+          id: `item-${Date.now()}`,
+          categoryId: selectedCategory || '',
+          name: formData.name,
+          description: formData.description,
+          price: formData.price,
+        };
+
+        console.log('[MenuManagement] Adding new item:', newItem);
+        await addItem(newItem);
+        alert(`${newItem.name} added successfully!`);
+      }
+
+      setShowForm(false);
+      setEditingItemId(null);
+      setFormData({});
+    } catch (error) {
+      console.error('[MenuManagement] Error saving item:', error);
+    } finally {
+      setSaving(false);
     }
-
-    setShowForm(false);
-    setEditingItemId(null);
-    setFormData({});
   };
 
   const handleCancelForm = () => {
@@ -89,10 +98,10 @@ const MenuManagementPage: React.FC = () => {
     setFormData({});
   };
 
-  const handleDeleteItem = (itemId: string) => {
+  const handleDeleteItem = async (itemId: string) => {
     if (confirm('Delete this item?')) {
       console.log('[MenuManagement] Deleting item:', itemId);
-      deleteItem(itemId);
+      await deleteItem(itemId);
     }
   };
 
@@ -277,9 +286,10 @@ const MenuManagementPage: React.FC = () => {
             <div className="flex gap-3 lg:gap-4">
               <button
                 onClick={handleSaveItem}
-                className="flex-1 px-4 py-3 lg:py-5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-bold rounded-lg lg:rounded-xl transition-all shadow-md lg:shadow-lg hover:shadow-xl text-sm lg:text-lg"
+                disabled={saving}
+                className="flex-1 px-4 py-3 lg:py-5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-bold rounded-lg lg:rounded-xl transition-all shadow-md lg:shadow-lg hover:shadow-xl text-sm lg:text-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {editingItemId ? 'Update' : 'Save'}
+                {saving ? 'Saving...' : (editingItemId ? 'Update' : 'Save')}
               </button>
               <button
                 onClick={handleCancelForm}

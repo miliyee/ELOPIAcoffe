@@ -1,5 +1,6 @@
 import { API_ENDPOINTS } from '../config/api';
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import axios from 'axios';
 
 export interface MenuItem {
   id: string;
@@ -17,49 +18,110 @@ export interface MenuItem {
 
 interface MenuContextType {
   items: MenuItem[];
-  addItem: (item: MenuItem) => void;
-  deleteItem: (id: string) => void;
-  updateItem: (id: string, item: Partial<MenuItem>) => void;
+  loading: boolean;
+  addItem: (item: MenuItem) => Promise<void>;
+  deleteItem: (id: string) => Promise<void>;
+  updateItem: (id: string, item: Partial<MenuItem>) => Promise<void>;
   getItemsByCategory: (categoryId: string) => MenuItem[];
+  refreshItems: () => Promise<void>;
 }
 
 const MenuContext = createContext<MenuContextType | undefined>(undefined);
 
 export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<MenuItem[]>(() => {
-    // Initialize state from localStorage immediately (not in useEffect)
+  const [items, setItems] = useState<MenuItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  // 🔥 AGGRESSIVE FIX: Fetch items from MongoDB API ONLY
+  const fetchItems = async () => {
     try {
-      const saved = null /* REMOVED: Use API only */;
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        console.log('[MenuContext] Initialized from localStorage:', parsed);
-        return parsed;
+      console.log('🔥 [MenuContext] Fetching items from API:', API_ENDPOINTS.menuItems);
+      const response = await axios.get(API_ENDPOINTS.menuItems);
+      
+      if (response.data.success) {
+        const fetchedItems = response.data.data || [];
+        console.log('✅ [MenuContext] Loaded from MongoDB:', fetchedItems.length, 'items');
+        setItems(fetchedItems);
+      } else {
+        console.error('❌ [MenuContext] API returned success:false');
+        setItems([]);
       }
     } catch (error) {
-      console.error('[MenuContext] Error initializing from localStorage:', error);
+      console.error('❌ [MenuContext] Error fetching items:', error);
+      setItems([]);
+    } finally {
+      setLoading(false);
     }
-    console.log('[MenuContext] Initialized with empty array');
-    return [];
-  });
-
-  // Save items to localStorage whenever they change
-  // localStorage removed - data syncs via API
-
-  const addItem = (item: MenuItem) => {
-    console.log('[MenuContext] Adding item:', item);
-    setItems((prev) => [...prev, item]);
   };
 
-  const deleteItem = (id: string) => {
-    console.log('[MenuContext] Deleting item:', id);
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  // 🔥 Load items on mount
+  useEffect(() => {
+    console.log('🚀 [MenuContext] Component mounted - fetching from API');
+    fetchItems();
+    
+    // 🔥 Poll for updates every 5 seconds to keep in sync
+    const interval = setInterval(fetchItems, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // 🔥 AGGRESSIVE FIX: Add item to MongoDB API
+  const addItem = async (item: MenuItem) => {
+    try {
+      console.log('🔥 [MenuContext] Adding item to API:', item);
+      const response = await axios.post(API_ENDPOINTS.menuItems, item);
+      
+      if (response.data.success) {
+        console.log('✅ [MenuContext] Item added to MongoDB');
+        // Refresh from API to get the server's version
+        await fetchItems();
+      } else {
+        console.error('❌ [MenuContext] Failed to add item');
+        alert('Failed to add item. Please try again.');
+      }
+    } catch (error) {
+      console.error('❌ [MenuContext] Error adding item:', error);
+      alert('Failed to add item. Please check your connection.');
+    }
   };
 
-  const updateItem = (id: string, updates: Partial<MenuItem>) => {
-    console.log('[MenuContext] Updating item:', id, updates);
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, ...updates } : item))
-    );
+  // 🔥 AGGRESSIVE FIX: Delete item from MongoDB API
+  const deleteItem = async (id: string) => {
+    try {
+      console.log('🔥 [MenuContext] Deleting item from API:', id);
+      const response = await axios.delete(`${API_ENDPOINTS.menuItems}/${id}`);
+      
+      if (response.data.success) {
+        console.log('✅ [MenuContext] Item deleted from MongoDB');
+        // Refresh from API
+        await fetchItems();
+      } else {
+        console.error('❌ [MenuContext] Failed to delete item');
+        alert('Failed to delete item. Please try again.');
+      }
+    } catch (error) {
+      console.error('❌ [MenuContext] Error deleting item:', error);
+      alert('Failed to delete item. Please check your connection.');
+    }
+  };
+
+  // 🔥 AGGRESSIVE FIX: Update item in MongoDB API
+  const updateItem = async (id: string, updates: Partial<MenuItem>) => {
+    try {
+      console.log('🔥 [MenuContext] Updating item in API:', id, updates);
+      const response = await axios.put(`${API_ENDPOINTS.menuItems}/${id}`, updates);
+      
+      if (response.data.success) {
+        console.log('✅ [MenuContext] Item updated in MongoDB');
+        // Refresh from API
+        await fetchItems();
+      } else {
+        console.error('❌ [MenuContext] Failed to update item');
+        alert('Failed to update item. Please try again.');
+      }
+    } catch (error) {
+      console.error('❌ [MenuContext] Error updating item:', error);
+      alert('Failed to update item. Please check your connection.');
+    }
   };
 
   const getItemsByCategory = (categoryId: string) => {
@@ -68,10 +130,12 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const value: MenuContextType = {
     items,
+    loading,
     addItem,
     deleteItem,
     updateItem,
     getItemsByCategory,
+    refreshItems: fetchItems,
   };
 
   return <MenuContext.Provider value={value}>{children}</MenuContext.Provider>;
