@@ -18,14 +18,14 @@ interface MenuItem {
 }
 
 const CustomerMenuPage: React.FC = () => {
-  // 🔥 AGGRESSIVE FIX: Use MenuContext instead of localStorage
+  // 🔥 Use MenuContext for API-based menu loading
   const { items: menuItems, loading } = useMenuContext();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Log when menu items change
   useEffect(() => {
-    console.log('🔥 [CustomerMenu] Menu items loaded:', menuItems.length);
+    console.log('🔥 [CustomerMenu] Menu items loaded from API:', menuItems.length);
   }, [menuItems]);
 
   // Custom categories
@@ -83,43 +83,7 @@ const CustomerMenuPage: React.FC = () => {
     },
   ];
 
-  // Fetch menu items from localStorage (same as admin menu)
-  useEffect(() => {
-    const fetchMenu = () => {
-      try {
-        const saved = null /* REMOVED: Use API only */;
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          console.log('[CustomerMenu] Loaded menu from localStorage:', parsed);
-          setMenuItems(parsed);
-        } else {
-          console.log('[CustomerMenu] No menu items in localStorage');
-          setMenuItems([]);
-        }
-      } catch (error) {
-        console.error('Error loading menu:', error);
-        setMenuItems([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchMenu();
-
-    // Listen for storage changes (when admin updates menu)
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'restaurant-menu-items' && e.newValue) {
-        console.log('[CustomerMenu] Menu updated by admin, reloading...');
-        setMenuItems(JSON.parse(e.newValue));
-      }
-    };
-    window.addEventListener('storage', handleStorageChange);
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-    };
-  }, []);
-
-  // Filter items
+  // Filter items based on category and search
   const filteredItems = menuItems.filter((item) => {
     const matchesCategory = selectedCategory === 'All' || item.categoryId === selectedCategory;
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||

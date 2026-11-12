@@ -1,5 +1,6 @@
 import { API_ENDPOINTS } from '../config/api';
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import axios from 'axios';
 
 export interface FinanceTransaction {
   id: string;
@@ -12,15 +13,16 @@ export interface FinanceTransaction {
   orderId?: string;
   bankName?: string;
   transactionRef?: string;
-  vatRate?: number; // VAT percentage (e.g., 15 for 15%)
-  vatAmount?: number; // Calculated VAT amount
-  amountBeforeVat?: number; // Amount before VAT
+  vatRate?: number;
+  vatAmount?: number;
+  amountBeforeVat?: number;
 }
 
 interface FinanceContextType {
   transactions: FinanceTransaction[];
-  addTransaction: (transaction: Omit<FinanceTransaction, 'id' | 'date'>) => void;
-  deleteTransaction: (id: string) => void;
+  loading: boolean;
+  addTransaction: (transaction: Omit<FinanceTransaction, 'id' | 'date'>) => Promise<void>;
+  deleteTransaction: (id: string) => Promise<void>;
   clearAllTransactions: () => void;
   getTransactionsByType: (type: 'income' | 'expense') => FinanceTransaction[];
   getTotalIncome: () => number;
@@ -33,86 +35,79 @@ interface FinanceContextType {
 const FinanceContext = createContext<FinanceContextType | undefined>(undefined);
 
 export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [transactions, setTransactions] = useState<FinanceTransaction[]>(() => {
+  const [transactions, setTransactions] = useState<FinanceTransaction[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  // Fetch transactions from MongoDB API
+  const fetchTransactions = async () => {
     try {
-      const saved = null /* REMOVED: Use API only */;
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        // Convert date strings back to Date objects
-        const transactionsWithDates = parsed.map((t: any) => ({
+      console.log('🔥 [FinanceContext] Fetching transactions from API');
+      const response = await axios.get(`${API_ENDPOINTS.base}/finance/transactions`);
+      
+      if (response.data.success) {
+        const fetchedTransactions = response.data.data || [];
+        // Convert date strings to Date objects
+        const transactionsWithDates = fetchedTransactions.map((t: any) => ({
           ...t,
           date: new Date(t.date),
         }));
-        console.log('[FinanceContext] Initialized from localStorage:', transactionsWithDates);
-        return transactionsWithDates;
+        console.log('✅ [FinanceContext] Loaded from MongoDB:', transactionsWithDates.length, 'transactions');
+        setTransactions(transactionsWithDates);
       }
     } catch (error) {
-      console.error('[FinanceContext] Error initializing from localStorage:', error);
+      console.error('❌ [FinanceContext] Error fetching transactions:', error);
+      setTransactions([]);
+    } finally {
+      setLoading(false);
     }
-    console.log('[FinanceContext] Initialized with sample transactions');
-    
-    // Default sample transactions
-    return [
-      {
-        id: 'txn-1',
-        date: new Date(Date.now() - 2 * 60000),
-        type: 'income',
-        category: 'Food Sales',
-        description: 'Order #001 - Table 5',
-        amount: 45.99,
-        status: 'completed',
-      },
-      {
-        id: 'txn-2',
-        date: new Date(Date.now() - 15 * 60000),
-        type: 'income',
-        category: 'Beverage Sales',
-        description: 'Order #002 - Table 8',
-        amount: 28.50,
-        status: 'completed',
-      },
-      {
-        id: 'txn-3',
-        date: new Date(Date.now() - 45 * 60000),
-        type: 'expense',
-        category: 'Supplies',
-        description: 'Kitchen supplies purchase',
-        amount: 120.00,
-        status: 'completed',
-      },
-      {
-        id: 'txn-4',
-        date: new Date(Date.now() - 1 * 3600000),
-        type: 'income',
-        category: 'Food Sales',
-        description: 'Order #003 - Table 3',
-        amount: 62.75,
-        status: 'completed',
-      },
-    ];
-  });
-
-  // Save transactions to localStorage whenever they change
-  // localStorage removed - data syncs via API
-
-  const addTransaction = (transaction: Omit<FinanceTransaction, 'id' | 'date'>) => {
-    const newTransaction: FinanceTransaction = {
-      ...transaction,
-      id: `txn-${Date.now()}`,
-      date: new Date(),
-    };
-    console.log('[FinanceContext] Adding transaction:', newTransaction);
-    setTransactions((prev) => [newTransaction, ...prev]); // Add to beginning for most recent first
   };
 
-  const deleteTransaction = (id: string) => {
-    console.log('[FinanceContext] Deleting transaction:', id);
-    setTransactions((prev) => prev.filter((t) => t.id !== id));
+  // Load on mount + poll for updates every 5 seconds
+  useEffect(() => {
+    console.log('🚀 [FinanceContext] Component mounted - fetching from API');
+    fetchTransactions();
+    
+    const interval = setInterval(fetchTransactions, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const addTransaction = async (transaction: Omit<FinanceTransaction, 'id' | 'date'>) => {
+    try {
+      console.log('🔥 [FinanceContext] Adding transaction via API:', transaction);
+      const response = await axios.post(`${API_ENDPOINTS.base}/finance/transactions`, {
+        ...transaction,
+        id: `txn-${Date.now()}`,
+        date: new Date(),
+      });
+      
+      if (response.data.success) {
+        console.log('✅ [FinanceContext] Transaction added, refreshing...');
+        await fetchTransactions();
+      }
+    } catch (error) {
+      console.error('❌ [FinanceContext] Error adding transaction:', error);
+      alert('Failed to add transaction. Please check your connection.');
+    }
+  };
+
+  const deleteTransaction = async (id: string) => {
+    try {
+      console.log('🔥 [FinanceContext] Deleting transaction via API:', id);
+      const response = await axios.delete(`${API_ENDPOINTS.base}/finance/transactions/${id}`);
+      
+      if (response.data.success) {
+        console.log('✅ [FinanceContext] Transaction deleted, refreshing...');
+        await fetchTransactions();
+      }
+    } catch (error) {
+      console.error('❌ [FinanceContext] Error deleting transaction:', error);
+      alert('Failed to delete transaction. Please check your connection.');
+    }
   };
 
   const clearAllTransactions = () => {
-    console.log('[FinanceContext] Clearing all transactions');
-    setTransactions([]);
+    console.log('[FinanceContext] clearAllTransactions not implemented for API');
+    alert('Clear all is not supported. Delete transactions individually.');
   };
 
   const getTransactionsByType = (type: 'income' | 'expense') => {
@@ -149,6 +144,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const value: FinanceContextType = {
     transactions,
+    loading,
     addTransaction,
     deleteTransaction,
     clearAllTransactions,

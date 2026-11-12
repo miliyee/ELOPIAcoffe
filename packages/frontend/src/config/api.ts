@@ -23,6 +23,8 @@ export const SOCKET_URL = isProductionDomain
 
 // API Endpoints
 export const API_ENDPOINTS = {
+  base: API_BASE_URL,
+  
   // Tables
   tables: `${API_BASE_URL}/api/tables`,
   tableById: (id: string) => `${API_BASE_URL}/api/tables/${id}`,

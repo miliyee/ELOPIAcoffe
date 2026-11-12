@@ -1,5 +1,6 @@
 import { API_ENDPOINTS } from '../config/api';
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import axios from 'axios';
 
 export interface OrderItem {
   id: string;
@@ -17,150 +18,114 @@ export interface Order {
   status: 'pending' | 'preparing' | 'ready' | 'completed' | 'paid';
   priority: 'low' | 'medium' | 'high';
   createdAt: Date;
-  createdBy: string; // waiter name
+  createdBy: string;
   notes?: string;
 }
 
 interface OrderContextType {
   orders: Order[];
-  addOrder: (order: Order) => void;
-  updateOrderStatus: (orderId: string, status: Order['status']) => void;
-  completeOrder: (orderId: string) => void;
-  deleteOrder: (orderId: string) => void;
+  loading: boolean;
+  addOrder: (order: Order) => Promise<void>;
+  updateOrderStatus: (orderId: string, status: Order['status']) => Promise<void>;
+  completeOrder: (orderId: string) => Promise<void>;
+  deleteOrder: (orderId: string) => Promise<void>;
   clearPaidOrders: () => void;
   getOrdersByStatus: (status: Order['status']) => Order[];
-  getKitchenOrders: () => Order[]; // orders for kitchen (pending, preparing, ready)
-  getCashierOrders: () => Order[]; // orders for cashier (ready, completed but not paid)
+  getKitchenOrders: () => Order[];
+  getCashierOrders: () => Order[];
 }
 
 const OrderContext = createContext<OrderContextType | undefined>(undefined);
 
 export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [orders, setOrders] = useState<Order[]>(() => {
-    // Initialize state from localStorage immediately
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  // Fetch orders from MongoDB API
+  const fetchOrders = async () => {
     try {
-      const saved = null /* REMOVED: Use API only */;
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        // Convert date strings back to Date objects
-        const ordersWithDates = parsed.map((order: any) => ({
+      console.log('🔥 [OrderContext] Fetching orders from API');
+      const response = await axios.get(API_ENDPOINTS.orders || `${API_ENDPOINTS.base}/orders`);
+      
+      if (response.data.success) {
+        const fetchedOrders = response.data.data || [];
+        // Convert date strings to Date objects
+        const ordersWithDates = fetchedOrders.map((order: any) => ({
           ...order,
           createdAt: new Date(order.createdAt),
         }));
-        
-        // AGGRESSIVE FIX: Remove old ready/completed orders (older than 1 hour)
-        const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
-        const filteredOrders = ordersWithDates.filter((order: Order) => {
-          // Keep pending/preparing orders regardless of age
-          if (order.status === 'pending' || order.status === 'preparing') {
-            return true;
-          }
-          // Remove ready/completed/paid orders older than 1 hour
-          if (order.createdAt < oneHourAgo && (order.status === 'ready' || order.status === 'completed' || order.status === 'paid')) {
-            console.log('[OrderContext] 🧹 REMOVING OLD ORDER:', order.orderNumber, order.status, order.createdAt);
-            return false;
-          }
-          return true;
-        });
-        
-        console.log('[OrderContext] Initialized from localStorage:', filteredOrders.length, 'orders (removed', ordersWithDates.length - filteredOrders.length, 'old orders)');
-        
-        // Save cleaned orders back to localStorage
-        if (filteredOrders.length !== ordersWithDates.length) {
-          // REMOVED: Data syncs via MongoDB API);
-        }
-        
-        return filteredOrders;
+        console.log('✅ [OrderContext] Loaded from MongoDB:', ordersWithDates.length, 'orders');
+        setOrders(ordersWithDates);
       }
     } catch (error) {
-      console.error('[OrderContext] Error initializing from localStorage:', error);
+      console.error('❌ [OrderContext] Error fetching orders:', error);
+      setOrders([]);
+    } finally {
+      setLoading(false);
     }
-    console.log('[OrderContext] Initialized with empty array');
-    return [];
-  });
+  };
 
-  // Save orders to localStorage whenever they change
-  // localStorage removed - data syncs via API
-
-  // AGGRESSIVE: Poll localStorage every 500ms for changes
+  // Load on mount + poll for updates every 5 seconds
   useEffect(() => {
-    const pollInterval = setInterval(() => {
-      try {
-        const saved = null /* REMOVED: Use API only */;
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          const ordersWithDates = parsed.map((order: any) => ({
-            ...order,
-            createdAt: new Date(order.createdAt),
-          }));
-          
-          // Only update if the data actually changed
-          if (JSON.stringify(ordersWithDates) !== JSON.stringify(orders)) {
-            console.log('[OrderContext] 🔄 POLLING: Orders changed, updating...', ordersWithDates.length);
-            setOrders(ordersWithDates);
-          }
-        }
-      } catch (error) {
-        console.error('[OrderContext] Error polling localStorage:', error);
-      }
-    }, 500); // Poll every 500ms
+    console.log('🚀 [OrderContext] Component mounted - fetching from API');
+    fetchOrders();
     
-    return () => clearInterval(pollInterval);
-  }, [orders]);
-
-  // STABLE: Listen for localStorage changes from other tabs/pages ONLY
-  useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      // Only sync if the change came from ANOTHER window/tab
-      if (e.key === 'restaurant-orders' && e.newValue && e.storageArea === localStorage) {
-        try {
-          const parsed = JSON.parse(e.newValue);
-          const ordersWithDates = parsed.map((order: any) => ({
-            ...order,
-            createdAt: new Date(order.createdAt),
-          }));
-          console.log('[OrderContext] 🔄 STORAGE EVENT: Syncing from another tab:', ordersWithDates.length, 'orders');
-          setOrders(ordersWithDates);
-        } catch (error) {
-          console.error('[OrderContext] Error syncing from storage event:', error);
-        }
-      }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+    const interval = setInterval(fetchOrders, 5000);
+    return () => clearInterval(interval);
   }, []);
 
-  const addOrder = (order: Order) => {
-    console.log('[OrderContext] Adding order:', order);
-    setOrders((prev) => [...prev, order]);
+  const addOrder = async (order: Order) => {
+    try {
+      console.log('🔥 [OrderContext] Adding order via API:', order);
+      const response = await axios.post(API_ENDPOINTS.orders || `${API_ENDPOINTS.base}/orders`, order);
+      
+      if (response.data.success) {
+        console.log('✅ [OrderContext] Order added, refreshing...');
+        await fetchOrders();
+      }
+    } catch (error) {
+      console.error('❌ [OrderContext] Error adding order:', error);
+      alert('Failed to add order. Please check your connection.');
+    }
   };
 
-  const updateOrderStatus = (orderId: string, status: Order['status']) => {
-    console.log('[OrderContext] Updating order status:', orderId, status);
-    setOrders((prev) =>
-      prev.map((order) =>
-        order.id === orderId ? { ...order, status } : order
-      )
-    );
+  const updateOrderStatus = async (orderId: string, status: Order['status']) => {
+    try {
+      console.log('🔥 [OrderContext] Updating order status via API:', orderId, status);
+      const response = await axios.put(`${API_ENDPOINTS.base}/orders/${orderId}`, { status });
+      
+      if (response.data.success) {
+        console.log('✅ [OrderContext] Order status updated, refreshing...');
+        await fetchOrders();
+      }
+    } catch (error) {
+      console.error('❌ [OrderContext] Error updating order status:', error);
+      alert('Failed to update order status. Please check your connection.');
+    }
   };
 
-  const completeOrder = (orderId: string) => {
-    console.log('[OrderContext] Completing order:', orderId);
-    setOrders((prev) =>
-      prev.map((order) =>
-        order.id === orderId ? { ...order, status: 'completed' } : order
-      )
-    );
+  const completeOrder = async (orderId: string) => {
+    await updateOrderStatus(orderId, 'completed');
   };
 
-  const deleteOrder = (orderId: string) => {
-    console.log('[OrderContext] Deleting order:', orderId);
-    setOrders((prev) => prev.filter((order) => order.id !== orderId));
+  const deleteOrder = async (orderId: string) => {
+    try {
+      console.log('🔥 [OrderContext] Deleting order via API:', orderId);
+      const response = await axios.delete(`${API_ENDPOINTS.base}/orders/${orderId}`);
+      
+      if (response.data.success) {
+        console.log('✅ [OrderContext] Order deleted, refreshing...');
+        await fetchOrders();
+      }
+    } catch (error) {
+      console.error('❌ [OrderContext] Error deleting order:', error);
+      alert('Failed to delete order. Please check your connection.');
+    }
   };
 
   const clearPaidOrders = () => {
-    console.log('[OrderContext] Clearing all paid orders');
+    console.log('[OrderContext] clearPaidOrders not fully implemented for API');
+    // Filter locally for now
     setOrders((prev) => prev.filter((order) => order.status !== 'paid'));
   };
 
@@ -184,6 +149,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const value: OrderContextType = {
     orders,
+    loading,
     addOrder,
     updateOrderStatus,
     completeOrder,

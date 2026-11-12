@@ -819,6 +819,426 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // ===== ORDER ENDPOINTS =====
+  
+  // Get all orders
+  if (pathname === '/api/orders' && req.method === 'GET') {
+    try {
+      const orders = await Order.find({}).sort({ createdAt: -1 });
+      console.log(`✅ [ORDERS] Fetched ${orders.length} orders from MongoDB`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: orders }));
+    } catch (err) {
+      console.error('❌ [ORDERS] Error fetching orders:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create order
+  if (pathname === '/api/orders' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const orderData = JSON.parse(body);
+        console.log('🔥 [ORDERS] Creating new order:', orderData);
+        
+        const order = new Order(orderData);
+        await order.save();
+        
+        console.log('✅ [ORDERS] Order created in MongoDB:', order._id);
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: order }));
+      } catch (err) {
+        console.error('❌ [ORDERS] Error creating order:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Update order
+  if (pathname.startsWith('/api/orders/') && req.method === 'PUT') {
+    const orderId = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        console.log('🔥 [ORDERS] Updating order:', orderId, updates);
+        
+        let order = await Order.findOne({ id: orderId });
+        if (!order) {
+          order = await Order.findById(orderId).catch(() => null);
+        }
+        
+        if (!order) {
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'Order not found' }));
+          return;
+        }
+        
+        Object.assign(order, updates);
+        await order.save();
+        
+        console.log('✅ [ORDERS] Order updated in MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: order }));
+      } catch (err) {
+        console.error('❌ [ORDERS] Error updating order:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Delete order
+  if (pathname.startsWith('/api/orders/') && req.method === 'DELETE') {
+    const orderId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [ORDERS] Deleting order:', orderId);
+      
+      let order = await Order.findOne({ id: orderId });
+      if (!order) {
+        order = await Order.findById(orderId).catch(() => null);
+      }
+      
+      if (order) {
+        await Order.deleteOne({ _id: order._id });
+        console.log('✅ [ORDERS] Order deleted from MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Order deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Order not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [ORDERS] Error deleting order:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== FINANCE ENDPOINTS =====
+  
+  // Get all transactions
+  if (pathname === '/api/finance/transactions' && req.method === 'GET') {
+    try {
+      const transactions = await FinanceTransaction.find({}).sort({ date: -1 });
+      console.log(`✅ [FINANCE] Fetched ${transactions.length} transactions from MongoDB`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: transactions }));
+    } catch (err) {
+      console.error('❌ [FINANCE] Error fetching transactions:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create transaction
+  if (pathname === '/api/finance/transactions' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const transactionData = JSON.parse(body);
+        console.log('🔥 [FINANCE] Creating new transaction:', transactionData);
+        
+        const transaction = new FinanceTransaction(transactionData);
+        await transaction.save();
+        
+        console.log('✅ [FINANCE] Transaction created in MongoDB:', transaction._id);
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: transaction }));
+      } catch (err) {
+        console.error('❌ [FINANCE] Error creating transaction:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Update transaction
+  if (pathname.startsWith('/api/finance/transactions/') && req.method === 'PUT') {
+    const transactionId = pathname.split('/')[4];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        console.log('🔥 [FINANCE] Updating transaction:', transactionId, updates);
+        
+        let transaction = await FinanceTransaction.findOne({ id: transactionId });
+        if (!transaction) {
+          transaction = await FinanceTransaction.findById(transactionId).catch(() => null);
+        }
+        
+        if (!transaction) {
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'Transaction not found' }));
+          return;
+        }
+        
+        Object.assign(transaction, updates);
+        await transaction.save();
+        
+        console.log('✅ [FINANCE] Transaction updated in MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: transaction }));
+      } catch (err) {
+        console.error('❌ [FINANCE] Error updating transaction:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Delete transaction
+  if (pathname.startsWith('/api/finance/transactions/') && req.method === 'DELETE') {
+    const transactionId = pathname.split('/')[4];
+    try {
+      console.log('🔥 [FINANCE] Deleting transaction:', transactionId);
+      
+      let transaction = await FinanceTransaction.findOne({ id: transactionId });
+      if (!transaction) {
+        transaction = await FinanceTransaction.findById(transactionId).catch(() => null);
+      }
+      
+      if (transaction) {
+        await FinanceTransaction.deleteOne({ _id: transaction._id });
+        console.log('✅ [FINANCE] Transaction deleted from MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Transaction deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Transaction not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [FINANCE] Error deleting transaction:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== ATTENDANCE ENDPOINTS =====
+  
+  // Get all attendance records
+  if (pathname === '/api/attendance' && req.method === 'GET') {
+    try {
+      const records = await Attendance.find({}).sort({ date: -1 });
+      console.log(`✅ [ATTENDANCE] Fetched ${records.length} records from MongoDB`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: records }));
+    } catch (err) {
+      console.error('❌ [ATTENDANCE] Error fetching records:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create attendance record
+  if (pathname === '/api/attendance' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const attendanceData = JSON.parse(body);
+        console.log('🔥 [ATTENDANCE] Creating new record:', attendanceData);
+        
+        const record = new Attendance(attendanceData);
+        await record.save();
+        
+        console.log('✅ [ATTENDANCE] Record created in MongoDB:', record._id);
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: record }));
+      } catch (err) {
+        console.error('❌ [ATTENDANCE] Error creating record:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Update attendance record
+  if (pathname.startsWith('/api/attendance/') && req.method === 'PUT') {
+    const recordId = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        console.log('🔥 [ATTENDANCE] Updating record:', recordId, updates);
+        
+        let record = await Attendance.findOne({ id: recordId });
+        if (!record) {
+          record = await Attendance.findById(recordId).catch(() => null);
+        }
+        
+        if (!record) {
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'Record not found' }));
+          return;
+        }
+        
+        Object.assign(record, updates);
+        await record.save();
+        
+        console.log('✅ [ATTENDANCE] Record updated in MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: record }));
+      } catch (err) {
+        console.error('❌ [ATTENDANCE] Error updating record:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Delete attendance record
+  if (pathname.startsWith('/api/attendance/') && req.method === 'DELETE') {
+    const recordId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [ATTENDANCE] Deleting record:', recordId);
+      
+      let record = await Attendance.findOne({ id: recordId });
+      if (!record) {
+        record = await Attendance.findById(recordId).catch(() => null);
+      }
+      
+      if (record) {
+        await Attendance.deleteOne({ _id: record._id });
+        console.log('✅ [ATTENDANCE] Record deleted from MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Record deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Record not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [ATTENDANCE] Error deleting record:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== ROBOT ENDPOINTS =====
+  
+  // Get all robots
+  if (pathname === '/api/robots' && req.method === 'GET') {
+    try {
+      const robots = await Robot.find({});
+      console.log(`✅ [ROBOTS] Fetched ${robots.length} robots from MongoDB`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: robots }));
+    } catch (err) {
+      console.error('❌ [ROBOTS] Error fetching robots:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create robot
+  if (pathname === '/api/robots' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const robotData = JSON.parse(body);
+        console.log('🔥 [ROBOTS] Creating new robot:', robotData);
+        
+        const robot = new Robot(robotData);
+        await robot.save();
+        
+        console.log('✅ [ROBOTS] Robot created in MongoDB:', robot._id);
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: robot }));
+      } catch (err) {
+        console.error('❌ [ROBOTS] Error creating robot:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Update robot
+  if (pathname.startsWith('/api/robots/') && req.method === 'PUT') {
+    const robotId = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        console.log('🔥 [ROBOTS] Updating robot:', robotId, updates);
+        
+        let robot = await Robot.findOne({ id: robotId });
+        if (!robot) {
+          robot = await Robot.findById(robotId).catch(() => null);
+        }
+        
+        if (!robot) {
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'Robot not found' }));
+          return;
+        }
+        
+        Object.assign(robot, updates);
+        await robot.save();
+        
+        console.log('✅ [ROBOTS] Robot updated in MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: robot }));
+      } catch (err) {
+        console.error('❌ [ROBOTS] Error updating robot:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Delete robot
+  if (pathname.startsWith('/api/robots/') && req.method === 'DELETE') {
+    const robotId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [ROBOTS] Deleting robot:', robotId);
+      
+      let robot = await Robot.findOne({ id: robotId });
+      if (!robot) {
+        robot = await Robot.findById(robotId).catch(() => null);
+      }
+      
+      if (robot) {
+        await Robot.deleteOne({ _id: robot._id });
+        console.log('✅ [ROBOTS] Robot deleted from MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Robot deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Robot not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [ROBOTS] Error deleting robot:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
   // ===== DASHBOARD ENDPOINT =====
   if (pathname === '/api/dashboard' && req.method === 'GET') {
     try {

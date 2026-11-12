@@ -39,14 +39,6 @@ interface TableStore {
 
 console.log('[STORE] Initializing Table Store...');
 
-// REMOVED: No localStorage - all data through MongoDB API
-const storage = {
-  getItem: (key: string) => null,
-  setItem: (key: string, value: string) => {
-    // NO-OP: Data syncs automatically through MongoDB API
-  },
-};
-
 export const useTableStore = create<TableStore>((set, get) => {
   return {
     tables: [],
@@ -60,19 +52,14 @@ export const useTableStore = create<TableStore>((set, get) => {
           waiterCalls: state.waiterCalls,
         };
         console.log('[STORE] New tables count:', newState.tables.length);
-        // Data syncs automatically through MongoDB API
         return newState;
       }),
 
     updateTable: (id: string, updates: Partial<Table>) =>
-      set((state) => {
-        const newState = {
-          tables: state.tables.map((t) => (t.id === id ? { ...t, ...updates } : t)),
-          waiterCalls: state.waiterCalls,
-        };
-        // Data syncs automatically through MongoDB API
-        return newState;
-      }),
+      set((state) => ({
+        tables: state.tables.map((t) => (t.id === id ? { ...t, ...updates } : t)),
+        waiterCalls: state.waiterCalls,
+      })),
 
     deleteTable: (id: string) =>
       set((state) => {
@@ -82,7 +69,6 @@ export const useTableStore = create<TableStore>((set, get) => {
           waiterCalls: state.waiterCalls.filter((c) => c.tableId !== id),
         };
         console.log('[STORE] Remaining tables count:', newState.tables.length);
-        // Data syncs automatically through MongoDB API
         return newState;
       }),
 
@@ -115,9 +101,8 @@ export const useTableStore = create<TableStore>((set, get) => {
               : t
           ),
         };
-        // Data syncs via MongoDB API);
         
-        // AGGRESSIVE FIX: Send call to API so polling can sync it
+        // Send call to API for MongoDB persistence
         console.log('[STORE] 📞 SENDING CALL TO API:', newCall.id);
         fetch(API_ENDPOINTS.waiterCalls, {
           method: 'POST',
@@ -246,51 +231,20 @@ export const useTableStore = create<TableStore>((set, get) => {
           ),
         };
         console.log('[STORE] ✅ Removed call from local store:', callId);
-        // Data syncs via MongoDB API);
         return newState;
       }),
 
     assignTableToWaiter: (tableId: string, waiterId: string) =>
-      set((state) => {
-        const newState = {
-          tables: state.tables.map((t) =>
-            t.id === tableId ? { ...t, assignedWaiterId: waiterId } : t
-          ),
-          waiterCalls: state.waiterCalls,
-        };
-        // Data syncs via MongoDB API);
-        return newState;
-      }),
+      set((state) => ({
+        tables: state.tables.map((t) =>
+          t.id === tableId ? { ...t, assignedWaiterId: waiterId } : t
+        ),
+        waiterCalls: state.waiterCalls,
+      })),
 
     loadFromStorage: () => {
-      console.log('[STORE] loadFromStorage called');
-      const data = storage.getItem('restaurant-tables');
-      if (data) {
-        try {
-          const parsed = JSON.parse(data);
-          console.log('[STORE] ✅ Loaded from storage. Tables:', parsed.tables?.length || 0);
-          
-          // Clean up: Remove old pending calls (from previous sessions)
-          // Keep only tables and clear all old calls - they'll be synced from API fresh
-          const cleanTables = (parsed.tables || []).map(table => ({
-            ...table,
-            status: 'available', // Reset all tables to available on fresh load
-            callTime: undefined,
-            acceptedTime: undefined,
-          }));
-          
-          console.log('[STORE] 🧹 Reset tables to available on load');
-          
-          set({
-            tables: cleanTables,
-            waiterCalls: [], // Clear all old calls - sync fresh from API
-          });
-        } catch (e) {
-          console.error('[STORE] Error parsing storage:', e);
-        }
-      } else {
-        console.log('[STORE] No data in storage');
-      }
+      console.log('[STORE] loadFromStorage called - NO-OP (API only)');
+      // All data loaded from API, no localStorage
     },
 
     syncWaiterCallsFromAPI: (calls: WaiterCall[]) =>
@@ -358,15 +312,10 @@ export const useTableStore = create<TableStore>((set, get) => {
         
         console.log('[STORE] 🔍 Updated local tables:', updated.map(t => ({ id: t.id, number: t.number, status: t.status })));
         
-        const newState = {
+        return {
           waiterCalls: state.waiterCalls,
           tables: updated,
         };
-        
-        // Save updated state to localStorage
-        // Data syncs via MongoDB API);
-        
-        return newState;
       }),
 
     deleteCallFromAPI: async (callId: string) => {
@@ -407,35 +356,5 @@ export const useTableStore = create<TableStore>((set, get) => {
   };
 });
 
-// Load data when app starts
-console.log('[STORE] Loading initial data from localStorage...');
-useTableStore.getState().loadFromStorage();
-
-// AGGRESSIVE: On app startup, clean up stale calls from old tests
-// Keep only calls from the last 5 minutes
-const cleanupStaleData = () => {
-  const now = Date.now();
-  const fiveMinutesAgo = now - (5 * 60 * 1000);
-  
-  const state = useTableStore.getState();
-  if (state.waiterCalls.length > 0) {
-    console.log('[STORE] Cleaning up stale calls...');
-    console.log('[STORE] Before cleanup:', state.waiterCalls.length, 'calls');
-    
-    // Filter out very old calls
-    const freshCalls = state.waiterCalls.filter(call => {
-      const callTime = parseInt(call.id.split('-')[1], 10);
-      return callTime > fiveMinutesAgo;
-    });
-    
-    console.log('[STORE] After cleanup:', freshCalls.length, 'calls');
-    
-    if (freshCalls.length !== state.waiterCalls.length) {
-      useTableStore.setState({ waiterCalls: freshCalls });
-      console.log('[STORE] ✅ Removed', state.waiterCalls.length - freshCalls.length, 'stale calls');
-    }
-  }
-};
-
-cleanupStaleData();
-
+// Load from API on startup (not localStorage)
+console.log('[STORE] Table store initialized - data will be loaded from MongoDB API');
