@@ -244,7 +244,7 @@ const DashboardPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center h-screen bg-gradient-to-br from-slate-50 to-white">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-amber-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600 font-semibold text-lg">Loading Dashboard...</p>
         </div>
       </div>
@@ -267,7 +267,7 @@ const DashboardPage: React.FC = () => {
               )}
               <div>
                 <h1 className="text-4xl font-black text-gray-900">Real-Time Dashboard</h1>
-                <p className="text-sm text-gray-600 mt-2">Welcome back, <span className="font-bold text-amber-600">{user?.firstName || 'Admin'}</span></p>
+                <p className="text-sm text-gray-600 mt-2">Welcome back, <span className="font-bold text-orange-600">{user?.firstName || 'Admin'}</span></p>
               </div>
             </div>
             <div className="text-right">
@@ -286,18 +286,18 @@ const DashboardPage: React.FC = () => {
             {/* Finance Section */}
             <div className="mb-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <span className="w-2 h-8 bg-gradient-to-b from-amber-500 to-emerald-600 rounded-full"></span>
+                <span className="w-2 h-8 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></span>
                 Financial Overview
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-bold text-gray-600 uppercase">Income (excl. VAT)</p>
-                    <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd"/></svg>
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd"/></svg>
                     </div>
                   </div>
-                  <p className="text-3xl font-black text-amber-600">
+                  <p className="text-3xl font-black text-orange-600">
                     {stats.totalIncome.toLocaleString()} Br
                   </p>
                 </div>
@@ -305,11 +305,11 @@ const DashboardPage: React.FC = () => {
                 <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-bold text-gray-600 uppercase">Total VAT</p>
-                    <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
                     </div>
                   </div>
-                  <p className="text-3xl font-black text-amber-600">
+                  <p className="text-3xl font-black text-orange-600">
                     {stats.totalVAT.toLocaleString()} Br
                   </p>
                 </div>
@@ -326,7 +326,7 @@ const DashboardPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-gradient-to-br from-emerald-500 to-amber-600 rounded-xl p-6 border-2 border-emerald-400 shadow-lg hover:shadow-xl transition-all">
+                <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-6 border-2 border-orange-400 shadow-lg hover:shadow-xl transition-all">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-bold text-white uppercase">Net Profit</p>
                     <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
@@ -343,18 +343,18 @@ const DashboardPage: React.FC = () => {
             {/* Operations Section */}
             <div className="mb-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <span className="w-2 h-8 bg-gradient-to-b from-amber-500 to-amber-600 rounded-full"></span>
+                <span className="w-2 h-8 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></span>
                 Operations
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-xl p-6 border-2 border-yellow-200 shadow-sm hover:shadow-md transition-all">
+                <div className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-bold text-gray-600 uppercase">Cashier Pending</p>
-                    <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-yellow-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-5L9 4H4zm7 5a1 1 0 10-2 0v1H8a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V9z" clipRule="evenodd"/></svg>
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-5L9 4H4zm7 5a1 1 0 10-2 0v1H8a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V9z" clipRule="evenodd"/></svg>
                     </div>
                   </div>
-                  <p className="text-3xl font-black text-yellow-600">
+                  <p className="text-3xl font-black text-orange-600">
                     {stats.cashierPending.toLocaleString()} Br
                   </p>
                 </div>
@@ -374,11 +374,11 @@ const DashboardPage: React.FC = () => {
                 <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-bold text-gray-600 uppercase">Total Orders</p>
-                    <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd"/></svg>
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd"/></svg>
                     </div>
                   </div>
-                  <p className="text-3xl font-black text-amber-600">
+                  <p className="text-3xl font-black text-orange-600">
                     {stats.totalOrders}
                   </p>
                 </div>
@@ -386,11 +386,11 @@ const DashboardPage: React.FC = () => {
                 <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-bold text-gray-600 uppercase">Menu Items</p>
-                    <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>
                     </div>
                   </div>
-                  <p className="text-3xl font-black text-amber-600">
+                  <p className="text-3xl font-black text-orange-600">
                     {stats.totalMenuItems}
                   </p>
                 </div>
@@ -416,38 +416,38 @@ const DashboardPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-white rounded-xl p-6 border-2 border-yellow-200 shadow-sm hover:shadow-md transition-all">
+                <div className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-bold text-gray-600 uppercase">Preparing</p>
-                    <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-yellow-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
                     </div>
                   </div>
-                  <p className="text-3xl font-black text-yellow-600">
+                  <p className="text-3xl font-black text-orange-600">
                     {stats.preparingOrders}
                   </p>
                 </div>
 
-                <div className="bg-white rounded-xl p-6 border-2 border-amber-200 shadow-sm hover:shadow-md transition-all">
+                <div className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-bold text-gray-600 uppercase">Ready</p>
-                    <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
                     </div>
                   </div>
-                  <p className="text-3xl font-black text-amber-600">
+                  <p className="text-3xl font-black text-orange-600">
                     {stats.readyOrders}
                   </p>
                 </div>
 
-                <div className="bg-white rounded-xl p-6 border-2 border-amber-200 shadow-sm hover:shadow-md transition-all">
+                <div className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-bold text-gray-600 uppercase">Delivered</p>
-                    <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
                     </div>
                   </div>
-                  <p className="text-3xl font-black text-amber-600">
+                  <p className="text-3xl font-black text-orange-600">
                     {stats.deliveredOrders}
                   </p>
                 </div>
@@ -467,9 +467,9 @@ const DashboardPage: React.FC = () => {
                     <span className="text-sm font-semibold text-gray-700">Total Tables</span>
                     <span className="text-2xl font-black text-gray-900">{stats.totalTables}</span>
                   </div>
-                  <div className="flex items-center justify-between p-3 bg-amber-50 rounded-lg">
-                    <span className="text-sm font-semibold text-amber-700">Available</span>
-                    <span className="text-2xl font-black text-amber-600">{stats.availableTables}</span>
+                  <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
+                    <span className="text-sm font-semibold text-orange-700">Available</span>
+                    <span className="text-2xl font-black text-orange-600">{stats.availableTables}</span>
                   </div>
                   <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
                     <span className="text-sm font-semibold text-red-700">Occupied</span>
@@ -489,13 +489,13 @@ const DashboardPage: React.FC = () => {
                     <span className="text-sm font-semibold text-gray-700">Total Staff</span>
                     <span className="text-2xl font-black text-gray-900">{stats.totalStaff}</span>
                   </div>
-                  <div className="flex items-center justify-between p-3 bg-amber-50 rounded-lg">
-                    <span className="text-sm font-semibold text-amber-700">Present</span>
-                    <span className="text-2xl font-black text-amber-600">{stats.present}</span>
+                  <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
+                    <span className="text-sm font-semibold text-orange-700">Present</span>
+                    <span className="text-2xl font-black text-orange-600">{stats.present}</span>
                   </div>
-                  <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
-                    <span className="text-sm font-semibold text-yellow-700">Late</span>
-                    <span className="text-2xl font-black text-yellow-600">{stats.late}</span>
+                  <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
+                    <span className="text-sm font-semibold text-orange-700">Late</span>
+                    <span className="text-2xl font-black text-orange-600">{stats.late}</span>
                   </div>
                   <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
                     <span className="text-sm font-semibold text-red-700">Absent</span>
@@ -505,7 +505,7 @@ const DashboardPage: React.FC = () => {
               </div>
 
               {/* Robot Status */}
-              <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl p-6 border-2 border-amber-400 shadow-lg hover:shadow-xl transition-all">
+              <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-6 border-2 border-orange-400 shadow-lg hover:shadow-xl transition-all">
                 <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                   <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clipRule="evenodd"/><path d="M2 13.692V16a2 2 0 002 2h12a2 2 0 002-2v-2.308A24.974 24.974 0 0110 15c-2.796 0-5.487-.46-8-1.308z"/></svg>
                   Robot Status
@@ -524,8 +524,8 @@ const DashboardPage: React.FC = () => {
                       <div className="w-full h-3 bg-white/30 rounded-full overflow-hidden">
                         <div 
                           className={`h-full rounded-full transition-all ${
-                            stats.robotBattery > 60 ? 'bg-amber-400' :
-                            stats.robotBattery > 30 ? 'bg-yellow-400' : 'bg-red-400'
+                            stats.robotBattery > 60 ? 'bg-orange-400' :
+                            stats.robotBattery > 30 ? 'bg-orange-400' : 'bg-red-400'
                           }`}
                           style={{ width: `${stats.robotBattery}%` }}
                         ></div>
@@ -539,7 +539,7 @@ const DashboardPage: React.FC = () => {
             {/* Waiters Section */}
             <div className="mb-8">
               <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <span className="w-2 h-8 bg-gradient-to-b from-amber-500 to-cyan-600 rounded-full"></span>
+                <span className="w-2 h-8 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></span>
                 Waiter Assignments
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -551,14 +551,14 @@ const DashboardPage: React.FC = () => {
                   stats.waiters.map((waiter, index) => (
                     <div 
                       key={index}
-                      className="bg-white rounded-xl p-6 border-2 border-amber-200 shadow-sm hover:shadow-md hover:border-amber-400 transition-all"
+                      className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md hover:border-orange-400 transition-all"
                     >
                       <div className="flex items-center justify-between mb-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-md">
+                        <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-md">
                           {waiter.name.charAt(0)}
                         </div>
-                        <div className="px-3 py-1 bg-amber-100 rounded-full">
-                          <span className="text-sm font-bold text-amber-700">{waiter.assignedTables} Tables</span>
+                        <div className="px-3 py-1 bg-orange-100 rounded-full">
+                          <span className="text-sm font-bold text-orange-700">{waiter.assignedTables} Tables</span>
                         </div>
                       </div>
                       <p className="text-lg font-bold text-gray-900">{waiter.name}</p>
@@ -572,7 +572,7 @@ const DashboardPage: React.FC = () => {
             {/* Auto-refresh indicator */}
             <div className="text-center mt-8">
               <p className="text-xs text-gray-500 flex items-center justify-center gap-2">
-                <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
+                <span className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></span>
                 Auto-refreshing every 5 seconds
               </p>
             </div>

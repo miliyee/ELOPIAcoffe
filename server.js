@@ -126,6 +126,8 @@ const WaiterCall = mongoose.model('WaiterCall', waiterCallSchema);
 
 // Order Schema
 const orderSchema = new mongoose.Schema({
+  id: { type: String, unique: true, sparse: true },
+  orderNumber: String,
   tableId: String,
   tableNumber: String,
   items: [{ 
@@ -134,12 +136,63 @@ const orderSchema = new mongoose.Schema({
     price: Number, 
     quantity: Number 
   }],
-  total: Number,
-  status: { type: String, enum: ['pending', 'preparing', 'ready', 'completed'], default: 'pending' },
+  totalAmount: Number,
+  status: { type: String, enum: ['pending', 'preparing', 'ready', 'completed', 'paid'], default: 'pending' },
+  priority: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
+  createdBy: String,
+  notes: String,
   createdAt: { type: Date, default: Date.now }
 });
 
 const Order = mongoose.model('Order', orderSchema);
+
+// Finance Transaction Schema
+const financeTransactionSchema = new mongoose.Schema({
+  id: { type: String, unique: true, sparse: true },
+  date: { type: Date, default: Date.now },
+  type: { type: String, enum: ['income', 'expense'], required: true },
+  category: String,
+  description: String,
+  amount: { type: Number, required: true },
+  status: { type: String, enum: ['completed', 'pending', 'failed'], default: 'completed' },
+  orderId: String,
+  bankName: String,
+  transactionRef: String,
+  vatRate: Number,
+  vatAmount: Number,
+  amountBeforeVat: Number,
+  createdAt: { type: Date, default: Date.now }
+});
+
+const FinanceTransaction = mongoose.model('FinanceTransaction', financeTransactionSchema);
+
+// Attendance Schema
+const attendanceSchema = new mongoose.Schema({
+  id: { type: String, unique: true, sparse: true },
+  employeeId: String,
+  employeeName: String,
+  date: { type: Date, default: Date.now },
+  checkIn: String,
+  checkOut: String,
+  status: { type: String, enum: ['present', 'absent', 'late', 'half-day'], default: 'present' },
+  notes: String,
+  createdAt: { type: Date, default: Date.now }
+});
+
+const Attendance = mongoose.model('Attendance', attendanceSchema);
+
+// Robot Schema
+const robotSchema = new mongoose.Schema({
+  id: { type: String, unique: true, sparse: true },
+  name: String,
+  status: { type: String, enum: ['idle', 'busy', 'charging', 'error'], default: 'idle' },
+  battery: { type: Number, default: 100 },
+  currentTask: String,
+  location: String,
+  createdAt: { type: Date, default: Date.now }
+});
+
+const Robot = mongoose.model('Robot', robotSchema);
 
 // ===== INITIALIZE DEFAULT DATA =====
 const initializeDefaultData = async () => {

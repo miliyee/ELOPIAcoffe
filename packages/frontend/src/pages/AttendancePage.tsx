@@ -168,7 +168,7 @@ const AttendancePage: React.FC = () => {
                     <td className="px-4 py-3 text-center">
                       <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
                         record.status === 'present' 
-                          ? 'bg-amber-100 text-amber-700' 
+                          ? 'bg-orange-100 text-orange-700' 
                           : 'bg-gray-100 text-gray-700'
                       }`}>
                         {record.status === 'present' ? '✓ On Time' : '⚠ Late'}
@@ -209,7 +209,7 @@ const AttendancePage: React.FC = () => {
             </div>
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+              className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -222,7 +222,7 @@ const AttendancePage: React.FC = () => {
 
         {/* Settings Panel */}
         {showSettings && (
-          <div className="bg-white rounded-lg shadow-lg border-2 border-amber-200 p-6 mb-6">
+          <div className="bg-white rounded-lg shadow-lg border-2 border-orange-200 p-6 mb-6">
             <h2 className="text-lg font-bold text-gray-900 mb-4">⚙️ Work Schedule Settings</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div>
@@ -231,7 +231,7 @@ const AttendancePage: React.FC = () => {
                   type="time"
                   value={workStartTime}
                   onChange={(e) => setWorkStartTime(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-amber-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
                 />
               </div>
               <div>
@@ -240,7 +240,7 @@ const AttendancePage: React.FC = () => {
                   type="time"
                   value={workEndTime}
                   onChange={(e) => setWorkEndTime(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-amber-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
                 />
               </div>
               <div>
@@ -251,14 +251,14 @@ const AttendancePage: React.FC = () => {
                   onChange={(e) => setLateThresholdMinutes(parseInt(e.target.value) || 0)}
                   min="0"
                   max="60"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-amber-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
                 />
               </div>
             </div>
             <div className="flex gap-3">
               <button
                 onClick={saveSettings}
-                className="px-6 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold transition-colors"
+                className="px-6 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-semibold transition-colors"
               >
                 Save Settings
               </button>
@@ -301,9 +301,9 @@ const AttendancePage: React.FC = () => {
                 <p className="text-sm text-gray-600 mb-1">Total Staff</p>
                 <p className="text-3xl font-bold text-gray-900">{users.length}</p>
               </div>
-              <div className="text-center p-4 bg-amber-50 rounded-lg border border-amber-100">
-                <p className="text-sm text-amber-600 mb-1">Present</p>
-                <p className="text-3xl font-bold text-amber-600">{presentUsers.length}</p>
+              <div className="text-center p-4 bg-orange-50 rounded-lg border border-orange-100">
+                <p className="text-sm text-orange-600 mb-1">Present</p>
+                <p className="text-3xl font-bold text-orange-600">{presentUsers.length}</p>
               </div>
               <div className="text-center p-4 bg-gray-50 rounded-lg">
                 <p className="text-sm text-gray-600 mb-1">Late</p>
@@ -348,7 +348,7 @@ const AttendancePage: React.FC = () => {
                       <tr className="hover:bg-gray-50 transition-colors">
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-amber-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
+                            <div className="w-10 h-10 rounded-full bg-orange-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
                               {user.firstName[0]}{user.lastName[0]}
                             </div>
                             <div>
@@ -361,7 +361,7 @@ const AttendancePage: React.FC = () => {
                           <span className="text-sm text-gray-700">{user.role}</span>
                         </td>
                         <td className="px-6 py-4 text-center">
-                          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">
+                          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
                             Present
                           </span>
                         </td>
@@ -375,20 +375,20 @@ const AttendancePage: React.FC = () => {
                         <td className="px-6 py-4 text-center">
                           <button
                             onClick={() => setSelectedUserId(isExpanded ? null : user.id)}
-                            className="text-amber-600 hover:text-amber-700 font-medium text-sm"
+                            className="text-orange-600 hover:text-orange-700 font-medium text-sm"
                           >
                             {isExpanded ? 'Hide' : 'View'}
                           </button>
                         </td>
                       </tr>
                       {isExpanded && (
-                        <tr className="bg-amber-50">
+                        <tr className="bg-orange-50">
                           <td colSpan={5} className="px-6 py-6">
                             {/* Stats Summary */}
                             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                               <div className="text-center p-4 bg-white rounded-lg border border-gray-200">
                                 <p className="text-xs text-gray-600 mb-1">Present Days</p>
-                                <p className="text-2xl font-bold text-amber-600">{stats.present}</p>
+                                <p className="text-2xl font-bold text-orange-600">{stats.present}</p>
                               </div>
                               <div className="text-center p-4 bg-white rounded-lg border border-gray-200">
                                 <p className="text-xs text-gray-600 mb-1">Late Days</p>
@@ -400,7 +400,7 @@ const AttendancePage: React.FC = () => {
                               </div>
                               <div className="text-center p-4 bg-white rounded-lg border border-gray-200">
                                 <p className="text-xs text-gray-600 mb-1">Total Hours</p>
-                                <p className="text-2xl font-bold text-amber-600">{stats.totalWorkHours.toFixed(1)}h</p>
+                                <p className="text-2xl font-bold text-orange-600">{stats.totalWorkHours.toFixed(1)}h</p>
                               </div>
                             </div>
                             {renderAttendanceHistory(user.id)}
@@ -449,7 +449,7 @@ const AttendancePage: React.FC = () => {
                         <td className="px-6 py-4 text-center">
                           <button
                             onClick={() => setSelectedUserId(isExpanded ? null : user.id)}
-                            className="text-amber-600 hover:text-amber-700 font-medium text-sm"
+                            className="text-orange-600 hover:text-orange-700 font-medium text-sm"
                           >
                             {isExpanded ? 'Hide' : 'View'}
                           </button>
@@ -461,7 +461,7 @@ const AttendancePage: React.FC = () => {
                             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                               <div className="text-center p-4 bg-white rounded-lg border border-gray-200">
                                 <p className="text-xs text-gray-600 mb-1">Present Days</p>
-                                <p className="text-2xl font-bold text-amber-600">{stats.present}</p>
+                                <p className="text-2xl font-bold text-orange-600">{stats.present}</p>
                               </div>
                               <div className="text-center p-4 bg-white rounded-lg border border-gray-200">
                                 <p className="text-xs text-gray-600 mb-1">Late Days</p>
@@ -473,7 +473,7 @@ const AttendancePage: React.FC = () => {
                               </div>
                               <div className="text-center p-4 bg-white rounded-lg border border-gray-200">
                                 <p className="text-xs text-gray-600 mb-1">Total Hours</p>
-                                <p className="text-2xl font-bold text-amber-600">{stats.totalWorkHours.toFixed(1)}h</p>
+                                <p className="text-2xl font-bold text-orange-600">{stats.totalWorkHours.toFixed(1)}h</p>
                               </div>
                             </div>
                             {renderAttendanceHistory(user.id)}
@@ -517,7 +517,7 @@ const AttendancePage: React.FC = () => {
                         <td className="px-6 py-4 text-center">
                           <button
                             onClick={() => setSelectedUserId(isExpanded ? null : user.id)}
-                            className="text-amber-600 hover:text-amber-700 font-medium text-sm"
+                            className="text-orange-600 hover:text-orange-700 font-medium text-sm"
                           >
                             {isExpanded ? 'Hide' : 'View'}
                           </button>
@@ -529,7 +529,7 @@ const AttendancePage: React.FC = () => {
                             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                               <div className="text-center p-4 bg-white rounded-lg border border-gray-200">
                                 <p className="text-xs text-gray-600 mb-1">Present Days</p>
-                                <p className="text-2xl font-bold text-amber-600">{stats.present}</p>
+                                <p className="text-2xl font-bold text-orange-600">{stats.present}</p>
                               </div>
                               <div className="text-center p-4 bg-white rounded-lg border border-gray-200">
                                 <p className="text-xs text-gray-600 mb-1">Late Days</p>
@@ -541,7 +541,7 @@ const AttendancePage: React.FC = () => {
                               </div>
                               <div className="text-center p-4 bg-white rounded-lg border border-gray-200">
                                 <p className="text-xs text-gray-600 mb-1">Total Hours</p>
-                                <p className="text-2xl font-bold text-amber-600">{stats.totalWorkHours.toFixed(1)}h</p>
+                                <p className="text-2xl font-bold text-orange-600">{stats.totalWorkHours.toFixed(1)}h</p>
                               </div>
                             </div>
                             {renderAttendanceHistory(user.id)}

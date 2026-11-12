@@ -301,7 +301,7 @@ const MenuPage: React.FC = () => {
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
-                <h1 className="text-xl font-black bg-gradient-to-r from-amber-700 to-orange-600 bg-clip-text text-transparent lg:text-3xl">
+                <h1 className="text-xl font-black bg-gradient-to-r from-orange-700 to-orange-600 bg-clip-text text-transparent lg:text-3xl">
                   Menu Management
                 </h1>
                 <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Discover & Order</p>
@@ -317,12 +317,12 @@ const MenuPage: React.FC = () => {
                       <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
                     </svg>
                   </button>
-                  <div className="absolute -top-1 -right-1 bg-yellow-400 text-gray-900 rounded-full w-5 h-5 flex items-center justify-center text-xs font-black border-2 border-white shadow-md">
+                  <div className="absolute -top-1 -right-1 bg-orange-400 text-gray-900 rounded-full w-5 h-5 flex items-center justify-center text-xs font-black border-2 border-white shadow-md">
                     {cartCount}
                   </div>
                 </div>
               ) : (
-                <div className="p-2.5 bg-gradient-to-br from-amber-600 to-orange-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
+                <div className="p-2.5 bg-gradient-to-br from-orange-600 to-orange-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
                   <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
                     <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.001a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.001a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
@@ -336,7 +336,7 @@ const MenuPage: React.FC = () => {
         {/* Search Bar - Professional */}
         <div className="mb-4 lg:mb-5">
           <div className="relative max-w-2xl mx-auto">
-            <svg className="w-5 h-5 text-amber-600 absolute left-4 top-3 lg:top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 text-orange-600 absolute left-4 top-3 lg:top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input
@@ -344,7 +344,7 @@ const MenuPage: React.FC = () => {
               placeholder="Search for delicious dishes..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 border-2 border-gray-300 rounded-xl text-sm focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 transition-all shadow-sm lg:text-base lg:py-3.5"
+              className="w-full pl-12 pr-4 py-3 border-2 border-gray-300 rounded-xl text-sm focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 transition-all shadow-sm lg:text-base lg:py-3.5"
             />
           </div>
         </div>
@@ -357,8 +357,8 @@ const MenuPage: React.FC = () => {
               className={clsx(
                 'px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all shadow-md hover:shadow-lg transform hover:scale-105 border-2 lg:text-base lg:px-6 lg:py-3',
                 selectedCategory === null
-                  ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white border-amber-600'
-                  : 'bg-white text-gray-700 border-gray-300 hover:border-amber-400'
+                  ? 'bg-gradient-to-r from-orange-600 to-orange-700 text-white border-orange-600'
+                  : 'bg-white text-gray-700 border-gray-300 hover:border-orange-400'
               )}
             >
               🍽️ All
@@ -370,8 +370,8 @@ const MenuPage: React.FC = () => {
                 className={clsx(
                   'px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap flex items-center gap-2 transition-all shadow-md hover:shadow-lg transform hover:scale-105 border-2 lg:text-base lg:px-6 lg:py-3',
                   selectedCategory === category.id
-                    ? 'bg-gradient-to-r from-amber-600 to-orange-600 text-white border-amber-600'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-amber-400'
+                    ? 'bg-gradient-to-r from-orange-600 to-orange-600 text-white border-orange-600'
+                    : 'bg-white text-gray-700 border-gray-300 hover:border-orange-400'
                 )}
               >
                 <span className="text-lg">{category.icon}</span>
@@ -384,68 +384,68 @@ const MenuPage: React.FC = () => {
         {/* Stats Bar - Professional Premium Cards */}
         <div className="mt-4 grid grid-cols-3 gap-3 px-3">
           {/* Menu Items Card */}
-          <div className="relative bg-white rounded-2xl p-4 shadow-lg border-2 border-amber-100 transform hover:scale-105 transition-all overflow-hidden">
+          <div className="relative bg-white rounded-2xl p-4 shadow-lg border-2 border-orange-100 transform hover:scale-105 transition-all overflow-hidden">
             {/* Gradient Overlay */}
-            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-amber-400 to-amber-600 rounded-bl-full opacity-10"></div>
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-bl-full opacity-10"></div>
             
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-2">
-                <div className="bg-amber-100 rounded-xl p-2.5 shadow-sm">
-                  <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                <div className="bg-orange-100 rounded-xl p-2.5 shadow-sm">
+                  <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
                     <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.001a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.001a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
                   </svg>
                 </div>
                 <div className="text-right">
-                  <p className="text-3xl font-black text-amber-600">{filteredItems.length}</p>
+                  <p className="text-3xl font-black text-orange-600">{filteredItems.length}</p>
                 </div>
               </div>
               <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">Menu Items</p>
-              <div className="mt-2 h-1 bg-gradient-to-r from-amber-400 to-amber-600 rounded-full"></div>
+              <div className="mt-2 h-1 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full"></div>
             </div>
           </div>
           
           {/* Cart Card */}
-          <div className="relative bg-white rounded-2xl p-4 shadow-lg border-2 border-amber-100 transform hover:scale-105 transition-all overflow-hidden">
+          <div className="relative bg-white rounded-2xl p-4 shadow-lg border-2 border-orange-100 transform hover:scale-105 transition-all overflow-hidden">
             {/* Gradient Overlay */}
-            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-amber-400 to-amber-600 rounded-bl-full opacity-10"></div>
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-bl-full opacity-10"></div>
             
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-2">
-                <div className="bg-amber-100 rounded-xl p-2.5 shadow-sm">
-                  <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                <div className="bg-orange-100 rounded-xl p-2.5 shadow-sm">
+                  <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
                   </svg>
                 </div>
                 <div className="text-right">
-                  <p className="text-3xl font-black text-amber-600">{cartCount}</p>
+                  <p className="text-3xl font-black text-orange-600">{cartCount}</p>
                 </div>
               </div>
               <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">In Cart</p>
-              <div className="mt-2 h-1 bg-gradient-to-r from-amber-400 to-amber-600 rounded-full"></div>
+              <div className="mt-2 h-1 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full"></div>
             </div>
           </div>
           
           {/* Total Card */}
-          <div className="relative bg-white rounded-2xl p-4 shadow-lg border-2 border-amber-100 transform hover:scale-105 transition-all overflow-hidden">
+          <div className="relative bg-white rounded-2xl p-4 shadow-lg border-2 border-orange-100 transform hover:scale-105 transition-all overflow-hidden">
             {/* Gradient Overlay */}
-            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-amber-400 to-amber-600 rounded-bl-full opacity-10"></div>
+            <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-orange-400 to-orange-600 rounded-bl-full opacity-10"></div>
             
             <div className="relative z-10">
               <div className="flex items-center justify-between mb-2">
-                <div className="bg-amber-100 rounded-xl p-2.5 shadow-sm">
-                  <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                <div className="bg-orange-100 rounded-xl p-2.5 shadow-sm">
+                  <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
                   </svg>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-black text-amber-600">{cartTotal.toFixed(0)}</p>
-                  <p className="text-xs font-bold text-amber-500">ብር</p>
+                  <p className="text-2xl font-black text-orange-600">{cartTotal.toFixed(0)}</p>
+                  <p className="text-xs font-bold text-orange-500">ብር</p>
                 </div>
               </div>
               <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">Total Value</p>
-              <div className="mt-2 h-1 bg-gradient-to-r from-amber-400 to-amber-600 rounded-full"></div>
+              <div className="mt-2 h-1 bg-gradient-to-r from-orange-400 to-orange-600 rounded-full"></div>
             </div>
           </div>
         </div>
@@ -454,7 +454,7 @@ const MenuPage: React.FC = () => {
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <div className="text-center">
-              <div className="w-12 h-12 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mx-auto mb-3"></div>
+              <div className="w-12 h-12 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin mx-auto mb-3"></div>
               <p className="text-gray-600 font-semibold text-sm">Loading menu...</p>
             </div>
           </div>
@@ -463,11 +463,11 @@ const MenuPage: React.FC = () => {
             {filteredItems.map((item) => (
               <div
                 key={item.id}
-                className="bg-white rounded-xl shadow-md hover:shadow-lg border border-gray-200 overflow-hidden transition-all duration-300 hover:border-amber-400"
+                className="bg-white rounded-xl shadow-md hover:shadow-lg border border-gray-200 overflow-hidden transition-all duration-300 hover:border-orange-400"
               >
                 <div className="flex items-center gap-3 p-3">
                   {/* Item Image - Compact with System Logo */}
-                  <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-100 rounded-xl flex items-center justify-center shadow-sm border border-amber-200 overflow-hidden">
+                  <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-orange-100 via-orange-50 to-orange-100 rounded-xl flex items-center justify-center shadow-sm border border-orange-200 overflow-hidden">
                     <SystemLogo size="small" className="scale-75" />
                   </div>
 
@@ -479,13 +479,13 @@ const MenuPage: React.FC = () => {
                     {/* Badges - Smaller */}
                     <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                       {item.rating && (
-                        <span className="inline-flex items-center gap-0.5 bg-gradient-to-r from-yellow-100 to-yellow-200 border border-yellow-300 px-2 py-0.5 rounded-full shadow-sm">
+                        <span className="inline-flex items-center gap-0.5 bg-gradient-to-r from-orange-100 to-orange-200 border border-orange-300 px-2 py-0.5 rounded-full shadow-sm">
                           <span className="text-sm">⭐</span>
-                          <span className="text-xs font-bold text-yellow-800">{item.rating}</span>
+                          <span className="text-xs font-bold text-orange-800">{item.rating}</span>
                         </span>
                       )}
                       {item.isVegetarian && (
-                        <span className="inline-flex items-center gap-0.5 bg-gradient-to-r from-amber-100 to-amber-200 border border-amber-300 px-2 py-0.5 rounded-full text-xs font-bold text-amber-800 shadow-sm">
+                        <span className="inline-flex items-center gap-0.5 bg-gradient-to-r from-orange-100 to-orange-200 border border-orange-300 px-2 py-0.5 rounded-full text-xs font-bold text-orange-800 shadow-sm">
                           🌱
                         </span>
                       )}
@@ -504,14 +504,14 @@ const MenuPage: React.FC = () => {
                   <div className="flex items-center gap-3 flex-shrink-0">
                     {/* Price Display */}
                     <div className="text-right">
-                      <p className="text-2xl font-black text-amber-700">{item.price.toFixed(0)}</p>
-                      <p className="text-xs font-bold text-amber-600">ብር</p>
+                      <p className="text-2xl font-black text-orange-700">{item.price.toFixed(0)}</p>
+                      <p className="text-xs font-bold text-orange-600">ብር</p>
                     </div>
                     
                     {/* Order Button - Large & Professional */}
                     <button
                       onClick={() => handleAddToCart(item)}
-                      className="px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white rounded-xl font-black text-base shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap"
+                      className="px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-600 hover:from-orange-700 hover:to-orange-700 text-white rounded-xl font-black text-base shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap"
                     >
                       Order
                     </button>
@@ -530,26 +530,26 @@ const MenuPage: React.FC = () => {
 
         {/* Shopping Cart - Compact Fixed Bottom Bar */}
         {cartItems.length > 0 && (
-          <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border-t-2 border-amber-500 shadow-2xl z-50">
+          <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border-t-2 border-orange-500 shadow-2xl z-50">
             <div className="w-full px-4 lg:px-8 py-3">{/* Cart content */}
               <div className="flex items-center justify-between mb-2">
                 <div>
                   <h3 className="text-lg font-black text-white flex items-center gap-2">
-                    <svg className="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-5 h-5 text-orange-400" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
                     </svg>
                     Your Order
                   </h3>
-                  <p className="text-amber-400 font-bold text-sm">{cartCount} {cartCount === 1 ? 'Item' : 'Items'}</p>
+                  <p className="text-orange-400 font-bold text-sm">{cartCount} {cartCount === 1 ? 'Item' : 'Items'}</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="text-right bg-gradient-to-br from-amber-500 to-emerald-600 rounded-xl px-4 py-2 border border-amber-400 shadow-lg">
+                  <div className="text-right bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl px-4 py-2 border border-orange-400 shadow-lg">
                     <p className="text-xs text-white font-semibold opacity-90">Total</p>
                     <p className="text-2xl font-black text-white">{cartTotal.toFixed(0)} <span className="text-sm">ብር</span></p>
                   </div>
                   <button
                     onClick={handleCheckout}
-                    className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl font-black text-base shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 border border-amber-400"
+                    className="px-5 py-2.5 bg-gradient-to-r from-orange-500 to-orange-500 hover:from-orange-600 hover:to-orange-600 text-white rounded-xl font-black text-base shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 border border-orange-400"
                   >
                     <span className="flex items-center gap-1.5">
                       <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -569,7 +569,7 @@ const MenuPage: React.FC = () => {
                       <div className="text-lg">{item.image}</div>
                       <div>
                         <span className="text-sm font-bold text-white">{item.name}</span>
-                        <p className="text-xs text-amber-400 font-semibold">{item.price.toFixed(0)} ብር</p>
+                        <p className="text-xs text-orange-400 font-semibold">{item.price.toFixed(0)} ብር</p>
                       </div>
                     </div>
                     <button

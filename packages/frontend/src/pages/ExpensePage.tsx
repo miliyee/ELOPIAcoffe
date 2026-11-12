@@ -59,19 +59,19 @@ const ExpensePage: React.FC = () => {
       case 'Supplies':
         return 'bg-orange-100 text-orange-700 border-orange-300';
       case 'Utilities':
-        return 'bg-yellow-100 text-yellow-700 border-yellow-300';
+        return 'bg-orange-100 text-orange-700 border-orange-300';
       case 'Rent':
         return 'bg-red-100 text-red-700 border-red-300';
       case 'Staff':
-        return 'bg-pink-100 text-pink-700 border-pink-300';
+        return 'bg-orange-100 text-orange-700 border-orange-300';
       case 'Maintenance':
-        return 'bg-amber-100 text-amber-700 border-amber-300';
+        return 'bg-orange-100 text-orange-700 border-orange-300';
       case 'Equipment':
-        return 'bg-amber-100 text-amber-700 border-amber-300';
+        return 'bg-orange-100 text-orange-700 border-orange-300';
       case 'Marketing':
-        return 'bg-amber-100 text-amber-700 border-amber-300';
+        return 'bg-orange-100 text-orange-700 border-orange-300';
       case 'Transportation':
-        return 'bg-amber-100 text-amber-700 border-amber-300';
+        return 'bg-orange-100 text-orange-700 border-orange-300';
       default:
         return 'bg-gray-100 text-gray-700 border-gray-300';
     }
@@ -117,7 +117,7 @@ const ExpensePage: React.FC = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5 lg:gap-5 lg:mb-6">
           
           {/* Total Expenses Card */}
-          <div className="bg-gradient-to-br from-red-50 to-rose-50 rounded-xl p-5 border-2 border-red-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
+          <div className="bg-gradient-to-br from-red-50 to-orange-50 rounded-xl p-5 border-2 border-red-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-3">
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-red-700 uppercase tracking-wide lg:text-sm mb-2">Total Expenses</p>
@@ -133,7 +133,7 @@ const ExpensePage: React.FC = () => {
           </div>
 
           {/* Number of Expenses Card */}
-          <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-5 border-2 border-orange-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
+          <div className="bg-gradient-to-br from-orange-50 to-orange-50 rounded-xl p-5 border-2 border-orange-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-3">
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-bold text-orange-700 uppercase tracking-wide lg:text-sm mb-2">Total Entries</p>
@@ -149,14 +149,14 @@ const ExpensePage: React.FC = () => {
           </div>
 
           {/* Average Expense Card */}
-          <div className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-xl p-5 border-2 border-amber-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
+          <div className="bg-gradient-to-br from-orange-50 to-orange-50 rounded-xl p-5 border-2 border-orange-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-amber-700 uppercase tracking-wide lg:text-sm mb-2">Average</p>
-                <p className="text-3xl font-black text-amber-600 lg:text-4xl">{averageExpense.toFixed(0)}</p>
-                <p className="text-sm text-amber-600/80 font-medium mt-1 lg:text-base">ብር per entry</p>
+                <p className="text-xs font-bold text-orange-700 uppercase tracking-wide lg:text-sm mb-2">Average</p>
+                <p className="text-3xl font-black text-orange-600 lg:text-4xl">{averageExpense.toFixed(0)}</p>
+                <p className="text-sm text-orange-600/80 font-medium mt-1 lg:text-base">ብር per entry</p>
               </div>
-              <div className="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
+              <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
                 <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
                 </svg>
@@ -165,14 +165,14 @@ const ExpensePage: React.FC = () => {
           </div>
 
           {/* Categories Card */}
-          <div className="bg-gradient-to-br from-amber-50 to-amber-50 rounded-xl p-5 border-2 border-amber-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
+          <div className="bg-gradient-to-br from-orange-50 to-orange-50 rounded-xl p-5 border-2 border-orange-200 shadow-lg hover:shadow-xl transition-shadow lg:p-6 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-amber-700 uppercase tracking-wide lg:text-sm mb-2">Categories</p>
-                <p className="text-3xl font-black text-amber-600 lg:text-4xl">{expensesByCategory.length}</p>
-                <p className="text-sm text-amber-600/80 font-medium mt-1 lg:text-base">active</p>
+                <p className="text-xs font-bold text-orange-700 uppercase tracking-wide lg:text-sm mb-2">Categories</p>
+                <p className="text-3xl font-black text-orange-600 lg:text-4xl">{expensesByCategory.length}</p>
+                <p className="text-sm text-orange-600/80 font-medium mt-1 lg:text-base">active</p>
               </div>
-              <div className="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
+              <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md lg:w-14 lg:h-14 lg:rounded-2xl">
                 <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM15 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2h-2zM5 13a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM15 13a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2h-2z" />
                 </svg>
@@ -198,7 +198,7 @@ const ExpensePage: React.FC = () => {
 
         {/* ADD EXPENSE FORM - Professional Size */}
         {showForm && (
-          <div className="mb-5 p-5 bg-gradient-to-br from-red-50 to-rose-100 rounded-xl border-2 border-red-300 shadow-lg lg:p-6 lg:mb-6 lg:rounded-2xl">
+          <div className="mb-5 p-5 bg-gradient-to-br from-red-50 to-orange-100 rounded-xl border-2 border-red-300 shadow-lg lg:p-6 lg:mb-6 lg:rounded-2xl">
             <h2 className="text-xl font-bold text-gray-900 mb-4 lg:text-2xl lg:mb-5">Add New Expense</h2>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5 lg:gap-5 lg:mb-6">
@@ -319,7 +319,7 @@ const ExpensePage: React.FC = () => {
                         <span className="text-xs text-gray-500 ml-1 font-medium lg:text-sm"> ብር</span>
                       </td>
                       <td className="px-5 py-4 text-center lg:px-6 lg:py-4">
-                        <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm bg-amber-100 text-amber-700 border border-amber-300 lg:text-sm lg:px-4 lg:py-2">
+                        <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm bg-orange-100 text-orange-700 border border-orange-300 lg:text-sm lg:px-4 lg:py-2">
                           Completed
                         </span>
                       </td>

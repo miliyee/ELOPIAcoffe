@@ -504,10 +504,10 @@ const TablesPage: React.FC = () => {
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, { bg: string; text: string; border: string }> = {
-      available: { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-300' },
-      occupied: { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-300' },
-      'call-pending': { bg: 'bg-yellow-100', text: 'text-yellow-700', border: 'border-yellow-300' },
-      'call-accepted': { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-300' },
+      available: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300' },
+      occupied: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300' },
+      'call-pending': { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300' },
+      'call-accepted': { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300' },
     };
     return colors[status] || colors.available;
   };
@@ -523,7 +523,7 @@ const TablesPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-amber-50 to-slate-50 pb-24">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-orange-50 to-slate-50 pb-24">
       <div className="max-w-7xl mx-auto px-2 lg:px-4">
         {/* 🏆 ELOPIA COFFEE - Professional Header */}
         <div className="py-2 lg:py-6 mb-2 lg:mb-6 border-b border-gray-200">
@@ -535,11 +535,11 @@ const TablesPage: React.FC = () => {
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
-                <h1 className="text-sm font-black bg-gradient-to-r from-amber-600 to-amber-600 bg-clip-text text-transparent lg:text-3xl">Table Management</h1>
+                <h1 className="text-sm font-black bg-gradient-to-r from-orange-600 to-orange-600 bg-clip-text text-transparent lg:text-3xl">Table Management</h1>
                 <p className="text-[9px] text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Manage tables & seating</p>
               </div>
               {/* Icon - Right */}
-              <div className="p-1.5 bg-gradient-to-br from-amber-600 to-amber-700 rounded-lg flex-shrink-0 lg:p-2.5 shadow-lg">
+              <div className="p-1.5 bg-gradient-to-br from-orange-600 to-orange-700 rounded-lg flex-shrink-0 lg:p-2.5 shadow-lg">
                 <svg className="w-3.5 h-3.5 text-white lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
                 </svg>
@@ -552,7 +552,7 @@ const TablesPage: React.FC = () => {
         <div className="flex justify-end mb-2 lg:mb-4">
           <button
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 lg:px-4 lg:py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-[10px] lg:text-sm rounded-lg shadow-sm transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 lg:px-4 lg:py-2 bg-orange-600 hover:bg-orange-700 text-white font-bold text-[10px] lg:text-sm rounded-lg shadow-sm transition-all"
           >
             <span className="text-base lg:text-lg">+</span>
             <span>Add Table</span>
@@ -565,21 +565,21 @@ const TablesPage: React.FC = () => {
             <p className="text-gray-600 text-[9px] font-bold uppercase lg:text-xs">Total</p>
             <p className="text-lg font-bold text-gray-900 mt-0.5 lg:text-3xl lg:mt-1">{tables.length}</p>
           </div>
-          <div className="bg-gradient-to-br from-amber-50 to-emerald-50 rounded-lg p-2 border border-amber-200 shadow-sm lg:p-3 lg:rounded-xl">
-            <p className="text-amber-700 text-[9px] font-bold uppercase lg:text-xs">Available</p>
-            <p className="text-lg font-bold text-amber-600 mt-0.5 lg:text-3xl lg:mt-1">
+          <div className="bg-gradient-to-br from-orange-50 to-orange-50 rounded-lg p-2 border border-orange-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-orange-700 text-[9px] font-bold uppercase lg:text-xs">Available</p>
+            <p className="text-lg font-bold text-orange-600 mt-0.5 lg:text-3xl lg:mt-1">
               {tables.filter((t) => t.status === 'available').length}
             </p>
           </div>
-          <div className="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-lg p-2 border border-yellow-200 shadow-sm lg:p-3 lg:rounded-xl">
-            <p className="text-yellow-700 text-[9px] font-bold uppercase lg:text-xs">Calls</p>
-            <p className="text-lg font-bold text-yellow-600 mt-0.5 lg:text-3xl lg:mt-1">
+          <div className="bg-gradient-to-br from-orange-50 to-orange-50 rounded-lg p-2 border border-orange-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-orange-700 text-[9px] font-bold uppercase lg:text-xs">Calls</p>
+            <p className="text-lg font-bold text-orange-600 mt-0.5 lg:text-3xl lg:mt-1">
               {waiterCalls.filter((c) => c.status === 'pending').length}
             </p>
           </div>
-          <div className="bg-gradient-to-br from-amber-50 to-amber-50 rounded-lg p-2 border border-amber-200 shadow-sm lg:p-3 lg:rounded-xl">
-            <p className="text-amber-700 text-[9px] font-bold uppercase lg:text-xs">Active</p>
-            <p className="text-lg font-bold text-amber-600 mt-0.5 lg:text-3xl lg:mt-1">
+          <div className="bg-gradient-to-br from-orange-50 to-orange-50 rounded-lg p-2 border border-orange-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-orange-700 text-[9px] font-bold uppercase lg:text-xs">Active</p>
+            <p className="text-lg font-bold text-orange-600 mt-0.5 lg:text-3xl lg:mt-1">
               {waiterCalls.filter((c) => c.status === 'accepted').length}
             </p>
           </div>
@@ -595,7 +595,7 @@ const TablesPage: React.FC = () => {
               <p className="text-gray-500 text-sm mb-6">Create your first table to get started</p>
               <button
                 onClick={() => setShowModal(true)}
-                className="px-6 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition-all"
+                className="px-6 py-2 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg transition-all"
               >
                 + Create Table
               </button>
@@ -608,7 +608,7 @@ const TablesPage: React.FC = () => {
                   <div
                     key={table.id}
                     onClick={() => handleTableClick(table)}
-                    className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all overflow-hidden cursor-pointer hover:border-amber-400"
+                    className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all overflow-hidden cursor-pointer hover:border-orange-400"
                   >
                     {/* Professional Horizontal List Item */}
                     <div className="flex items-center justify-between p-4 lg:p-5 gap-4">
@@ -642,7 +642,7 @@ const TablesPage: React.FC = () => {
                             
                             if (assignedWaiterInfo) {
                               return (
-                                <p className="text-xs text-amber-600 font-semibold mt-1">
+                                <p className="text-xs text-orange-600 font-semibold mt-1">
                                   <svg className="w-3 h-3 inline mr-1" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" /></svg>Assigned to: {assignedWaiterInfo.name}
                                 </p>
                               );
@@ -661,10 +661,10 @@ const TablesPage: React.FC = () => {
                               {getStatusLabel(table.status)}
                             </p>
                             {table.status === 'call-pending' && table.callTime && (
-                              <p className="text-xs text-yellow-600 mt-1"><svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg> Called at: {table.callTime}</p>
+                              <p className="text-xs text-orange-600 mt-1"><svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg> Called at: {table.callTime}</p>
                             )}
                             {table.status === 'call-accepted' && table.acceptedTime && (
-                              <p className="text-xs text-amber-600 mt-1"><svg className="w-3 h-3 inline mr-1" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>Accepted at: {table.acceptedTime}</p>
+                              <p className="text-xs text-orange-600 mt-1"><svg className="w-3 h-3 inline mr-1" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>Accepted at: {table.acceptedTime}</p>
                             )}
                           </div>
                         </div>
@@ -679,8 +679,8 @@ const TablesPage: React.FC = () => {
                           }}
                           className={`px-3 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shadow-sm ${
                             copiedTableId === table.id
-                              ? 'bg-amber-500 text-white'
-                              : 'bg-amber-100 hover:bg-amber-200 text-amber-700 border border-amber-300'
+                              ? 'bg-orange-500 text-white'
+                              : 'bg-orange-100 hover:bg-orange-200 text-orange-700 border border-orange-300'
                           }`}
                         >
                           <svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.102m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg> {copiedTableId === table.id ? 'Copied!' : 'Link'}
@@ -690,7 +690,7 @@ const TablesPage: React.FC = () => {
                             e.stopPropagation();
                             handleOpenQRModal(table);
                           }}
-                          className="px-3 py-2 bg-amber-100 hover:bg-amber-200 text-amber-700 border border-amber-300 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shadow-sm"
+                          className="px-3 py-2 bg-orange-100 hover:bg-orange-200 text-orange-700 border border-orange-300 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shadow-sm"
                         >
                           <svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg> QR
                         </button>
@@ -808,7 +808,7 @@ const TablesPage: React.FC = () => {
                               
                               console.log('[RESET] ✅✅✅ RESET COMPLETE - Table status: available (ready for new calls)');
                             }}
-                            className="px-4 py-2 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold rounded-lg text-sm transition-all whitespace-nowrap"
+                            className="px-4 py-2 bg-orange-400 hover:bg-orange-500 text-gray-900 font-bold rounded-lg text-sm transition-all whitespace-nowrap"
                           >
                             🔄 Reset
                           </button>
@@ -875,7 +875,7 @@ const TablesPage: React.FC = () => {
                               
                               console.log('[RESET-ACCEPTED] ✅ RESET COMPLETE');
                             }}
-                            className="px-4 py-2 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold rounded-lg text-sm transition-all whitespace-nowrap"
+                            className="px-4 py-2 bg-orange-400 hover:bg-orange-500 text-gray-900 font-bold rounded-lg text-sm transition-all whitespace-nowrap"
                           >
                             🔄 Reset
                           </button>
@@ -923,14 +923,14 @@ const TablesPage: React.FC = () => {
                 <div
                   key={waiter.id}
                   onClick={() => handleWaiterClick(waiter)}
-                  className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all cursor-pointer hover:border-amber-400 hover:bg-amber-50"
+                  className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all cursor-pointer hover:border-orange-400 hover:bg-orange-50"
                 >
                   {/* Professional List Item */}
                   <div className="flex items-center justify-between p-4 lg:p-5 gap-4">
                     {/* Left Section - Waiter Info */}
                     <div className="flex items-center gap-4 flex-1 min-w-0">
                       {/* Avatar */}
-                      <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
+                      <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
                         {waiter.name.charAt(0)}
                       </div>
 
@@ -938,8 +938,8 @@ const TablesPage: React.FC = () => {
                       <div className="flex-1 min-w-0">
                         <h3 className="font-bold text-gray-900 text-lg">{waiter.name}</h3>
                         <div className="flex items-center gap-2 mt-1">
-                          <div className={`w-2 h-2 rounded-full ${waiter.status === 'active' ? 'bg-amber-500' : 'bg-gray-400'}`}></div>
-                          <p className={`text-xs font-semibold uppercase tracking-wide ${waiter.status === 'active' ? 'text-amber-700' : 'text-gray-600'}`}>
+                          <div className={`w-2 h-2 rounded-full ${waiter.status === 'active' ? 'bg-orange-500' : 'bg-gray-400'}`}></div>
+                          <p className={`text-xs font-semibold uppercase tracking-wide ${waiter.status === 'active' ? 'text-orange-700' : 'text-gray-600'}`}>
                             {waiter.status === 'active' ? 'Active' : 'On Break'}
                           </p>
                         </div>
@@ -950,7 +950,7 @@ const TablesPage: React.FC = () => {
                     <div className="flex items-center gap-6 px-4 hidden sm:flex flex-shrink-0">
                       <div className="text-center">
                         <p className="text-xs text-gray-600 font-semibold uppercase">Tables Assigned</p>
-                        <p className="text-2xl font-black text-amber-600 mt-1">{assignedTables.length}</p>
+                        <p className="text-2xl font-black text-orange-600 mt-1">{assignedTables.length}</p>
                       </div>
                     </div>
 
@@ -961,7 +961,7 @@ const TablesPage: React.FC = () => {
                           {assignedTables.slice(0, 3).map((tableId) => {
                             const table = tables.find((t) => t.id === tableId);
                             return (
-                              <span key={tableId} className="px-2 py-1 bg-amber-100 text-amber-700 rounded text-xs font-bold">
+                              <span key={tableId} className="px-2 py-1 bg-orange-100 text-orange-700 rounded text-xs font-bold">
                                 {table?.number}
                               </span>
                             );
@@ -993,12 +993,12 @@ const TablesPage: React.FC = () => {
 
         {/* Call Confirmation Notification */}
         {showCallConfirmation && selectedTableForCall && (
-          <div className="fixed bottom-24 right-4 p-4 bg-amber-50 border-2 border-amber-300 rounded-2xl shadow-2xl animate-bounce z-40">
+          <div className="fixed bottom-24 right-4 p-4 bg-orange-50 border-2 border-orange-300 rounded-2xl shadow-2xl animate-bounce z-40">
             <div className="flex items-center gap-3">
               <div className="text-3xl">📞</div>
               <div>
-                <p className="text-amber-900 font-bold">Waiter Called!</p>
-                <p className="text-amber-700 text-xs">A waiter has been notified</p>
+                <p className="text-orange-900 font-bold">Waiter Called!</p>
+                <p className="text-orange-700 text-xs">A waiter has been notified</p>
               </div>
             </div>
           </div>
@@ -1010,7 +1010,7 @@ const TablesPage: React.FC = () => {
         <div className="fixed inset-0 bg-gradient-to-br from-gray-50 to-white z-50 flex flex-col overflow-hidden">
           {/* Header Section */}
           <div className="relative overflow-hidden border-b-2 border-gray-100">
-            <div className="absolute inset-0 bg-gradient-to-r from-amber-600 via-amber-600 to-amber-600"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-orange-600 via-orange-600 to-orange-600"></div>
             
             {/* Content */}
             <div className="relative px-6 lg:px-12 py-12 lg:py-16">
@@ -1024,7 +1024,7 @@ const TablesPage: React.FC = () => {
                 {/* Title and Status Row */}
                 <div className="flex items-end justify-between gap-6 lg:gap-8">
                   <div className="flex-1">
-                    <p className="text-amber-100 text-sm lg:text-base font-medium mb-2 lg:mb-3">Table Number</p>
+                    <p className="text-orange-100 text-sm lg:text-base font-medium mb-2 lg:mb-3">Table Number</p>
                     <h1 className="text-5xl lg:text-7xl font-black text-white leading-tight">
                       {selectedTable.number}
                     </h1>
@@ -1032,10 +1032,10 @@ const TablesPage: React.FC = () => {
                   
                   {/* Status Badge */}
                   <div className={`px-6 lg:px-8 py-3 lg:py-4 rounded-full font-bold text-sm lg:text-base whitespace-nowrap flex items-center gap-2 ${
-                    selectedTable.status === 'available' ? 'bg-white text-amber-600 shadow-lg' :
-                    selectedTable.status === 'occupied' ? 'bg-white text-amber-600 shadow-lg' :
-                    selectedTable.status === 'call-pending' ? 'bg-yellow-100 text-yellow-700 shadow-lg' :
-                    'bg-white text-amber-600 shadow-lg'
+                    selectedTable.status === 'available' ? 'bg-white text-orange-600 shadow-lg' :
+                    selectedTable.status === 'occupied' ? 'bg-white text-orange-600 shadow-lg' :
+                    selectedTable.status === 'call-pending' ? 'bg-orange-100 text-orange-700 shadow-lg' :
+                    'bg-white text-orange-600 shadow-lg'
                   }`}>
                     <span className="w-2 h-2 rounded-full bg-current"></span>
                     {getStatusLabel(selectedTable.status)}
@@ -1055,10 +1055,10 @@ const TablesPage: React.FC = () => {
                   <p className="text-xs lg:text-sm font-bold text-gray-500 uppercase tracking-widest mb-3 lg:mb-4">Current Status</p>
                   <div className="flex items-baseline gap-2">
                     <span className={`text-4xl lg:text-5xl font-black ${
-                      selectedTable.status === 'available' ? 'text-amber-600' :
-                      selectedTable.status === 'occupied' ? 'text-amber-600' :
-                      selectedTable.status === 'call-pending' ? 'text-yellow-600' :
-                      'text-amber-600'
+                      selectedTable.status === 'available' ? 'text-orange-600' :
+                      selectedTable.status === 'occupied' ? 'text-orange-600' :
+                      selectedTable.status === 'call-pending' ? 'text-orange-600' :
+                      'text-orange-600'
                     }`}>
                       {getStatusLabel(selectedTable.status)}
                     </span>
@@ -1075,8 +1075,8 @@ const TablesPage: React.FC = () => {
                   )}
                   {selectedTable.acceptedTime && (
                     <div className="pt-2 lg:pt-4 border-t-2 border-gray-200">
-                      <p className="text-xs lg:text-sm font-bold text-amber-600 uppercase tracking-widest mb-2">✓ Accepted At</p>
-                      <p className="text-lg lg:text-xl font-semibold text-amber-700">{selectedTable.acceptedTime}</p>
+                      <p className="text-xs lg:text-sm font-bold text-orange-600 uppercase tracking-widest mb-2">✓ Accepted At</p>
+                      <p className="text-lg lg:text-xl font-semibold text-orange-700">{selectedTable.acceptedTime}</p>
                     </div>
                   )}
                 </div>
@@ -1101,7 +1101,7 @@ const TablesPage: React.FC = () => {
                 )}
 
                 {selectedTable.status === 'call-pending' && (
-                  <div className="w-full max-w-sm h-32 lg:h-40 rounded-3xl bg-gradient-to-br from-yellow-300 to-yellow-500 text-gray-900 font-black shadow-2xl flex flex-col items-center justify-center gap-3 lg:gap-4 border-4 border-yellow-600 animate-pulse">
+                  <div className="w-full max-w-sm h-32 lg:h-40 rounded-3xl bg-gradient-to-br from-orange-300 to-orange-500 text-gray-900 font-black shadow-2xl flex flex-col items-center justify-center gap-3 lg:gap-4 border-4 border-orange-600 animate-pulse">
                     <span className="text-5xl lg:text-6xl">⏳</span>
                     <span className="text-lg lg:text-2xl">Waiter Called...</span>
                   </div>
@@ -1122,7 +1122,7 @@ const TablesPage: React.FC = () => {
                         setShowTableModal(false);
                       }, 300);
                     }}
-                    className="group relative w-full max-w-sm h-32 lg:h-40 rounded-3xl bg-gradient-to-br from-emerald-400 to-amber-600 hover:from-emerald-500 hover:to-amber-700 text-white font-black shadow-2xl hover:shadow-3xl transition-all transform hover:scale-105 active:scale-95 duration-200 flex flex-col items-center justify-center gap-3 lg:gap-4 border-4 border-amber-700 overflow-hidden cursor-pointer"
+                    className="group relative w-full max-w-sm h-32 lg:h-40 rounded-3xl bg-gradient-to-br from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 text-white font-black shadow-2xl hover:shadow-3xl transition-all transform hover:scale-105 active:scale-95 duration-200 flex flex-col items-center justify-center gap-3 lg:gap-4 border-4 border-orange-700 overflow-hidden cursor-pointer"
                   >
                     {/* Background animation */}
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-20 transition-opacity duration-200" style={{ transform: 'skewX(-20deg)' }}></div>
@@ -1156,14 +1156,14 @@ const TablesPage: React.FC = () => {
         <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
             {/* Compact Header */}
-            <div className="bg-gradient-to-r from-teal-600 to-teal-700 px-6 py-4 flex items-center justify-between">
+            <div className="bg-gradient-to-r from-orange-600 to-orange-700 px-6 py-4 flex items-center justify-between">
               <div>
                 <h2 className="text-2xl font-bold text-white">Table {qrTable.number}</h2>
-                <p className="text-amber-100 text-xs mt-0.5">Scan to order</p>
+                <p className="text-orange-100 text-xs mt-0.5">Scan to order</p>
               </div>
               <button
                 onClick={() => setShowQRModal(false)}
-                className="text-white hover:bg-amber-500 rounded-lg w-8 h-8 flex items-center justify-center transition-all"
+                className="text-white hover:bg-orange-500 rounded-lg w-8 h-8 flex items-center justify-center transition-all"
               >
                 ✕
               </button>
@@ -1173,7 +1173,7 @@ const TablesPage: React.FC = () => {
             <div className="p-6">
               {/* QR Code - Compact */}
               <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 mb-4">
-                <div className="bg-white rounded-lg p-3 flex justify-center border-2 border-teal-100">
+                <div className="bg-white rounded-lg p-3 flex justify-center border-2 border-orange-100">
                   <div id={`qr-${qrTable.id}`}>
                     <QRCodeSVG
                       value={getTableUrl(qrTable)}
@@ -1192,10 +1192,10 @@ const TablesPage: React.FC = () => {
               </div>
 
               {/* Compact Info */}
-              <div className="bg-amber-50 rounded-lg p-3 mb-4 border border-teal-200">
+              <div className="bg-orange-50 rounded-lg p-3 mb-4 border border-orange-200">
                 <div className="flex items-center gap-2">
                   <span className="text-xl">📱</span>
-                  <p className="text-amber-800 text-xs leading-relaxed">
+                  <p className="text-orange-800 text-xs leading-relaxed">
                     <strong className="font-semibold">Scan with phone camera</strong> to view menu & order
                   </p>
                 </div>
@@ -1205,7 +1205,7 @@ const TablesPage: React.FC = () => {
               <div className="space-y-2">
                 <button
                   onClick={() => handleDownloadQR(qrTable)}
-                  className="w-full px-4 py-3 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                  className="w-full px-4 py-3 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white font-bold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
                 >
                   <span className="text-lg">⬇️</span>
                   <span>Download PDF (Print)</span>
@@ -1268,7 +1268,7 @@ const TablesPage: React.FC = () => {
                         onClick={() => handleAssignTable(table.id)}
                         className={`p-4 rounded-xl font-bold text-lg transition-all border-2 ${
                           isAssigned
-                            ? 'bg-amber-600 text-white border-amber-700 shadow-lg'
+                            ? 'bg-orange-600 text-white border-orange-700 shadow-lg'
                             : 'bg-gray-100 text-gray-900 border-gray-300 hover:border-orange-400'
                         }`}
                       >
@@ -1281,13 +1281,13 @@ const TablesPage: React.FC = () => {
 
               {/* Assigned Tables Summary */}
               {getWaiterAssignedTables(selectedWaiter.id).length > 0 && (
-                <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-4">
+                <div className="bg-orange-50 border-2 border-orange-200 rounded-xl p-4">
                   <p className="text-sm text-gray-600 font-semibold mb-2">Assigned Tables ({getWaiterAssignedTables(selectedWaiter.id).length})</p>
                   <div className="flex flex-wrap gap-2">
                     {getWaiterAssignedTables(selectedWaiter.id).map((tableId) => {
                       const table = tables.find((t) => t.id === tableId);
                       return (
-                        <span key={tableId} className="bg-amber-600 text-white px-3 py-1 rounded-lg text-sm font-bold">
+                        <span key={tableId} className="bg-orange-600 text-white px-3 py-1 rounded-lg text-sm font-bold">
                           Table {table?.number}
                         </span>
                       );
@@ -1366,7 +1366,7 @@ const TablesPage: React.FC = () => {
                         onClick={() => handleAssignTable(table.id)}
                         className={`p-4 rounded-xl font-bold text-lg transition-all border-2 ${
                           isAssigned
-                            ? 'bg-amber-600 text-white border-amber-700 shadow-lg'
+                            ? 'bg-orange-600 text-white border-orange-700 shadow-lg'
                             : 'bg-gray-100 text-gray-900 border-gray-300 hover:border-orange-400'
                         }`}
                       >
@@ -1378,7 +1378,7 @@ const TablesPage: React.FC = () => {
 
                 {/* Assigned Tables Summary */}
                 {getWaiterAssignedTables(selectedWaiterForCall.id).length > 0 && (
-                  <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 mt-4">
+                  <div className="bg-orange-50 border-2 border-orange-200 rounded-xl p-4 mt-4">
                     <p className="text-sm text-gray-600 font-semibold mb-2">
                       Assigned Tables ({getWaiterAssignedTables(selectedWaiterForCall.id).length})
                     </p>
@@ -1386,7 +1386,7 @@ const TablesPage: React.FC = () => {
                       {getWaiterAssignedTables(selectedWaiterForCall.id).map((tableId) => {
                         const table = tables.find((t) => t.id === tableId);
                         return (
-                          <span key={tableId} className="px-3 py-1 bg-amber-600 text-white rounded-lg text-sm font-bold">
+                          <span key={tableId} className="px-3 py-1 bg-orange-600 text-white rounded-lg text-sm font-bold">
                             Table {table?.number}
                           </span>
                         );
@@ -1412,7 +1412,7 @@ const TablesPage: React.FC = () => {
                           <p className="font-bold text-gray-900">Table {table.number}</p>
                           <p className="text-sm text-gray-600">Status: {table.status}</p>
                         </div>
-                        <div className={`w-3 h-3 rounded-full ${table.status === 'available' ? 'bg-amber-500' : 'bg-yellow-500'}`}></div>
+                        <div className={`w-3 h-3 rounded-full ${table.status === 'available' ? 'bg-orange-500' : 'bg-orange-500'}`}></div>
                       </button>
                     ))
                   ) : (
@@ -1453,7 +1453,7 @@ const TablesPage: React.FC = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3 lg:p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[95vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-amber-600 to-amber-700 px-4 lg:px-8 py-4 lg:py-6 flex items-center justify-between border-b-2 border-amber-500">
+            <div className="sticky top-0 bg-gradient-to-r from-orange-600 to-orange-700 px-4 lg:px-8 py-4 lg:py-6 flex items-center justify-between border-b-2 border-orange-500">
               <h2 className="text-xl lg:text-2xl font-bold text-white">Add Table</h2>
               <button
                 onClick={() => {
@@ -1461,7 +1461,7 @@ const TablesPage: React.FC = () => {
                   setFormData({ number: '' });
                   setFormErrors({});
                 }}
-                className="text-white hover:bg-amber-500 p-2 rounded-lg transition-all"
+                className="text-white hover:bg-orange-500 p-2 rounded-lg transition-all"
               >
                 <svg className="w-5 lg:w-6 h-5 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -1482,7 +1482,7 @@ const TablesPage: React.FC = () => {
                     className={`w-full px-3 lg:px-4 py-2 lg:py-3 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
                       formErrors.number
                         ? 'border-red-500 bg-red-50'
-                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-amber-600'
+                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-orange-600'
                     } focus:outline-none`}
                     placeholder="e.g., 1, 2, 3..."
                   />
@@ -1504,7 +1504,7 @@ const TablesPage: React.FC = () => {
                 </button>
                 <button
                   onClick={handleCreateTable}
-                  className="flex-1 px-3 lg:px-4 py-2 lg:py-3 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all text-sm lg:text-base"
+                  className="flex-1 px-3 lg:px-4 py-2 lg:py-3 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all text-sm lg:text-base"
                 >
                   ✓ Add Table
                 </button>

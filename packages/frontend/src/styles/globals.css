@@ -38,7 +38,7 @@ body {
 }
 
 .toast.success {
-  @apply border-l-4 border-amber-500;
+  @apply border-l-4 border-orange-500;
 }
 
 .toast.error {
@@ -46,7 +46,7 @@ body {
 }
 
 .toast.info {
-  @apply border-l-4 border-amber-500;
+  @apply border-l-4 border-orange-500;
 }
 
 .toast.warning {
@@ -67,7 +67,7 @@ body {
 }
 
 .btn-accent {
-  @apply btn bg-amber-600 text-white hover:bg-amber-700;
+  @apply btn bg-orange-600 text-white hover:bg-orange-700;
 }
 
 .btn-danger {
@@ -130,11 +130,11 @@ body {
 }
 
 .badge-primary {
-  @apply badge bg-amber-100 text-amber-800;
+  @apply badge bg-orange-100 text-orange-800;
 }
 
 .badge-success {
-  @apply badge bg-amber-100 text-amber-800;
+  @apply badge bg-orange-100 text-orange-800;
 }
 
 .badge-warning {

@@ -34,21 +34,21 @@ const DebugPage: React.FC = () => {
         <div className="bg-white rounded-lg shadow-lg p-8 space-y-4">
           <button
             onClick={handleTestLocalStorage}
-            className="w-full px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg"
+            className="w-full px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg"
           >
             Test localStorage Save
           </button>
 
           <button
             onClick={handleReadLocalStorage}
-            className="w-full px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg"
+            className="w-full px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg"
           >
             Test localStorage Read
           </button>
 
           <button
             onClick={handleCheckMenuItems}
-            className="w-full px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg"
+            className="w-full px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg"
           >
             Check Menu Items
           </button>

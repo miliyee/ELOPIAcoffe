@@ -245,18 +245,18 @@ const AccountPage: React.FC = () => {
 
   const getRoleColor = (role: string) => {
     const colors: Record<string, { bg: string; text: string; border: string }> = {
-      admin: { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-300' },
-      waiter: { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-300' },
+      admin: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300' },
+      waiter: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300' },
       kitchen: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300' },
-      finance: { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-300' },
-      cashier: { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-teal-300' },
+      finance: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300' },
+      cashier: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-300' },
     };
     return colors[role] || colors.waiter;
   };
 
   const getStatusColor = (status: string) => {
     return status === 'active'
-      ? { bg: 'bg-amber-100', text: 'text-amber-700', indicator: 'bg-amber-500' }
+      ? { bg: 'bg-orange-100', text: 'text-orange-700', indicator: 'bg-orange-500' }
       : { bg: 'bg-red-100', text: 'text-red-700', indicator: 'bg-red-500' };
   };
 
@@ -268,7 +268,7 @@ const AccountPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-amber-50 to-slate-50 pb-24">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-orange-50 to-slate-50 pb-24">
       <div className="max-w-7xl mx-auto px-2 lg:px-4">
         {/* 🏆 ELOPIA COFFEE - Professional Header */}
         <div className="py-3 lg:py-6 mb-3 lg:mb-6 border-b border-gray-200">
@@ -278,13 +278,13 @@ const AccountPage: React.FC = () => {
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 <ElopiaLogo size="md" showGlow />
                 <div className="flex-1 min-w-0">
-                  <h1 className="text-xl font-bold bg-gradient-to-r from-amber-600 to-amber-600 bg-clip-text text-transparent lg:text-3xl">Account Management</h1>
+                  <h1 className="text-xl font-bold bg-gradient-to-r from-orange-600 to-orange-600 bg-clip-text text-transparent lg:text-3xl">Account Management</h1>
                   <p className="text-xs text-gray-600 lg:text-sm">ELOPIA Coffee - Staff Management</p>
                 </div>
               </div>
               <button
                 onClick={handleOpenModal}
-                className="px-4 py-2.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-bold text-sm rounded-lg shadow-sm transition-all flex-shrink-0 lg:px-4 lg:py-2 lg:text-sm"
+                className="px-4 py-2.5 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white font-bold text-sm rounded-lg shadow-sm transition-all flex-shrink-0 lg:px-4 lg:py-2 lg:text-sm"
               >
                 + New
               </button>
@@ -298,21 +298,21 @@ const AccountPage: React.FC = () => {
             <p className="text-gray-600 text-xs font-bold uppercase lg:text-xs">Total</p>
             <p className="text-2xl font-bold text-gray-900 mt-1 lg:text-3xl lg:mt-1">{users.length}</p>
           </div>
-          <div className="bg-gradient-to-br from-amber-50 to-emerald-50 rounded-xl p-4 border border-amber-200 shadow-sm lg:p-3 lg:rounded-xl">
-            <p className="text-amber-700 text-xs font-bold uppercase lg:text-xs">Active</p>
-            <p className="text-2xl font-bold text-amber-600 mt-1 lg:text-3xl lg:mt-1">
+          <div className="bg-gradient-to-br from-orange-50 to-orange-50 rounded-xl p-4 border border-orange-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-orange-700 text-xs font-bold uppercase lg:text-xs">Active</p>
+            <p className="text-2xl font-bold text-orange-600 mt-1 lg:text-3xl lg:mt-1">
               {users.filter((u) => u.status === 'active').length}
             </p>
           </div>
-          <div className="bg-gradient-to-br from-red-50 to-rose-50 rounded-xl p-4 border border-red-200 shadow-sm lg:p-3 lg:rounded-xl">
+          <div className="bg-gradient-to-br from-red-50 to-orange-50 rounded-xl p-4 border border-red-200 shadow-sm lg:p-3 lg:rounded-xl">
             <p className="text-red-700 text-xs font-bold uppercase lg:text-xs">Suspended</p>
             <p className="text-2xl font-bold text-red-600 mt-1 lg:text-3xl lg:mt-1">
               {users.filter((u) => u.status === 'suspended').length}
             </p>
           </div>
-          <div className="bg-gradient-to-br from-amber-50 to-amber-50 rounded-xl p-4 border border-amber-200 shadow-sm lg:p-3 lg:rounded-xl">
-            <p className="text-amber-700 text-xs font-bold uppercase lg:text-xs">Admins</p>
-            <p className="text-2xl font-bold text-amber-600 mt-1 lg:text-3xl lg:mt-1">
+          <div className="bg-gradient-to-br from-orange-50 to-orange-50 rounded-xl p-4 border border-orange-200 shadow-sm lg:p-3 lg:rounded-xl">
+            <p className="text-orange-700 text-xs font-bold uppercase lg:text-xs">Admins</p>
+            <p className="text-2xl font-bold text-orange-600 mt-1 lg:text-3xl lg:mt-1">
               {users.filter((u) => u.role === 'admin').length}
             </p>
           </div>
@@ -379,7 +379,7 @@ const AccountPage: React.FC = () => {
                             <button
                               onClick={() => handleEditUser(u)}
                               disabled={loading}
-                              className="px-3 py-1 bg-amber-100 hover:bg-amber-200 text-amber-700 font-bold rounded-lg transition-all text-xs disabled:opacity-50"
+                              className="px-3 py-1 bg-orange-100 hover:bg-orange-200 text-orange-700 font-bold rounded-lg transition-all text-xs disabled:opacity-50"
                             >
                               Edit
                             </button>
@@ -388,8 +388,8 @@ const AccountPage: React.FC = () => {
                               disabled={loading}
                               className={`px-3 py-1 font-bold rounded-lg transition-all text-xs disabled:opacity-50 ${
                                 u.status === 'active'
-                                  ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-700'
-                                  : 'bg-amber-100 hover:bg-amber-200 text-amber-700'
+                                  ? 'bg-orange-100 hover:bg-orange-200 text-orange-700'
+                                  : 'bg-orange-100 hover:bg-orange-200 text-orange-700'
                               }`}
                             >
                               {u.status === 'active' ? 'Suspend' : 'Activate'}
@@ -454,7 +454,7 @@ const AccountPage: React.FC = () => {
                     <button
                       onClick={() => handleEditUser(u)}
                       disabled={loading}
-                      className="flex-1 px-3 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-700 font-bold rounded-lg text-sm disabled:opacity-50"
+                      className="flex-1 px-3 py-2.5 bg-orange-100 hover:bg-orange-200 text-orange-700 font-bold rounded-lg text-sm disabled:opacity-50"
                     >
                       Edit
                     </button>
@@ -463,8 +463,8 @@ const AccountPage: React.FC = () => {
                       disabled={loading}
                       className={`flex-1 px-3 py-2.5 font-bold rounded-lg text-sm disabled:opacity-50 ${
                         u.status === 'active'
-                          ? 'bg-yellow-100 hover:bg-yellow-200 text-yellow-700'
-                          : 'bg-amber-100 hover:bg-amber-200 text-amber-700'
+                          ? 'bg-orange-100 hover:bg-orange-200 text-orange-700'
+                          : 'bg-orange-100 hover:bg-orange-200 text-orange-700'
                       }`}
                     >
                       {u.status === 'active' ? 'Suspend' : 'Activate'}
@@ -486,13 +486,13 @@ const AccountPage: React.FC = () => {
 
       {/* Current Session & Logout Section */}
       <div className="max-w-7xl mx-auto px-4 mt-8 lg:mt-12">
-        <div className="bg-gradient-to-r from-amber-50 to-amber-50 rounded-2xl border-2 border-amber-200 p-4 lg:p-8">
+        <div className="bg-gradient-to-r from-orange-50 to-orange-50 rounded-2xl border-2 border-orange-200 p-4 lg:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
             {/* Current User Info */}
             <div>
               <p className="text-xs font-bold text-gray-700 uppercase mb-3">Current User</p>
               <div className="flex items-center gap-3 lg:gap-4">
-                <div className="w-12 lg:w-14 h-12 lg:h-14 bg-gradient-to-br from-amber-600 to-amber-700 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
+                <div className="w-12 lg:w-14 h-12 lg:h-14 bg-gradient-to-br from-orange-600 to-orange-700 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
                   <svg className="w-6 lg:w-8 h-6 lg:h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
                   </svg>
@@ -509,8 +509,8 @@ const AccountPage: React.FC = () => {
               <p className="text-xs font-bold text-gray-700 uppercase mb-3">Session Status</p>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-amber-500 flex-shrink-0"></div>
-                  <span className="text-sm font-semibold text-amber-700">Active Session</span>
+                  <div className="w-2 h-2 rounded-full bg-orange-500 flex-shrink-0"></div>
+                  <span className="text-sm font-semibold text-orange-700">Active Session</span>
                 </div>
                 <p className="text-xs text-gray-600">Last active: Just now</p>
               </div>
@@ -537,13 +537,13 @@ const AccountPage: React.FC = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3 lg:p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[95vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-gradient-to-r from-amber-600 to-amber-700 px-4 lg:px-8 py-4 lg:py-6 flex items-center justify-between border-b-2 border-amber-500">
+            <div className="sticky top-0 bg-gradient-to-r from-orange-600 to-orange-700 px-4 lg:px-8 py-4 lg:py-6 flex items-center justify-between border-b-2 border-orange-500">
               <h2 className="text-xl lg:text-2xl font-bold text-white">
                 {editingId ? 'Edit Account' : 'Create New Account'}
               </h2>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-white hover:bg-amber-500 p-2 rounded-lg transition-all"
+                className="text-white hover:bg-orange-500 p-2 rounded-lg transition-all"
               >
                 <svg className="w-5 lg:w-6 h-5 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -572,7 +572,7 @@ const AccountPage: React.FC = () => {
                     className={`w-full px-3 lg:px-4 py-2 lg:py-3 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
                       formErrors.username
                         ? 'border-red-500 bg-red-50'
-                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-amber-600'
+                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-orange-600'
                     } focus:outline-none`}
                     placeholder="Enter username"
                   />
@@ -590,7 +590,7 @@ const AccountPage: React.FC = () => {
                     className={`w-full px-3 lg:px-4 py-2 lg:py-3 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
                       formErrors.firstName
                         ? 'border-red-500 bg-red-50'
-                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-amber-600'
+                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-orange-600'
                     } focus:outline-none`}
                     placeholder="Enter first name"
                   />
@@ -608,7 +608,7 @@ const AccountPage: React.FC = () => {
                     className={`w-full px-3 lg:px-4 py-2 lg:py-3 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
                       formErrors.lastName
                         ? 'border-red-500 bg-red-50'
-                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-amber-600'
+                        : 'border-gray-200 bg-white hover:border-gray-300 focus:border-orange-600'
                     } focus:outline-none`}
                     placeholder="Enter last name"
                   />
@@ -629,7 +629,7 @@ const AccountPage: React.FC = () => {
                       className={`w-full px-3 lg:px-4 py-2 lg:py-3 pr-11 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
                         formErrors.password
                           ? 'border-red-500 bg-red-50'
-                          : 'border-gray-200 bg-white hover:border-gray-300 focus:border-amber-600'
+                          : 'border-gray-200 bg-white hover:border-gray-300 focus:border-orange-600'
                       } focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed`}
                       placeholder={editingId ? "Leave blank to keep current password" : "Enter password"}
                     />
@@ -637,7 +637,7 @@ const AccountPage: React.FC = () => {
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       tabIndex={-1}
-                      className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-amber-600 transition-colors"
+                      className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-orange-600 transition-colors"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? (
@@ -669,7 +669,7 @@ const AccountPage: React.FC = () => {
                       className={`w-full px-3 lg:px-4 py-2 lg:py-3 pr-11 border-2 rounded-lg font-medium transition-all text-sm lg:text-base ${
                         formErrors.verifyPassword
                           ? 'border-red-500 bg-red-50'
-                          : 'border-gray-200 bg-white hover:border-gray-300 focus:border-amber-600'
+                          : 'border-gray-200 bg-white hover:border-gray-300 focus:border-orange-600'
                       } focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed`}
                       placeholder={editingId ? "Re-enter new password (if changing)" : "Re-enter password"}
                     />
@@ -677,7 +677,7 @@ const AccountPage: React.FC = () => {
                       type="button"
                       onClick={() => setShowVerifyPassword((v) => !v)}
                       tabIndex={-1}
-                      className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-amber-600 transition-colors"
+                      className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-orange-600 transition-colors"
                       aria-label={showVerifyPassword ? 'Hide password' : 'Show password'}
                     >
                       {showVerifyPassword ? (
@@ -744,7 +744,7 @@ const AccountPage: React.FC = () => {
                 <button
                   onClick={handleCreateOrUpdateAccount}
                   disabled={loading}
-                  className="flex-1 px-3 lg:px-4 py-2 lg:py-3 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all text-sm lg:text-base disabled:opacity-50"
+                  className="flex-1 px-3 lg:px-4 py-2 lg:py-3 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all text-sm lg:text-base disabled:opacity-50"
                 >
                   {loading ? 'Saving...' : editingId ? 'Update Account' : 'Create Account'}
                 </button>

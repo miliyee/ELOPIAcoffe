@@ -33,16 +33,16 @@ const BottomNavigation: React.FC = () => {
   // Professional Brown Color Theme for All Buttons
   const brownTheme = {
     active: {
-      bg: 'bg-gradient-to-br from-amber-700 via-amber-600 to-amber-500',
+      bg: 'bg-gradient-to-br from-orange-700 via-orange-600 to-orange-500',
       text: 'text-white',
-      border: 'border-amber-600',
-      indicator: 'bg-amber-600'
+      border: 'border-orange-600',
+      indicator: 'bg-orange-600'
     },
     inactive: {
-      bg: 'bg-amber-50',
-      text: 'text-amber-800',
-      hoverBg: 'hover:bg-amber-100',
-      hoverText: 'hover:text-amber-900'
+      bg: 'bg-orange-50',
+      text: 'text-orange-800',
+      hoverBg: 'hover:bg-orange-100',
+      hoverText: 'hover:text-orange-900'
     }
   };
 
@@ -94,7 +94,7 @@ const BottomNavigation: React.FC = () => {
   return (
     <>
       {/* Bottom Navigation - Ultra Compact Mobile Design with Brown Theme */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-amber-200 shadow-lg z-40">
+      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-orange-200 shadow-lg z-40">
         <div className="flex items-center justify-around h-16 sm:h-14 max-w-full overflow-x-auto overflow-y-hidden">
           {menuItems.map((item) => {
             const IconComponent = item.icon;

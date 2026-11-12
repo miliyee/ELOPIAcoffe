@@ -7,19 +7,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Professional Brown/Amber Brand Color System
-        // Using amber as the primary brand color throughout the app
+        // Professional Orange Brand Color System
+        // Using orange as the primary brand color throughout the app
         primary: {
-          50: '#FFFBEB',   // Lightest amber
-          100: '#FEF3C7',  // Very light amber
-          200: '#FDE68A',  // Light amber
-          300: '#FCD34D',  // Medium light amber
-          400: '#FBBF24',  // Medium amber
-          500: '#F59E0B',  // Main brand amber
-          600: '#D97706',  // Deep amber
-          700: '#B45309',  // Dark amber (matches navigation)
-          800: '#92400E',  // Darker amber
-          900: '#78350F',  // Darkest amber
+          50: '#FFF7ED',   // Lightest orange
+          100: '#FFEDD5',  // Very light orange
+          200: '#FED7AA',  // Light orange
+          300: '#FDBA74',  // Medium light orange
+          400: '#FB923C',  // Medium orange
+          500: '#F97316',  // Main brand orange
+          600: '#EA580C',  // Deep orange
+          700: '#C2410C',  // Dark orange
+          800: '#9A3412',  // Darker orange
+          900: '#7C2D12',  // Darkest orange
         },
         // Keep gray for neutral elements
         // Red for errors/danger only
@@ -33,7 +33,7 @@ export default {
         sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
         md: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
         lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-        'amber-lg': '0 10px 15px -3px rgba(217, 119, 6, 0.3)',
+        'orange-lg': '0 10px 15px -3px rgba(234, 88, 12, 0.3)',
       },
     },
   },

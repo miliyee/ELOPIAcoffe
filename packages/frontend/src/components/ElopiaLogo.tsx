@@ -32,7 +32,7 @@ export const ElopiaLogo: React.FC<ElopiaLogoProps> = ({
   if (showGlow) {
     return (
       <div className="relative group">
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl blur-md opacity-40 group-hover:opacity-60 transition-opacity"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl blur-md opacity-40 group-hover:opacity-60 transition-opacity"></div>
         <div className={`relative ${sizeClass} rounded-xl overflow-hidden border-2 border-white shadow-lg transform group-hover:scale-105 transition-transform bg-white p-1 ${className}`}>
           <img
             src={elopiaLogoPng}

@@ -121,8 +121,8 @@ export const recordAttendanceOnLogin = (userId: string, username: string) => {
     const notification = document.createElement('div');
     notification.className = `fixed top-20 right-4 z-50 px-6 py-4 rounded-lg shadow-2xl border-2 ${
       status === 'present' 
-        ? 'bg-amber-500 border-amber-600 text-white' 
-        : 'bg-yellow-500 border-yellow-600 text-white'
+        ? 'bg-orange-500 border-orange-600 text-white' 
+        : 'bg-orange-500 border-orange-600 text-white'
     } animate-bounce`;
     notification.innerHTML = `
       <div class="flex items-center gap-3">

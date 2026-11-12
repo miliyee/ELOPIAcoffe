@@ -100,7 +100,7 @@ const CashierPage: React.FC = () => {
         : cashierOrders;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-amber-50/30 to-gray-50 pb-24">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-orange-50/30 to-gray-50 pb-24">
       <div className="w-full px-4 py-2 sm:py-4 lg:px-8">{/* HEADER - Professional with Centered Title */}
         <div className="mb-4 lg:mb-6">
           <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
@@ -111,13 +111,13 @@ const CashierPage: React.FC = () => {
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
-                <h1 className="text-xl font-black bg-gradient-to-r from-amber-600 to-amber-600 bg-clip-text text-transparent lg:text-3xl">
+                <h1 className="text-xl font-black bg-gradient-to-r from-orange-600 to-orange-600 bg-clip-text text-transparent lg:text-3xl">
                   Cashier Dashboard
                 </h1>
                 <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Payment Processing</p>
               </div>
               {/* Icon - Right */}
-              <div className="p-2.5 bg-gradient-to-br from-amber-600 to-amber-700 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
+              <div className="p-2.5 bg-gradient-to-br from-orange-600 to-orange-700 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
                 <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
                   <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
@@ -147,14 +147,14 @@ const CashierPage: React.FC = () => {
           </div>
 
           {/* Completed Today */}
-          <div className="bg-gradient-to-br from-white to-amber-50 rounded-xl p-5 border-2 border-amber-200 shadow-md hover:shadow-lg transition-all duration-300 lg:p-6">
+          <div className="bg-gradient-to-br from-white to-orange-50 rounded-xl p-5 border-2 border-orange-200 shadow-md hover:shadow-lg transition-all duration-300 lg:p-6">
             <div className="flex items-start justify-between mb-3">
-              <div className="p-3 bg-gradient-to-br from-amber-500 to-amber-500 rounded-xl shadow-md lg:p-3.5">
+              <div className="p-3 bg-gradient-to-br from-orange-500 to-orange-500 rounded-xl shadow-md lg:p-3.5">
                 <svg className="w-6 h-6 lg:w-7 lg:h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
               </div>
-              <span className="px-3 py-1.5 bg-amber-100 text-amber-700 text-sm font-bold rounded-lg lg:text-base">
+              <span className="px-3 py-1.5 bg-orange-100 text-orange-700 text-sm font-bold rounded-lg lg:text-base">
                 {cashierOrders.length > 0 ? ((completedOrders.length / cashierOrders.length) * 100).toFixed(0) : 0}%
               </span>
             </div>
@@ -164,15 +164,15 @@ const CashierPage: React.FC = () => {
           </div>
 
           {/* Total Revenue */}
-          <div className="bg-gradient-to-br from-white to-emerald-50 rounded-xl p-5 border-2 border-emerald-200 shadow-md hover:shadow-lg transition-all duration-300 lg:p-6">
+          <div className="bg-gradient-to-br from-white to-orange-50 rounded-xl p-5 border-2 border-orange-200 shadow-md hover:shadow-lg transition-all duration-300 lg:p-6">
             <div className="flex items-start justify-between mb-3">
-              <div className="p-3 bg-gradient-to-br from-emerald-500 to-amber-600 rounded-xl shadow-md lg:p-3.5">
+              <div className="p-3 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-md lg:p-3.5">
                 <svg className="w-6 h-6 lg:w-7 lg:h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
                 </svg>
               </div>
-              <span className="px-3 py-1.5 bg-amber-100 text-amber-700 text-sm font-bold rounded-lg lg:text-base">
+              <span className="px-3 py-1.5 bg-orange-100 text-orange-700 text-sm font-bold rounded-lg lg:text-base">
                 TODAY
               </span>
             </div>
@@ -182,14 +182,14 @@ const CashierPage: React.FC = () => {
           </div>
 
           {/* Average Transaction */}
-          <div className="bg-gradient-to-br from-white to-amber-50 rounded-xl p-5 border-2 border-amber-200 shadow-md hover:shadow-lg transition-all duration-300 lg:p-6">
+          <div className="bg-gradient-to-br from-white to-orange-50 rounded-xl p-5 border-2 border-orange-200 shadow-md hover:shadow-lg transition-all duration-300 lg:p-6">
             <div className="flex items-start justify-between mb-3">
-              <div className="p-3 bg-gradient-to-br from-amber-500 to-pink-500 rounded-xl shadow-md lg:p-3.5">
+              <div className="p-3 bg-gradient-to-br from-orange-500 to-orange-500 rounded-xl shadow-md lg:p-3.5">
                 <svg className="w-6 h-6 lg:w-7 lg:h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
                 </svg>
               </div>
-              <span className="px-3 py-1.5 bg-amber-100 text-amber-700 text-sm font-bold rounded-lg lg:text-base">
+              <span className="px-3 py-1.5 bg-orange-100 text-orange-700 text-sm font-bold rounded-lg lg:text-base">
                 AVG
               </span>
             </div>
@@ -238,8 +238,8 @@ const CashierPage: React.FC = () => {
             className={clsx(
               'px-5 py-4 font-bold transition-all border-b-4 flex items-center gap-3 whitespace-nowrap text-base flex-shrink-0 lg:text-lg',
               filterTab === 'completed'
-                ? 'text-amber-600 border-emerald-600 bg-amber-50'
-                : 'text-gray-600 border-transparent hover:text-amber-600'
+                ? 'text-orange-600 border-orange-600 bg-orange-50'
+                : 'text-gray-600 border-transparent hover:text-orange-600'
             )}
           >
             <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -265,10 +265,10 @@ const CashierPage: React.FC = () => {
                   className="bg-white rounded-xl border-2 border-gray-200 shadow-sm overflow-hidden"
                 >
                   {/* Card Header */}
-                  <div className="bg-gradient-to-r from-amber-50 to-amber-50 px-4 py-3 border-b-2 border-gray-200 flex items-center justify-between">
+                  <div className="bg-gradient-to-r from-orange-50 to-orange-50 px-4 py-3 border-b-2 border-gray-200 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <span className="text-lg font-bold text-gray-900">#{order.orderNumber}</span>
-                      <span className="px-3 py-1 rounded-lg bg-amber-600 text-white font-bold text-sm">
+                      <span className="px-3 py-1 rounded-lg bg-orange-600 text-white font-bold text-sm">
                         Table {order.tableNumber}
                       </span>
                     </div>
@@ -285,7 +285,7 @@ const CashierPage: React.FC = () => {
                       <div className="space-y-2">
                         {order.items.map((item, itemIdx) => (
                           <div key={itemIdx} className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
-                            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-600 text-white text-xs font-bold flex-shrink-0">
+                            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-600 text-white text-xs font-bold flex-shrink-0">
                               {item.quantity}×
                             </span>
                             <span className="text-sm font-semibold text-gray-900 flex-1">
@@ -309,7 +309,7 @@ const CashierPage: React.FC = () => {
                         <span
                           className={clsx(
                             'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-bold',
-                            order.status === 'paid' ? 'bg-amber-100 text-amber-700' : 'bg-orange-100 text-orange-700'
+                            order.status === 'paid' ? 'bg-orange-100 text-orange-700' : 'bg-orange-100 text-orange-700'
                           )}
                         >
                           {order.status === 'paid' ? '✓ Paid' : '⏳ Pending'}
@@ -332,7 +332,7 @@ const CashierPage: React.FC = () => {
                           setShowBankDropdown(false);
                           setPaymentModal(true);
                         }}
-                        className="w-full px-4 py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg"
+                        className="w-full px-4 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg"
                       >
                         💳 Mark as Paid
                       </button>
@@ -364,13 +364,13 @@ const CashierPage: React.FC = () => {
                     {displayedOrders.map((order, idx) => (
                       <tr
                         key={order.id}
-                        className={`border-b border-gray-100 transition-colors hover:bg-amber-50 ${idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}
+                        className={`border-b border-gray-100 transition-colors hover:bg-orange-50 ${idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}
                       >
                         <td className="px-6 py-6">
                           <span className="font-bold text-gray-900 text-lg">{order.orderNumber}</span>
                         </td>
                         <td className="px-6 py-6">
-                          <span className="inline-flex px-3 py-2 rounded-lg bg-amber-100 text-amber-700 font-bold text-base">
+                          <span className="inline-flex px-3 py-2 rounded-lg bg-orange-100 text-orange-700 font-bold text-base">
                             Table {order.tableNumber}
                           </span>
                         </td>
@@ -378,7 +378,7 @@ const CashierPage: React.FC = () => {
                           <div className="space-y-1">
                             {order.items.map((item, itemIdx) => (
                               <div key={itemIdx} className="flex items-center gap-2">
-                                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">
+                                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">
                                   {item.quantity}×
                                 </span>
                                 <span className="text-base font-semibold text-gray-900">
@@ -397,7 +397,7 @@ const CashierPage: React.FC = () => {
                           <span
                             className={clsx(
                               'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-base font-bold',
-                              order.status === 'paid' ? 'bg-amber-100 text-amber-700' : 'bg-orange-100 text-orange-700'
+                              order.status === 'paid' ? 'bg-orange-100 text-orange-700' : 'bg-orange-100 text-orange-700'
                             )}
                           >
                             {order.status === 'paid' ? '✓ Paid' : '⏳ Pending'}
@@ -423,7 +423,7 @@ const CashierPage: React.FC = () => {
                                 setShowBankDropdown(false);
                                 setPaymentModal(true);
                               }}
-                              className="px-5 py-3 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg"
+                              className="px-5 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg"
                             >
                               Mark Paid
                             </button>
@@ -443,7 +443,7 @@ const CashierPage: React.FC = () => {
           <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
               {/* Header */}
-              <div className="bg-gradient-to-r from-amber-600 to-amber-700 px-8 py-6 flex items-center justify-between">
+              <div className="bg-gradient-to-r from-orange-600 to-orange-700 px-8 py-6 flex items-center justify-between">
                 <h2 className="text-2xl font-bold text-white">Complete Payment</h2>
                 <button
                   onClick={() => setPaymentModal(false)}
@@ -458,9 +458,9 @@ const CashierPage: React.FC = () => {
               {/* Content */}
               <div className="p-8 space-y-6">
                 {/* Amount */}
-                <div className="bg-amber-50 rounded-xl p-6 border border-amber-200">
-                  <p className="text-amber-600 text-sm font-bold uppercase tracking-wide">Amount Due</p>
-                  <p className="text-5xl font-bold text-amber-700 mt-2">
+                <div className="bg-orange-50 rounded-xl p-6 border border-orange-200">
+                  <p className="text-orange-600 text-sm font-bold uppercase tracking-wide">Amount Due</p>
+                  <p className="text-5xl font-bold text-orange-700 mt-2">
                     {paymentData.amount.toFixed(0)} <span className="text-2xl">ብር</span>
                   </p>
                 </div>
@@ -474,8 +474,8 @@ const CashierPage: React.FC = () => {
                       className={clsx(
                         'w-full px-4 py-3 rounded-lg border-2 text-left font-semibold transition-all flex items-center justify-between',
                         paymentData.selectedBank
-                          ? 'border-amber-500 bg-amber-50'
-                          : 'border-gray-300 bg-white hover:border-amber-400'
+                          ? 'border-orange-500 bg-orange-50'
+                          : 'border-gray-300 bg-white hover:border-orange-400'
                       )}
                     >
                       {selectedBankInfo ? (
@@ -497,7 +497,7 @@ const CashierPage: React.FC = () => {
 
                     {/* Dropdown */}
                     {showBankDropdown && (
-                      <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-amber-300 rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto">
+                      <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-orange-300 rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto">
                         {/* Cash Payment */}
                         <div className="p-3 border-b border-gray-200">
                           <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-2 px-2">Cash Payment</p>
@@ -511,7 +511,7 @@ const CashierPage: React.FC = () => {
                               className={clsx(
                                 'w-full px-3 py-2 rounded text-left text-sm font-medium transition-all',
                                 paymentData.selectedBank === bank.id
-                                  ? 'bg-amber-100 text-amber-700'
+                                  ? 'bg-orange-100 text-orange-700'
                                   : 'hover:bg-gray-100 text-gray-700'
                               )}
                             >
@@ -536,7 +536,7 @@ const CashierPage: React.FC = () => {
                               className={clsx(
                                 'w-full px-3 py-2 rounded text-left text-sm font-medium transition-all',
                                 paymentData.selectedBank === bank.id
-                                  ? 'bg-amber-100 text-amber-700'
+                                  ? 'bg-orange-100 text-orange-700'
                                   : 'hover:bg-gray-100 text-gray-700'
                               )}
                             >
@@ -561,7 +561,7 @@ const CashierPage: React.FC = () => {
                               className={clsx(
                                 'w-full px-3 py-2 rounded text-left text-sm font-medium transition-all',
                                 paymentData.selectedBank === bank.id
-                                  ? 'bg-amber-100 text-amber-700'
+                                  ? 'bg-orange-100 text-orange-700'
                                   : 'hover:bg-gray-100 text-gray-700'
                               )}
                             >
@@ -590,7 +590,7 @@ const CashierPage: React.FC = () => {
                     className={clsx(
                       'w-full px-4 py-3 rounded-lg border-2 font-medium transition-all focus:outline-none',
                       paymentData.transactionId
-                        ? 'border-amber-500 bg-amber-50'
+                        ? 'border-orange-500 bg-orange-50'
                         : 'border-gray-300 bg-white'
                     )}
                   />
@@ -607,11 +607,11 @@ const CashierPage: React.FC = () => {
                       step="0.1"
                       value={paymentData.vatRate}
                       onChange={(e) => setPaymentData({ ...paymentData, vatRate: parseFloat(e.target.value) })}
-                      className="flex-1 px-4 py-3 rounded-lg border-2 border-gray-300 bg-white font-medium transition-all focus:outline-none focus:border-amber-500"
+                      className="flex-1 px-4 py-3 rounded-lg border-2 border-gray-300 bg-white font-medium transition-all focus:outline-none focus:border-orange-500"
                     />
                     <button
                       onClick={() => setPaymentData({ ...paymentData, vatRate: 15 })}
-                      className="px-4 py-3 bg-amber-100 hover:bg-amber-200 text-amber-700 rounded-lg font-bold text-sm transition-all"
+                      className="px-4 py-3 bg-orange-100 hover:bg-orange-200 text-orange-700 rounded-lg font-bold text-sm transition-all"
                       title="Set to standard 15%"
                     >
                       15% (Standard)
@@ -647,20 +647,20 @@ const CashierPage: React.FC = () => {
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-400">VAT ({paymentData.vatRate}%)</span>
-                      <span className="font-semibold text-yellow-400">{vatAmount.toFixed(2)} ብር</span>
+                      <span className="font-semibold text-orange-400">{vatAmount.toFixed(2)} ብር</span>
                     </div>
                     <div className="border-t border-gray-600 pt-2 flex justify-between">
                       <span className="text-gray-300 font-bold">Total</span>
-                      <span className="text-3xl font-bold text-amber-400">{totalWithVat.toFixed(2)} ብር</span>
+                      <span className="text-3xl font-bold text-orange-400">{totalWithVat.toFixed(2)} ብር</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Validation Warning */}
                 {(!paymentData.transactionId || !paymentData.selectedBank) && (
-                  <div className="bg-amber-50 border border-amber-300 rounded-lg p-3 text-sm">
-                    <p className="text-amber-800 font-semibold">Complete the form</p>
-                    <p className="text-amber-700 text-xs mt-1">
+                  <div className="bg-orange-50 border border-orange-300 rounded-lg p-3 text-sm">
+                    <p className="text-orange-800 font-semibold">Complete the form</p>
+                    <p className="text-orange-700 text-xs mt-1">
                       {!paymentData.selectedBank && '• Select payment method'} 
                       {!paymentData.selectedBank && !paymentData.transactionId && <br />}
                       {!paymentData.transactionId && '• Enter transaction ID'}
@@ -710,7 +710,7 @@ const CashierPage: React.FC = () => {
                   className={clsx(
                     'flex-1 px-4 py-3 rounded-lg font-bold text-sm transition-all',
                     paymentData.transactionId && paymentData.selectedBank
-                      ? 'bg-amber-600 hover:bg-amber-700 text-white'
+                      ? 'bg-orange-600 hover:bg-orange-700 text-white'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   )}
                 >

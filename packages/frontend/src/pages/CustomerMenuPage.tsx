@@ -38,7 +38,7 @@ const CustomerMenuPage: React.FC = () => {
           <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
         </svg>
       ),
-      color: 'from-amber-500 to-pink-500' 
+      color: 'from-orange-500 to-orange-500' 
     },
     { 
       id: 'hot-drink', 
@@ -48,7 +48,7 @@ const CustomerMenuPage: React.FC = () => {
           <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
         </svg>
       ),
-      color: 'from-amber-500 to-orange-500' 
+      color: 'from-orange-500 to-orange-500' 
     },
     { 
       id: 'ice-drink', 
@@ -58,7 +58,7 @@ const CustomerMenuPage: React.FC = () => {
           <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clipRule="evenodd" />
         </svg>
       ),
-      color: 'from-amber-500 to-cyan-500' 
+      color: 'from-orange-500 to-orange-500' 
     },
     { 
       id: 'juice', 
@@ -68,7 +68,7 @@ const CustomerMenuPage: React.FC = () => {
           <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
         </svg>
       ),
-      color: 'from-amber-500 to-emerald-500' 
+      color: 'from-orange-500 to-orange-500' 
     },
     { 
       id: 'food', 
@@ -79,7 +79,7 @@ const CustomerMenuPage: React.FC = () => {
           <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.5 6a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-5 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-2 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm5 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" clipRule="evenodd" />
         </svg>
       ),
-      color: 'from-red-500 to-rose-500' 
+      color: 'from-red-500 to-orange-500' 
     },
   ];
 
@@ -128,10 +128,10 @@ const CustomerMenuPage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-amber-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-orange-50">
       
       {/* Hero Header - Premium Design */}
-      <div className="relative bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 overflow-hidden">
+      <div className="relative bg-gradient-to-r from-orange-600 via-orange-600 to-orange-700 overflow-hidden">
         {/* Decorative Background Pattern */}
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-10 left-10">
@@ -165,13 +165,13 @@ const CustomerMenuPage: React.FC = () => {
             <h1 className="text-5xl md:text-6xl font-black mb-4 drop-shadow-lg">
               Our Menu
             </h1>
-            <p className="text-xl md:text-2xl font-medium text-amber-100 mb-2">
+            <p className="text-xl md:text-2xl font-medium text-orange-100 mb-2">
               Discover Premium Coffee & Delicious Delights
             </p>
-            <div className="flex items-center justify-center gap-2 text-amber-200">
-              <span className="w-2 h-2 bg-amber-300 rounded-full animate-pulse"></span>
+            <div className="flex items-center justify-center gap-2 text-orange-200">
+              <span className="w-2 h-2 bg-orange-300 rounded-full animate-pulse"></span>
               <p className="text-sm font-semibold">Freshly Prepared Daily</p>
-              <span className="w-2 h-2 bg-amber-300 rounded-full animate-pulse"></span>
+              <span className="w-2 h-2 bg-orange-300 rounded-full animate-pulse"></span>
             </div>
           </div>
         </div>
@@ -194,7 +194,7 @@ const CustomerMenuPage: React.FC = () => {
         <div className="mb-8">
           <div className="relative max-w-2xl mx-auto">
             <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
-              <svg className="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
@@ -203,7 +203,7 @@ const CustomerMenuPage: React.FC = () => {
               placeholder="Search our delicious menu..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-16 pr-6 py-5 bg-white border-2 border-gray-200 rounded-2xl text-lg focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-100 transition-all shadow-lg hover:shadow-xl"
+              className="w-full pl-16 pr-6 py-5 bg-white border-2 border-gray-200 rounded-2xl text-lg focus:outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100 transition-all shadow-lg hover:shadow-xl"
             />
           </div>
         </div>
@@ -218,7 +218,7 @@ const CustomerMenuPage: React.FC = () => {
                 className={`group relative px-8 py-4 rounded-2xl font-bold text-lg transition-all transform hover:scale-105 active:scale-95 shadow-lg hover:shadow-xl ${
                   selectedCategory === category.id
                     ? `bg-gradient-to-r ${category.color} text-white`
-                    : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-amber-400'
+                    : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-orange-400'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -237,7 +237,7 @@ const CustomerMenuPage: React.FC = () => {
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <div className="text-center">
-              <div className="w-20 h-20 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin mx-auto mb-4"></div>
+              <div className="w-20 h-20 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin mx-auto mb-4"></div>
               <p className="text-gray-600 font-semibold text-lg">Loading our delicious menu...</p>
             </div>
           </div>
@@ -246,13 +246,13 @@ const CustomerMenuPage: React.FC = () => {
             {filteredItems.map((item, index) => (
               <div
                 key={item.id}
-                className="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 overflow-hidden border-2 border-gray-100 hover:border-amber-400 transform hover:-translate-y-1"
+                className="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 overflow-hidden border-2 border-gray-100 hover:border-orange-400 transform hover:-translate-y-1"
                 style={{ animationDelay: `${index * 50}ms` }}
               >
                 <div className="flex items-stretch">
                   {/* Item Image with Logo - Left Side */}
-                  <div className="relative w-32 md:w-40 lg:w-48 flex-shrink-0 bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-100 flex items-center justify-center overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-amber-400/20 to-orange-400/20 group-hover:scale-110 transition-transform duration-500"></div>
+                  <div className="relative w-32 md:w-40 lg:w-48 flex-shrink-0 bg-gradient-to-br from-orange-100 via-orange-50 to-orange-100 flex items-center justify-center overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-br from-orange-400/20 to-orange-400/20 group-hover:scale-110 transition-transform duration-500"></div>
                     <div className="relative z-10 transform group-hover:scale-110 transition-transform duration-300 p-4">
                       <SystemLogo size="small" />
                     </div>
@@ -266,7 +266,7 @@ const CustomerMenuPage: React.FC = () => {
 
                     {/* Rating Badge */}
                     {item.rating && (
-                      <div className="absolute top-2 right-2 bg-yellow-400 text-gray-900 px-2 py-1 rounded-full text-xs font-bold shadow-lg flex items-center gap-1">
+                      <div className="absolute top-2 right-2 bg-orange-400 text-gray-900 px-2 py-1 rounded-full text-xs font-bold shadow-lg flex items-center gap-1">
                         <span>⭐</span>
                         <span>{item.rating}</span>
                       </div>
@@ -280,12 +280,12 @@ const CustomerMenuPage: React.FC = () => {
                       {/* Name & Price Row */}
                       <div className="flex items-start justify-between gap-4 mb-3">
                         <div className="flex-1">
-                          <h3 className="text-xl md:text-2xl font-black text-gray-900 leading-tight group-hover:text-amber-600 transition-colors">
+                          <h3 className="text-xl md:text-2xl font-black text-gray-900 leading-tight group-hover:text-orange-600 transition-colors">
                             {item.name}
                           </h3>
                         </div>
                         <div className="flex-shrink-0 text-right">
-                          <div className="inline-flex items-baseline bg-gradient-to-r from-amber-500 to-emerald-600 text-white px-4 py-2 rounded-xl shadow-lg">
+                          <div className="inline-flex items-baseline bg-gradient-to-r from-orange-500 to-orange-600 text-white px-4 py-2 rounded-xl shadow-lg">
                             <span className="text-2xl md:text-3xl font-black">{item.price.toFixed(0)}</span>
                             <span className="text-sm font-bold ml-1">ብር</span>
                           </div>
@@ -302,7 +302,7 @@ const CustomerMenuPage: React.FC = () => {
                       {/* Badges Row */}
                       <div className="flex flex-wrap gap-2">
                         {item.preparationTime && (
-                          <span className="inline-flex items-center gap-1.5 bg-amber-100 text-amber-700 px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold">
+                          <span className="inline-flex items-center gap-1.5 bg-orange-100 text-orange-700 px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold">
                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
                             </svg>
@@ -310,7 +310,7 @@ const CustomerMenuPage: React.FC = () => {
                           </span>
                         )}
                         {item.isVegetarian && (
-                          <span className="inline-flex items-center gap-1.5 bg-amber-100 text-amber-700 px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold">
+                          <span className="inline-flex items-center gap-1.5 bg-orange-100 text-orange-700 px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold">
                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                               <path fillRule="evenodd" d="M5.5 16.5A7.5 7.5 0 0113 9c0-3.866-2.91-7-6.5-7a.5.5 0 01-.5-.5v-.5a.5.5 0 011 0v.5c4.142 0 7.5 3.582 7.5 8a8.5 8.5 0 11-17 0 .5.5 0 011 0 7.5 7.5 0 007.5 7.5z" clipRule="evenodd" />
                             </svg>
@@ -332,10 +332,10 @@ const CustomerMenuPage: React.FC = () => {
                     <div className="mt-4 pt-4 border-t border-gray-100">
                       <div className="flex items-center justify-between text-xs text-gray-400">
                         <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-amber-400 rounded-full"></div>
+                          <div className="w-2 h-2 bg-orange-400 rounded-full"></div>
                           <span className="font-medium">Fresh & Made to Order</span>
                         </div>
-                        <div className="text-amber-600 font-semibold">
+                        <div className="text-orange-600 font-semibold">
                           Item #{index + 1}
                         </div>
                       </div>
@@ -344,7 +344,7 @@ const CustomerMenuPage: React.FC = () => {
                 </div>
 
                 {/* Hover Effect Border */}
-                <div className="h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+                <div className="h-1 bg-gradient-to-r from-orange-500 via-orange-500 to-orange-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
               </div>
             ))}
           </div>
@@ -373,10 +373,10 @@ const CustomerMenuPage: React.FC = () => {
           <p className="text-gray-300 text-lg mb-6 max-w-2xl mx-auto">
             Experience the finest coffee and cuisine in a warm, welcoming atmosphere
           </p>
-          <div className="flex items-center justify-center gap-2 text-amber-400">
-            <span className="w-2 h-2 bg-amber-400 rounded-full animate-pulse"></span>
+          <div className="flex items-center justify-center gap-2 text-orange-400">
+            <span className="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></span>
             <p className="text-sm font-semibold">Open Daily • Fresh Ingredients • Premium Quality</p>
-            <span className="w-2 h-2 bg-amber-400 rounded-full animate-pulse"></span>
+            <span className="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></span>
           </div>
         </div>
       </div>

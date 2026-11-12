@@ -348,7 +348,7 @@ const AdminDashboardPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center h-screen bg-gradient-to-br from-slate-50 to-white">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-amber-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600 font-semibold text-lg">Loading Dashboard...</p>
         </div>
       </div>
@@ -360,10 +360,10 @@ const AdminDashboardPage: React.FC = () => {
       <div className="max-w-[1800px] mx-auto px-3 sm:px-4 lg:px-6">
         {/* Header - Compact for Mobile */}
         <div className="mb-4 sm:mb-6">
-          <div className="bg-white rounded-lg sm:rounded-2xl p-2.5 sm:p-6 border border-gray-200 sm:border-2 sm:border-amber-100 shadow-md sm:shadow-xl relative overflow-hidden">
+          <div className="bg-white rounded-lg sm:rounded-2xl p-2.5 sm:p-6 border border-gray-200 sm:border-2 sm:border-orange-100 shadow-md sm:shadow-xl relative overflow-hidden">
             {/* Decorative background elements - Hidden on mobile */}
-            <div className="hidden sm:block absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-amber-100/30 to-transparent rounded-full blur-3xl -mr-32 -mt-32"></div>
-            <div className="hidden sm:block absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-tr from-amber-100/30 to-transparent rounded-full blur-3xl -ml-24 -mb-24"></div>
+            <div className="hidden sm:block absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-orange-100/30 to-transparent rounded-full blur-3xl -mr-32 -mt-32"></div>
+            <div className="hidden sm:block absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-tr from-orange-100/30 to-transparent rounded-full blur-3xl -ml-24 -mb-24"></div>
             
             <div className="relative">
               {/* Mobile Layout - Stacked */}
@@ -376,9 +376,9 @@ const AdminDashboardPage: React.FC = () => {
                       Real-Time Dashboard
                     </h1>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <div className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse"></div>
+                      <div className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-pulse"></div>
                       <p className="text-[10px] font-medium text-gray-600 truncate">
-                        Welcome, <span className="font-bold text-amber-600">{user?.firstName || 'Admin'}</span>
+                        Welcome, <span className="font-bold text-orange-600">{user?.firstName || 'Admin'}</span>
                       </p>
                     </div>
                   </div>
@@ -387,9 +387,9 @@ const AdminDashboardPage: React.FC = () => {
                 {/* Time + Date Row */}
                 <div className="flex items-center gap-1.5">
                   {/* Time */}
-                  <div className="flex-1 bg-amber-50 rounded-lg px-2 py-1.5 border border-amber-200">
+                  <div className="flex-1 bg-orange-50 rounded-lg px-2 py-1.5 border border-orange-200">
                     <div className="flex items-center gap-1.5">
-                      <div className="w-5 h-5 bg-gradient-to-br from-amber-500 to-amber-600 rounded flex items-center justify-center flex-shrink-0">
+                      <div className="w-5 h-5 bg-gradient-to-br from-orange-500 to-orange-600 rounded flex items-center justify-center flex-shrink-0">
                         <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -401,9 +401,9 @@ const AdminDashboardPage: React.FC = () => {
                   </div>
 
                   {/* Date */}
-                  <div className="flex-1 bg-amber-50 rounded-lg px-2 py-1.5 border border-amber-200">
+                  <div className="flex-1 bg-orange-50 rounded-lg px-2 py-1.5 border border-orange-200">
                     <div className="flex items-center gap-1.5">
-                      <div className="w-5 h-5 bg-gradient-to-br from-amber-500 to-emerald-600 rounded flex items-center justify-center flex-shrink-0">
+                      <div className="w-5 h-5 bg-gradient-to-br from-orange-500 to-orange-600 rounded flex items-center justify-center flex-shrink-0">
                         <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
@@ -423,18 +423,18 @@ const AdminDashboardPage: React.FC = () => {
                   <ElopiaLogo size="lg" showGlow />
                   <div>
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="h-12 w-1.5 bg-gradient-to-b from-amber-500 via-indigo-600 to-amber-600 rounded-full shadow-lg"></div>
-                      <h1 className="text-4xl font-black bg-gradient-to-r from-gray-900 via-amber-900 to-amber-900 bg-clip-text text-transparent">
+                      <div className="h-12 w-1.5 bg-gradient-to-b from-orange-500 via-orange-600 to-orange-600 rounded-full shadow-lg"></div>
+                      <h1 className="text-4xl font-black bg-gradient-to-r from-gray-900 via-orange-900 to-orange-900 bg-clip-text text-transparent">
                         Real-Time Dashboard
                       </h1>
                     </div>
                     <div className="flex items-center gap-2 ml-5">
                       <div className="relative">
-                        <div className="w-2.5 h-2.5 bg-amber-500 rounded-full animate-pulse"></div>
-                        <div className="absolute inset-0 w-2.5 h-2.5 bg-amber-400 rounded-full animate-ping"></div>
+                        <div className="w-2.5 h-2.5 bg-orange-500 rounded-full animate-pulse"></div>
+                        <div className="absolute inset-0 w-2.5 h-2.5 bg-orange-400 rounded-full animate-ping"></div>
                       </div>
                       <p className="text-sm font-medium text-gray-600">
-                        Welcome, <span className="font-bold bg-gradient-to-r from-amber-600 to-amber-600 bg-clip-text text-transparent">{user?.firstName || 'Admin'}</span>
+                        Welcome, <span className="font-bold bg-gradient-to-r from-orange-600 to-orange-600 bg-clip-text text-transparent">{user?.firstName || 'Admin'}</span>
                       </p>
                     </div>
                   </div>
@@ -443,15 +443,15 @@ const AdminDashboardPage: React.FC = () => {
                 {/* Right: Compact Time & Date */}
                 <div className="flex items-center gap-3">
                   {/* Time Badge */}
-                  <div className="bg-white/80 backdrop-blur-sm rounded-xl px-4 py-2.5 border border-amber-200 shadow-md hover:shadow-lg transition-shadow">
+                  <div className="bg-white/80 backdrop-blur-sm rounded-xl px-4 py-2.5 border border-orange-200 shadow-md hover:shadow-lg transition-shadow">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-amber-600 rounded-lg flex items-center justify-center shadow-sm">
+                      <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center shadow-sm">
                         <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold text-amber-600 uppercase tracking-wide">Time</p>
+                        <p className="text-[10px] font-semibold text-orange-600 uppercase tracking-wide">Time</p>
                         <p className="text-lg font-black text-gray-900 leading-none">
                           {convertToEthiopianTime(currentTime)}
                         </p>
@@ -460,15 +460,15 @@ const AdminDashboardPage: React.FC = () => {
                   </div>
 
                   {/* Date Badge */}
-                  <div className="bg-white/80 backdrop-blur-sm rounded-xl px-4 py-2.5 border border-amber-200 shadow-md hover:shadow-lg transition-shadow">
+                  <div className="bg-white/80 backdrop-blur-sm rounded-xl px-4 py-2.5 border border-orange-200 shadow-md hover:shadow-lg transition-shadow">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-sm">
+                      <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center shadow-sm">
                         <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold text-amber-600 uppercase tracking-wide">Date</p>
+                        <p className="text-[10px] font-semibold text-orange-600 uppercase tracking-wide">Date</p>
                         <p className="text-sm font-bold text-gray-900 leading-none whitespace-nowrap">
                           {convertToEthiopianDate(currentTime).formatted}
                         </p>
@@ -486,20 +486,20 @@ const AdminDashboardPage: React.FC = () => {
             {/* Finance Section */}
             <div className="mb-4 sm:mb-8">
               <h2 className="text-lg sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4 flex items-center gap-2 px-1">
-                <span className="w-1 sm:w-2 h-6 sm:h-8 bg-gradient-to-b from-amber-500 to-emerald-600 rounded-full"></span>
+                <span className="w-1 sm:w-2 h-6 sm:h-8 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></span>
                 Financial Overview
               </h2>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
                 <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-gray-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-1 sm:mb-2">
                     <p className="text-[9px] sm:text-sm font-bold text-gray-600 uppercase">Income</p>
-                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-amber-100 rounded-md sm:rounded-lg flex items-center justify-center">
-                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-orange-100 rounded-md sm:rounded-lg flex items-center justify-center">
+                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </div>
                   </div>
-                  <p className="text-lg sm:text-3xl font-black text-amber-600">
+                  <p className="text-lg sm:text-3xl font-black text-orange-600">
                     {stats.totalIncome.toLocaleString()} Br
                   </p>
                 </div>
@@ -507,13 +507,13 @@ const AdminDashboardPage: React.FC = () => {
                 <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-gray-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-1 sm:mb-2">
                     <p className="text-[9px] sm:text-sm font-bold text-gray-600 uppercase">VAT</p>
-                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-amber-100 rounded-md sm:rounded-lg flex items-center justify-center">
-                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-orange-100 rounded-md sm:rounded-lg flex items-center justify-center">
+                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                       </svg>
                     </div>
                   </div>
-                  <p className="text-lg sm:text-3xl font-black text-amber-600">
+                  <p className="text-lg sm:text-3xl font-black text-orange-600">
                     {stats.totalVAT.toLocaleString()} Br
                   </p>
                 </div>
@@ -532,16 +532,16 @@ const AdminDashboardPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-amber-200 sm:border-2 shadow-lg hover:shadow-xl transition-all">
+                <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-orange-200 sm:border-2 shadow-lg hover:shadow-xl transition-all">
                   <div className="flex items-center justify-between mb-1 sm:mb-2">
                     <p className="text-[9px] sm:text-sm font-bold text-gray-600 uppercase">Net Profit</p>
-                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-gradient-to-br from-amber-100 to-emerald-100 rounded-md sm:rounded-lg flex items-center justify-center">
-                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-gradient-to-br from-orange-100 to-orange-100 rounded-md sm:rounded-lg flex items-center justify-center">
+                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                       </svg>
                     </div>
                   </div>
-                  <p className="text-lg sm:text-3xl font-black text-amber-600">
+                  <p className="text-lg sm:text-3xl font-black text-orange-600">
                     {stats.profit.toLocaleString()} Br
                   </p>
                 </div>
@@ -551,20 +551,20 @@ const AdminDashboardPage: React.FC = () => {
             {/* Operations Section */}
             <div className="mb-4 sm:mb-8">
               <h2 className="text-lg sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4 flex items-center gap-2 px-1">
-                <span className="w-1 sm:w-2 h-6 sm:h-8 bg-gradient-to-b from-amber-500 to-amber-600 rounded-full"></span>
+                <span className="w-1 sm:w-2 h-6 sm:h-8 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></span>
                 Operations
               </h2>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
-                <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-yellow-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
+                <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-orange-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-1 sm:mb-2">
                     <p className="text-[9px] sm:text-sm font-bold text-gray-600 uppercase">Cashier</p>
-                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-yellow-100 rounded-md sm:rounded-lg flex items-center justify-center">
-                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-orange-100 rounded-md sm:rounded-lg flex items-center justify-center">
+                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                       </svg>
                     </div>
                   </div>
-                  <p className="text-lg sm:text-3xl font-black text-yellow-600">
+                  <p className="text-lg sm:text-3xl font-black text-orange-600">
                     {stats.cashierPending.toLocaleString()} Br
                   </p>
                 </div>
@@ -586,13 +586,13 @@ const AdminDashboardPage: React.FC = () => {
                 <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-gray-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-1 sm:mb-2">
                     <p className="text-[9px] sm:text-sm font-bold text-gray-600 uppercase">Orders</p>
-                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-amber-100 rounded-md sm:rounded-lg flex items-center justify-center">
-                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-orange-100 rounded-md sm:rounded-lg flex items-center justify-center">
+                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                       </svg>
                     </div>
                   </div>
-                  <p className="text-lg sm:text-3xl font-black text-amber-600">
+                  <p className="text-lg sm:text-3xl font-black text-orange-600">
                     {stats.totalOrders}
                   </p>
                 </div>
@@ -600,13 +600,13 @@ const AdminDashboardPage: React.FC = () => {
                 <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-gray-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-1 sm:mb-2">
                     <p className="text-[9px] sm:text-sm font-bold text-gray-600 uppercase">Menu</p>
-                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-amber-100 rounded-md sm:rounded-lg flex items-center justify-center">
-                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-orange-100 rounded-md sm:rounded-lg flex items-center justify-center">
+                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                       </svg>
                     </div>
                   </div>
-                  <p className="text-lg sm:text-3xl font-black text-amber-600">
+                  <p className="text-lg sm:text-3xl font-black text-orange-600">
                     {stats.totalMenuItems}
                   </p>
                 </div>
@@ -634,45 +634,45 @@ const AdminDashboardPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-yellow-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
+                <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-orange-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-1 sm:mb-2">
                     <p className="text-[9px] sm:text-sm font-bold text-gray-600 uppercase">Preparing</p>
-                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-yellow-100 rounded-md sm:rounded-lg flex items-center justify-center">
-                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-orange-100 rounded-md sm:rounded-lg flex items-center justify-center">
+                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
                       </svg>
                     </div>
                   </div>
-                  <p className="text-lg sm:text-3xl font-black text-yellow-600">
+                  <p className="text-lg sm:text-3xl font-black text-orange-600">
                     {stats.preparingOrders}
                   </p>
                 </div>
 
-                <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-amber-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
+                <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-orange-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-1 sm:mb-2">
                     <p className="text-[9px] sm:text-sm font-bold text-gray-600 uppercase">Ready</p>
-                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-amber-100 rounded-md sm:rounded-lg flex items-center justify-center">
-                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-orange-100 rounded-md sm:rounded-lg flex items-center justify-center">
+                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </div>
                   </div>
-                  <p className="text-lg sm:text-3xl font-black text-amber-600">
+                  <p className="text-lg sm:text-3xl font-black text-orange-600">
                     {stats.readyOrders}
                   </p>
                 </div>
 
-                <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-amber-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
+                <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-6 border border-orange-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
                   <div className="flex items-center justify-between mb-1 sm:mb-2">
                     <p className="text-[9px] sm:text-sm font-bold text-gray-600 uppercase">Delivered</p>
-                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-amber-100 rounded-md sm:rounded-lg flex items-center justify-center">
-                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-7 h-7 sm:w-10 sm:h-10 bg-orange-100 rounded-md sm:rounded-lg flex items-center justify-center">
+                      <svg className="w-4 h-4 sm:w-6 sm:h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
                     </div>
                   </div>
-                  <p className="text-lg sm:text-3xl font-black text-amber-600">
+                  <p className="text-lg sm:text-3xl font-black text-orange-600">
                     {stats.deliveredOrders}
                   </p>
                 </div>
@@ -684,8 +684,8 @@ const AdminDashboardPage: React.FC = () => {
               {/* Tables */}
               <div className="bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 border border-gray-200 sm:border-2 shadow-sm hover:shadow-md transition-all">
                 <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-3 sm:mb-4 flex items-center gap-2">
-                  <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center">
-                    <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
+                    <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                     </svg>
                   </div>
@@ -696,9 +696,9 @@ const AdminDashboardPage: React.FC = () => {
                     <span className="text-sm font-semibold text-gray-700">Total Tables</span>
                     <span className="text-2xl font-black text-gray-900">{stats.totalTables}</span>
                   </div>
-                  <div className="flex items-center justify-between p-3 bg-amber-50 rounded-lg">
-                    <span className="text-sm font-semibold text-amber-700">Available</span>
-                    <span className="text-2xl font-black text-amber-600">{stats.availableTables}</span>
+                  <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
+                    <span className="text-sm font-semibold text-orange-700">Available</span>
+                    <span className="text-2xl font-black text-orange-600">{stats.availableTables}</span>
                   </div>
                   <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
                     <span className="text-sm font-semibold text-red-700">Occupied</span>
@@ -710,8 +710,8 @@ const AdminDashboardPage: React.FC = () => {
               {/* Attendance */}
               <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
                 <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center">
-                    <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
+                    <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
                   </div>
@@ -722,13 +722,13 @@ const AdminDashboardPage: React.FC = () => {
                     <span className="text-sm font-semibold text-gray-700">Total Staff</span>
                     <span className="text-2xl font-black text-gray-900">{stats.totalStaff}</span>
                   </div>
-                  <div className="flex items-center justify-between p-3 bg-amber-50 rounded-lg">
-                    <span className="text-sm font-semibold text-amber-700">Present</span>
-                    <span className="text-2xl font-black text-amber-600">{stats.present}</span>
+                  <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
+                    <span className="text-sm font-semibold text-orange-700">Present</span>
+                    <span className="text-2xl font-black text-orange-600">{stats.present}</span>
                   </div>
-                  <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
-                    <span className="text-sm font-semibold text-yellow-700">Late</span>
-                    <span className="text-2xl font-black text-yellow-600">{stats.late}</span>
+                  <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
+                    <span className="text-sm font-semibold text-orange-700">Late</span>
+                    <span className="text-2xl font-black text-orange-600">{stats.late}</span>
                   </div>
                   <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
                     <span className="text-sm font-semibold text-red-700">Absent</span>
@@ -738,31 +738,31 @@ const AdminDashboardPage: React.FC = () => {
               </div>
 
               {/* Robot Status */}
-              <div className="bg-white rounded-xl p-6 border-2 border-amber-200 shadow-lg hover:shadow-xl transition-all">
+              <div className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-lg hover:shadow-xl transition-all">
                 <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <div className="w-8 h-8 bg-gradient-to-br from-amber-100 to-amber-100 rounded-lg flex items-center justify-center">
-                    <svg className="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="w-8 h-8 bg-gradient-to-br from-orange-100 to-orange-100 rounded-lg flex items-center justify-center">
+                    <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                   </div>
                   Robot Status
                 </h3>
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-amber-50 rounded-lg border border-amber-100">
+                  <div className="flex items-center justify-between p-4 bg-orange-50 rounded-lg border border-orange-100">
                     <span className="text-sm font-semibold text-gray-700">Status</span>
-                    <span className="text-xl font-black text-amber-600">{stats.robotStatus}</span>
+                    <span className="text-xl font-black text-orange-600">{stats.robotStatus}</span>
                   </div>
                   {stats.robotBattery !== undefined && (
-                    <div className="p-4 bg-amber-50 rounded-lg border border-amber-100">
+                    <div className="p-4 bg-orange-50 rounded-lg border border-orange-100">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-sm font-semibold text-gray-700">Battery</span>
-                        <span className="text-xl font-black text-amber-600">{stats.robotBattery}%</span>
+                        <span className="text-xl font-black text-orange-600">{stats.robotBattery}%</span>
                       </div>
                       <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
                         <div 
                           className={`h-full rounded-full transition-all ${
-                            stats.robotBattery > 60 ? 'bg-amber-500' :
-                            stats.robotBattery > 30 ? 'bg-yellow-500' : 'bg-red-500'
+                            stats.robotBattery > 60 ? 'bg-orange-500' :
+                            stats.robotBattery > 30 ? 'bg-orange-500' : 'bg-red-500'
                           }`}
                           style={{ width: `${stats.robotBattery}%` }}
                         ></div>
@@ -776,7 +776,7 @@ const AdminDashboardPage: React.FC = () => {
             {/* Waiters Section */}
             <div className="mb-4 sm:mb-8">
               <h2 className="text-lg sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4 flex items-center gap-2 px-1">
-                <span className="w-1 sm:w-2 h-6 sm:h-8 bg-gradient-to-b from-amber-500 to-cyan-600 rounded-full"></span>
+                <span className="w-1 sm:w-2 h-6 sm:h-8 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></span>
                 Waiter Assignments
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
@@ -788,14 +788,14 @@ const AdminDashboardPage: React.FC = () => {
                   stats.waiters.map((waiter, index) => (
                     <div 
                       key={index}
-                      className="bg-white rounded-xl p-6 border-2 border-amber-200 shadow-sm hover:shadow-md hover:border-amber-400 transition-all"
+                      className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md hover:border-orange-400 transition-all"
                     >
                       <div className="flex items-center justify-between mb-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-md">
+                        <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-md">
                           {waiter.name.charAt(0)}
                         </div>
-                        <div className="px-3 py-1 bg-amber-100 rounded-full">
-                          <span className="text-sm font-bold text-amber-700">{waiter.assignedTables} Tables</span>
+                        <div className="px-3 py-1 bg-orange-100 rounded-full">
+                          <span className="text-sm font-bold text-orange-700">{waiter.assignedTables} Tables</span>
                         </div>
                       </div>
                       <p className="text-lg font-bold text-gray-900">{waiter.name}</p>
@@ -809,7 +809,7 @@ const AdminDashboardPage: React.FC = () => {
             {/* Auto-refresh indicator */}
             <div className="text-center mt-8">
               <p className="text-xs text-gray-500 flex items-center justify-center gap-2">
-                <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
+                <span className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></span>
                 Auto-refreshing every 30 seconds
               </p>
             </div>

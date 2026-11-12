@@ -279,7 +279,7 @@ const TableLinkPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-amber-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600">Loading table...</p>
         </div>
       </div>
@@ -310,7 +310,7 @@ const TableLinkPage: React.FC = () => {
       </div>
 
       {/* Decorative Elements */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400"></div>
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-400 via-orange-500 to-orange-400"></div>
 
       {/* Main Content Container - Centered, No Scroll */}
       <div className="relative z-10 w-full max-w-3xl px-6 flex flex-col items-center justify-center">
@@ -320,7 +320,7 @@ const TableLinkPage: React.FC = () => {
           <div className="flex justify-center items-center">
             <div className="relative w-full max-w-2xl px-4">
               {/* Subtle glow effect */}
-              <div className="absolute inset-0 bg-gradient-to-r from-amber-300 via-orange-400 to-amber-300 rounded-3xl blur-3xl opacity-20 animate-pulse"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-orange-300 via-orange-400 to-orange-300 rounded-3xl blur-3xl opacity-20 animate-pulse"></div>
               {/* Logo container - wider aspect ratio */}
               <div className="relative bg-gray-50 rounded-3xl p-8">
                 <div className="w-full h-64 md:h-80">
@@ -331,7 +331,7 @@ const TableLinkPage: React.FC = () => {
           </div>
           {/* Brand name */}
           <div className="text-center mt-6">
-            <h2 className="text-3xl md:text-4xl font-black bg-gradient-to-r from-amber-700 via-orange-600 to-amber-700 bg-clip-text text-transparent">
+            <h2 className="text-3xl md:text-4xl font-black bg-gradient-to-r from-orange-700 via-orange-600 to-orange-700 bg-clip-text text-transparent">
               ELOPIA Coffee
             </h2>
             <p className="text-sm md:text-base text-gray-600 font-medium mt-2">Premium Ethiopian Coffee Experience</p>
@@ -350,7 +350,7 @@ const TableLinkPage: React.FC = () => {
             animation: 'fadeIn 1s ease-out 0.3s backwards'
           }}>
             <p className="text-xl md:text-2xl font-semibold text-gray-600 mb-3">Your Table</p>
-            <div className="text-5xl md:text-6xl font-black bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 bg-clip-text text-transparent">
+            <div className="text-5xl md:text-6xl font-black bg-gradient-to-r from-orange-500 via-orange-500 to-orange-600 bg-clip-text text-transparent">
               {selectedTable.number}
             </div>
           </div>
@@ -361,17 +361,17 @@ const TableLinkPage: React.FC = () => {
           animation: 'fadeIn 1s ease-out 0.6s backwards'
         }}>
           <div className={`inline-flex items-center gap-3 px-10 py-5 rounded-full font-bold text-xl shadow-xl border-2 ${
-            selectedTable.status === 'available' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-            selectedTable.status === 'call-pending' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
-            selectedTable.status === 'call-accepted' ? 'bg-amber-50 text-amber-700 border-emerald-200' :
+            selectedTable.status === 'available' ? 'bg-orange-50 text-orange-700 border-orange-200' :
+            selectedTable.status === 'call-pending' ? 'bg-orange-50 text-orange-700 border-orange-200' :
+            selectedTable.status === 'call-accepted' ? 'bg-orange-50 text-orange-700 border-orange-200' :
             'bg-gray-50 text-gray-700 border-gray-200'
           }`}>
             <span className={`w-4 h-4 rounded-full ${
               selectedTable.status === 'call-pending' ? 'animate-pulse' : ''
             } ${
-              selectedTable.status === 'available' ? 'bg-amber-500' :
-              selectedTable.status === 'call-pending' ? 'bg-yellow-500' :
-              selectedTable.status === 'call-accepted' ? 'bg-amber-500' :
+              selectedTable.status === 'available' ? 'bg-orange-500' :
+              selectedTable.status === 'call-pending' ? 'bg-orange-500' :
+              selectedTable.status === 'call-accepted' ? 'bg-orange-500' :
               'bg-gray-500'
             }`}></span>
             {getStatusLabel(selectedTable.status)}
@@ -390,7 +390,7 @@ const TableLinkPage: React.FC = () => {
                 className="group relative w-full overflow-hidden rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105 active:scale-95"
               >
                 {/* Gradient Background */}
-                <div className="absolute inset-0 bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600"></div>
+                <div className="absolute inset-0 bg-gradient-to-br from-orange-500 via-orange-500 to-orange-600"></div>
                 
                 {/* Shine Effect */}
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
@@ -419,7 +419,7 @@ const TableLinkPage: React.FC = () => {
                 className="group relative w-full overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-102 active:scale-98"
               >
                 {/* Gradient Background - Teal */}
-                <div className="absolute inset-0 bg-gradient-to-r from-teal-600 to-cyan-600"></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-orange-600 to-orange-600"></div>
                 
                 {/* Button Content - Compact */}
                 <div className="relative px-8 py-5 flex items-center justify-center gap-4">
@@ -437,12 +437,12 @@ const TableLinkPage: React.FC = () => {
           )}
 
           {selectedTable.status === 'call-pending' && (
-            <div className="relative w-full rounded-3xl shadow-2xl overflow-hidden border-4 border-yellow-300">
-              <div className="absolute inset-0 bg-gradient-to-br from-yellow-400 to-amber-500 animate-pulse"></div>
+            <div className="relative w-full rounded-3xl shadow-2xl overflow-hidden border-4 border-orange-300">
+              <div className="absolute inset-0 bg-gradient-to-br from-orange-400 to-orange-500 animate-pulse"></div>
               <div className="relative px-12 py-10 flex flex-col items-center gap-5">
                 <div className="relative">
                   <div className="absolute inset-0 animate-ping">
-                    <div className="w-24 h-24 rounded-full bg-yellow-200/60"></div>
+                    <div className="w-24 h-24 rounded-full bg-orange-200/60"></div>
                   </div>
                   <div className="relative text-8xl filter drop-shadow-2xl">⏳</div>
                 </div>
@@ -459,8 +459,8 @@ const TableLinkPage: React.FC = () => {
           )}
 
           {selectedTable.status === 'call-accepted' && (
-            <div className="relative w-full rounded-3xl shadow-2xl overflow-hidden border-4 border-emerald-300">
-              <div className="absolute inset-0 bg-gradient-to-br from-emerald-400 to-amber-500"></div>
+            <div className="relative w-full rounded-3xl shadow-2xl overflow-hidden border-4 border-orange-300">
+              <div className="absolute inset-0 bg-gradient-to-br from-orange-400 to-orange-500"></div>
               <div className="relative px-12 py-10 flex flex-col items-center gap-5">
                 <div className="text-8xl animate-bounce filter drop-shadow-2xl">✓</div>
                 <div className="text-center">
@@ -522,7 +522,7 @@ const TableLinkPage: React.FC = () => {
                       console.error('[MANUAL-RESET] ❌ Error:', error);
                     }
                   }}
-                  className="mt-4 px-8 py-3 bg-white hover:bg-gray-100 text-amber-600 font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all text-lg border-2 border-emerald-200"
+                  className="mt-4 px-8 py-3 bg-white hover:bg-gray-100 text-orange-600 font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all text-lg border-2 border-orange-200"
                 >
                   🔄 Reset Now
                 </button>
@@ -536,7 +536,7 @@ const TableLinkPage: React.FC = () => {
           animation: 'fadeIn 1s ease-out 1.2s backwards'
         }}>
           <div className="flex items-center gap-3 px-6 py-3 bg-white rounded-full shadow-md border border-gray-200">
-            <span className="w-3 h-3 rounded-full bg-amber-500 animate-pulse shadow-lg shadow-green-500/50"></span>
+            <span className="w-3 h-3 rounded-full bg-orange-500 animate-pulse shadow-lg shadow-orange-500/50"></span>
             <p className="text-base text-gray-700 font-semibold">Service Available</p>
           </div>
         </div>
@@ -545,11 +545,11 @@ const TableLinkPage: React.FC = () => {
       {/* Success Toast */}
       {showCallConfirmation && (
         <div className="fixed top-8 left-1/2 transform -translate-x-1/2 z-50 animate-slide-down-fade">
-          <div className="bg-amber-500 text-white px-10 py-5 rounded-2xl shadow-2xl flex items-center gap-5 border-2 border-amber-600">
+          <div className="bg-orange-500 text-white px-10 py-5 rounded-2xl shadow-2xl flex items-center gap-5 border-2 border-orange-600">
             <div className="text-4xl">✓</div>
             <div>
               <p className="font-black text-xl">Request Sent!</p>
-              <p className="text-base text-amber-100 font-medium">Your waiter has been notified</p>
+              <p className="text-base text-orange-100 font-medium">Your waiter has been notified</p>
             </div>
           </div>
         </div>

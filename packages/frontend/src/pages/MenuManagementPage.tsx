@@ -125,13 +125,13 @@ const MenuManagementPage: React.FC = () => {
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
-                <h1 className="text-xl font-black bg-gradient-to-r from-amber-600 to-amber-600 bg-clip-text text-transparent lg:text-3xl">
+                <h1 className="text-xl font-black bg-gradient-to-r from-orange-600 to-orange-600 bg-clip-text text-transparent lg:text-3xl">
                   Menu Management
                 </h1>
                 <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Add & manage menu</p>
               </div>
               {/* Icon - Right */}
-              <div className="p-2.5 bg-gradient-to-br from-amber-600 to-amber-700 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
+              <div className="p-2.5 bg-gradient-to-br from-orange-600 to-orange-700 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
                 <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
                 </svg>
@@ -150,7 +150,7 @@ const MenuManagementPage: React.FC = () => {
           <input
             type="text"
             placeholder="Search menu items..."
-            className="w-full pl-10 pr-3 py-2.5 lg:px-5 lg:py-4 lg:pl-12 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 transition-all shadow-sm text-sm lg:text-lg font-medium"
+            className="w-full pl-10 pr-3 py-2.5 lg:px-5 lg:py-4 lg:pl-12 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 transition-all shadow-sm text-sm lg:text-lg font-medium"
           />
         </div>
 
@@ -160,8 +160,8 @@ const MenuManagementPage: React.FC = () => {
             onClick={() => setSelectedCategory(null)}
             className={`px-4 py-2 lg:px-8 lg:py-3.5 rounded-lg lg:rounded-xl text-xs lg:text-base font-bold whitespace-nowrap transition-all shadow-sm lg:shadow-md hover:shadow-lg ${
               selectedCategory === null
-                ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white'
-                : 'bg-white text-gray-700 border-2 border-gray-300 hover:border-amber-400 hover:bg-amber-50'
+                ? 'bg-gradient-to-r from-orange-600 to-orange-700 text-white'
+                : 'bg-white text-gray-700 border-2 border-gray-300 hover:border-orange-400 hover:bg-orange-50'
             }`}
           >
             All
@@ -172,8 +172,8 @@ const MenuManagementPage: React.FC = () => {
               onClick={() => setSelectedCategory(category.id)}
               className={`px-4 py-2 lg:px-8 lg:py-3.5 rounded-lg lg:rounded-xl text-xs lg:text-base font-bold whitespace-nowrap transition-all shadow-sm lg:shadow-md hover:shadow-lg flex items-center gap-1.5 lg:gap-2 ${
                 selectedCategory === category.id
-                  ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white'
-                  : 'bg-white text-gray-700 border-2 border-gray-300 hover:border-amber-400 hover:bg-amber-50'
+                  ? 'bg-gradient-to-r from-orange-600 to-orange-700 text-white'
+                  : 'bg-white text-gray-700 border-2 border-gray-300 hover:border-orange-400 hover:bg-orange-50'
               }`}
             >
               <span className="inline-flex" dangerouslySetInnerHTML={{ __html: category.icon }} />
@@ -184,34 +184,34 @@ const MenuManagementPage: React.FC = () => {
 
         {/* Stats Cards - Professional & Compact */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 lg:gap-4 mb-4 lg:mb-6">
-          <div className="bg-white rounded-lg lg:rounded-xl p-3 lg:p-5 border border-amber-200 lg:border-2 shadow-sm hover:shadow-md transition-all">
+          <div className="bg-white rounded-lg lg:rounded-xl p-3 lg:p-5 border border-orange-200 lg:border-2 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between mb-1.5 lg:mb-2">
               <p className="text-gray-600 text-xs font-bold uppercase">Items</p>
-              <div className="w-7 h-7 lg:w-10 lg:h-10 bg-amber-600 rounded-lg flex items-center justify-center">
+              <div className="w-7 h-7 lg:w-10 lg:h-10 bg-orange-600 rounded-lg flex items-center justify-center">
                 <svg className="w-4 h-4 lg:w-5 lg:h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd"/></svg>
               </div>
             </div>
-            <p className="text-xl lg:text-3xl font-black text-amber-600">{items.length}</p>
+            <p className="text-xl lg:text-3xl font-black text-orange-600">{items.length}</p>
           </div>
-          <div className="bg-white rounded-lg lg:rounded-xl p-3 lg:p-5 border border-amber-200 lg:border-2 shadow-sm hover:shadow-md transition-all">
+          <div className="bg-white rounded-lg lg:rounded-xl p-3 lg:p-5 border border-orange-200 lg:border-2 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between mb-1.5 lg:mb-2">
               <p className="text-gray-600 text-xs font-bold uppercase">Category</p>
-              <div className="w-7 h-7 lg:w-10 lg:h-10 bg-amber-600 rounded-lg flex items-center justify-center">
+              <div className="w-7 h-7 lg:w-10 lg:h-10 bg-orange-600 rounded-lg flex items-center justify-center">
                 <svg className="w-4 h-4 lg:w-5 lg:h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
               </div>
             </div>
-            <p className="text-base lg:text-2xl font-black text-amber-600 truncate">
+            <p className="text-base lg:text-2xl font-black text-orange-600 truncate">
               {selectedCategory ? getCategory(selectedCategory)?.name : 'All'}
             </p>
           </div>
-          <div className="bg-white rounded-lg lg:rounded-xl p-3 lg:p-5 border border-amber-200 lg:border-2 shadow-sm hover:shadow-md transition-all">
+          <div className="bg-white rounded-lg lg:rounded-xl p-3 lg:p-5 border border-orange-200 lg:border-2 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between mb-1.5 lg:mb-2">
               <p className="text-gray-600 text-xs font-bold uppercase">In Category</p>
-              <div className="w-7 h-7 lg:w-10 lg:h-10 bg-amber-600 rounded-lg flex items-center justify-center">
+              <div className="w-7 h-7 lg:w-10 lg:h-10 bg-orange-600 rounded-lg flex items-center justify-center">
                 <svg className="w-4 h-4 lg:w-5 lg:h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
               </div>
             </div>
-            <p className="text-xl lg:text-3xl font-black text-amber-600">{filteredItems.length}</p>
+            <p className="text-xl lg:text-3xl font-black text-orange-600">{filteredItems.length}</p>
           </div>
           <div className="bg-white rounded-lg lg:rounded-xl p-3 lg:p-5 border border-orange-200 lg:border-2 shadow-sm hover:shadow-md transition-all">
             <div className="flex items-center justify-between mb-1.5 lg:mb-2">
@@ -231,7 +231,7 @@ const MenuManagementPage: React.FC = () => {
           <div className="flex justify-end mb-4 lg:mb-6">
             <button
               onClick={handleAddItem}
-              className="inline-flex items-center gap-1.5 px-4 py-2 lg:px-5 lg:py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg transition-all shadow-sm hover:shadow-md text-sm lg:text-base"
+              className="inline-flex items-center gap-1.5 px-4 py-2 lg:px-5 lg:py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg transition-all shadow-sm hover:shadow-md text-sm lg:text-base"
             >
               <span className="text-lg lg:text-xl">+</span>
               <span>Add Item</span>
@@ -241,7 +241,7 @@ const MenuManagementPage: React.FC = () => {
 
         {/* Add/Edit Item Form - Professional */}
         {showForm && (
-          <div className="mb-6 lg:mb-8 p-4 lg:p-8 bg-gradient-to-br from-amber-50 to-amber-50 rounded-xl lg:rounded-2xl border-2 border-amber-300 shadow-lg lg:shadow-xl">
+          <div className="mb-6 lg:mb-8 p-4 lg:p-8 bg-gradient-to-br from-orange-50 to-orange-50 rounded-xl lg:rounded-2xl border-2 border-orange-300 shadow-lg lg:shadow-xl">
             <h2 className="text-lg lg:text-3xl font-black text-gray-900 mb-4 lg:mb-6">
               {editingItemId ? 'Edit Item' : `Add Item to ${selectedCategory ? getCategory(selectedCategory)?.name : 'Category'}`}
             </h2>
@@ -254,7 +254,7 @@ const MenuManagementPage: React.FC = () => {
                   placeholder="e.g., Espresso"
                   value={formData.name || ''}
                   onChange={(e) => handleFormChange('name', e.target.value)}
-                  className="w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-100 transition-all text-sm lg:text-lg font-medium shadow-sm"
+                  className="w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-orange-600 focus:ring-2 focus:ring-orange-100 transition-all text-sm lg:text-lg font-medium shadow-sm"
                 />
               </div>
 
@@ -265,7 +265,7 @@ const MenuManagementPage: React.FC = () => {
                   placeholder="e.g., Strong black coffee"
                   value={formData.description || ''}
                   onChange={(e) => handleFormChange('description', e.target.value)}
-                  className="w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-100 transition-all text-sm lg:text-lg font-medium shadow-sm"
+                  className="w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-orange-600 focus:ring-2 focus:ring-orange-100 transition-all text-sm lg:text-lg font-medium shadow-sm"
                 />
               </div>
 
@@ -278,7 +278,7 @@ const MenuManagementPage: React.FC = () => {
                   placeholder="0.00"
                   value={formData.price || ''}
                   onChange={(e) => handleFormChange('price', parseFloat(e.target.value))}
-                  className="w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-100 transition-all text-sm lg:text-lg font-medium shadow-sm"
+                  className="w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-orange-600 focus:ring-2 focus:ring-orange-100 transition-all text-sm lg:text-lg font-medium shadow-sm"
                 />
               </div>
             </div>
@@ -287,7 +287,7 @@ const MenuManagementPage: React.FC = () => {
               <button
                 onClick={handleSaveItem}
                 disabled={saving}
-                className="flex-1 px-4 py-3 lg:py-5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-bold rounded-lg lg:rounded-xl transition-all shadow-md lg:shadow-lg hover:shadow-xl text-sm lg:text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-3 lg:py-5 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white font-bold rounded-lg lg:rounded-xl transition-all shadow-md lg:shadow-lg hover:shadow-xl text-sm lg:text-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? 'Saving...' : (editingItemId ? 'Update' : 'Save')}
               </button>
@@ -314,21 +314,21 @@ const MenuManagementPage: React.FC = () => {
                   {item.description && (
                     <p className="text-xs lg:text-base text-gray-600 mt-1 lg:mt-2 font-medium">{item.description}</p>
                   )}
-                  <div className="mt-2 lg:mt-3 inline-flex items-center gap-1.5 lg:gap-2 px-2 py-1 lg:px-3 lg:py-1.5 bg-gradient-to-r from-amber-100 to-amber-100 rounded-lg border border-amber-200">
+                  <div className="mt-2 lg:mt-3 inline-flex items-center gap-1.5 lg:gap-2 px-2 py-1 lg:px-3 lg:py-1.5 bg-gradient-to-r from-orange-100 to-orange-100 rounded-lg border border-orange-200">
                     <span className="inline-flex" dangerouslySetInnerHTML={{ __html: getCategory(item.categoryId)?.icon || '' }} />
-                    <p className="text-xs lg:text-sm text-amber-700 font-bold">
+                    <p className="text-xs lg:text-sm text-orange-700 font-bold">
                       {getCategory(item.categoryId)?.name}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 lg:gap-4 lg:ml-4 lg:flex-shrink-0">
-                  <div className="text-center bg-gradient-to-br from-amber-50 to-amber-100 px-3 py-2 lg:px-5 lg:py-3 rounded-lg lg:rounded-xl border border-amber-200 lg:border-2 shadow-sm lg:shadow-md">
-                    <p className="text-xs lg:text-sm text-amber-700 font-bold uppercase tracking-wide">Price</p>
-                    <p className="font-black text-lg lg:text-3xl text-amber-600 mt-0.5 lg:mt-1">{item.price.toFixed(2)} ብር</p>
+                  <div className="text-center bg-gradient-to-br from-orange-50 to-orange-100 px-3 py-2 lg:px-5 lg:py-3 rounded-lg lg:rounded-xl border border-orange-200 lg:border-2 shadow-sm lg:shadow-md">
+                    <p className="text-xs lg:text-sm text-orange-700 font-bold uppercase tracking-wide">Price</p>
+                    <p className="font-black text-lg lg:text-3xl text-orange-600 mt-0.5 lg:mt-1">{item.price.toFixed(2)} ብር</p>
                   </div>
                   <button
                     onClick={() => handleEditItem(item)}
-                    className="px-2.5 py-1.5 lg:px-4 lg:py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-bold text-xs lg:text-sm transition-all whitespace-nowrap shadow-sm hover:shadow-md"
+                    className="px-2.5 py-1.5 lg:px-4 lg:py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-bold text-xs lg:text-sm transition-all whitespace-nowrap shadow-sm hover:shadow-md"
                   >
                     Edit
                   </button>
