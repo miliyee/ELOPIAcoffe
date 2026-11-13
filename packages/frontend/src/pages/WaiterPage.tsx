@@ -145,7 +145,7 @@ const WaiterPage: React.FC = () => {
   // Filter calls for this waiter only
   const waiterTableAssignments = (() => {
     try {
-      const saved = null /* REMOVED: Use API only */;
+      const saved = localStorage.getItem('restaurant-waiter-assignments');
       return saved ? JSON.parse(saved) : {};
     } catch {
       return {};
@@ -154,11 +154,28 @@ const WaiterPage: React.FC = () => {
 
   const assignedTableIds = waiterTableAssignments[waiterId] || [];
   
+  // Debug logging
+  console.log('[WAITER] 📋 All assignments:', waiterTableAssignments);
+  console.log('[WAITER] 👤 Current waiter ID:', waiterId);
+  console.log('[WAITER] 🎯 My assigned table IDs:', assignedTableIds);
+  console.log('[WAITER] 📞 All waiter calls:', waiterCalls);
+  
   // Filter calls for this waiter's assigned tables only
   const filteredWaiterCalls = waiterCalls.filter((call) => {
     const isMyTable = assignedTableIds.includes(call.tableId);
     const isPending = call.status === 'pending';
-    return isMyTable && isPending;
+    const matches = isMyTable && isPending;
+    if (waiterCalls.length > 0) {
+      console.log('[WAITER] 🔍 Filtering call:', { 
+        callId: call.id, 
+        tableId: call.tableId, 
+        assignedWaiterId: call.assignedWaiterId,
+        isMyTable, 
+        isPending,
+        matches 
+      });
+    }
+    return matches;
   });
   
   // Filter ready orders for this waiter's assigned tables
