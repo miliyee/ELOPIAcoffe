@@ -230,8 +230,14 @@ const TableLinkPage: React.FC = () => {
       
       console.log('[CALL] 📤 Sending call to API:', newCall);
       
-      const apiUrl = `${window.location.protocol}//${window.location.hostname}:3001/api/waiter-calls`;
+      // Determine API URL - use localhost if testing locally, otherwise use production
+      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      const apiUrl = isLocalhost 
+        ? 'http://localhost:3001/api/waiter-calls'
+        : 'https://elopiacoffe.onrender.com/api/waiter-calls'; // Production (no port)
+      
       console.log('[CALL] 🌐 API URL:', apiUrl);
+      console.log('[CALL] 🏠 Is localhost?', isLocalhost);
 
       // Add table to frontend store FIRST
       const store = useTableStore.getState();
@@ -270,10 +276,13 @@ const TableLinkPage: React.FC = () => {
         setSelectedTable(updatedTable);
 
         // Update on API
-        const tableUrl = `${window.location.protocol}//${window.location.hostname}:3001/api/tables/${selectedTable.id}`;
-        console.log('[CALL] 🔄 Updating table status at:', tableUrl);
+        const tableApiUrl = isLocalhost
+          ? `http://localhost:3001/api/tables/${selectedTable.id}`
+          : `https://elopiacoffe.onrender.com/api/tables/${selectedTable.id}`;
         
-        const tableResponse = await fetch(tableUrl, {
+        console.log('[CALL] 🔄 Updating table status at:', tableApiUrl);
+        
+        const tableResponse = await fetch(tableApiUrl, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
