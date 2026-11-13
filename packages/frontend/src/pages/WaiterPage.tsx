@@ -14,26 +14,9 @@ const WaiterPage: React.FC = () => {
   
   const tables = useTableStore((state) => state.tables);
   
-  // Direct reading from localStorage for real-time updates
-  const [orders, setOrders] = React.useState<any[]>([]);
-  
-  React.useEffect(() => {
-    const loadOrders = () => {
-      try {
-        const ordersData = null /* REMOVED: Use API only */;
-        if (ordersData) {
-          const parsed = JSON.parse(ordersData);
-          setOrders(parsed);
-        }
-      } catch (e) {
-        console.error('Error loading orders:', e);
-      }
-    };
-    
-    loadOrders();
-    const interval = setInterval(loadOrders, 500);
-    return () => clearInterval(interval);
-  }, []);
+  // Get orders from OrderContext (API-synced)
+  const { orders: contextOrders } = useOrderContext();
+  const orders = contextOrders || [];
   
   const [activeTab, setActiveTab] = React.useState<'calls' | 'orders'>('calls');
   const [activeCall, setActiveCall] = React.useState<WaiterCall | null>(null);
@@ -121,23 +104,10 @@ const WaiterPage: React.FC = () => {
       }
     };
 
-    const refreshOrders = () => {
-      try {
-        const ordersData = null /* REMOVED: Use API only */;
-        if (ordersData) {
-          setForceUpdate(prev => prev + 1);
-        }
-      } catch (err) {
-        console.error('Error refreshing orders:', err);
-      }
-    };
-
     fetchCalls();
-    refreshOrders();
     
     const interval = setInterval(() => {
       fetchCalls();
-      refreshOrders();
     }, pollingInterval);
     
     return () => clearInterval(interval);
