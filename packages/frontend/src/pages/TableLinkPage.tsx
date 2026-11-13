@@ -128,7 +128,8 @@ const TableLinkPage: React.FC = () => {
     }
   }, [tableData]);
 
-  // ULTRA AGGRESSIVE: Poll API every 1 second for table AND call status updates
+  // Poll waiter-calls API every 2 seconds to check if call was accepted
+  // Note: Table status is managed in localStorage, not polled from API
   useEffect(() => {
     if (!selectedTable?.id) return;
 
@@ -136,70 +137,50 @@ const TableLinkPage: React.FC = () => {
       try {
         // Determine API URLs - use localhost if testing locally, otherwise use production
         const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-        const tableApiUrl = isLocalhost
-          ? `http://localhost:3001/api/tables/${selectedTable.id}`
-          : `https://elopiacoffe.onrender.com/api/tables/${selectedTable.id}`;
         const callsApiUrl = isLocalhost
           ? 'http://localhost:3001/api/waiter-calls'
           : 'https://elopiacoffe.onrender.com/api/waiter-calls';
         
-        // Check table status
-        const tableResponse = await fetch(tableApiUrl);
-        if (tableResponse.ok) {
-          const tableData = await tableResponse.json();
-          const tableFromAPI = tableData.data || tableData;
+        // REMOVED: Table API polling (tables use localStorage only, no backend endpoint)
+        
+        // Check if any calls for this table were accepted
+        const callsResponse = await fetch(callsApiUrl);
+        if (callsResponse.ok) {
+          const callsData = await callsResponse.json();
+          const allCalls = callsData.data || [];
+          const myCall = allCalls.find((c: any) => c.tableId === selectedTable.id);
           
-          // Check if any calls for this table were accepted
-          const callsResponse = await fetch(callsApiUrl);
-          if (callsResponse.ok) {
-            const callsData = await callsResponse.json();
-            const allCalls = callsData.data || [];
-            const myCall = allCalls.find((c: any) => c.tableId === selectedTable.id);
-            
-            // Use _id from MongoDB
-            const myCallId = myCall ? (myCall._id || myCall.id) : null;
-            
-            // If call was accepted AND we haven't processed this exact call yet, update table status
-            if (myCall && myCall.status === 'accepted' && selectedTable.status !== 'call-accepted' && processedCallId !== myCallId) {
-              // Mark this call as processed to prevent infinite loop
-              setProcessedCallId(myCallId);
-              setSelectedTable((prev) => ({
-                ...prev!,
-                status: 'call-accepted',
-                acceptedTime: myCall.acceptedAt || new Date().toLocaleTimeString(),
-              }));
-            }
-            // If no call exists but table thinks there is one, reset to available
-            // BUT only if status is 'call-pending' (not 'call-accepted')
-            // The 7-second auto-reset timer handles 'call-accepted' → 'available'
-            else if (!myCall && selectedTable.status === 'call-pending') {
-              // Pending call disappeared (waiter rejected/call deleted), reset immediately
-              setProcessedCallId(null); // Clear processed call ID
-              setSelectedTable((prev) => ({
-                ...prev!,
-                status: 'available',
+          // Use _id from MongoDB
+          const myCallId = myCall ? (myCall._id || myCall.id) : null;
+          
+          // If call was accepted AND we haven't processed this exact call yet, update table status
+          if (myCall && myCall.status === 'accepted' && selectedTable.status !== 'call-accepted' && processedCallId !== myCallId) {
+            // Mark this call as processed to prevent infinite loop
+            setProcessedCallId(myCallId);
+            setSelectedTable((prev) => ({
+              ...prev!,
+              status: 'call-accepted',
+              acceptedTime: myCall.acceptedAt || new Date().toLocaleTimeString(),
+            }));
+          }
+          // If no call exists but table thinks there is one, reset to available
+          // BUT only if status is 'call-pending' (not 'call-accepted')
+          // The 7-second auto-reset timer handles 'call-accepted' → 'available'
+          else if (!myCall && selectedTable.status === 'call-pending') {
+            // Pending call disappeared (waiter rejected/call deleted), reset immediately
+            setProcessedCallId(null); // Clear processed call ID
+            setSelectedTable((prev) => ({
+              ...prev!,
+              status: 'available',
                 callTime: undefined,
-                acceptedTime: undefined,
-              }));
-            }
-            // Normal update from API only if status is available or occupied
-            else if ((selectedTable.status === 'available' || selectedTable.status === 'occupied') && 
-                     JSON.stringify(tableFromAPI) !== JSON.stringify(selectedTable)) {
-              setSelectedTable((prev) => ({
-                ...prev!,
-                id: tableFromAPI.id || prev!.id,
-                number: tableFromAPI.number || prev!.number,
-                status: tableFromAPI.status || prev!.status,
-                callTime: tableFromAPI.callTime,
-                acceptedTime: tableFromAPI.acceptedTime,
-              }));
-            }
+              acceptedTime: undefined,
+            }));
           }
         }
       } catch (err) {
         console.error('[TableLinkPage] ❌ API poll error:', err);
       }
-    }, 1000); // Poll every 1 second for instant updates
+    }, 2000); // Poll every 2 seconds for call status updates
 
     return () => {
       clearInterval(interval);
