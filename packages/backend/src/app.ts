@@ -6,6 +6,7 @@ import http from 'http';
 
 import { errorHandler, asyncHandler } from './middleware/errorHandler';
 import { authMiddleware } from './middleware/auth';
+import waiterCallsRoutes from './routes/waiterCallsRoutes';
 
 // Load environment variables
 if (typeof process.env.NODE_ENV === 'undefined') {
@@ -74,6 +75,9 @@ app.get('/health', (req: Request, res: Response) => {
     environment: process.env.NODE_ENV,
   });
 });
+
+// API Routes
+app.use('/api/waiter-calls', waiterCallsRoutes);
 
 // API Routes (will connect when database is ready)
 app.use('/api/auth', (req: Request, res: Response) => {

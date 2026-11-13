@@ -1,0 +1,113 @@
+import express from 'express';
+import { asyncHandler } from '../middleware/errorHandler';
+
+const router = express.Router();
+
+// In-memory store for waiter calls (until MongoDB is set up)
+let waiterCalls: any[] = [];
+let callIdCounter = 1;
+
+/**
+ * GET /api/waiter-calls
+ * Get all waiter calls
+ */
+router.get('/', asyncHandler(async (req, res) => {
+  console.log('[WAITER-CALLS] GET - Returning', waiterCalls.length, 'calls');
+  res.json({
+    success: true,
+    data: waiterCalls,
+  });
+}));
+
+/**
+ * POST /api/waiter-calls
+ * Create a new waiter call
+ */
+router.post('/', asyncHandler(async (req, res) => {
+  const { id, tableId, tableNumber, status, timestamp, assignedWaiterId } = req.body;
+  
+  console.log('[WAITER-CALLS] POST - New call:', { tableId, tableNumber, assignedWaiterId });
+  
+  const newCall = {
+    _id: `call-${callIdCounter++}`,
+    id: id || `call-${Date.now()}`,
+    tableId,
+    tableNumber,
+    status: status || 'pending',
+    timestamp: timestamp || new Date().toLocaleTimeString(),
+    createdAt: new Date(),
+    ...(assignedWaiterId && { assignedWaiterId }),
+  };
+  
+  waiterCalls.push(newCall);
+  
+  console.log('[WAITER-CALLS] ✅ Call created:', newCall._id);
+  
+  res.status(201).json({
+    success: true,
+    data: newCall,
+  });
+}));
+
+/**
+ * PUT /api/waiter-calls/:id
+ * Update waiter call status (e.g., accept call)
+ */
+router.put('/:id', asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { status, acceptedAt } = req.body;
+  
+  console.log('[WAITER-CALLS] PUT - Update call:', id, { status });
+  
+  const callIndex = waiterCalls.findIndex(c => c._id === id || c.id === id);
+  
+  if (callIndex === -1) {
+    return res.status(404).json({
+      success: false,
+      error: 'Call not found',
+    });
+  }
+  
+  waiterCalls[callIndex] = {
+    ...waiterCalls[callIndex],
+    status: status || waiterCalls[callIndex].status,
+    ...(acceptedAt && { acceptedAt }),
+    updatedAt: new Date(),
+  };
+  
+  console.log('[WAITER-CALLS] ✅ Call updated:', waiterCalls[callIndex]._id);
+  
+  res.json({
+    success: true,
+    data: waiterCalls[callIndex],
+  });
+}));
+
+/**
+ * DELETE /api/waiter-calls/:id
+ * Delete a waiter call
+ */
+router.delete('/:id', asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  
+  console.log('[WAITER-CALLS] DELETE - Remove call:', id);
+  
+  const initialLength = waiterCalls.length;
+  waiterCalls = waiterCalls.filter(c => c._id !== id && c.id !== id);
+  
+  if (waiterCalls.length === initialLength) {
+    return res.status(404).json({
+      success: false,
+      error: 'Call not found',
+    });
+  }
+  
+  console.log('[WAITER-CALLS] ✅ Call deleted. Remaining calls:', waiterCalls.length);
+  
+  res.json({
+    success: true,
+    message: 'Call deleted successfully',
+  });
+}));
+
+export default router;
