@@ -28,7 +28,7 @@ const TableLinkPage: React.FC = () => {
         try {
           console.log('[AUTO-RESET] 🔄 Starting auto-reset after 5 seconds');
           // Delete all calls for this table
-          const response = await fetch('http://localhost:3001/api/waiter-calls');
+          const response = await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/waiter-calls`);
           if (response.ok) {
             const data = await response.json();
             const allCalls = data.data || [];
@@ -44,7 +44,7 @@ const TableLinkPage: React.FC = () => {
           }
           
           // Update table status to available
-          await fetch(`http://localhost:3001/api/tables/${selectedTable.id}`, {
+          await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/tables/${selectedTable.id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -122,13 +122,13 @@ const TableLinkPage: React.FC = () => {
     const interval = setInterval(async () => {
       try {
         // Check table status
-        const tableResponse = await fetch(`http://localhost:3001/api/tables/${selectedTable.id}`);
+        const tableResponse = await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/tables/${selectedTable.id}`);
         if (tableResponse.ok) {
           const tableData = await tableResponse.json();
           const tableFromAPI = tableData.data || tableData;
           
           // Check if any calls for this table were accepted
-          const callsResponse = await fetch('http://localhost:3001/api/waiter-calls');
+          const callsResponse = await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/waiter-calls`);
           if (callsResponse.ok) {
             const callsData = await callsResponse.json();
             const allCalls = callsData.data || [];
@@ -187,13 +187,17 @@ const TableLinkPage: React.FC = () => {
   const handleCallWaiter = async () => {
     if (selectedTable) {
       try {
-        // Find which waiter is assigned to this table
+        console.log('[CALL] 📞 Calling waiter for table:', selectedTable.id, selectedTable.number);
+        
+        // Find which waiter is assigned to this table from localStorage
         const waiterTableAssignments = (() => {
           try {
-            const saved = null /* REMOVED: Use API only */;
+            const saved = localStorage.getItem('restaurant-waiter-assignments');
             const assignments = saved ? JSON.parse(saved) : {};
+            console.log('[CALL] 📋 Loaded assignments from localStorage:', assignments);
             return assignments;
           } catch {
+            console.error('[CALL] ❌ Error loading assignments from localStorage');
             return {};
           }
         })();
@@ -206,6 +210,8 @@ const TableLinkPage: React.FC = () => {
             break;
           }
         }
+        
+        console.log('[CALL] 🔍 Assigned waiter ID:', assignedWaiterId || 'NONE (shows to all waiters)');
 
         const newCall = {
           id: `call-${Date.now()}`,
@@ -215,6 +221,8 @@ const TableLinkPage: React.FC = () => {
           timestamp: new Date().toLocaleTimeString(),
           ...(assignedWaiterId && { assignedWaiterId }), // Include waiter assignment if available
         };
+        
+        console.log('[CALL] 📤 Sending call to API:', newCall);
 
         // Add table to frontend store FIRST
         const store = useTableStore.getState();
@@ -228,14 +236,16 @@ const TableLinkPage: React.FC = () => {
           });
         }
 
-        // Save call to API
-        const callResponse = await fetch('http://localhost:3001/api/waiter-calls', {
+        // Save call to API using API_ENDPOINTS
+        const callResponse = await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/waiter-calls`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(newCall),
         });
 
         if (callResponse.ok) {
+          console.log('[CALL] ✅ Call saved successfully');
+          
           // Update table status locally and on API
           const updatedTable: Table = {
             ...selectedTable,
@@ -245,7 +255,7 @@ const TableLinkPage: React.FC = () => {
           setSelectedTable(updatedTable);
 
           // Update on API
-          await fetch(`http://localhost:3001/api/tables/${selectedTable.id}`, {
+          await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/tables/${selectedTable.id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -258,9 +268,11 @@ const TableLinkPage: React.FC = () => {
           setTimeout(() => {
             setShowCallConfirmation(false);
           }, 2000);
+        } else {
+          console.error('[CALL] ❌ Call API error:', callResponse.status);
         }
       } catch (error) {
-        console.error('Error calling waiter:', error);
+        console.error('[CALL] ❌ Error calling waiter:', error);
       }
     }
   };
@@ -481,7 +493,7 @@ const TableLinkPage: React.FC = () => {
                     try {
                       console.log('[MANUAL-RESET] 🔄 User triggered reset');
                       // Delete all calls for this table
-                      const response = await fetch('http://localhost:3001/api/waiter-calls');
+                      const response = await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/waiter-calls`);
                       if (response.ok) {
                         const data = await response.json();
                         const allCalls = data.data || [];
@@ -489,14 +501,14 @@ const TableLinkPage: React.FC = () => {
                         
                         for (const call of callsForThisTable) {
                           const callId = call._id || call.id;
-                          await fetch(`http://localhost:3001/api/waiter-calls/${callId}`, {
+                          await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/waiter-calls/${callId}`, {
                             method: 'DELETE',
                           });
                         }
                       }
                       
                       // Update table status to available
-                      await fetch(`http://localhost:3001/api/tables/${selectedTable.id}`, {
+                      await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/tables/${selectedTable.id}`, {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({

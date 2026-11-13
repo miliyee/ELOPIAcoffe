@@ -32,15 +32,15 @@ const TablesPage: React.FC = () => {
   const [waiterTableAssignments, setWaiterTableAssignments] = useState<Record<string, string[]>>(() => {
     // Load from localStorage on initialization
     try {
-      const saved = null /* REMOVED: Use API only */;
+      const saved = localStorage.getItem('restaurant-waiter-assignments');
       if (saved) {
-        console.log('[INIT] Loaded waiter assignments from localStorage');
+        console.log('[INIT] ✅ Loaded waiter assignments from localStorage');
         return JSON.parse(saved);
       }
     } catch (err) {
-      console.error('[INIT] Error loading assignments:', err);
+      console.error('[INIT] ❌ Error loading assignments:', err);
     }
-    console.log('[INIT] Using empty assignments');
+    console.log('[INIT] 📝 Using empty assignments');
     return {};
   });
 
@@ -78,7 +78,12 @@ const TablesPage: React.FC = () => {
 
   // Save waiter assignments to localStorage
   React.useEffect(() => {
-    // REMOVED: Data syncs via MongoDB API);
+    try {
+      localStorage.setItem('restaurant-waiter-assignments', JSON.stringify(waiterTableAssignments));
+      console.log('[SAVE] 💾 Saved assignments to localStorage:', waiterTableAssignments);
+    } catch (err) {
+      console.error('[SAVE] ❌ Error saving assignments:', err);
+    }
   }, [waiterTableAssignments]);
 
   // Validate form
@@ -426,32 +431,45 @@ const TablesPage: React.FC = () => {
     const fetchWaiters = async () => {
       try {
         setLoadingWaiters(true);
-        const response = await fetch(API_ENDPOINTS.users, {
+        console.log('[FETCH-WAITERS] 📡 Fetching waiters from API...');
+        
+        const response = await fetch(`${API_ENDPOINTS.base}/api/users?role=waiter`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${null /* REMOVED: Use API only */}`,
           },
         });
 
         if (response.ok) {
           const result = await response.json();
+          console.log('[FETCH-WAITERS] 📥 Raw API response:', result);
+          
           if (result.data && Array.isArray(result.data)) {
-            // Filter to show ONLY waiter role accounts
+            // Filter to show ONLY waiter role accounts and normalize IDs
             const waitersData = result.data
               .filter((user: any) => user.role === 'waiter') // Only waiter role
-              .map((user: any) => ({
-                id: user._id || user.id || user.username, // Use MongoDB _id, fallback to username
-                name: `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username,
-                status: user.status === 'active' ? 'active' : 'break',
-                tablesAssigned: getWaiterAssignedTables(user._id || user.id || user.username).length,
-                currentOrder: '',
-              }));
+              .map((user: any) => {
+                // Normalize ID: MongoDB returns _id, we need id
+                const waiterId = user.id || user._id || user.username;
+                return {
+                  id: waiterId,
+                  _id: user._id, // Keep original for reference
+                  name: `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username || 'Waiter',
+                  username: user.username,
+                  status: user.status === 'active' ? 'active' : 'break',
+                  tablesAssigned: getWaiterAssignedTables(waiterId).length,
+                  currentOrder: '',
+                };
+              });
+            console.log('[FETCH-WAITERS] ✅ Normalized waiters:', waitersData);
+            console.log('[FETCH-WAITERS] 🔑 First waiter ID:', waitersData[0]?.id);
             setWaiters(waitersData);
           }
+        } else {
+          console.error('[FETCH-WAITERS] ❌ API error:', response.status);
         }
       } catch (error) {
-        console.error('Error fetching waiters:', error);
+        console.error('[FETCH-WAITERS] ❌ Error fetching waiters:', error);
       } finally {
         setLoadingWaiters(false);
       }
@@ -461,6 +479,8 @@ const TablesPage: React.FC = () => {
   }, [waiterTableAssignments]);
 
   const handleWaiterClick = (waiter: typeof waiters[0]) => {
+    console.log('[WAITER-CLICK] 🎯 Selected waiter:', waiter.id, waiter.name);
+    console.log('[WAITER-CLICK] 📋 Current assignments for this waiter:', waiterTableAssignments[waiter.id] || []);
     setSelectedWaiter({ id: waiter.id, name: waiter.name });
     setShowWaiterModal(true);
   };
@@ -469,11 +489,11 @@ const TablesPage: React.FC = () => {
     // Check which modal is open and get the correct waiter
     const waiter = showCallSelectModal ? selectedWaiterForCall : selectedWaiter;
     if (!waiter) {
-      console.error('[ASSIGN] No waiter selected');
+      console.error('[ASSIGN] ❌ No waiter selected');
       return;
     }
     
-    console.log('[ASSIGN] Toggling table', tableId, 'for waiter', waiter.id);
+    console.log('[ASSIGN] 🔄 Toggling table', tableId, 'for waiter', waiter.id, waiter.name);
     
     setWaiterTableAssignments((prev) => {
       const currentTables = prev[waiter.id] || [];
@@ -487,12 +507,9 @@ const TablesPage: React.FC = () => {
         [waiter.id]: newTables,
       };
       
-      console.log('[ASSIGN] Updated assignments:', {
-        waiterId: waiter.id,
-        wasAssigned: isAssigned,
-        newTables: newTables,
-        allAssignments: newAssignments
-      });
+      console.log('[ASSIGN]', isAssigned ? '➖ Removed' : '➕ Added', 'table', tableId);
+      console.log('[ASSIGN] 📋 New assignments for', waiter.id, ':', newTables);
+      console.log('[ASSIGN] 🗃️ Full assignments:', newAssignments);
       
       return newAssignments;
     });
