@@ -52,7 +52,7 @@ const WaiterPage: React.FC = () => {
   const isInitialMount = React.useRef(true);
   const [forceUpdate, setForceUpdate] = React.useState(0);
   const [showReadyBanner, setShowReadyBanner] = React.useState(false); // Start hidden, will show only for new orders
-  const [pollingInterval, setPollingInterval] = React.useState(3000); // Start with 3 seconds
+  const [pollingInterval, setPollingInterval] = React.useState(5000); // Start with 5 seconds (reduced server load)
   const [dismissedReadyOrderIds, setDismissedReadyOrderIds] = React.useState<Set<string>>(() => {
     try {
       const saved = null /* REMOVED: Use API only */;
@@ -83,16 +83,17 @@ const WaiterPage: React.FC = () => {
         
         if (response.status === 429) {
           // Rate limited - exponentially back off
-          setPollingInterval(prev => Math.min(prev * 2, 30000)); // Max 30 seconds
-          console.warn('[WAITER] Rate limited, backing off to', pollingInterval * 2, 'ms');
+          const newInterval = Math.min(pollingInterval * 2, 30000);
+          setPollingInterval(newInterval);
+          console.warn('[WAITER] ⚠️ Rate limited! Backing off to', newInterval, 'ms. Close extra tabs if you have multiple WaiterPage windows open.');
           return;
         }
         
         if (response.ok) {
           // Success - reset to normal interval
-          if (pollingInterval !== 3000) {
-            setPollingInterval(3000);
-            console.log('[WAITER] Polling restored to normal (3s)');
+          if (pollingInterval !== 5000) {
+            setPollingInterval(5000);
+            console.log('[WAITER] ✅ Polling restored to normal (5s)');
           }
           
           const data = await response.json();
