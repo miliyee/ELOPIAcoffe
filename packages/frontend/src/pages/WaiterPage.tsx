@@ -166,22 +166,31 @@ const WaiterPage: React.FC = () => {
   console.log('[WAITER] 🎯 My assigned table IDs:', assignedTableIds);
   console.log('[WAITER] 📞 All waiter calls:', waiterCalls);
   
-  // Filter calls for this waiter's assigned tables only
+  // Filter calls for this waiter only
+  // Show calls that are either:
+  // 1. Unassigned (assignedWaiterId is null/undefined) AND for my assigned tables
+  // 2. Explicitly assigned to me (assignedWaiterId matches my waiterId)
   const filteredWaiterCalls = waiterCalls.filter((call) => {
-    const isMyTable = assignedTableIds.includes(call.tableId);
     const isPending = call.status === 'pending';
-    const matches = isMyTable && isPending;
+    const isMyTable = assignedTableIds.includes(call.tableId);
+    const isUnassignedCall = !call.assignedWaiterId; // No waiter assigned to this call
+    const isAssignedToMe = call.assignedWaiterId === waiterId; // Call assigned to me
+    const shouldShow = isPending && isMyTable && (isUnassignedCall || isAssignedToMe);
+    
     if (waiterCalls.length > 0) {
       console.log('[WAITER] 🔍 Filtering call:', { 
         callId: call.id, 
         tableId: call.tableId, 
         assignedWaiterId: call.assignedWaiterId,
+        myWaiterId: waiterId,
         isMyTable, 
         isPending,
-        matches 
+        isUnassignedCall,
+        isAssignedToMe,
+        shouldShow
       });
     }
-    return matches;
+    return shouldShow;
   });
   
   // Filter ready orders for this waiter's assigned tables
