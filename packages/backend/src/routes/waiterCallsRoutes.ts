@@ -1,4 +1,5 @@
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import { asyncHandler } from '../middleware/errorHandler';
 
 const router = express.Router();
@@ -6,6 +7,23 @@ const router = express.Router();
 // In-memory store for waiter calls (until MongoDB is set up)
 let waiterCalls: any[] = [];
 let callIdCounter = 1;
+
+// Rate limiter specifically for waiter-calls endpoint
+// Allow 60 requests per minute per IP (1 request per second)
+const waiterCallsLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 60, // 60 requests per minute
+  message: {
+    success: false,
+    error: 'Too many requests. Please slow down polling.',
+    code: 'RATE_LIMIT_EXCEEDED'
+  },
+  standardHeaders: true, // Return rate limit info in `RateLimit-*` headers
+  legacyHeaders: false, // Disable `X-RateLimit-*` headers
+});
+
+// Apply rate limiter to GET endpoint (most frequently called)
+router.use('/', waiterCallsLimiter);
 
 /**
  * GET /api/waiter-calls

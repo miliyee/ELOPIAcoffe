@@ -45,13 +45,14 @@ const WaiterPage: React.FC = () => {
     type: 'call' | 'order-ready';
   }>>([]);
   
-  // Real-time sync: Poll API every 500ms (VERY AGGRESSIVE)
+  // Real-time sync: Poll API every 3 seconds with exponential backoff on errors
   const [waiterCalls, setWaiterCalls] = React.useState<WaiterCall[]>([]);
   const [previousCallCount, setPreviousCallCount] = React.useState(0);
   const [previousReadyCount, setPreviousReadyCount] = React.useState(0);
   const isInitialMount = React.useRef(true);
   const [forceUpdate, setForceUpdate] = React.useState(0);
   const [showReadyBanner, setShowReadyBanner] = React.useState(false); // Start hidden, will show only for new orders
+  const [pollingInterval, setPollingInterval] = React.useState(3000); // Start with 3 seconds
   const [dismissedReadyOrderIds, setDismissedReadyOrderIds] = React.useState<Set<string>>(() => {
     try {
       const saved = null /* REMOVED: Use API only */;
@@ -74,12 +75,26 @@ const WaiterPage: React.FC = () => {
     }
   }, [dismissedReadyOrderIds]);
   
-  // Real-time sync: Poll API every 500ms
+  // Real-time sync: Poll API with exponential backoff on errors
   React.useEffect(() => {
     const fetchCalls = async () => {
       try {
         const response = await fetch('http://localhost:3001/api/waiter-calls');
+        
+        if (response.status === 429) {
+          // Rate limited - exponentially back off
+          setPollingInterval(prev => Math.min(prev * 2, 30000)); // Max 30 seconds
+          console.warn('[WAITER] Rate limited, backing off to', pollingInterval * 2, 'ms');
+          return;
+        }
+        
         if (response.ok) {
+          // Success - reset to normal interval
+          if (pollingInterval !== 3000) {
+            setPollingInterval(3000);
+            console.log('[WAITER] Polling restored to normal (3s)');
+          }
+          
           const data = await response.json();
           const calls = data.data || data;
           if (Array.isArray(calls)) {
@@ -94,6 +109,8 @@ const WaiterPage: React.FC = () => {
         }
       } catch (err) {
         console.error('Error fetching calls:', err);
+        // Network error - back off slightly
+        setPollingInterval(prev => Math.min(prev * 1.5, 15000)); // Max 15 seconds on network errors
       }
     };
 
@@ -114,10 +131,10 @@ const WaiterPage: React.FC = () => {
     const interval = setInterval(() => {
       fetchCalls();
       refreshOrders();
-    }, 500);
+    }, pollingInterval);
     
     return () => clearInterval(interval);
-  }, []);
+  }, [pollingInterval]);
 
   // Force update when orders array changes
   React.useEffect(() => {
