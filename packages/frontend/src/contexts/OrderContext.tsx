@@ -97,9 +97,22 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (response.data.success) {
         console.log('✅ [OrderContext] Order status updated, refreshing...');
         await fetchOrders();
+        return;
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ [OrderContext] Error updating order status:', error);
+      
+      // Fallback: Update local state if API fails (404 or network error)
+      if (error.response?.status === 404 || error.code === 'ERR_NETWORK') {
+        console.warn('⚠️ [OrderContext] API endpoint not available, using local fallback');
+        setOrders(prev => prev.map(order => 
+          order.id === orderId || order._id === orderId
+            ? { ...order, status }
+            : order
+        ));
+        return;
+      }
+      
       alert('Failed to update order status. Please check your connection.');
     }
   };

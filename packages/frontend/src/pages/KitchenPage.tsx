@@ -26,13 +26,14 @@ const KitchenPage: React.FC = () => {
       return order.createdBy;
     }
     
-    // Fallback: try to get from current logged-in user
+    // Fallback: try to get from current logged-in user localStorage
     try {
-      const authData = null /* REMOVED: Use API only */;
+      const authData = localStorage.getItem('auth-storage');
       if (authData) {
-        const user = JSON.parse(authData);
-        if (user && user.name) {
-          return user.name;
+        const parsed = JSON.parse(authData);
+        const user = parsed.state?.user;
+        if (user && (user.firstName || user.name || user.username)) {
+          return user.firstName || user.name || user.username;
         }
       }
     } catch (error) {
@@ -329,7 +330,7 @@ const KitchenPage: React.FC = () => {
                           <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                         </svg>
                         <span className="text-xl font-black text-orange-900">
-                          Table {order.tableNumber || '?'}
+                          {order.tableNumber ? `Table ${order.tableNumber}` : 'Table Unknown'}
                         </span>
                       </div>
                     </div>

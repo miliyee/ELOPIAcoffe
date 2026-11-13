@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Waiter Calls - Local</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; background: #ff6b35; color: white; border: none; border-radius: 4px; }
+        button:hover { background: #e55a2b; }
+        .log { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 4px; font-family: monospace; font-size: 12px; max-height: 400px; overflow-y: auto; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        input { padding: 8px; margin: 5px; width: 300px; }
+        h3 { margin-top: 20px; color: #ff6b35; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Waiter Calls System Test</h1>
+        <p>Test the waiter call functionality without needing database login</p>
+
+        <h3>Step 1: Setup Mock Login</h3>
+        <button onclick="setupMockWaiter()">Setup Waiter Session (ID: 6ada1398dc3267ef21f99870)</button>
+        <button onclick="setupMockWaiter2()">Setup Waiter Session (ID: 6ada35e6a7ab8c0eccf0bac4)</button>
+
+        <h3>Step 2: Setup Table Assignment</h3>
+        <button onclick="setupAssignments()">Assign Table 4 to Waiter 1</button>
+        <button onclick="showAssignments()">Show Current Assignments</button>
+
+        <h3>Step 3: Create Test Call</h3>
+        <label>Table ID: <input id="tableId" value="table-1790132418337" /></label><br>
+        <label>Table Number: <input id="tableNum" value="4" /></label><br>
+        <label>Assigned Waiter ID: <input id="waiterId" value="6ada1398dc3267ef21f99870" /></label><br>
+        <button onclick="createCall()">Create Call</button>
+
+        <h3>Step 4: Fetch Calls</h3>
+        <button onclick="fetchCalls()">Get All Calls from Backend</button>
+        <button onclick="filterCalls()">Filter Calls (Simulate WaiterPage Logic)</button>
+
+        <h3>Step 5: Open WaiterPage</h3>
+        <button onclick="openWaiterPage()">Open WaiterPage in New Tab</button>
+        <p style="color: #666; font-size: 14px;">After opening, check the console for [WAITER] logs and see if calls appear</p>
+
+        <div class="log" id="log"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001';
+        
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : '';
+            logDiv.innerHTML += `<div class="${className}">${new Date().toLocaleTimeString()} - ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function setupMockWaiter() {
+            const user = {
+                id: '6ada1398dc3267ef21f99870',
+                _id: '6ada1398dc3267ef21f99870',
+                username: 'milion',
+                firstName: 'Milion',
+                role: 'waiter',
+                restaurantId: 'rest-1'
+            };
+            localStorage.setItem('auth-storage', JSON.stringify({ state: { user, isAuthenticated: true } }));
+            log('✅ Mock waiter session created for: ' + user.firstName + ' (ID: ' + user.id + ')', 'success');
+        }
+
+        function setupMockWaiter2() {
+            const user = {
+                id: '6ada35e6a7ab8c0eccf0bac4',
+                _id: '6ada35e6a7ab8c0eccf0bac4',
+                username: 'elopia',
+                firstName: 'Elopia',
+                role: 'waiter',
+                restaurantId: 'rest-1'
+            };
+            localStorage.setItem('auth-storage', JSON.stringify({ state: { user, isAuthenticated: true } }));
+            log('✅ Mock waiter session created for: ' + user.firstName + ' (ID: ' + user.id + ')', 'success');
+        }
+
+        function setupAssignments() {
+            const assignments = {
+                '6ada1398dc3267ef21f99870': ['table-1790132418337', 'table-1794491556018'],
+                '6ada35e6a7ab8c0eccf0bac4': ['table-1794491571733', 'table-1792704592391']
+            };
+            localStorage.setItem('restaurant-waiter-assignments', JSON.stringify(assignments));
+            log('✅ Table assignments created', 'success');
+            log('   Waiter 1: ' + assignments['6ada1398dc3267ef21f99870'].join(', '));
+            log('   Waiter 2: ' + assignments['6ada35e6a7ab8c0eccf0bac4'].join(', '));
+        }
+
+        function showAssignments() {
+            const saved = localStorage.getItem('restaurant-waiter-assignments');
+            if (saved) {
+                const assignments = JSON.parse(saved);
+                log('📋 Current assignments: ' + JSON.stringify(assignments, null, 2));
+            } else {
+                log('⚠️ No assignments found', 'error');
+            }
+        }
+
+        async function createCall() {
+            const tableId = document.getElementById('tableId').value;
+            const tableNumber = document.getElementById('tableNum').value;
+            const waiterId = document.getElementById('waiterId').value;
+
+            const call = {
+                id: 'test-call-' + Date.now(),
+                tableId: tableId,
+                tableNumber: tableNumber,
+                status: 'pending',
+                assignedWaiterId: waiterId,
+                timestamp: new Date().toLocaleTimeString()
+            };
+
+            try {
+                log('📤 Creating call: ' + JSON.stringify(call));
+                const response = await fetch(`${API_URL}/api/waiter-calls`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(call)
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    log('✅ Call created successfully! ID: ' + data.data._id, 'success');
+                    log('   Response: ' + JSON.stringify(data.data, null, 2));
+                } else {
+                    log('❌ Failed to create call: ' + JSON.stringify(data), 'error');
+                }
+            } catch (err) {
+                log('❌ Error: ' + err.message, 'error');
+            }
+        }
+
+        async function fetchCalls() {
+            try {
+                log('📡 Fetching all calls from backend...');
+                const response = await fetch(`${API_URL}/api/waiter-calls`);
+                const data = await response.json();
+                if (response.ok) {
+                    log('✅ Fetched ' + data.data.length + ' calls', 'success');
+                    data.data.forEach(call => {
+                        log('   📞 Call ID: ' + call._id + ' | Table: ' + call.tableNumber + ' | Waiter: ' + (call.assignedWaiterId || 'unassigned') + ' | Status: ' + call.status);
+                    });
+                } else {
+                    log('❌ Failed to fetch calls: ' + JSON.stringify(data), 'error');
+                }
+            } catch (err) {
+                log('❌ Error: ' + err.message, 'error');
+            }
+        }
+
+        async function filterCalls() {
+            try {
+                // Get current waiter from localStorage
+                const authData = localStorage.getItem('auth-storage');
+                if (!authData) {
+                    log('❌ No waiter session found! Click "Setup Mock Login" first', 'error');
+                    return;
+                }
+                const auth = JSON.parse(authData);
+                const waiterId = auth.state.user.id || auth.state.user._id;
+                
+                // Get assignments
+                const assignmentsData = localStorage.getItem('restaurant-waiter-assignments');
+                if (!assignmentsData) {
+                    log('❌ No assignments found! Click "Setup Assignments" first', 'error');
+                    return;
+                }
+                const assignments = JSON.parse(assignmentsData);
+                const assignedTableIds = assignments[waiterId] || [];
+
+                log('🔍 Filtering calls for waiter: ' + waiterId);
+                log('   My assigned tables: ' + assignedTableIds.join(', '));
+
+                // Fetch calls
+                const response = await fetch(`${API_URL}/api/waiter-calls`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log('📞 Total calls in system: ' + data.data.length);
+                    
+                    const filtered = data.data.filter(call => {
+                        const isPending = call.status === 'pending';
+                        const isMyTable = assignedTableIds.includes(call.tableId);
+                        const isUnassignedCall = !call.assignedWaiterId;
+                        const isAssignedToMe = call.assignedWaiterId === waiterId;
+                        const shouldShow = isPending && isMyTable && (isUnassignedCall || isAssignedToMe);
+                        
+                        log(`   🔍 Call ${call._id}: table=${call.tableId}, isPending=${isPending}, isMyTable=${isMyTable}, isUnassigned=${isUnassignedCall}, isAssignedToMe=${isAssignedToMe}, shouldShow=${shouldShow}`);
+                        
+                        return shouldShow;
+                    });
+                    
+                    log('✅ Calls that should show: ' + filtered.length, 'success');
+                    filtered.forEach(call => {
+                        log('   ✔️ Call ID: ' + call._id + ' | Table: ' + call.tableNumber, 'success');
+                    });
+                } else {
+                    log('❌ Failed to fetch calls', 'error');
+                }
+            } catch (err) {
+                log('❌ Error: ' + err.message, 'error');
+            }
+        }
+
+        function openWaiterPage() {
+            window.open('http://localhost:5173/waiter', '_blank');
+            log('✅ Opening WaiterPage in new tab...', 'success');
+            log('   Check the console in that tab for [WAITER] logs');
+        }
+
+        // Initial log
+        log('🚀 Waiter Calls Test Page Ready');
+        log('Follow the steps above to test the system');
+    </script>
+</body>
+</html>
