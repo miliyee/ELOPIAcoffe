@@ -9,10 +9,10 @@ let waiterCalls: any[] = [];
 let callIdCounter = 1;
 
 // Rate limiter specifically for waiter-calls endpoint
-// Allow 60 requests per minute per IP (1 request per second)
+// Allow 120 requests per minute per IP (2 requests per second - generous for 3s polling)
 const waiterCallsLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute
-  max: 60, // 60 requests per minute
+  max: 120, // 120 requests per minute (handles multiple waiters polling)
   message: {
     success: false,
     error: 'Too many requests. Please slow down polling.',
@@ -20,6 +20,8 @@ const waiterCallsLimiter = rateLimit({
   },
   standardHeaders: true, // Return rate limit info in `RateLimit-*` headers
   legacyHeaders: false, // Disable `X-RateLimit-*` headers
+  skipSuccessfulRequests: false, // Count all requests
+  skipFailedRequests: false, // Count failed requests too
 });
 
 // Apply rate limiter to GET endpoint (most frequently called)
