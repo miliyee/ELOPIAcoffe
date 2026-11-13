@@ -27,8 +27,18 @@ const TableLinkPage: React.FC = () => {
         
         try {
           console.log('[AUTO-RESET] 🔄 Starting auto-reset after 5 seconds');
+          
+          // Determine API URLs
+          const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+          const callsApiUrl = isLocalhost
+            ? 'http://localhost:3001/api/waiter-calls'
+            : 'https://elopiacoffe.onrender.com/api/waiter-calls';
+          const tableApiUrl = isLocalhost
+            ? `http://localhost:3001/api/tables/${selectedTable.id}`
+            : `https://elopiacoffe.onrender.com/api/tables/${selectedTable.id}`;
+          
           // Delete all calls for this table
-          const response = await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/waiter-calls`);
+          const response = await fetch(callsApiUrl);
           if (response.ok) {
             const data = await response.json();
             const allCalls = data.data || [];
@@ -37,14 +47,17 @@ const TableLinkPage: React.FC = () => {
             for (const call of callsForThisTable) {
               // Use _id from MongoDB, not id
               const callId = call._id || call.id;
-              await fetch(`http://localhost:3001/api/waiter-calls/${callId}`, {
+              const deleteUrl = isLocalhost
+                ? `http://localhost:3001/api/waiter-calls/${callId}`
+                : `https://elopiacoffe.onrender.com/api/waiter-calls/${callId}`;
+              await fetch(deleteUrl, {
                 method: 'DELETE',
               });
             }
           }
           
           // Update table status to available
-          await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/tables/${selectedTable.id}`, {
+          await fetch(tableApiUrl, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -121,14 +134,23 @@ const TableLinkPage: React.FC = () => {
 
     const interval = setInterval(async () => {
       try {
+        // Determine API URLs - use localhost if testing locally, otherwise use production
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const tableApiUrl = isLocalhost
+          ? `http://localhost:3001/api/tables/${selectedTable.id}`
+          : `https://elopiacoffe.onrender.com/api/tables/${selectedTable.id}`;
+        const callsApiUrl = isLocalhost
+          ? 'http://localhost:3001/api/waiter-calls'
+          : 'https://elopiacoffe.onrender.com/api/waiter-calls';
+        
         // Check table status
-        const tableResponse = await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/tables/${selectedTable.id}`);
+        const tableResponse = await fetch(tableApiUrl);
         if (tableResponse.ok) {
           const tableData = await tableResponse.json();
           const tableFromAPI = tableData.data || tableData;
           
           // Check if any calls for this table were accepted
-          const callsResponse = await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/waiter-calls`);
+          const callsResponse = await fetch(callsApiUrl);
           if (callsResponse.ok) {
             const callsData = await callsResponse.json();
             const allCalls = callsData.data || [];
@@ -523,8 +545,18 @@ const TableLinkPage: React.FC = () => {
                   onClick={async () => {
                     try {
                       console.log('[MANUAL-RESET] 🔄 User triggered reset');
+                      
+                      // Determine API URLs
+                      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                      const callsApiUrl = isLocalhost
+                        ? 'http://localhost:3001/api/waiter-calls'
+                        : 'https://elopiacoffe.onrender.com/api/waiter-calls';
+                      const tableApiUrl = isLocalhost
+                        ? `http://localhost:3001/api/tables/${selectedTable.id}`
+                        : `https://elopiacoffe.onrender.com/api/tables/${selectedTable.id}`;
+                      
                       // Delete all calls for this table
-                      const response = await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/waiter-calls`);
+                      const response = await fetch(callsApiUrl);
                       if (response.ok) {
                         const data = await response.json();
                         const allCalls = data.data || [];
@@ -532,14 +564,17 @@ const TableLinkPage: React.FC = () => {
                         
                         for (const call of callsForThisTable) {
                           const callId = call._id || call.id;
-                          await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/waiter-calls/${callId}`, {
+                          const deleteUrl = isLocalhost
+                            ? `http://localhost:3001/api/waiter-calls/${callId}`
+                            : `https://elopiacoffe.onrender.com/api/waiter-calls/${callId}`;
+                          await fetch(deleteUrl, {
                             method: 'DELETE',
                           });
                         }
                       }
                       
                       // Update table status to available
-                      await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/tables/${selectedTable.id}`, {
+                      await fetch(tableApiUrl, {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
