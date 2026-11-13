@@ -185,95 +185,117 @@ const TableLinkPage: React.FC = () => {
   }, [selectedTable?.id, selectedTable?.status, processedCallId]);
 
   const handleCallWaiter = async () => {
-    if (selectedTable) {
-      try {
-        console.log('[CALL] 📞 Calling waiter for table:', selectedTable.id, selectedTable.number);
-        
-        // Find which waiter is assigned to this table from localStorage
-        const waiterTableAssignments = (() => {
-          try {
-            const saved = localStorage.getItem('restaurant-waiter-assignments');
-            const assignments = saved ? JSON.parse(saved) : {};
-            console.log('[CALL] 📋 Loaded assignments from localStorage:', assignments);
-            return assignments;
-          } catch {
-            console.error('[CALL] ❌ Error loading assignments from localStorage');
-            return {};
-          }
-        })();
-
-        // Find the waiter assigned to this table
-        let assignedWaiterId: string | null = null;
-        for (const [waiterId, tableIds] of Object.entries(waiterTableAssignments)) {
-          if ((tableIds as string[]).includes(selectedTable.id)) {
-            assignedWaiterId = waiterId;
-            break;
-          }
+    if (!selectedTable) {
+      console.error('[CALL] ❌ No selected table');
+      alert('Error: No table selected. Please refresh the page.');
+      return;
+    }
+    
+    try {
+      console.log('[CALL] 📞 Starting call for table:', selectedTable.id, selectedTable.number);
+      console.log('[CALL] 📊 Table status:', selectedTable.status);
+      
+      // Find which waiter is assigned to this table from localStorage
+      const waiterTableAssignments = (() => {
+        try {
+          const saved = localStorage.getItem('restaurant-waiter-assignments');
+          const assignments = saved ? JSON.parse(saved) : {};
+          console.log('[CALL] 📋 Loaded assignments from localStorage:', assignments);
+          return assignments;
+        } catch (error) {
+          console.error('[CALL] ❌ Error loading assignments from localStorage:', error);
+          return {};
         }
-        
-        console.log('[CALL] 🔍 Assigned waiter ID:', assignedWaiterId || 'NONE (shows to all waiters)');
+      })();
 
-        const newCall = {
-          id: `call-${Date.now()}`,
-          tableId: selectedTable.id,
-          tableNumber: selectedTable.number,
-          status: 'pending',
-          timestamp: new Date().toLocaleTimeString(),
-          ...(assignedWaiterId && { assignedWaiterId }), // Include waiter assignment if available
+      // Find the waiter assigned to this table
+      let assignedWaiterId: string | null = null;
+      for (const [waiterId, tableIds] of Object.entries(waiterTableAssignments)) {
+        if ((tableIds as string[]).includes(selectedTable.id)) {
+          assignedWaiterId = waiterId;
+          break;
+        }
+      }
+      
+      console.log('[CALL] 🔍 Assigned waiter ID:', assignedWaiterId || 'NONE (shows to all waiters)');
+
+      const newCall = {
+        id: `call-${Date.now()}`,
+        tableId: selectedTable.id,
+        tableNumber: selectedTable.number,
+        status: 'pending',
+        timestamp: new Date().toLocaleTimeString(),
+        ...(assignedWaiterId && { assignedWaiterId }), // Include waiter assignment if available
+      };
+      
+      console.log('[CALL] 📤 Sending call to API:', newCall);
+      
+      const apiUrl = `${window.location.protocol}//${window.location.hostname}:3001/api/waiter-calls`;
+      console.log('[CALL] 🌐 API URL:', apiUrl);
+
+      // Add table to frontend store FIRST
+      const store = useTableStore.getState();
+      const existingTable = store.tables.find(t => t.id === selectedTable.id);
+      if (!existingTable) {
+        console.log('[CALL] 📝 Adding table to store');
+        store.addTable({
+          id: selectedTable.id,
+          number: selectedTable.number,
+          status: 'call-pending',
+          callTime: newCall.timestamp,
+        });
+      }
+
+      // Save call to API
+      console.log('[CALL] ⏳ Sending POST request...');
+      const callResponse = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newCall),
+      });
+
+      console.log('[CALL] 📡 Response status:', callResponse.status);
+      
+      if (callResponse.ok) {
+        console.log('[CALL] ✅ Call saved successfully');
+        const responseData = await callResponse.json();
+        console.log('[CALL] 📦 Response data:', responseData);
+        
+        // Update table status locally and on API
+        const updatedTable: Table = {
+          ...selectedTable,
+          status: 'call-pending' as const,
+          callTime: newCall.timestamp,
         };
-        
-        console.log('[CALL] 📤 Sending call to API:', newCall);
+        setSelectedTable(updatedTable);
 
-        // Add table to frontend store FIRST
-        const store = useTableStore.getState();
-        const existingTable = store.tables.find(t => t.id === selectedTable.id);
-        if (!existingTable) {
-          store.addTable({
-            id: selectedTable.id,
-            number: selectedTable.number,
+        // Update on API
+        const tableUrl = `${window.location.protocol}//${window.location.hostname}:3001/api/tables/${selectedTable.id}`;
+        console.log('[CALL] 🔄 Updating table status at:', tableUrl);
+        
+        const tableResponse = await fetch(tableUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
             status: 'call-pending',
             callTime: newCall.timestamp,
-          });
-        }
-
-        // Save call to API using API_ENDPOINTS
-        const callResponse = await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/waiter-calls`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newCall),
+          }),
         });
+        
+        console.log('[CALL] 📡 Table update status:', tableResponse.status);
 
-        if (callResponse.ok) {
-          console.log('[CALL] ✅ Call saved successfully');
-          
-          // Update table status locally and on API
-          const updatedTable: Table = {
-            ...selectedTable,
-            status: 'call-pending' as const,
-            callTime: newCall.timestamp,
-          };
-          setSelectedTable(updatedTable);
-
-          // Update on API
-          await fetch(`${window.location.protocol}//${window.location.hostname}:3001/api/tables/${selectedTable.id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              status: 'call-pending',
-              callTime: newCall.timestamp,
-            }),
-          });
-
-          setShowCallConfirmation(true);
-          setTimeout(() => {
-            setShowCallConfirmation(false);
-          }, 2000);
-        } else {
-          console.error('[CALL] ❌ Call API error:', callResponse.status);
-        }
-      } catch (error) {
-        console.error('[CALL] ❌ Error calling waiter:', error);
+        setShowCallConfirmation(true);
+        setTimeout(() => {
+          setShowCallConfirmation(false);
+        }, 2000);
+      } else {
+        const errorText = await callResponse.text();
+        console.error('[CALL] ❌ Call API error:', callResponse.status, errorText);
+        alert(`Failed to call waiter. Error: ${callResponse.status} - ${errorText}`);
       }
+    } catch (error) {
+      console.error('[CALL] ❌ Exception calling waiter:', error);
+      alert(`Error calling waiter: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   };
 
