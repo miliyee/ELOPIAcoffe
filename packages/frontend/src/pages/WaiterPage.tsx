@@ -79,7 +79,13 @@ const WaiterPage: React.FC = () => {
   React.useEffect(() => {
     const fetchCalls = async () => {
       try {
-        const response = await fetch('http://localhost:3001/api/waiter-calls');
+        // Determine API URL - use localhost if testing locally, otherwise use production
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const apiUrl = isLocalhost 
+          ? 'http://localhost:3001/api/waiter-calls'
+          : 'https://elopiacoffe.onrender.com/api/waiter-calls';
+        
+        const response = await fetch(apiUrl);
         
         if (response.status === 429) {
           // Rate limited - exponentially back off
@@ -362,15 +368,24 @@ const WaiterPage: React.FC = () => {
       // Store table number in localStorage for menu page
       // REMOVED: Data syncs via MongoDB API
       
+      // Determine API URL - use localhost if testing locally, otherwise use production
+      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      const callsApiUrl = isLocalhost 
+        ? 'http://localhost:3001/api/waiter-calls'
+        : 'https://elopiacoffe.onrender.com/api/waiter-calls';
+      const tablesApiUrl = isLocalhost 
+        ? 'http://localhost:3001/api/tables'
+        : 'https://elopiacoffe.onrender.com/api/tables';
+      
       // Update call status in API
-      await fetch(`http://localhost:3001/api/waiter-calls/${callId}`, {
+      await fetch(`${callsApiUrl}/${callId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'accepted' }),
       });
 
       // Update table status in API
-      await fetch(`http://localhost:3001/api/tables/${call.tableId}`, {
+      await fetch(`${tablesApiUrl}/${call.tableId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'call-accepted' }),
