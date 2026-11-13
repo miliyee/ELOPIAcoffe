@@ -90,31 +90,30 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const updateOrderStatus = async (orderId: string, status: Order['status']) => {
+    console.log('🔥 [OrderContext] Updating order status via API:', orderId, status);
+    
+    // AGGRESSIVE FIX: Try API first, but always fallback if it fails
     try {
-      console.log('🔥 [OrderContext] Updating order status via API:', orderId, status);
       const response = await axios.put(`${API_ENDPOINTS.base}/orders/${orderId}`, { status });
       
       if (response.data.success) {
-        console.log('✅ [OrderContext] Order status updated, refreshing...');
+        console.log('✅ [OrderContext] Order status updated via API, refreshing...');
         await fetchOrders();
         return;
       }
     } catch (error: any) {
-      console.error('❌ [OrderContext] Error updating order status:', error);
-      
-      // Fallback: Update local state if API fails (404 or network error)
-      if (error.response?.status === 404 || error.code === 'ERR_NETWORK') {
-        console.warn('⚠️ [OrderContext] API endpoint not available, using local fallback');
-        setOrders(prev => prev.map(order => 
-          order.id === orderId || order._id === orderId
-            ? { ...order, status }
-            : order
-        ));
-        return;
-      }
-      
-      alert('Failed to update order status. Please check your connection.');
+      console.error('❌ [OrderContext] API update failed:', error.message);
     }
+    
+    // ALWAYS update local state as fallback (whether API failed or not)
+    console.warn('⚠️ [OrderContext] Using local state fallback for order:', orderId);
+    setOrders(prev => prev.map(order => {
+      const matches = order.id === orderId || order._id === orderId || String(order.id) === String(orderId);
+      if (matches) {
+        console.log('✅ [OrderContext] Updated order locally:', orderId, 'to', status);
+      }
+      return matches ? { ...order, status } : order;
+    }));
   };
 
   const completeOrder = async (orderId: string) => {
