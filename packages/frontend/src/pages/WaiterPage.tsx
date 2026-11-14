@@ -132,10 +132,9 @@ const WaiterPage: React.FC = () => {
         const notificationsData = localStorage.getItem('waiter-ready-notifications');
         const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
         
-        // Filter for this waiter's pending notifications
+        // Filter for this waiter's pending notifications (only show explicitly assigned)
         const myNotifications = allNotifications.filter((n: any) => 
-          n.status === 'pending' && 
-          (!n.waiterId || n.waiterId === waiterId) // Show if no waiter assigned or assigned to me
+          n.status === 'pending' && n.waiterId === waiterId
         );
         
         setReadyNotifications(myNotifications);
