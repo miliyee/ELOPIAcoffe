@@ -383,24 +383,6 @@ const AccountPage: React.FC = () => {
                             >
                               Edit
                             </button>
-                            <button
-                              onClick={() => handleSuspendUser(u.id, u.status)}
-                              disabled={loading}
-                              className={`px-3 py-1 font-bold rounded-lg transition-all text-xs disabled:opacity-50 ${
-                                u.status === 'active'
-                                  ? 'bg-orange-100 hover:bg-orange-200 text-orange-700'
-                                  : 'bg-orange-100 hover:bg-orange-200 text-orange-700'
-                              }`}
-                            >
-                              {u.status === 'active' ? 'Suspend' : 'Activate'}
-                            </button>
-                            <button
-                              onClick={() => handleDeleteUser(u.id)}
-                              disabled={loading}
-                              className="px-3 py-1 bg-red-100 hover:bg-red-200 text-red-700 font-bold rounded-lg transition-all text-xs disabled:opacity-50"
-                            >
-                              Delete
-                            </button>
                           </div>
                         </td>
                       </tr>
@@ -457,24 +439,6 @@ const AccountPage: React.FC = () => {
                       className="flex-1 px-3 py-2.5 bg-orange-100 hover:bg-orange-200 text-orange-700 font-bold rounded-lg text-sm disabled:opacity-50"
                     >
                       Edit
-                    </button>
-                    <button
-                      onClick={() => handleSuspendUser(u.id, u.status)}
-                      disabled={loading}
-                      className={`flex-1 px-3 py-2.5 font-bold rounded-lg text-sm disabled:opacity-50 ${
-                        u.status === 'active'
-                          ? 'bg-orange-100 hover:bg-orange-200 text-orange-700'
-                          : 'bg-orange-100 hover:bg-orange-200 text-orange-700'
-                      }`}
-                    >
-                      {u.status === 'active' ? 'Suspend' : 'Activate'}
-                    </button>
-                    <button
-                      onClick={() => handleDeleteUser(u.id)}
-                      disabled={loading}
-                      className="flex-1 px-3 py-2.5 bg-red-100 hover:bg-red-200 text-red-700 font-bold rounded-lg text-sm disabled:opacity-50"
-                    >
-                      Delete
                     </button>
                   </div>
                 </div>
@@ -539,7 +503,7 @@ const AccountPage: React.FC = () => {
             {/* Modal Header */}
             <div className="sticky top-0 bg-gradient-to-r from-orange-600 to-orange-700 px-4 lg:px-8 py-4 lg:py-6 flex items-center justify-between border-b-2 border-orange-500">
               <h2 className="text-xl lg:text-2xl font-bold text-white">
-                {editingId ? 'Edit Account' : 'Create New Account'}
+                {editingId ? 'Edit Account' : 'Add New Account'}
               </h2>
               <button
                 onClick={() => setShowModal(false)}
@@ -731,6 +695,55 @@ const AccountPage: React.FC = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Danger Zone - Suspend & Delete (only when editing existing user) */}
+              {editingId && (
+                <div className="mt-6 pt-6 border-t-2 border-gray-200">
+                  <h3 className="text-lg font-bold text-red-600 mb-3 flex items-center gap-2">
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    Danger Zone
+                  </h3>
+                  
+                  <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4">
+                    <p className="text-sm text-red-700 font-semibold mb-3">
+                      These actions will affect the user's access to the system
+                    </p>
+                    
+                    <div className="flex gap-3">
+                      {/* Suspend/Activate Button */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const currentUser = users.find(u => u.id === editingId);
+                          if (currentUser) {
+                            handleSuspendUser(editingId, currentUser.status);
+                          }
+                        }}
+                        className={`flex-1 px-4 py-3 rounded-lg font-bold text-sm transition-all shadow-md hover:shadow-lg ${
+                          users.find(u => u.id === editingId)?.status === 'suspended'
+                            ? 'bg-green-500 hover:bg-green-600 text-white'
+                            : 'bg-yellow-500 hover:bg-yellow-600 text-white'
+                        }`}
+                      >
+                        {users.find(u => u.id === editingId)?.status === 'suspended' 
+                          ? '✓ Activate Account' 
+                          : '⏸ Suspend Account'}
+                      </button>
+                      
+                      {/* Delete Button */}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteUser(editingId)}
+                        className="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold text-sm transition-all shadow-md hover:shadow-lg"
+                      >
+                        🗑 Delete Account
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Modal Footer */}
               <div className="flex gap-2 lg:gap-3 pt-4 lg:pt-6 border-t-2 border-gray-200">
