@@ -135,17 +135,48 @@ const WaiterPage: React.FC = () => {
           ? 'http://localhost:3001/api/waiter-notifications'
           : 'https://elopiacoffe.onrender.com/api/waiter-notifications';
         
-        // Fetch from MongoDB API
-        const response = await fetch(`${apiUrl}?waiterId=${waiterId}&status=pending`);
+        // Fetch ALL pending notifications (we'll filter by table assignment below)
+        const response = await fetch(`${apiUrl}?status=pending`);
         
         if (response.ok) {
           const data = await response.json();
-          const notifications = (data.data || []).map((n: any) => ({
+          let allNotifications = (data.data || []).map((n: any) => ({
             ...n,
             id: n._id || n.id  // Normalize MongoDB _id to id
           }));
-          setReadyNotifications(notifications);
-          console.log('[WAITER] 🔔 Loaded', notifications.length, 'ready notifications from MongoDB for waiter:', waiterId);
+          
+          // Filter to show only notifications for THIS waiter's assigned tables
+          // This handles both direct waiter assignments AND migrated orders
+          const myNotifications = allNotifications.filter((n: any) => {
+            // Direct assignment: notification.waiterId matches current waiter
+            if (n.waiterId === waiterId) {
+              return true;
+            }
+            
+            // Migrated orders: waiterId='migration', filter by table assignment
+            if (n.waiterId === 'migration') {
+              // Check if this waiter is assigned to the notification's table
+              const tableNumber = n.tableNumber;
+              if (tableNumber) {
+                // Get table data to find tableId
+                const tablesData = localStorage.getItem('restaurant-tables');
+                const tables = tablesData ? JSON.parse(tablesData) : [];
+                const table = tables.find((t: any) => 
+                  String(t.number) === String(tableNumber) || 
+                  t.number === tableNumber
+                );
+                
+                if (table && assignedTableIds.includes(table.id)) {
+                  return true;
+                }
+              }
+            }
+            
+            return false;
+          });
+          
+          setReadyNotifications(myNotifications);
+          console.log('[WAITER] 🔔 Loaded', myNotifications.length, 'ready notifications from MongoDB for waiter:', waiterId);
         } else {
           console.error('[WAITER] ❌ API error:', response.status);
           // Fallback to localStorage if API fails

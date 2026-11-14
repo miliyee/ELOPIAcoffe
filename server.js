@@ -251,8 +251,71 @@ const initializeDefaultData = async () => {
       await User.insertMany(defaultUsers);
       console.log('✅ Default users created');
     }
+    
+    // Migrate existing ready orders to notifications (one-time migration)
+    await migrateExistingReadyOrders();
+    
   } catch (err) {
     console.error('❌ Error initializing data:', err);
+  }
+};
+
+// ===== MIGRATE EXISTING READY ORDERS TO NOTIFICATIONS =====
+const migrateExistingReadyOrders = async () => {
+  try {
+    // Find all orders with status 'ready' that don't have notifications
+    const readyOrders = await Order.find({ status: 'ready' });
+    
+    if (readyOrders.length === 0) {
+      return; // No ready orders to migrate
+    }
+    
+    console.log(`🔄 Checking ${readyOrders.length} ready orders for missing notifications...`);
+    
+    let created = 0;
+    
+    for (const order of readyOrders) {
+      try {
+        // Check if notification already exists
+        const existingNotification = await WaiterNotification.findOne({ 
+          orderId: order._id.toString() 
+        });
+        
+        if (existingNotification) {
+          continue; // Skip if notification already exists
+        }
+        
+        // For migration, we'll create notification without waiter assignment check
+        // Frontend will filter by waiterId when fetching
+        // Create a generic notification that any waiter can see based on table assignment
+        const notification = new WaiterNotification({
+          orderId: order._id.toString(),
+          orderNumber: order.orderNumber,
+          tableNumber: order.tableNumber,
+          tableId: `table-${order.tableNumber}`, // Generic table ID
+          items: order.items.map(i => i.name).join(', '),
+          itemCount: order.items.length,
+          status: 'pending',
+          waiterId: 'migration', // Special marker for migrated orders
+          type: 'order-ready',
+          createdAt: order.createdAt || new Date()
+        });
+        
+        await notification.save();
+        created++;
+        
+      } catch (error) {
+        // Silent fail on individual order errors
+        console.error(`Failed to migrate order ${order.orderNumber}:`, error.message);
+      }
+    }
+    
+    if (created > 0) {
+      console.log(`✅ Migrated ${created} ready orders to notifications`);
+    }
+    
+  } catch (error) {
+    console.error('❌ Migration error:', error.message);
   }
 };
 
