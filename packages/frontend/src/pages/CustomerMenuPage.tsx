@@ -215,9 +215,9 @@ const CustomerMenuPage: React.FC = () => {
               >
                 <div className="flex items-stretch">
                   {/* Item Image with ELOPIA Logo - Left Side */}
-                  <div className="relative w-40 md:w-48 lg:w-56 flex-shrink-0 bg-gradient-to-br from-orange-100 via-orange-50 to-orange-100 flex items-center justify-center overflow-hidden border-2 border-orange-200">
+                  <div className="relative w-48 md:w-56 lg:w-64 h-40 md:h-44 lg:h-48 flex-shrink-0 bg-gradient-to-br from-orange-100 via-orange-50 to-orange-100 flex items-center justify-center overflow-hidden border-2 border-orange-300 rounded-2xl shadow-lg p-2">
                     <div className="absolute inset-0 bg-gradient-to-br from-orange-400/20 to-orange-400/20 group-hover:scale-110 transition-transform duration-500"></div>
-                    <div className="relative z-10 transform group-hover:scale-110 transition-transform duration-300 p-6">
+                    <div className="relative z-10 w-full h-full bg-white rounded-xl shadow-2xl flex items-center justify-center p-6 border border-orange-100 transform group-hover:scale-105 transition-transform duration-300">
                       <ElopiaLogo size="xl" />
                     </div>
                     
