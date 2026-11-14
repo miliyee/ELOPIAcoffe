@@ -151,9 +151,9 @@ const WaiterPage: React.FC = () => {
           // Fallback to localStorage if API fails
           const notificationsData = localStorage.getItem('waiter-ready-notifications');
           const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
-          const myNotifications = allNotifications.filter((n: any) => 
-            n.status === 'pending' && n.waiterId === waiterId
-          );
+          const myNotifications = allNotifications
+            .filter((n: any) => n.status === 'pending' && n.waiterId === waiterId)
+            .map((n: any) => ({ ...n, id: n._id || n.id })); // Normalize IDs
           setReadyNotifications(myNotifications);
           console.log('[WAITER] 🔔 Loaded', myNotifications.length, 'ready notifications from localStorage (fallback) for waiter:', waiterId);
         }
@@ -163,9 +163,9 @@ const WaiterPage: React.FC = () => {
         try {
           const notificationsData = localStorage.getItem('waiter-ready-notifications');
           const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
-          const myNotifications = allNotifications.filter((n: any) => 
-            n.status === 'pending' && n.waiterId === waiterId
-          );
+          const myNotifications = allNotifications
+            .filter((n: any) => n.status === 'pending' && n.waiterId === waiterId)
+            .map((n: any) => ({ ...n, id: n._id || n.id })); // Normalize IDs
           setReadyNotifications(myNotifications);
           console.log('[WAITER] 🔔 Loaded', myNotifications.length, 'ready notifications from localStorage (error fallback) for waiter:', waiterId);
         } catch (fallbackError) {

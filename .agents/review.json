@@ -1,0 +1,16 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "severity": "critical",
+      "title": "MongoDB ID Normalization Missing - Audio Alerts Fail",
+      "file": "packages/frontend/src/pages/WaiterPage.tsx",
+      "lines": [144, 145, 146, 397, 404, 412],
+      "issue": "Notifications fetched from MongoDB API have '_id' field but audio alert logic checks 'n.id' (undefined). This causes all notifications to be treated as new on every polling cycle, triggering audio alerts repeatedly every 5 seconds.",
+      "evidence": "Line 144-146: Notifications stored as-is from API response (have _id). Line 397: Filter checks 'n.id' which is undefined for MongoDB docs. Line 404: Adds undefined to tracking set. Line 103-106: Waiter calls ARE normalized correctly (id: call._id || call.id) but notifications are not.",
+      "consequence": "Audio alerts play continuously every 5 seconds, cannot be properly acknowledged. Banner and speech synthesis repeat indefinitely. User cannot silence notifications. Matches user's complaint: 'Audio alert plays feature is not working'.",
+      "fix": "Normalize MongoDB _id to id when fetching notifications at lines 144-146: const notifications = (data.data || []).map((n: any) => ({ ...n, id: n._id || n.id })); setReadyNotifications(notifications);"
+    }
+  ],
+  "reviewDoc": "c:\\Users\\Milion's\\Desktop\\Desktop\\Resturant\\restaurant-management-system\\.agents\\review.md"
+}
