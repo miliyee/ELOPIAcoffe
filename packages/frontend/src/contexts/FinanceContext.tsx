@@ -42,7 +42,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const fetchTransactions = async () => {
     try {
       console.log('🔥 [FinanceContext] Fetching transactions from API');
-      const response = await axios.get(`${API_ENDPOINTS.base}/finance/transactions`);
+      const response = await axios.get(API_ENDPOINTS.financeTransactions);
       
       if (response.data.success) {
         const fetchedTransactions = response.data.data || [];
@@ -74,7 +74,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const addTransaction = async (transaction: Omit<FinanceTransaction, 'id' | 'date'>) => {
     try {
       console.log('🔥 [FinanceContext] Adding transaction via API:', transaction);
-      const response = await axios.post(`${API_ENDPOINTS.base}/finance/transactions`, {
+      const response = await axios.post(API_ENDPOINTS.financeTransactions, {
         ...transaction,
         id: `txn-${Date.now()}`,
         date: new Date(),
@@ -93,7 +93,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const deleteTransaction = async (id: string) => {
     try {
       console.log('🔥 [FinanceContext] Deleting transaction via API:', id);
-      const response = await axios.delete(`${API_ENDPOINTS.base}/finance/transactions/${id}`);
+      const response = await axios.delete(`${API_ENDPOINTS.financeTransactions}/${id}`);
       
       if (response.data.success) {
         console.log('✅ [FinanceContext] Transaction deleted, refreshing...');
