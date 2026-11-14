@@ -140,7 +140,10 @@ const WaiterPage: React.FC = () => {
         
         if (response.ok) {
           const data = await response.json();
-          const notifications = data.data || [];
+          const notifications = (data.data || []).map((n: any) => ({
+            ...n,
+            id: n._id || n.id  // Normalize MongoDB _id to id
+          }));
           setReadyNotifications(notifications);
           console.log('[WAITER] 🔔 Loaded', notifications.length, 'ready notifications from MongoDB for waiter:', waiterId);
         } else {
