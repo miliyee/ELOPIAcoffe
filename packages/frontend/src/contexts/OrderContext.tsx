@@ -11,6 +11,7 @@ export interface OrderItem {
 
 export interface Order {
   id: string;
+  _id?: string; // MongoDB ID field
   orderNumber: string;
   tableNumber?: string;
   items: OrderItem[];
@@ -108,11 +109,26 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const updateOrderStatus = async (orderId: string, status: Order['status']) => {
-    console.log('🔥 [OrderContext] Updating order status via API:', orderId, status);
+    // Validate orderId parameter
+    if (!orderId) {
+      console.error('❌ [OrderContext] Cannot update order: invalid orderId');
+      return;
+    }
+    
+    // Normalize ID: find the order in current state and extract consistent ID
+    const targetOrder = orders.find(o => o.id === orderId || o._id === orderId || String(o.id) === String(orderId));
+    const normalizedId = targetOrder ? (targetOrder.id || targetOrder._id) : orderId;
+    
+    if (!normalizedId) {
+      console.error('❌ [OrderContext] Cannot update order: unable to normalize orderId', orderId);
+      return;
+    }
+    
+    console.log('🔥 [OrderContext] Updating order status via API:', normalizedId, status);
     
     // AGGRESSIVE FIX: Try API first, but always fallback if it fails
     try {
-      const response = await axios.put(`${API_ENDPOINTS.base}/orders/${orderId}`, { status });
+      const response = await axios.put(`${API_ENDPOINTS.base}/orders/${normalizedId}`, { status });
       
       if (response.data.success) {
         console.log('✅ [OrderContext] Order status updated via API, refreshing...');
@@ -122,9 +138,9 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           const overrides = localStorage.getItem('order-status-overrides');
           if (overrides) {
             const overrideMap = JSON.parse(overrides);
-            delete overrideMap[orderId];
+            delete overrideMap[normalizedId];
             localStorage.setItem('order-status-overrides', JSON.stringify(overrideMap));
-            console.log('🧹 [OrderContext] Cleared override for', orderId);
+            console.log('🧹 [OrderContext] Cleared override for', normalizedId);
           }
         } catch (e) {
           console.warn('⚠️ [OrderContext] Failed to clear localStorage override:', e);
@@ -138,23 +154,23 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     
     // ALWAYS update local state as fallback (whether API failed or not)
-    console.warn('⚠️ [OrderContext] Using local state fallback for order:', orderId);
+    console.warn('⚠️ [OrderContext] Using local state fallback for order:', normalizedId);
     
     // Save to localStorage overrides
     try {
       const overrides = localStorage.getItem('order-status-overrides');
       const overrideMap = overrides ? JSON.parse(overrides) : {};
-      overrideMap[orderId] = status;
+      overrideMap[normalizedId] = status;
       localStorage.setItem('order-status-overrides', JSON.stringify(overrideMap));
-      console.log('💾 [OrderContext] Saved override to localStorage:', orderId, '→', status);
+      console.log('💾 [OrderContext] Saved override to localStorage:', normalizedId, '→', status);
     } catch (e) {
       console.warn('⚠️ [OrderContext] Failed to save localStorage override:', e);
     }
     
     setOrders(prev => prev.map(order => {
-      const matches = order.id === orderId || order._id === orderId || String(order.id) === String(orderId);
+      const matches = order.id === normalizedId || order._id === normalizedId || String(order.id) === String(normalizedId);
       if (matches) {
-        console.log('✅ [OrderContext] Updated order locally:', orderId, 'to', status);
+        console.log('✅ [OrderContext] Updated order locally:', normalizedId, 'to', status);
       }
       return matches ? { ...order, status } : order;
     }));
