@@ -125,30 +125,57 @@ const WaiterPage: React.FC = () => {
     return () => clearInterval(interval);
   }, [pollingInterval]);
 
-  // 🔔 Poll for ready order notifications from localStorage
+  // 🔔 Poll for ready order notifications from MongoDB API
   React.useEffect(() => {
-    const fetchReadyNotifications = () => {
+    const fetchReadyNotifications = async () => {
       try {
-        const notificationsData = localStorage.getItem('waiter-ready-notifications');
-        const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
+        // Determine API URL
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const apiUrl = isLocalhost 
+          ? 'http://localhost:3001/api/waiter-notifications'
+          : 'https://elopiacoffe.onrender.com/api/waiter-notifications';
         
-        // Filter for this waiter's pending notifications (only show explicitly assigned)
-        const myNotifications = allNotifications.filter((n: any) => 
-          n.status === 'pending' && n.waiterId === waiterId
-        );
+        // Fetch from MongoDB API
+        const response = await fetch(`${apiUrl}?waiterId=${waiterId}&status=pending`);
         
-        setReadyNotifications(myNotifications);
-        console.log('[WAITER] 🔔 Loaded', myNotifications.length, 'ready notifications for waiter:', waiterId);
+        if (response.ok) {
+          const data = await response.json();
+          const notifications = data.data || [];
+          setReadyNotifications(notifications);
+          console.log('[WAITER] 🔔 Loaded', notifications.length, 'ready notifications from MongoDB for waiter:', waiterId);
+        } else {
+          console.error('[WAITER] ❌ API error:', response.status);
+          // Fallback to localStorage if API fails
+          const notificationsData = localStorage.getItem('waiter-ready-notifications');
+          const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
+          const myNotifications = allNotifications.filter((n: any) => 
+            n.status === 'pending' && n.waiterId === waiterId
+          );
+          setReadyNotifications(myNotifications);
+          console.log('[WAITER] 🔔 Loaded', myNotifications.length, 'ready notifications from localStorage (fallback) for waiter:', waiterId);
+        }
       } catch (error) {
         console.error('[WAITER] ❌ Error loading notifications:', error);
+        // Fallback to localStorage on error
+        try {
+          const notificationsData = localStorage.getItem('waiter-ready-notifications');
+          const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
+          const myNotifications = allNotifications.filter((n: any) => 
+            n.status === 'pending' && n.waiterId === waiterId
+          );
+          setReadyNotifications(myNotifications);
+          console.log('[WAITER] 🔔 Loaded', myNotifications.length, 'ready notifications from localStorage (error fallback) for waiter:', waiterId);
+        } catch (fallbackError) {
+          console.error('[WAITER] ❌ Fallback error:', fallbackError);
+        }
       }
     };
 
     // Fetch immediately
     fetchReadyNotifications();
     
-    // Poll every 3 seconds
-    const interval = setInterval(fetchReadyNotifications, 3000);
+    // Poll every 5 seconds
+    const interval = setInterval(fetchReadyNotifications, 5000);
     
     return () => clearInterval(interval);
   }, [waiterId]);
@@ -545,17 +572,46 @@ const WaiterPage: React.FC = () => {
                 <div className="flex items-center gap-4">
                   {/* Acknowledge All Button */}
                   <button
-                    onClick={() => {
+                    onClick={async () => {
                       try {
-                        // Mark all notifications as acknowledged
-                        const notificationsData = localStorage.getItem('waiter-ready-notifications');
-                        const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
-                        const updatedNotifications = allNotifications.map((n: any) => 
-                          readyNotifications.find(rn => rn.id === n.id) 
-                            ? { ...n, status: 'acknowledged' }
-                            : n
-                        );
-                        localStorage.setItem('waiter-ready-notifications', JSON.stringify(updatedNotifications));
+                        // Determine API URL
+                        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                        const apiUrl = isLocalhost 
+                          ? 'http://localhost:3001/api/waiter-notifications'
+                          : 'https://elopiacoffe.onrender.com/api/waiter-notifications';
+                        
+                        // Mark all notifications as acknowledged via MongoDB API
+                        const acknowledgePromises = readyNotifications.map(async (notif) => {
+                          try {
+                            const response = await fetch(`${apiUrl}/${notif._id || notif.id}/acknowledge`, {
+                              method: 'PUT',
+                              headers: { 'Content-Type': 'application/json' }
+                            });
+                            if (response.ok) {
+                              console.log('[WAITER] ✅ Acknowledged notification via API:', notif.id);
+                            } else {
+                              console.error('[WAITER] ❌ Failed to acknowledge via API:', notif.id);
+                              // Fallback to localStorage
+                              const notificationsData = localStorage.getItem('waiter-ready-notifications');
+                              const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
+                              const updatedNotifications = allNotifications.map((n: any) => 
+                                n.id === notif.id ? { ...n, status: 'acknowledged' } : n
+                              );
+                              localStorage.setItem('waiter-ready-notifications', JSON.stringify(updatedNotifications));
+                            }
+                          } catch (error) {
+                            console.error('[WAITER] ❌ Error acknowledging notification:', error);
+                            // Fallback to localStorage
+                            const notificationsData = localStorage.getItem('waiter-ready-notifications');
+                            const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
+                            const updatedNotifications = allNotifications.map((n: any) => 
+                              n.id === notif.id ? { ...n, status: 'acknowledged' } : n
+                            );
+                            localStorage.setItem('waiter-ready-notifications', JSON.stringify(updatedNotifications));
+                          }
+                        });
+                        
+                        await Promise.all(acknowledgePromises);
                         
                         // Stop sound
                         if ((window as any).readyNotificationInterval) {
@@ -614,21 +670,49 @@ const WaiterPage: React.FC = () => {
                         </p>
                       </div>
                       <button
-                        onClick={() => {
+                        onClick={async () => {
                           try {
-                            // Mark this notification as acknowledged
-                            const notificationsData = localStorage.getItem('waiter-ready-notifications');
-                            const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
-                            const updatedNotifications = allNotifications.map((n: any) => 
-                              n.id === notif.id ? { ...n, status: 'acknowledged' } : n
-                            );
-                            localStorage.setItem('waiter-ready-notifications', JSON.stringify(updatedNotifications));
+                            // Determine API URL
+                            const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                            const apiUrl = isLocalhost 
+                              ? 'http://localhost:3001/api/waiter-notifications'
+                              : 'https://elopiacoffe.onrender.com/api/waiter-notifications';
                             
-                            console.log('[WAITER] ✅ Acknowledged notification:', notif.id);
+                            // Mark this notification as acknowledged via MongoDB API
+                            try {
+                              const response = await fetch(`${apiUrl}/${notif._id || notif.id}/acknowledge`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' }
+                              });
+                              
+                              if (response.ok) {
+                                console.log('[WAITER] ✅ Acknowledged notification via API:', notif.id);
+                              } else {
+                                console.error('[WAITER] ❌ Failed to acknowledge via API:', notif.id);
+                                // Fallback to localStorage
+                                const notificationsData = localStorage.getItem('waiter-ready-notifications');
+                                const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
+                                const updatedNotifications = allNotifications.map((n: any) => 
+                                  n.id === notif.id ? { ...n, status: 'acknowledged' } : n
+                                );
+                                localStorage.setItem('waiter-ready-notifications', JSON.stringify(updatedNotifications));
+                              }
+                            } catch (apiError) {
+                              console.error('[WAITER] ❌ API error acknowledging notification:', apiError);
+                              // Fallback to localStorage
+                              const notificationsData = localStorage.getItem('waiter-ready-notifications');
+                              const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
+                              const updatedNotifications = allNotifications.map((n: any) => 
+                                n.id === notif.id ? { ...n, status: 'acknowledged' } : n
+                              );
+                              localStorage.setItem('waiter-ready-notifications', JSON.stringify(updatedNotifications));
+                            }
                             
-                            // If no more notifications, stop sound
-                            const remaining = updatedNotifications.filter((n: any) => n.status === 'pending' && (!n.waiterId || n.waiterId === waiterId));
-                            if (remaining.length === 0) {
+                            // Check if no more notifications remain (MongoDB will show updated state on next poll)
+                            // For immediate UI update, we can optimistically hide this notification
+                            const remainingNotifications = readyNotifications.filter(n => n.id !== notif.id);
+                            if (remainingNotifications.length === 0) {
+                              // Stop sound
                               if ((window as any).readyNotificationInterval) {
                                 clearInterval((window as any).readyNotificationInterval);
                                 (window as any).readyNotificationInterval = null;

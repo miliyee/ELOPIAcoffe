@@ -168,9 +168,8 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             
             // Only create notification if waiter is assigned (prevent showing to everyone)
             if (assignedWaiterId) {
-              // Create notification
+              // Create notification via MongoDB API
               const notification = {
-                id: `ready-${normalizedId}-${Date.now()}`,
                 orderId: normalizedId,
                 orderNumber: targetOrder.orderNumber,
                 tableNumber: targetOrder.tableNumber,
@@ -179,17 +178,32 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 itemCount: targetOrder.items.length,
                 status: 'pending',
                 waiterId: assignedWaiterId,
-                createdAt: new Date().toISOString(),
                 type: 'order-ready'
               };
               
-              // Save to localStorage (notifications collection)
-              const notificationsData = localStorage.getItem('waiter-ready-notifications');
-              const notifications = notificationsData ? JSON.parse(notificationsData) : [];
-              notifications.push(notification);
-              localStorage.setItem('waiter-ready-notifications', JSON.stringify(notifications));
-              
-              console.log('🔔 [OrderContext] Created ready notification for waiter:', assignedWaiterId, notification);
+              // Post to MongoDB API
+              try {
+                const notificationResponse = await axios.post(`${API_ENDPOINTS.base}/waiter-notifications`, notification);
+                if (notificationResponse.data.success) {
+                  console.log('🔔 [OrderContext] Created ready notification in MongoDB for waiter:', assignedWaiterId, notificationResponse.data.data);
+                } else {
+                  console.error('❌ [OrderContext] Failed to create notification via API:', notificationResponse.data);
+                  // Fallback to localStorage
+                  const notificationsData = localStorage.getItem('waiter-ready-notifications');
+                  const notifications = notificationsData ? JSON.parse(notificationsData) : [];
+                  notifications.push({ id: `ready-${normalizedId}-${Date.now()}`, ...notification, createdAt: new Date().toISOString() });
+                  localStorage.setItem('waiter-ready-notifications', JSON.stringify(notifications));
+                  console.log('🔔 [OrderContext] Created ready notification (fallback) for waiter:', assignedWaiterId);
+                }
+              } catch (apiError) {
+                console.error('❌ [OrderContext] API error creating notification:', apiError);
+                // Fallback to localStorage
+                const notificationsData = localStorage.getItem('waiter-ready-notifications');
+                const notifications = notificationsData ? JSON.parse(notificationsData) : [];
+                notifications.push({ id: `ready-${normalizedId}-${Date.now()}`, ...notification, createdAt: new Date().toISOString() });
+                localStorage.setItem('waiter-ready-notifications', JSON.stringify(notifications));
+                console.log('🔔 [OrderContext] Created ready notification (fallback) for waiter:', assignedWaiterId);
+              }
             } else {
               console.warn('⚠️ [OrderContext] No waiter assigned to table', tableNumber, '- notification not created');
             }
@@ -256,28 +270,42 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         
         // Only create notification if waiter is assigned (prevent showing to everyone)
         if (assignedWaiterId) {
-          // Create notification
+          // Create notification via MongoDB API
           const notification = {
-            id: `ready-${normalizedId}-${Date.now()}`,
             orderId: normalizedId,
             orderNumber: targetOrder.orderNumber,
             tableNumber: targetOrder.tableNumber,
-            tableId: resolvedTableId || targetOrder.tableNumber, // Use resolved table.id when available
+            tableId: resolvedTableId || targetOrder.tableNumber,
             items: targetOrder.items.map((i: any) => i.name).join(', '),
             itemCount: targetOrder.items.length,
             status: 'pending',
             waiterId: assignedWaiterId,
-            createdAt: new Date().toISOString(),
             type: 'order-ready'
           };
           
-          // Save to localStorage (notifications collection)
-          const notificationsData = localStorage.getItem('waiter-ready-notifications');
-          const notifications = notificationsData ? JSON.parse(notificationsData) : [];
-          notifications.push(notification);
-          localStorage.setItem('waiter-ready-notifications', JSON.stringify(notifications));
-          
-          console.log('🔔 [OrderContext] Created ready notification (fallback) for waiter:', assignedWaiterId, notification);
+          // Post to MongoDB API
+          try {
+            const notificationResponse = await axios.post(`${API_ENDPOINTS.base}/waiter-notifications`, notification);
+            if (notificationResponse.data.success) {
+              console.log('🔔 [OrderContext] Created ready notification (fallback) in MongoDB for waiter:', assignedWaiterId, notificationResponse.data.data);
+            } else {
+              console.error('❌ [OrderContext] Failed to create notification via API (fallback):', notificationResponse.data);
+              // Fallback to localStorage
+              const notificationsData = localStorage.getItem('waiter-ready-notifications');
+              const notifications = notificationsData ? JSON.parse(notificationsData) : [];
+              notifications.push({ id: `ready-${normalizedId}-${Date.now()}`, ...notification, createdAt: new Date().toISOString() });
+              localStorage.setItem('waiter-ready-notifications', JSON.stringify(notifications));
+              console.log('🔔 [OrderContext] Created ready notification (double fallback) for waiter:', assignedWaiterId);
+            }
+          } catch (apiError) {
+            console.error('❌ [OrderContext] API error creating notification (fallback):', apiError);
+            // Fallback to localStorage
+            const notificationsData = localStorage.getItem('waiter-ready-notifications');
+            const notifications = notificationsData ? JSON.parse(notificationsData) : [];
+            notifications.push({ id: `ready-${normalizedId}-${Date.now()}`, ...notification, createdAt: new Date().toISOString() });
+            localStorage.setItem('waiter-ready-notifications', JSON.stringify(notifications));
+            console.log('🔔 [OrderContext] Created ready notification (double fallback) for waiter:', assignedWaiterId);
+          }
         } else {
           console.warn('⚠️ [OrderContext] No waiter assigned to table', tableNumber, '- notification not created (fallback)');
         }

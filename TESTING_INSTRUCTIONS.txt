@@ -1,0 +1,9 @@
+﻿Open browser console on https://elopiacoffe.onrender.com/waiter and run:
+
+// Clear old ready order that doesn't have notification
+const overrides = JSON.parse(localStorage.getItem('order-status-overrides') || '{}');
+delete overrides['order-1794577801205'];
+localStorage.setItem('order-status-overrides', JSON.stringify(overrides));
+console.log('✅ Cleared old ready order override');
+
+// Then go to kitchen and click READY on a fresh order to test

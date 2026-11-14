@@ -194,6 +194,27 @@ const robotSchema = new mongoose.Schema({
 
 const Robot = mongoose.model('Robot', robotSchema);
 
+// Waiter Notification Schema
+const waiterNotificationSchema = new mongoose.Schema({
+  orderId: { type: String, required: true },
+  orderNumber: { type: String, required: true },
+  tableNumber: { type: String, required: true },
+  tableId: { type: String, required: true },
+  items: { type: String, required: true },
+  itemCount: { type: Number, required: true },
+  status: { type: String, enum: ['pending', 'acknowledged'], default: 'pending' },
+  waiterId: { type: String, required: true },
+  type: { type: String, default: 'order-ready' },
+  createdAt: { type: Date, default: Date.now },
+  acknowledgedAt: { type: Date }
+});
+
+// Create indexes for better query performance
+waiterNotificationSchema.index({ waiterId: 1, status: 1 });
+waiterNotificationSchema.index({ createdAt: -1 });
+
+const WaiterNotification = mongoose.model('WaiterNotification', waiterNotificationSchema);
+
 // ===== INITIALIZE DEFAULT DATA =====
 const initializeDefaultData = async () => {
   try {
@@ -1233,6 +1254,113 @@ const server = http.createServer(async (req, res) => {
       }
     } catch (err) {
       console.error('❌ [ROBOTS] Error deleting robot:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== WAITER NOTIFICATION ENDPOINTS =====
+  
+  // Get waiter notifications (with optional filtering)
+  if (pathname === '/api/waiter-notifications' && req.method === 'GET') {
+    try {
+      const { waiterId, status } = parsedUrl.query;
+      
+      // Build query filter
+      const filter = {};
+      if (waiterId) {
+        filter.waiterId = waiterId;
+      }
+      if (status) {
+        filter.status = status;
+      }
+      
+      const notifications = await WaiterNotification.find(filter).sort({ createdAt: -1 });
+      console.log(`✅ [NOTIFICATIONS] Fetched ${notifications.length} notifications from MongoDB`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: notifications }));
+    } catch (err) {
+      console.error('❌ [NOTIFICATIONS] Error fetching notifications:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create waiter notification
+  if (pathname === '/api/waiter-notifications' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const notificationData = JSON.parse(body);
+        console.log('🔥 [NOTIFICATIONS] Creating new notification:', notificationData);
+        
+        const notification = new WaiterNotification(notificationData);
+        await notification.save();
+        
+        console.log('✅ [NOTIFICATIONS] Notification created in MongoDB:', notification._id);
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: notification }));
+      } catch (err) {
+        console.error('❌ [NOTIFICATIONS] Error creating notification:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Acknowledge notification (update status)
+  if (pathname.match(/^\/api\/waiter-notifications\/[^\/]+\/acknowledge$/) && req.method === 'PUT') {
+    const notificationId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [NOTIFICATIONS] Acknowledging notification:', notificationId);
+      
+      const notification = await WaiterNotification.findByIdAndUpdate(
+        notificationId,
+        { 
+          status: 'acknowledged',
+          acknowledgedAt: new Date()
+        },
+        { new: true }
+      );
+      
+      if (notification) {
+        console.log('✅ [NOTIFICATIONS] Notification acknowledged in MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: notification }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Notification not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [NOTIFICATIONS] Error acknowledging notification:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Delete notification
+  if (pathname.startsWith('/api/waiter-notifications/') && req.method === 'DELETE') {
+    const notificationId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [NOTIFICATIONS] Deleting notification:', notificationId);
+      
+      const notification = await WaiterNotification.findByIdAndDelete(notificationId);
+      
+      if (notification) {
+        console.log('✅ [NOTIFICATIONS] Notification deleted from MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Notification deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Notification not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [NOTIFICATIONS] Error deleting notification:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
