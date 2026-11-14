@@ -213,6 +213,110 @@ const WaiterPage: React.FC = () => {
     
     return () => clearInterval(interval);
   }, [waiterId]);
+  
+  // CREATE NOTIFICATIONS FROM LOCALSTORAGE OVERRIDES (for ready orders that exist only locally)
+  React.useEffect(() => {
+    const createNotificationsFromOverrides = async () => {
+      try {
+        // Get localStorage overrides
+        const overrides = localStorage.getItem('order-status-overrides');
+        if (!overrides) return;
+        
+        const overrideMap = JSON.parse(overrides);
+        const readyOrderIds = Object.keys(overrideMap).filter(id => overrideMap[id] === 'ready');
+        
+        if (readyOrderIds.length === 0) return;
+        
+        console.log('[WAITER] 🔍 Found', readyOrderIds.length, 'ready orders in overrides, checking for notifications...');
+        
+        // Get all orders to find details
+        const allOrders = orders;
+        
+        for (const orderId of readyOrderIds) {
+          // Find the order
+          const order = allOrders.find((o: any) => 
+            o.id === orderId || o._id === orderId || String(o.id) === String(orderId)
+          );
+          
+          if (!order) continue;
+          
+          // Check if notification already exists in MongoDB
+          const apiUrl = window.location.hostname === 'localhost' 
+            ? 'http://localhost:3001/api/waiter-notifications'
+            : 'https://elopiacoffe.onrender.com/api/waiter-notifications';
+          
+          const checkResponse = await fetch(`${apiUrl}?orderId=${orderId}`);
+          if (checkResponse.ok) {
+            const checkData = await checkResponse.json();
+            if (checkData.data && checkData.data.length > 0) {
+              continue; // Notification already exists
+            }
+          }
+          
+          // Find table assignment
+          const tableNumber = order.tableNumber;
+          let resolvedTableId = null;
+          let assignedWaiterId = null;
+          
+          if (tableNumber && tableNumber !== 'Unknown') {
+            const tablesData = localStorage.getItem('restaurant-tables');
+            const tables = tablesData ? JSON.parse(tablesData) : [];
+            const table = tables.find((t: any) => 
+              String(t.number) === String(tableNumber) || t.number === tableNumber
+            );
+            
+            if (table) {
+              resolvedTableId = table.id;
+              // Find waiter
+              const assignments = waiterTableAssignments;
+              for (const [wId, tableIds] of Object.entries(assignments)) {
+                if ((tableIds as string[]).includes(table.id)) {
+                  assignedWaiterId = wId;
+                  break;
+                }
+              }
+            }
+          }
+          
+          // Create notification
+          if (assignedWaiterId) {
+            const notification = {
+              orderId: orderId,
+              orderNumber: order.orderNumber,
+              tableNumber: tableNumber === 'Unknown' ? 0 : tableNumber,
+              tableId: resolvedTableId || `table-${tableNumber}`,
+              items: order.items.map((i: any) => i.name).join(', '),
+              itemCount: order.items.length,
+              status: 'pending',
+              waiterId: assignedWaiterId,
+              type: 'order-ready'
+            };
+            
+            try {
+              const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(notification)
+              });
+              
+              if (response.ok) {
+                console.log('[WAITER] ✅ Created notification from override for order:', orderId);
+              }
+            } catch (error) {
+              console.error('[WAITER] ❌ Failed to create notification:', error);
+            }
+          }
+        }
+      } catch (error) {
+        console.error('[WAITER] ❌ Error creating notifications from overrides:', error);
+      }
+    };
+    
+    // Run once on mount
+    if (orders.length > 0 && waiterId) {
+      createNotificationsFromOverrides();
+    }
+  }, [orders, waiterId, waiterTableAssignments]);
 
   // Force update when orders array changes
   React.useEffect(() => {
