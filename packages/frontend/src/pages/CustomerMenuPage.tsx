@@ -215,10 +215,10 @@ const CustomerMenuPage: React.FC = () => {
               >
                 <div className="flex items-stretch">
                   {/* Item Image with ELOPIA Logo - Left Side */}
-                  <div className="relative w-32 md:w-40 lg:w-48 flex-shrink-0 bg-gradient-to-br from-orange-100 via-orange-50 to-orange-100 flex items-center justify-center overflow-hidden">
+                  <div className="relative w-40 md:w-48 lg:w-56 flex-shrink-0 bg-gradient-to-br from-orange-100 via-orange-50 to-orange-100 flex items-center justify-center overflow-hidden border-2 border-orange-200">
                     <div className="absolute inset-0 bg-gradient-to-br from-orange-400/20 to-orange-400/20 group-hover:scale-110 transition-transform duration-500"></div>
-                    <div className="relative z-10 transform group-hover:scale-110 transition-transform duration-300 p-4">
-                      <ElopiaLogo size="sm" />
+                    <div className="relative z-10 transform group-hover:scale-110 transition-transform duration-300 p-6">
+                      <ElopiaLogo size="xl" />
                     </div>
                     
                     {/* Availability Badge */}

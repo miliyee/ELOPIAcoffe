@@ -481,9 +481,9 @@ const MenuPage: React.FC = () => {
                 className="bg-white rounded-xl shadow-md hover:shadow-lg border border-gray-200 overflow-hidden transition-all duration-300 hover:border-orange-400"
               >
                 <div className="flex items-center gap-3 p-3">
-                  {/* Item Image - Compact with ELOPIA Logo */}
-                  <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-orange-100 via-orange-50 to-orange-100 rounded-xl flex items-center justify-center shadow-sm border border-orange-200 overflow-hidden">
-                    <ElopiaLogo size="sm" />
+                  {/* Item Image - MAXIMIZED ELOPIA Logo filling orange rectangle */}
+                  <div className="flex-shrink-0 w-32 h-24 bg-gradient-to-br from-orange-100 via-orange-50 to-orange-100 rounded-xl flex items-center justify-center shadow-sm border-2 border-orange-200 overflow-hidden p-2">
+                    <ElopiaLogo size="lg" />
                   </div>
 
                   {/* Item Details - Compact */}
