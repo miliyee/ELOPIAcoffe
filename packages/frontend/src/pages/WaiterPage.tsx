@@ -529,6 +529,12 @@ const WaiterPage: React.FC = () => {
   React.useEffect(() => {
     if (isInitialMount.current) return;
     
+    // AGGRESSIVE FIX: Show banner if there are ANY ready orders, regardless of notifications
+    if (visibleReadyOrders.length > 0) {
+      setShowReadyBanner(true);
+      console.log('[WAITER] 🟠 AGGRESSIVE: Showing banner for', visibleReadyOrders.length, 'ready orders');
+    }
+    
     // Find notifications that haven't been alerted yet
     const newNotifications = readyNotifications.filter(
       n => !lastAlertedNotificationIds.current.has(n.id)
@@ -691,7 +697,7 @@ const WaiterPage: React.FC = () => {
         )}
 
         {/* Ready Orders Banner */}
-        {readyNotifications.length > 0 && showReadyBanner && (
+        {visibleReadyOrders.length > 0 && showReadyBanner && (
           <div className="fixed top-0 left-0 right-0 z-40 bg-gradient-to-r from-orange-500 via-orange-500 to-orange-600 text-white py-5 px-6 shadow-2xl border-b-4 border-orange-700 animate-pulse-opaque">
             <div className="max-w-7xl mx-auto">
               <div className="flex items-center justify-between mb-3">
@@ -702,7 +708,7 @@ const WaiterPage: React.FC = () => {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-2xl font-black drop-shadow-lg">🎉 {readyNotifications.length} Order{readyNotifications.length > 1 ? 's' : ''} Ready!</p>
+                    <p className="text-2xl font-black drop-shadow-lg">🎉 {visibleReadyOrders.length} Order{visibleReadyOrders.length > 1 ? 's' : ''} Ready!</p>
                     <p className="text-sm font-semibold opacity-95">Pick up from kitchen now</p>
                   </div>
                 </div>
