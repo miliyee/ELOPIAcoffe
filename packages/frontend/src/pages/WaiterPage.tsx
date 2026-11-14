@@ -967,7 +967,7 @@ const WaiterPage: React.FC = () => {
             <div className="flex items-center justify-between gap-4 lg:gap-8">
               {/* 🏆 ELOPIA LOGO - Left - CRITICAL BRANDING */}
               <div className="flex-shrink-0">
-                <ElopiaLogo size="lg" showGlow />
+                <ElopiaLogo size="xl" showGlow />
               </div>
               
               {/* Title - Center */}

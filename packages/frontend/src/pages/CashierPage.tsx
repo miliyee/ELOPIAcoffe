@@ -107,7 +107,7 @@ const CashierPage: React.FC = () => {
             <div className="flex items-center justify-between gap-3">
               {/* ELOPIA Logo - Left */}
               <div className="flex-shrink-0">
-                <ElopiaLogo size="md" showGlow />
+                <ElopiaLogo size="xl" showGlow />
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
