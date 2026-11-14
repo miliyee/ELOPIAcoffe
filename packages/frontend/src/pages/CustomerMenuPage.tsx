@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import SystemLogo from '../components/SystemLogo';
+import { ElopiaLogo } from '../components/ElopiaLogo';
 import { useMenuContext } from '../contexts/MenuContext';
 
 interface MenuItem {
@@ -120,7 +120,7 @@ const CustomerMenuPage: React.FC = () => {
           {/* Logo Section */}
           <div className="flex justify-center mb-6">
             <div className="bg-white rounded-3xl p-6 shadow-2xl transform hover:scale-105 transition-transform duration-300">
-              <SystemLogo size="large" />
+              <ElopiaLogo size="lg" />
             </div>
           </div>
 
@@ -214,11 +214,11 @@ const CustomerMenuPage: React.FC = () => {
                 style={{ animationDelay: `${index * 50}ms` }}
               >
                 <div className="flex items-stretch">
-                  {/* Item Image with Logo - Left Side */}
+                  {/* Item Image with ELOPIA Logo - Left Side */}
                   <div className="relative w-32 md:w-40 lg:w-48 flex-shrink-0 bg-gradient-to-br from-orange-100 via-orange-50 to-orange-100 flex items-center justify-center overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-br from-orange-400/20 to-orange-400/20 group-hover:scale-110 transition-transform duration-500"></div>
                     <div className="relative z-10 transform group-hover:scale-110 transition-transform duration-300 p-4">
-                      <SystemLogo size="small" />
+                      <ElopiaLogo size="sm" />
                     </div>
                     
                     {/* Availability Badge */}
@@ -330,7 +330,7 @@ const CustomerMenuPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-6 py-12 text-center">
           <div className="mb-6">
             <div className="inline-block bg-white rounded-2xl p-4 shadow-xl mb-4">
-              <SystemLogo size="small" />
+              <ElopiaLogo size="sm" />
             </div>
           </div>
           <h2 className="text-3xl font-black text-white mb-3">Visit Us Today!</h2>

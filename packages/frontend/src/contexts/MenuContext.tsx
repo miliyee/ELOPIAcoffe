@@ -1,6 +1,7 @@
 import { API_ENDPOINTS } from '../config/api';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
+import elopiaLogoPng from '../assets/elopia-logo.png';
 
 export interface MenuItem {
   id: string;
@@ -64,14 +65,20 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => clearInterval(interval);
   }, []);
 
-  // 🔥 AGGRESSIVE FIX: Add item to MongoDB API
+  // 🔥 AGGRESSIVE FIX: Add item to MongoDB API with default ELOPIA logo
   const addItem = async (item: MenuItem) => {
     try {
-      console.log('🔥 [MenuContext] Adding item to API:', item);
-      const response = await axios.post(API_ENDPOINTS.menuItems, item);
+      // 🔥 CRITICAL: Default to ELOPIA logo if no image provided
+      const itemToAdd = {
+        ...item,
+        image: item.image || elopiaLogoPng
+      };
+      
+      console.log('🔥 [MenuContext] Adding item to API:', itemToAdd);
+      const response = await axios.post(API_ENDPOINTS.menuItems, itemToAdd);
       
       if (response.data.success) {
-        console.log('✅ [MenuContext] Item added to MongoDB');
+        console.log('✅ [MenuContext] Item added to MongoDB with ELOPIA logo');
         // Refresh from API to get the server's version
         await fetchItems();
       } else {

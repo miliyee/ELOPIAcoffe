@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useMenuContext } from '../contexts/MenuContext';
-import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
+import elopiaLogoPng from '../assets/elopia-logo.png';
 
 interface MenuCategory {
   id: string;
@@ -31,7 +31,7 @@ const MenuManagementPage: React.FC = () => {
     }
     setEditingItemId(null);
     setShowForm(true);
-    setFormData({ categoryId: selectedCategory, price: 0 });
+    setFormData({ categoryId: selectedCategory, price: 0, image: elopiaLogoPng });
   };
 
   const handleEditItem = (item: any) => {
@@ -309,6 +309,10 @@ const MenuManagementPage: React.FC = () => {
                 key={item.id}
                 className="bg-white p-3 lg:p-6 rounded-xl lg:rounded-2xl border border-gray-200 lg:border-2 shadow-md lg:shadow-lg hover:shadow-xl transition-all flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 lg:gap-4"
               >
+                {/* ELOPIA Logo Display */}
+                <div className="flex-shrink-0 w-16 h-16 lg:w-20 lg:h-20">
+                  <ElopiaLogo size="md" />
+                </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-black text-gray-900 text-base lg:text-2xl">{item.name}</h3>
                   {item.description && (
