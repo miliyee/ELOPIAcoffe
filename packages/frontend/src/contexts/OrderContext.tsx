@@ -221,6 +221,71 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // ALWAYS update local state as fallback (whether API failed or not)
     console.warn('⚠️ [OrderContext] Using local state fallback for order:', normalizedId);
     
+    // 🔔 CREATE WAITER NOTIFICATION IN FALLBACK PATH (when API fails but local state updates)
+    if (status === 'ready' && targetOrder) {
+      try {
+        // Get waiter assignment for this table
+        const waiterAssignments = localStorage.getItem('restaurant-waiter-assignments');
+        const assignments = waiterAssignments ? JSON.parse(waiterAssignments) : {};
+        
+        // Find which waiter is assigned to this order's table
+        let assignedWaiterId: string | null = null;
+        let resolvedTableId: string | null = null;
+        const tableNumber = targetOrder.tableNumber;
+        
+        if (tableNumber) {
+          // Get table data to find tableId
+          const tablesData = localStorage.getItem('restaurant-tables');
+          const tables = tablesData ? JSON.parse(tablesData) : [];
+          const table = tables.find((t: any) => 
+            String(t.number) === String(tableNumber) || 
+            t.number === tableNumber
+          );
+          
+          if (table) {
+            resolvedTableId = table.id; // Use actual table.id
+            // Find waiter assigned to this table
+            for (const [waiterId, tableIds] of Object.entries(assignments)) {
+              if ((tableIds as string[]).includes(table.id)) {
+                assignedWaiterId = waiterId;
+                break;
+              }
+            }
+          }
+        }
+        
+        // Only create notification if waiter is assigned (prevent showing to everyone)
+        if (assignedWaiterId) {
+          // Create notification
+          const notification = {
+            id: `ready-${normalizedId}-${Date.now()}`,
+            orderId: normalizedId,
+            orderNumber: targetOrder.orderNumber,
+            tableNumber: targetOrder.tableNumber,
+            tableId: resolvedTableId || targetOrder.tableNumber, // Use resolved table.id when available
+            items: targetOrder.items.map((i: any) => i.name).join(', '),
+            itemCount: targetOrder.items.length,
+            status: 'pending',
+            waiterId: assignedWaiterId,
+            createdAt: new Date().toISOString(),
+            type: 'order-ready'
+          };
+          
+          // Save to localStorage (notifications collection)
+          const notificationsData = localStorage.getItem('waiter-ready-notifications');
+          const notifications = notificationsData ? JSON.parse(notificationsData) : [];
+          notifications.push(notification);
+          localStorage.setItem('waiter-ready-notifications', JSON.stringify(notifications));
+          
+          console.log('🔔 [OrderContext] Created ready notification (fallback) for waiter:', assignedWaiterId, notification);
+        } else {
+          console.warn('⚠️ [OrderContext] No waiter assigned to table', tableNumber, '- notification not created (fallback)');
+        }
+      } catch (error) {
+        console.error('❌ [OrderContext] Failed to create notification (fallback):', error);
+      }
+    }
+    
     // Save to localStorage overrides
     try {
       const overrides = localStorage.getItem('order-status-overrides');
