@@ -696,46 +696,119 @@ const WaiterPage: React.FC = () => {
           </div>
         )}
 
-        {/* Ready Orders Banner - Professional Design */}
+        {/* Ready Orders Banner - Professional Call Alert with Elegant Animation */}
         {visibleReadyOrders.length > 0 && showReadyBanner && (
-          <div className="fixed top-0 left-0 right-0 z-40 bg-gradient-to-r from-orange-500 via-orange-600 to-orange-700 text-white py-5 px-6 shadow-2xl border-b-4 border-orange-800 backdrop-blur-sm">
-            <div className="max-w-7xl mx-auto">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-xl transform hover:scale-105 transition-transform">
-                    {/* Professional Bell/Notification Icon */}
-                    <svg className="w-8 h-8 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                    </svg>
+          <div 
+            className="fixed top-0 left-0 right-0 z-40 animate-slideDown"
+            style={{
+              animation: 'slideDown 0.5s ease-out forwards'
+            }}
+          >
+            <style>{`
+              @keyframes slideDown {
+                from {
+                  transform: translateY(-100%);
+                  opacity: 0;
+                }
+                to {
+                  transform: translateY(0);
+                  opacity: 1;
+                }
+              }
+              
+              @keyframes gentleGlow {
+                0%, 100% {
+                  box-shadow: 0 4px 20px rgba(249, 115, 22, 0.3), 0 0 40px rgba(249, 115, 22, 0.1);
+                }
+                50% {
+                  box-shadow: 0 4px 30px rgba(249, 115, 22, 0.5), 0 0 60px rgba(249, 115, 22, 0.2);
+                }
+              }
+              
+              @keyframes subtleFloat {
+                0%, 100% {
+                  transform: translateY(0px);
+                }
+                50% {
+                  transform: translateY(-3px);
+                }
+              }
+              
+              .professional-banner {
+                background: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #f97316 100%);
+                background-size: 200% 200%;
+                animation: gentleGlow 3s ease-in-out infinite;
+                border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+                backdrop-filter: blur(10px);
+              }
+              
+              .icon-float {
+                animation: subtleFloat 2s ease-in-out infinite;
+              }
+              
+              .button-hover {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+              }
+              
+              .button-hover:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+              }
+            `}</style>
+            
+            <div className="professional-banner text-white py-6 px-6">
+              <div className="max-w-7xl mx-auto">
+                <div className="flex items-center justify-between">
+                  {/* Left: Icon + Message */}
+                  <div className="flex items-center gap-5">
+                    {/* Professional Bell Icon with Subtle Float */}
+                    <div className="icon-float w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-xl">
+                      <svg className="w-9 h-9 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                      </svg>
+                    </div>
+                    
+                    {/* Message Content */}
+                    <div>
+                      <h3 className="text-3xl font-extrabold tracking-tight mb-1" style={{ letterSpacing: '-0.02em' }}>
+                        {visibleReadyOrders.length} Order{visibleReadyOrders.length > 1 ? 's' : ''} Ready for Pickup
+                      </h3>
+                      <p className="text-sm font-semibold text-white/90 tracking-wide">
+                        Kitchen counter — immediate service required
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-2xl font-black drop-shadow-lg tracking-tight">{visibleReadyOrders.length} Order{visibleReadyOrders.length > 1 ? 's' : ''} Ready for Pickup</p>
-                    <p className="text-sm font-semibold opacity-95 tracking-wide">Kitchen counter — immediate service required</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  {/* Acknowledge All Button */}
-                  <button
-                    onClick={async () => {
-                      try {
-                        // Determine API URL
-                        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-                        const apiUrl = isLocalhost 
-                          ? 'http://localhost:3001/api/waiter-notifications'
-                          : 'https://elopiacoffe.onrender.com/api/waiter-notifications';
-                        
-                        // Mark all notifications as acknowledged via MongoDB API
-                        const acknowledgePromises = readyNotifications.map(async (notif) => {
-                          try {
-                            const response = await fetch(`${apiUrl}/${notif._id || notif.id}/acknowledge`, {
-                              method: 'PUT',
-                              headers: { 'Content-Type': 'application/json' }
-                            });
-                            if (response.ok) {
-                              console.log('[WAITER] ✅ Acknowledged notification via API:', notif.id);
-                            } else {
-                              console.error('[WAITER] ❌ Failed to acknowledge via API:', notif.id);
-                              // Fallback to localStorage
+
+                  {/* Right: Action Buttons */}
+                  <div className="flex items-center gap-4">
+                    {/* Picked Up Button */}
+                    <button
+                      onClick={async () => {
+                        try {
+                          const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                          const apiUrl = isLocalhost 
+                            ? 'http://localhost:3001/api/waiter-notifications'
+                            : 'https://elopiacoffe.onrender.com/api/waiter-notifications';
+                          
+                          const acknowledgePromises = readyNotifications.map(async (notif) => {
+                            try {
+                              const response = await fetch(`${apiUrl}/${notif._id || notif.id}/acknowledge`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' }
+                              });
+                              if (response.ok) {
+                                console.log('[WAITER] ✅ Acknowledged notification via API:', notif.id);
+                              } else {
+                                console.error('[WAITER] ❌ Failed to acknowledge via API:', notif.id);
+                                const notificationsData = localStorage.getItem('waiter-ready-notifications');
+                                const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
+                                const updatedNotifications = allNotifications.map((n: any) => 
+                                  n.id === notif.id ? { ...n, status: 'acknowledged' } : n
+                                );
+                                localStorage.setItem('waiter-ready-notifications', JSON.stringify(updatedNotifications));
+                              }
+                            } catch (error) {
+                              console.error('[WAITER] ❌ Error acknowledging notification:', error);
                               const notificationsData = localStorage.getItem('waiter-ready-notifications');
                               const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
                               const updatedNotifications = allNotifications.map((n: any) => 
@@ -743,63 +816,64 @@ const WaiterPage: React.FC = () => {
                               );
                               localStorage.setItem('waiter-ready-notifications', JSON.stringify(updatedNotifications));
                             }
-                          } catch (error) {
-                            console.error('[WAITER] ❌ Error acknowledging notification:', error);
-                            // Fallback to localStorage
-                            const notificationsData = localStorage.getItem('waiter-ready-notifications');
-                            const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
-                            const updatedNotifications = allNotifications.map((n: any) => 
-                              n.id === notif.id ? { ...n, status: 'acknowledged' } : n
-                            );
-                            localStorage.setItem('waiter-ready-notifications', JSON.stringify(updatedNotifications));
+                          });
+                          
+                          await Promise.all(acknowledgePromises);
+                          
+                          if ((window as any).readyNotificationInterval) {
+                            clearInterval((window as any).readyNotificationInterval);
+                            (window as any).readyNotificationInterval = null;
                           }
-                        });
-                        
-                        await Promise.all(acknowledgePromises);
-                        
-                        // Stop sound
+                          window.speechSynthesis.cancel();
+                          
+                          setShowReadyBanner(false);
+                          console.log('[WAITER] ✅ Acknowledged', readyNotifications.length, 'notifications');
+                        } catch (error) {
+                          console.error('[WAITER] ❌ Error acknowledging notifications:', error);
+                        }
+                      }}
+                      className="button-hover bg-white text-orange-600 font-bold px-7 py-3.5 rounded-xl shadow-lg flex items-center gap-2.5 hover:bg-orange-50"
+                    >
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                      <span>Picked Up</span>
+                    </button>
+                    
+                    {/* Close Button */}
+                    <button
+                      onClick={() => {
                         if ((window as any).readyNotificationInterval) {
                           clearInterval((window as any).readyNotificationInterval);
                           (window as any).readyNotificationInterval = null;
                         }
                         window.speechSynthesis.cancel();
-                        
                         setShowReadyBanner(false);
-                        console.log('[WAITER] ✅ Acknowledged', readyNotifications.length, 'notifications');
-                      } catch (error) {
-                        console.error('[WAITER] ❌ Error acknowledging notifications:', error);
-                      }
-                    }}
-                    className="bg-white text-orange-600 font-bold px-6 py-3 rounded-xl hover:bg-orange-50 transition-all shadow-lg hover:shadow-xl flex items-center gap-2"
-                  >
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                    </svg>
-                    Picked Up
-                  </button>
-                  {/* X Button */}
-                  <button
-                    onClick={() => {
-                      // Stop sound
-                      if ((window as any).readyNotificationInterval) {
-                        clearInterval((window as any).readyNotificationInterval);
-                        (window as any).readyNotificationInterval = null;
-                      }
-                      window.speechSynthesis.cancel();
-                      
-                      setShowReadyBanner(false);
-                    }}
-                    className="bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full p-3 transition-all"
-                  >
-                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                    </svg>
-                  </button>
+                      }}
+                      className="button-hover bg-white/20 hover:bg-white/30 rounded-xl p-3 transition-all"
+                    >
+                      <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               </div>
-              
-              {/* Notification List */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+            </div>
+          </div>
+        )}
+        
+        {/* Spacer when banner is visible */}
+        {visibleReadyOrders.length > 0 && showReadyBanner && (
+          <div className="h-24"></div>
+        )}
+
+        {/* Notification Cards Below Banner - Professional Grid */}
+        {visibleReadyOrders.length > 0 && showReadyBanner && readyNotifications.length > 0 && (
+          <div className="mb-6 mt-6">
+            <div className="max-w-7xl mx-auto px-4">
+              {/* Notification Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {readyNotifications.map(notif => (
                   <div key={notif.id} className="bg-white bg-opacity-20 backdrop-blur-sm rounded-xl p-4 border-2 border-white border-opacity-30">
                     <div className="flex items-start justify-between gap-2">
