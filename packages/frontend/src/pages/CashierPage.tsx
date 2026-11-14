@@ -619,54 +619,26 @@ const CashierPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Summary */}
-                <div className="bg-gray-900 rounded-lg p-4 text-white space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-400">Method</span>
-                    <span className="font-semibold">
-                      {selectedBankInfo ? (
-                        <span className="flex items-center gap-1">
-                          {getBankIcon(selectedBankInfo.type)}
-                          {selectedBankInfo.name}
-                        </span>
-                      ) : (
-                        <span className="text-gray-500">—</span>
-                      )}
-                    </span>
+                {/* Simple Summary - Clean Design */}
+                <div className="bg-white rounded-lg border-2 border-gray-200 p-6 space-y-4">
+                  {/* Subtotal */}
+                  <div className="flex justify-between items-center pb-3 border-b border-gray-200">
+                    <span className="text-sm font-semibold text-gray-600 uppercase tracking-wide">Subtotal</span>
+                    <span className="text-xl font-bold text-gray-900">{paymentData.amount.toFixed(0)} ብር</span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-400">Reference</span>
-                    <span className="font-mono text-sm text-gray-300">
-                      {paymentData.transactionId || '—'}
-                    </span>
+                  
+                  {/* VAT */}
+                  <div className="flex justify-between items-center pb-3 border-b border-gray-200">
+                    <span className="text-sm font-semibold text-gray-600 uppercase tracking-wide">VAT ({paymentData.vatRate}%)</span>
+                    <span className="text-xl font-bold text-orange-600">{vatAmount.toFixed(2)} ብር</span>
                   </div>
-                  <div className="border-t border-gray-700 pt-3 space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-400">Subtotal</span>
-                      <span className="font-semibold">{paymentData.amount.toFixed(0)} ብር</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-400">VAT ({paymentData.vatRate}%)</span>
-                      <span className="font-semibold text-orange-400">{vatAmount.toFixed(2)} ብር</span>
-                    </div>
-                    <div className="border-t border-gray-600 pt-2 flex justify-between">
-                      <span className="text-gray-300 font-bold">Total</span>
-                      <span className="text-3xl font-bold text-orange-400">{totalWithVat.toFixed(2)} ብር</span>
-                    </div>
+                  
+                  {/* Total */}
+                  <div className="flex justify-between items-center pt-2">
+                    <span className="text-base font-bold text-gray-900 uppercase tracking-wide">Total</span>
+                    <span className="text-3xl font-black text-orange-600">{totalWithVat.toFixed(2)} ብር</span>
                   </div>
                 </div>
-
-                {/* Validation Warning */}
-                {(!paymentData.transactionId || !paymentData.selectedBank) && (
-                  <div className="bg-orange-50 border border-orange-300 rounded-lg p-3 text-sm">
-                    <p className="text-orange-800 font-semibold">Complete the form</p>
-                    <p className="text-orange-700 text-xs mt-1">
-                      {!paymentData.selectedBank && '• Select payment method'} 
-                      {!paymentData.selectedBank && !paymentData.transactionId && <br />}
-                      {!paymentData.transactionId && '• Enter transaction ID'}
-                    </p>
-                  </div>
-                )}
               </div>
 
               {/* Buttons */}
