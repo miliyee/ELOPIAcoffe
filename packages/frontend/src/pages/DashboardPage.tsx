@@ -2,6 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { useLogoStore } from '../store/logoStore';
 
+// API Endpoints configuration
+const API_ENDPOINTS = {
+  financeSummary: 'http://localhost:3001/api/finance/summary',
+  cashierPending: 'http://localhost:3001/api/cashier/pending',
+  waiterCalls: 'http://localhost:3001/api/waiter-calls',
+  kitchenOrders: 'http://localhost:3001/api/kitchen/orders',
+  tables: 'http://localhost:3001/api/tables',
+  attendanceToday: 'http://localhost:3001/api/attendance/today',
+  robots: 'http://localhost:3001/api/robots'
+};
+
 interface DashboardStats {
   // Finance
   totalIncome: number;
@@ -242,10 +253,14 @@ const DashboardPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gradient-to-br from-slate-50 to-white">
+      <div className="flex items-center justify-center h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600 font-semibold text-lg">Loading Dashboard...</p>
+          <div className="relative w-20 h-20 mx-auto mb-6">
+            <div className="absolute inset-0 border-4 border-orange-200 rounded-full"></div>
+            <div className="absolute inset-0 border-4 border-t-orange-600 border-r-orange-600 rounded-full animate-spin"></div>
+          </div>
+          <p className="text-gray-700 font-bold text-xl tracking-tight">Loading Dashboard...</p>
+          <p className="text-gray-500 text-sm mt-2">Please wait</p>
         </div>
       </div>
     );
@@ -253,30 +268,37 @@ const DashboardPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 pb-24">
-      <div className="max-w-[1800px] mx-auto px-4 lg:px-6">
+      <div className="max-w-[1800px] mx-auto px-4 lg:px-8">
         {/* Header */}
-        <div className="py-6 mb-6 border-b-2 border-gray-200">
+        <div className="py-8 mb-8 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-6">
               {logoImage && (
-                <img
-                  src={logoImage}
-                  className="w-24 h-24 object-contain"
-                  alt="Logo"
-                />
+                <div className="relative group">
+                  <div className="absolute inset-0 bg-orange-500 rounded-2xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity duration-300"></div>
+                  <img
+                    src={logoImage}
+                    className="relative w-24 h-24 object-contain drop-shadow-lg"
+                    alt="Logo"
+                  />
+                </div>
               )}
               <div>
-                <h1 className="text-4xl font-black text-gray-900">Real-Time Dashboard</h1>
-                <p className="text-sm text-gray-600 mt-2">Welcome back, <span className="font-bold text-orange-600">{user?.firstName || 'Admin'}</span></p>
+                <h1 className="text-4xl font-black text-gray-900 tracking-tight mb-1">Real-Time Dashboard</h1>
+                <p className="text-sm text-gray-600 mt-1">
+                  Welcome back, <span className="font-bold text-orange-600">{user?.firstName || 'Admin'}</span>
+                </p>
               </div>
             </div>
             <div className="text-right">
-              <p className="text-2xl font-bold text-gray-900">
-                {currentTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-              </p>
-              <p className="text-sm text-gray-600 mt-1">
-                {currentTime.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-              </p>
+              <div className="bg-white rounded-2xl shadow-lg border border-gray-200 px-6 py-4">
+                <p className="text-2xl font-black text-gray-900 tracking-tight">
+                  {currentTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                </p>
+                <p className="text-xs text-gray-600 mt-1 font-semibold">
+                  {currentTime.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -284,285 +306,405 @@ const DashboardPage: React.FC = () => {
         {stats && (
           <>
             {/* Finance Section */}
-            <div className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <span className="w-2 h-8 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></span>
+            <div className="mb-10">
+              <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
+                <span className="w-1.5 h-8 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full shadow-md"></span>
                 Financial Overview
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-bold text-gray-600 uppercase">Income (excl. VAT)</p>
-                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd"/></svg>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {/* Income Card */}
+                <div className="group bg-white rounded-2xl p-6 border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] hover:border-orange-300 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-50 to-transparent rounded-bl-full opacity-50"></div>
+                  <div className="relative">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Income</p>
+                        <p className="text-[10px] text-gray-400">(excl. VAT)</p>
+                      </div>
+                      <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-50 rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
+                        <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd"/></svg>
+                      </div>
                     </div>
+                    <p className="text-3xl font-black text-orange-600 tracking-tight">
+                      {stats.totalIncome.toLocaleString()}
+                    </p>
+                    <p className="text-sm font-semibold text-gray-600 mt-1">Br</p>
                   </div>
-                  <p className="text-3xl font-black text-orange-600">
-                    {stats.totalIncome.toLocaleString()} Br
-                  </p>
                 </div>
 
-                <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-bold text-gray-600 uppercase">Total VAT</p>
-                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+                {/* VAT Card */}
+                <div className="group bg-white rounded-2xl p-6 border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] hover:border-orange-300 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-50 to-transparent rounded-bl-full opacity-50"></div>
+                  <div className="relative">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Total VAT</p>
+                        <p className="text-[10px] text-gray-400">Collected</p>
+                      </div>
+                      <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-50 rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
+                        <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+                      </div>
                     </div>
+                    <p className="text-3xl font-black text-orange-600 tracking-tight">
+                      {stats.totalVAT.toLocaleString()}
+                    </p>
+                    <p className="text-sm font-semibold text-gray-600 mt-1">Br</p>
                   </div>
-                  <p className="text-3xl font-black text-orange-600">
-                    {stats.totalVAT.toLocaleString()} Br
-                  </p>
                 </div>
 
-                <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-bold text-gray-600 uppercase">Expenses</p>
-                    <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd"/><path d="M3 13l2-2 4 4 4-4 4 4v2H3v-4z"/></svg>
+                {/* Expenses Card */}
+                <div className="group bg-white rounded-2xl p-6 border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] hover:border-red-300 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-red-50 to-transparent rounded-bl-full opacity-50"></div>
+                  <div className="relative">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Expenses</p>
+                        <p className="text-[10px] text-gray-400">Total Spent</p>
+                      </div>
+                      <div className="w-12 h-12 bg-gradient-to-br from-red-100 to-red-50 rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
+                        <svg className="w-6 h-6 text-red-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd"/></svg>
+                      </div>
                     </div>
+                    <p className="text-3xl font-black text-red-600 tracking-tight">
+                      {stats.totalExpense.toLocaleString()}
+                    </p>
+                    <p className="text-sm font-semibold text-gray-600 mt-1">Br</p>
                   </div>
-                  <p className="text-3xl font-black text-red-600">
-                    {stats.totalExpense.toLocaleString()} Br
-                  </p>
                 </div>
 
-                <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-6 border-2 border-orange-400 shadow-lg hover:shadow-xl transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-bold text-white uppercase">Net Profit</p>
-                    <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clipRule="evenodd"/></svg>
+                {/* Net Profit Card - Premium Design */}
+                <div className="group bg-gradient-to-br from-orange-500 via-orange-600 to-orange-700 rounded-2xl p-6 border border-orange-400 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -mr-20 -mt-20"></div>
+                  <div className="absolute bottom-0 left-0 w-32 h-32 bg-black/10 rounded-full -ml-16 -mb-16"></div>
+                  <div className="relative">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-bold text-orange-100 uppercase tracking-wider mb-1">Net Profit</p>
+                        <p className="text-[10px] text-orange-200">Total Earnings</p>
+                      </div>
+                      <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300">
+                        <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clipRule="evenodd"/></svg>
+                      </div>
                     </div>
+                    <p className="text-3xl font-black text-white tracking-tight drop-shadow-lg">
+                      {stats.profit.toLocaleString()}
+                    </p>
+                    <p className="text-sm font-semibold text-orange-100 mt-1">Br</p>
                   </div>
-                  <p className="text-3xl font-black text-white">
-                    {stats.profit.toLocaleString()} Br
-                  </p>
                 </div>
               </div>
             </div>
 
             {/* Operations Section */}
-            <div className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <span className="w-2 h-8 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></span>
+            <div className="mb-10">
+              <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
+                <span className="w-1.5 h-8 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full shadow-md"></span>
                 Operations
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-bold text-gray-600 uppercase">Cashier Pending</p>
-                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-5L9 4H4zm7 5a1 1 0 10-2 0v1H8a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V9z" clipRule="evenodd"/></svg>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {/* Cashier Pending Card */}
+                <div className="group bg-white rounded-2xl p-6 border border-orange-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] hover:border-orange-400 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-50 to-transparent rounded-bl-full opacity-60"></div>
+                  <div className="relative">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Cashier</p>
+                        <p className="text-[10px] text-gray-400">Pending</p>
+                      </div>
+                      <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-50 rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
+                        <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-5L9 4H4zm7 5a1 1 0 10-2 0v1H8a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V9z" clipRule="evenodd"/></svg>
+                      </div>
                     </div>
+                    <p className="text-3xl font-black text-orange-600 tracking-tight">
+                      {stats.cashierPending.toLocaleString()}
+                    </p>
+                    <p className="text-sm font-semibold text-gray-600 mt-1">Br</p>
                   </div>
-                  <p className="text-3xl font-black text-orange-600">
-                    {stats.cashierPending.toLocaleString()} Br
-                  </p>
                 </div>
 
-                <div className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-bold text-gray-600 uppercase">Table Calls</p>
-                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+                {/* Table Calls Card */}
+                <div className="group bg-white rounded-2xl p-6 border border-orange-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] hover:border-orange-400 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-50 to-transparent rounded-bl-full opacity-60"></div>
+                  <div className="relative">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Table Calls</p>
+                        <p className="text-[10px] text-gray-400">Active Requests</p>
+                      </div>
+                      <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-50 rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
+                        <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+                      </div>
                     </div>
+                    <p className="text-3xl font-black text-orange-600 tracking-tight">
+                      {stats.currentTableCalls}
+                    </p>
+                    <p className="text-sm font-semibold text-gray-600 mt-1">Calls</p>
                   </div>
-                  <p className="text-3xl font-black text-orange-600">
-                    {stats.currentTableCalls}
-                  </p>
                 </div>
 
-                <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-bold text-gray-600 uppercase">Total Orders</p>
-                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd"/></svg>
+                {/* Total Orders Card */}
+                <div className="group bg-white rounded-2xl p-6 border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] hover:border-orange-300 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-50 to-transparent rounded-bl-full opacity-50"></div>
+                  <div className="relative">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Total Orders</p>
+                        <p className="text-[10px] text-gray-400">All Time</p>
+                      </div>
+                      <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-50 rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
+                        <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd"/></svg>
+                      </div>
                     </div>
+                    <p className="text-3xl font-black text-orange-600 tracking-tight">
+                      {stats.totalOrders}
+                    </p>
+                    <p className="text-sm font-semibold text-gray-600 mt-1">Orders</p>
                   </div>
-                  <p className="text-3xl font-black text-orange-600">
-                    {stats.totalOrders}
-                  </p>
                 </div>
 
-                <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-bold text-gray-600 uppercase">Menu Items</p>
-                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>
+                {/* Menu Items Card */}
+                <div className="group bg-white rounded-2xl p-6 border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] hover:border-orange-300 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-50 to-transparent rounded-bl-full opacity-50"></div>
+                  <div className="relative">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Menu Items</p>
+                        <p className="text-[10px] text-gray-400">Available</p>
+                      </div>
+                      <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-50 rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
+                        <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>
+                      </div>
                     </div>
+                    <p className="text-3xl font-black text-orange-600 tracking-tight">
+                      {stats.totalMenuItems}
+                    </p>
+                    <p className="text-sm font-semibold text-gray-600 mt-1">Items</p>
                   </div>
-                  <p className="text-3xl font-black text-orange-600">
-                    {stats.totalMenuItems}
-                  </p>
                 </div>
               </div>
             </div>
 
             {/* Kitchen Section */}
-            <div className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <span className="w-2 h-8 bg-gradient-to-b from-orange-500 to-red-600 rounded-full"></span>
+            <div className="mb-10">
+              <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
+                <span className="w-1.5 h-8 bg-gradient-to-b from-orange-500 to-red-600 rounded-full shadow-md"></span>
                 Kitchen Status
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-xl p-6 border-2 border-red-200 shadow-sm hover:shadow-md transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-bold text-gray-600 uppercase">Pending</p>
-                    <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd"/></svg>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {/* Pending Card */}
+                <div className="group bg-white rounded-2xl p-6 border border-red-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] hover:border-red-400 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-red-50 to-transparent rounded-bl-full opacity-60"></div>
+                  <div className="relative">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Pending</p>
+                        <p className="text-[10px] text-gray-400">Awaiting Action</p>
+                      </div>
+                      <div className="w-12 h-12 bg-gradient-to-br from-red-100 to-red-50 rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
+                        <svg className="w-6 h-6 text-red-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd"/></svg>
+                      </div>
                     </div>
+                    <p className="text-3xl font-black text-red-600 tracking-tight">
+                      {stats.pendingOrders}
+                    </p>
+                    <p className="text-sm font-semibold text-gray-600 mt-1">Orders</p>
                   </div>
-                  <p className="text-3xl font-black text-red-600">
-                    {stats.pendingOrders}
-                  </p>
                 </div>
 
-                <div className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-bold text-gray-600 uppercase">Preparing</p>
-                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
+                {/* Preparing Card */}
+                <div className="group bg-white rounded-2xl p-6 border border-orange-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] hover:border-orange-400 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-50 to-transparent rounded-bl-full opacity-60"></div>
+                  <div className="relative">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Preparing</p>
+                        <p className="text-[10px] text-gray-400">In Progress</p>
+                      </div>
+                      <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-50 rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
+                        <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
+                      </div>
                     </div>
+                    <p className="text-3xl font-black text-orange-600 tracking-tight">
+                      {stats.preparingOrders}
+                    </p>
+                    <p className="text-sm font-semibold text-gray-600 mt-1">Orders</p>
                   </div>
-                  <p className="text-3xl font-black text-orange-600">
-                    {stats.preparingOrders}
-                  </p>
                 </div>
 
-                <div className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-bold text-gray-600 uppercase">Ready</p>
-                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
+                {/* Ready Card */}
+                <div className="group bg-white rounded-2xl p-6 border border-orange-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] hover:border-orange-400 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-50 to-transparent rounded-bl-full opacity-60"></div>
+                  <div className="relative">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Ready</p>
+                        <p className="text-[10px] text-gray-400">For Pickup</p>
+                      </div>
+                      <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-50 rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
+                        <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
+                      </div>
                     </div>
+                    <p className="text-3xl font-black text-orange-600 tracking-tight">
+                      {stats.readyOrders}
+                    </p>
+                    <p className="text-sm font-semibold text-gray-600 mt-1">Orders</p>
                   </div>
-                  <p className="text-3xl font-black text-orange-600">
-                    {stats.readyOrders}
-                  </p>
                 </div>
 
-                <div className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md transition-all">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-bold text-gray-600 uppercase">Delivered</p>
-                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
+                {/* Delivered Card */}
+                <div className="group bg-white rounded-2xl p-6 border border-orange-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] hover:border-orange-400 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-50 to-transparent rounded-bl-full opacity-60"></div>
+                  <div className="relative">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Delivered</p>
+                        <p className="text-[10px] text-gray-400">Completed</p>
+                      </div>
+                      <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-50 rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
+                        <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/></svg>
+                      </div>
                     </div>
+                    <p className="text-3xl font-black text-orange-600 tracking-tight">
+                      {stats.deliveredOrders}
+                    </p>
+                    <p className="text-sm font-semibold text-gray-600 mt-1">Orders</p>
                   </div>
-                  <p className="text-3xl font-black text-orange-600">
-                    {stats.deliveredOrders}
-                  </p>
                 </div>
               </div>
             </div>
 
             {/* Tables & Waiters Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
               {/* Tables */}
-              <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/></svg>
-                  Table Management
-                </h3>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <span className="text-sm font-semibold text-gray-700">Total Tables</span>
-                    <span className="text-2xl font-black text-gray-900">{stats.totalTables}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
-                    <span className="text-sm font-semibold text-orange-700">Available</span>
-                    <span className="text-2xl font-black text-orange-600">{stats.availableTables}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
-                    <span className="text-sm font-semibold text-red-700">Occupied</span>
-                    <span className="text-2xl font-black text-red-600">{stats.totalTables - stats.availableTables}</span>
+              <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-gray-50 to-transparent rounded-bl-full opacity-60"></div>
+                <div className="relative">
+                  <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-3">
+                    <div className="w-10 h-10 bg-gradient-to-br from-gray-100 to-gray-50 rounded-xl flex items-center justify-center shadow-md">
+                      <svg className="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/></svg>
+                    </div>
+                    Table Management
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                      <span className="text-sm font-bold text-gray-700 tracking-wide">Total Tables</span>
+                      <span className="text-2xl font-black text-gray-900">{stats.totalTables}</span>
+                    </div>
+                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                      <span className="text-sm font-bold text-orange-700 tracking-wide">Available</span>
+                      <span className="text-2xl font-black text-orange-600">{stats.availableTables}</span>
+                    </div>
+                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-red-50 to-red-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                      <span className="text-sm font-bold text-red-700 tracking-wide">Occupied</span>
+                      <span className="text-2xl font-black text-red-600">{stats.totalTables - stats.availableTables}</span>
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Attendance */}
-              <div className="bg-white rounded-xl p-6 border-2 border-gray-200 shadow-sm hover:shadow-md transition-all">
-                <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
-                  Staff Attendance
-                </h3>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <span className="text-sm font-semibold text-gray-700">Total Staff</span>
-                    <span className="text-2xl font-black text-gray-900">{stats.totalStaff}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
-                    <span className="text-sm font-semibold text-orange-700">Present</span>
-                    <span className="text-2xl font-black text-orange-600">{stats.present}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
-                    <span className="text-sm font-semibold text-orange-700">Late</span>
-                    <span className="text-2xl font-black text-orange-600">{stats.late}</span>
-                  </div>
-                  <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
-                    <span className="text-sm font-semibold text-red-700">Absent</span>
-                    <span className="text-2xl font-black text-red-600">{stats.absent}</span>
+              <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-gray-50 to-transparent rounded-bl-full opacity-60"></div>
+                <div className="relative">
+                  <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-3">
+                    <div className="w-10 h-10 bg-gradient-to-br from-gray-100 to-gray-50 rounded-xl flex items-center justify-center shadow-md">
+                      <svg className="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+                    </div>
+                    Staff Attendance
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                      <span className="text-sm font-bold text-gray-700 tracking-wide">Total Staff</span>
+                      <span className="text-2xl font-black text-gray-900">{stats.totalStaff}</span>
+                    </div>
+                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                      <span className="text-sm font-bold text-orange-700 tracking-wide">Present</span>
+                      <span className="text-2xl font-black text-orange-600">{stats.present}</span>
+                    </div>
+                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                      <span className="text-sm font-bold text-orange-700 tracking-wide">Late</span>
+                      <span className="text-2xl font-black text-orange-600">{stats.late}</span>
+                    </div>
+                    <div className="flex items-center justify-between p-4 bg-gradient-to-r from-red-50 to-red-100 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                      <span className="text-sm font-bold text-red-700 tracking-wide">Absent</span>
+                      <span className="text-2xl font-black text-red-600">{stats.absent}</span>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Robot Status */}
-              <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-6 border-2 border-orange-400 shadow-lg hover:shadow-xl transition-all">
-                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clipRule="evenodd"/><path d="M2 13.692V16a2 2 0 002 2h12a2 2 0 002-2v-2.308A24.974 24.974 0 0110 15c-2.796 0-5.487-.46-8-1.308z"/></svg>
-                  Robot Status
-                </h3>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-white/20 rounded-lg backdrop-blur-sm">
-                    <span className="text-sm font-semibold text-white">Status</span>
-                    <span className="text-xl font-black text-white">{stats.robotStatus}</span>
-                  </div>
-                  {stats.robotBattery !== undefined && (
-                    <div className="p-4 bg-white/20 rounded-lg backdrop-blur-sm">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm font-semibold text-white">Battery</span>
-                        <span className="text-xl font-black text-white">{stats.robotBattery}%</span>
-                      </div>
-                      <div className="w-full h-3 bg-white/30 rounded-full overflow-hidden">
-                        <div 
-                          className={`h-full rounded-full transition-all ${
-                            stats.robotBattery > 60 ? 'bg-orange-400' :
-                            stats.robotBattery > 30 ? 'bg-orange-400' : 'bg-red-400'
-                          }`}
-                          style={{ width: `${stats.robotBattery}%` }}
-                        ></div>
-                      </div>
+              {/* Robot Status - Premium Design */}
+              <div className="bg-gradient-to-br from-orange-500 via-orange-600 to-orange-700 rounded-2xl p-6 border border-orange-400 shadow-xl hover:shadow-2xl transition-all duration-300 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -mr-20 -mt-20"></div>
+                <div className="absolute bottom-0 left-0 w-32 h-32 bg-black/10 rounded-full -ml-16 -mb-16"></div>
+                <div className="relative">
+                  <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-3">
+                    <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
+                      <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clipRule="evenodd"/><path d="M2 13.692V16a2 2 0 002 2h12a2 2 0 002-2v-2.308A24.974 24.974 0 0110 15c-2.796 0-5.487-.46-8-1.308z"/></svg>
                     </div>
-                  )}
+                    Robot Status
+                  </h3>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between p-4 bg-white/20 backdrop-blur-sm rounded-xl shadow-lg hover:shadow-xl hover:bg-white/25 transition-all duration-300">
+                      <span className="text-sm font-bold text-white tracking-wide">Status</span>
+                      <span className="text-xl font-black text-white">{stats.robotStatus}</span>
+                    </div>
+                    {stats.robotBattery !== undefined && (
+                      <div className="p-4 bg-white/20 backdrop-blur-sm rounded-xl shadow-lg hover:shadow-xl hover:bg-white/25 transition-all duration-300">
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="text-sm font-bold text-white tracking-wide">Battery</span>
+                          <span className="text-xl font-black text-white">{stats.robotBattery}%</span>
+                        </div>
+                        <div className="w-full h-3 bg-white/30 rounded-full overflow-hidden shadow-inner">
+                          <div 
+                            className={`h-full rounded-full transition-all duration-500 shadow-md ${
+                              stats.robotBattery > 60 ? 'bg-orange-300' :
+                              stats.robotBattery > 30 ? 'bg-orange-300' : 'bg-red-400'
+                            }`}
+                            style={{ width: `${stats.robotBattery}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Waiters Section */}
-            <div className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <span className="w-2 h-8 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full"></span>
+            <div className="mb-10">
+              <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
+                <span className="w-1.5 h-8 bg-gradient-to-b from-orange-500 to-orange-600 rounded-full shadow-md"></span>
                 Waiter Assignments
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {stats.waiters.length === 0 ? (
-                  <div className="col-span-full bg-gray-50 rounded-xl p-8 text-center border-2 border-dashed border-gray-300">
-                    <p className="text-gray-500 font-semibold">No waiters assigned yet</p>
+                  <div className="col-span-full bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-12 text-center border-2 border-dashed border-gray-300 shadow-inner">
+                    <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+                    </svg>
+                    <p className="text-gray-600 font-bold text-lg">No waiters assigned yet</p>
+                    <p className="text-gray-400 text-sm mt-2">Assign waiters to tables to see them here</p>
                   </div>
                 ) : (
                   stats.waiters.map((waiter, index) => (
                     <div 
                       key={index}
-                      className="bg-white rounded-xl p-6 border-2 border-orange-200 shadow-sm hover:shadow-md hover:border-orange-400 transition-all"
+                      className="group bg-white rounded-2xl p-6 border border-orange-200 shadow-lg hover:shadow-xl hover:border-orange-400 transition-all duration-300 hover:scale-[1.02] relative overflow-hidden"
                     >
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-md">
-                          {waiter.name.charAt(0)}
+                      <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-orange-50 to-transparent rounded-bl-full opacity-60"></div>
+                      <div className="relative">
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="w-14 h-14 bg-gradient-to-br from-orange-500 via-orange-600 to-orange-700 rounded-2xl flex items-center justify-center text-white text-xl font-black shadow-lg group-hover:shadow-xl group-hover:scale-110 transition-all duration-300">
+                            {waiter.name.charAt(0)}
+                          </div>
+                          <div className="px-4 py-2 bg-gradient-to-r from-orange-100 to-orange-50 rounded-full shadow-sm group-hover:shadow-md transition-all duration-300">
+                            <span className="text-xs font-black text-orange-700 tracking-wide">{waiter.assignedTables} Tables</span>
+                          </div>
                         </div>
-                        <div className="px-3 py-1 bg-orange-100 rounded-full">
-                          <span className="text-sm font-bold text-orange-700">{waiter.assignedTables} Tables</span>
-                        </div>
+                        <p className="text-lg font-black text-gray-900 tracking-tight">{waiter.name}</p>
+                        <p className="text-sm text-gray-500 mt-1 font-semibold">Waiter</p>
                       </div>
-                      <p className="text-lg font-bold text-gray-900">{waiter.name}</p>
-                      <p className="text-sm text-gray-600 mt-1">Waiter</p>
                     </div>
                   ))
                 )}
@@ -570,11 +712,14 @@ const DashboardPage: React.FC = () => {
             </div>
 
             {/* Auto-refresh indicator */}
-            <div className="text-center mt-8">
-              <p className="text-xs text-gray-500 flex items-center justify-center gap-2">
-                <span className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></span>
-                Auto-refreshing every 5 seconds
-              </p>
+            <div className="text-center mt-12">
+              <div className="inline-flex items-center gap-3 bg-white rounded-full px-6 py-3 shadow-lg border border-gray-200">
+                <span className="relative flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-orange-600"></span>
+                </span>
+                <p className="text-xs text-gray-700 font-bold tracking-wide">Auto-refreshing every 5 seconds</p>
+              </div>
             </div>
           </>
         )}
