@@ -309,9 +309,9 @@ const MenuManagementPage: React.FC = () => {
                 key={item.id}
                 className="bg-white p-3 lg:p-6 rounded-xl lg:rounded-2xl border border-gray-200 lg:border-2 shadow-md lg:shadow-lg hover:shadow-xl transition-all flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 lg:gap-4"
               >
-                {/* ELOPIA Logo Display - FULLY MAXIMIZED with Luxury Shadow */}
-                <div className="flex-shrink-0 w-48 h-36 lg:w-56 lg:h-40 bg-gradient-to-br from-orange-100 via-orange-50 to-orange-100 rounded-2xl flex items-center justify-center border-2 border-orange-300 shadow-lg p-2">
-                  <div className="w-full h-full bg-white rounded-xl shadow-2xl flex items-center justify-center p-4 border border-orange-100">
+                {/* ELOPIA Logo Display - FULLY MAXIMIZED with Luxury Shadow - No Orange Frame */}
+                <div className="flex-shrink-0 w-48 h-36 lg:w-56 lg:h-40">
+                  <div className="w-full h-full bg-white rounded-2xl shadow-2xl flex items-center justify-center p-4 border border-gray-100">
                     <ElopiaLogo size="xl" />
                   </div>
                 </div>
