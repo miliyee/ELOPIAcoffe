@@ -214,6 +214,16 @@ const WaiterPage: React.FC = () => {
     return () => clearInterval(interval);
   }, [waiterId]);
   
+  // Get waiter table assignments (moved before useEffect to avoid initialization error)
+  const waiterTableAssignments = React.useMemo(() => {
+    try {
+      const saved = localStorage.getItem('restaurant-waiter-assignments');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  }, []);
+  
   // CREATE NOTIFICATIONS FROM LOCALSTORAGE OVERRIDES (for ready orders that exist only locally)
   React.useEffect(() => {
     const createNotificationsFromOverrides = async () => {
@@ -323,16 +333,6 @@ const WaiterPage: React.FC = () => {
     setForceUpdate(prev => prev + 1);
   }, [orders, orders.length]);
   
-  // Filter calls for this waiter only
-  const waiterTableAssignments = (() => {
-    try {
-      const saved = localStorage.getItem('restaurant-waiter-assignments');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  })();
-
   const assignedTableIds = waiterTableAssignments[waiterId] || [];
   
   // Debug logging
