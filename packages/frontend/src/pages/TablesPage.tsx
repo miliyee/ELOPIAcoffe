@@ -271,7 +271,7 @@ const TablesPage: React.FC = () => {
     setShowQRModal(true);
   };
 
-  // Download QR code as LUXURY PROFESSIONAL PDF with ORANGE theme and ELOPIA logo
+  // Download QR code as LUXURY PROFESSIONAL PDF with FULL ORANGE and simplified design
   const handleDownloadQR = (table: Table) => {
     const qrElement = document.getElementById(`qr-${table.id}`);
     if (!qrElement) return;
@@ -286,62 +286,57 @@ const TablesPage: React.FC = () => {
     const pageWidth = 210;
     const pageHeight = 297;
 
-    // ========================
-    // LUXURY ORANGE DESIGN
-    // ========================
-
     // Pure white background
     pdf.setFillColor(255, 255, 255);
     pdf.rect(0, 0, pageWidth, pageHeight, 'F');
 
-    // ========================
-    // HEADER SECTION - Orange Gradient with ELOPIA Logo
-    // ========================
-    
-    // Orange gradient background (simulated with layers)
-    pdf.setFillColor(254, 215, 170); // Light orange base
-    pdf.rect(0, 0, pageWidth, 90, 'F');
-    
-    pdf.setFillColor(253, 186, 116); // Medium-light orange
-    pdf.rect(0, 30, pageWidth, 60, 'F');
-    
-    pdf.setFillColor(251, 146, 60); // Medium orange
-    pdf.rect(0, 50, pageWidth, 40, 'F');
-    
-    pdf.setFillColor(249, 115, 22); // Primary orange
-    pdf.rect(0, 65, pageWidth, 25, 'F');
-
-    // Decorative border at top
-    pdf.setDrawColor(234, 88, 12); // Dark orange
-    pdf.setLineWidth(1.5);
-    pdf.line(0, 0, pageWidth, 0);
-    
     // Load and add ELOPIA logo
     const loadLogoAndComplete = () => {
       const logoImg = new Image();
       logoImg.crossOrigin = 'anonymous';
       
       logoImg.onload = () => {
-        // ELOPIA Logo - Large and centered at top
-        const logoWidth = 80; // Large, prominent logo
+        // ========================
+        // 1. HEADER - FULL ORANGE with LUXURY LOGO
+        // ========================
+        
+        // FULL VIBRANT ORANGE header background (no gradient, no fade)
+        pdf.setFillColor(249, 115, 22); // FULL primary orange
+        pdf.rect(0, 0, pageWidth, 95, 'F');
+        
+        // LUXURY LOGO with framing
+        const logoWidth = 85; // Large logo
         const logoHeight = (logoImg.height / logoImg.width) * logoWidth;
         const logoX = (pageWidth - logoWidth) / 2;
-        const logoY = 15;
+        const logoY = 12;
         
-        // Add shadow effect (simulated with offset rectangles)
+        // Multiple shadow layers for luxury depth
         pdf.setFillColor(0, 0, 0);
-        pdf.setGState(pdf.GState({ opacity: 0.1 }));
+        pdf.setGState(pdf.GState({ opacity: 0.15 }));
+        pdf.rect(logoX + 3, logoY + 3, logoWidth, logoHeight, 'F');
+        pdf.setGState(pdf.GState({ opacity: 0.12 }));
         pdf.rect(logoX + 2, logoY + 2, logoWidth, logoHeight, 'F');
+        pdf.setGState(pdf.GState({ opacity: 0.08 }));
+        pdf.rect(logoX + 1, logoY + 1, logoWidth, logoHeight, 'F');
         pdf.setGState(pdf.GState({ opacity: 1.0 }));
+        
+        // White luxury card background for logo
+        pdf.setFillColor(255, 255, 255);
+        pdf.rect(logoX - 5, logoY - 5, logoWidth + 10, logoHeight + 10, 'F');
+        
+        // Gold/orange border around logo (luxury frame)
+        pdf.setDrawColor(251, 191, 36); // Gold accent
+        pdf.setLineWidth(2);
+        pdf.rect(logoX - 5, logoY - 5, logoWidth + 10, logoHeight + 10, 'S');
         
         // Add the ELOPIA logo
         pdf.addImage(logoImg, 'PNG', logoX, logoY, logoWidth, logoHeight);
         
-        // Tagline below logo
-        pdf.setTextColor(255, 255, 255);
-        pdf.setFontSize(13);
+        // "ELOPIA Coffee" text - BOLD and LARGE
+        pdf.setTextColor(255, 255, 255); // White on orange
+        pdf.setFontSize(36); // LARGE
         pdf.setFont('helvetica', 'bold');
-        pdf.text('Premium Ethiopian Coffee Experience', 105, logoY + logoHeight + 8, { align: 'center' });
+        pdf.text('ELOPIA Coffee', 105, logoY + logoHeight + 18, { align: 'center' });
 
         // Continue with QR code generation
         processQRCode();
@@ -349,18 +344,19 @@ const TablesPage: React.FC = () => {
       
       logoImg.onerror = () => {
         console.warn('Logo failed to load, continuing without logo');
-        // Continue without logo
+        
+        // FULL ORANGE header even without logo
+        pdf.setFillColor(249, 115, 22);
+        pdf.rect(0, 0, pageWidth, 95, 'F');
+        
+        // "ELOPIA Coffee" text only
         pdf.setTextColor(255, 255, 255);
         pdf.setFontSize(48);
         pdf.setFont('helvetica', 'bold');
         pdf.text('ELOPIA', 105, 40, { align: 'center' });
         
-        pdf.setFontSize(24);
-        pdf.setFont('helvetica', 'normal');
-        pdf.text('Coffee', 105, 55, { align: 'center' });
-        
-        pdf.setFontSize(13);
-        pdf.text('Premium Ethiopian Coffee Experience', 105, 68, { align: 'center' });
+        pdf.setFontSize(36);
+        pdf.text('Coffee', 105, 65, { align: 'center' });
         
         processQRCode();
       };
@@ -370,13 +366,13 @@ const TablesPage: React.FC = () => {
     };
 
     const processQRCode = () => {
-      // Convert QR code to ULTRA HIGH QUALITY image
+      // Convert QR code to high quality image
       const svgData = new XMLSerializer().serializeToString(svg);
       const qrImg = new Image();
       
       qrImg.onload = () => {
         const canvas = document.createElement('canvas');
-        const qrSize = 1200; // ULTRA HIGH RESOLUTION
+        const qrSize = 1200; // High resolution
         canvas.width = qrSize;
         canvas.height = qrSize;
         const ctx = canvas.getContext('2d');
@@ -393,26 +389,24 @@ const TablesPage: React.FC = () => {
           const qrImageData = canvas.toDataURL('image/png', 1.0);
           
           // ========================
-          // QR CODE SECTION - Premium white card with luxury orange borders
+          // 2. QR CODE SECTION - White card with orange borders
           // ========================
           
           const qrDisplaySize = 145;
           const qrX = (pageWidth - qrDisplaySize) / 2;
-          const qrY = 105;
+          const qrY = 110;
           
-          // Shadow effect (layered rectangles)
+          // Shadow effect
           pdf.setFillColor(0, 0, 0);
-          pdf.setGState(pdf.GState({ opacity: 0.08 }));
+          pdf.setGState(pdf.GState({ opacity: 0.1 }));
           pdf.rect(qrX - 13, qrY - 10, qrDisplaySize + 26, qrDisplaySize + 26, 'F');
-          pdf.setGState(pdf.GState({ opacity: 0.05 }));
-          pdf.rect(qrX - 14, qrY - 9, qrDisplaySize + 28, qrDisplaySize + 28, 'F');
           pdf.setGState(pdf.GState({ opacity: 1.0 }));
           
-          // Premium white card background
+          // White card background
           pdf.setFillColor(255, 255, 255);
           pdf.rect(qrX - 12, qrY - 12, qrDisplaySize + 24, qrDisplaySize + 24, 'F');
           
-          // LUXURY multi-layer orange borders
+          // Orange borders - multi-layer luxury
           // Outer border - Dark orange
           pdf.setDrawColor(234, 88, 12);
           pdf.setLineWidth(3);
@@ -423,101 +417,36 @@ const TablesPage: React.FC = () => {
           pdf.setLineWidth(2);
           pdf.rect(qrX - 9, qrY - 9, qrDisplaySize + 18, qrDisplaySize + 18, 'S');
           
-          // Inner border - Light orange accent
-          pdf.setDrawColor(251, 191, 36);
-          pdf.setLineWidth(1);
-          pdf.rect(qrX - 6, qrY - 6, qrDisplaySize + 12, qrDisplaySize + 12, 'S');
-          
-          // Add ULTRA HIGH QUALITY QR code
+          // Add QR code
           pdf.addImage(qrImageData, 'PNG', qrX, qrY, qrDisplaySize, qrDisplaySize, undefined, 'FAST');
 
           // ========================
-          // TABLE NUMBER SECTION - Bold and clear
+          // 3. TABLE NUMBER - HUGE and BOLD
           // ========================
           
-          const tableY = qrY + qrDisplaySize + 28;
+          const tableY = qrY + qrDisplaySize + 35;
           
-          // "TABLE" label with orange background
-          const labelWidth = 60;
-          const labelHeight = 12;
-          const labelX = (pageWidth - labelWidth) / 2;
-          
-          pdf.setFillColor(254, 215, 170); // Light orange
-          pdf.rect(labelX, tableY - 10, labelWidth, labelHeight, 'F');
-          
-          pdf.setDrawColor(249, 115, 22);
-          pdf.setLineWidth(1);
-          pdf.rect(labelX, tableY - 10, labelWidth, labelHeight, 'S');
-          
-          pdf.setTextColor(234, 88, 12);
-          pdf.setFontSize(14);
+          // HUGE table number - vibrant orange
+          pdf.setTextColor(249, 115, 22); // Full orange
+          pdf.setFontSize(120); // HUGE
           pdf.setFont('helvetica', 'bold');
-          pdf.text('TABLE', 105, tableY - 3, { align: 'center' });
-          
-          // HUGE table number - bold orange
-          pdf.setTextColor(249, 115, 22);
-          pdf.setFontSize(100);
-          pdf.setFont('helvetica', 'bold');
-          pdf.text(table.number, 105, tableY + 30, { align: 'center' });
-          
-          // Decorative line below table number
-          pdf.setDrawColor(251, 146, 60);
-          pdf.setLineWidth(3);
-          pdf.line(60, tableY + 38, 150, tableY + 38);
+          pdf.text(table.number, 105, tableY, { align: 'center' });
 
           // ========================
-          // FOOTER SECTION - Orange gradient with instructions
+          // 4. FOOTER - FULL ORANGE with instruction
           // ========================
           
-          const footerY = 260;
+          const footerY = 265;
           
-          // Orange gradient footer (simulated)
-          pdf.setFillColor(249, 115, 22); // Primary orange
-          pdf.rect(0, footerY, pageWidth, 37, 'F');
+          // FULL VIBRANT ORANGE footer background (no gradient)
+          pdf.setFillColor(249, 115, 22); // FULL orange
+          pdf.rect(0, footerY, pageWidth, 32, 'F');
           
-          pdf.setFillColor(234, 88, 12); // Dark orange at bottom
-          pdf.rect(0, footerY + 20, pageWidth, 17, 'F');
-          
-          // Top border - golden accent
-          pdf.setDrawColor(251, 191, 36);
-          pdf.setLineWidth(2);
-          pdf.line(0, footerY, pageWidth, footerY);
-          
-          // Main instruction text
-          pdf.setTextColor(255, 255, 255);
-          pdf.setFontSize(24);
+          // "Scan for Menu & Calling Waiter" - BOLD and LARGE
+          pdf.setTextColor(255, 255, 255); // White on orange
+          pdf.setFontSize(24); // LARGE
           pdf.setFont('helvetica', 'bold');
-          pdf.text('SCAN TO ORDER', 105, footerY + 12, { align: 'center' });
-          
-          // Subtitle
-          pdf.setFontSize(11);
-          pdf.setFont('helvetica', 'normal');
-          pdf.text('Point your camera at the QR code above', 105, footerY + 22, { align: 'center' });
-          
-          pdf.setFontSize(10);
-          pdf.text('View menu & place your order instantly', 105, footerY + 30, { align: 'center' });
-
-          // URL reference (small, subtle)
-          pdf.setTextColor(180, 180, 180);
-          pdf.setFontSize(7);
-          pdf.setFont('helvetica', 'normal');
-          pdf.text(tableUrl, 105, footerY - 5, { align: 'center' });
-          
-          // Decorative corner accents (orange)
-          pdf.setDrawColor(251, 191, 36);
-          pdf.setLineWidth(2);
-          // Top left
-          pdf.line(10, 10, 25, 10);
-          pdf.line(10, 10, 10, 25);
-          // Top right
-          pdf.line(185, 10, 200, 10);
-          pdf.line(200, 10, 200, 25);
-          // Bottom left
-          pdf.line(10, 272, 25, 272);
-          pdf.line(10, 272, 10, 287);
-          // Bottom right
-          pdf.line(185, 272, 200, 272);
-          pdf.line(200, 272, 200, 287);
+          pdf.text('Scan for Menu & Calling Waiter', 105, footerY + 20, { align: 'center' });
           
           // Save with professional naming
           pdf.save(`ELOPIA-Table-${table.number}-QR.pdf`);
