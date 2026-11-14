@@ -126,6 +126,64 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     
     console.log('🔥 [OrderContext] Updating order status via API:', normalizedId, status);
     
+    // 🔔 CREATE WAITER NOTIFICATION WHEN ORDER BECOMES READY
+    if (status === 'ready' && targetOrder) {
+      try {
+        // Get waiter assignment for this table
+        const waiterAssignments = localStorage.getItem('restaurant-waiter-assignments');
+        const assignments = waiterAssignments ? JSON.parse(waiterAssignments) : {};
+        
+        // Find which waiter is assigned to this order's table
+        let assignedWaiterId: string | null = null;
+        const tableNumber = targetOrder.tableNumber;
+        
+        if (tableNumber) {
+          // Get table data to find tableId
+          const tablesData = localStorage.getItem('restaurant-tables');
+          const tables = tablesData ? JSON.parse(tablesData) : [];
+          const table = tables.find((t: any) => 
+            String(t.number) === String(tableNumber) || 
+            t.number === tableNumber
+          );
+          
+          if (table) {
+            // Find waiter assigned to this table
+            for (const [waiterId, tableIds] of Object.entries(assignments)) {
+              if ((tableIds as string[]).includes(table.id)) {
+                assignedWaiterId = waiterId;
+                break;
+              }
+            }
+          }
+        }
+        
+        // Create notification
+        const notification = {
+          id: `ready-${normalizedId}-${Date.now()}`,
+          orderId: normalizedId,
+          orderNumber: targetOrder.orderNumber,
+          tableNumber: targetOrder.tableNumber,
+          tableId: targetOrder.tableNumber, // Fallback
+          items: targetOrder.items.map(i => i.name).join(', '),
+          itemCount: targetOrder.items.length,
+          status: 'pending',
+          waiterId: assignedWaiterId,
+          createdAt: new Date().toISOString(),
+          type: 'order-ready'
+        };
+        
+        // Save to localStorage (notifications collection)
+        const notificationsData = localStorage.getItem('waiter-ready-notifications');
+        const notifications = notificationsData ? JSON.parse(notificationsData) : [];
+        notifications.push(notification);
+        localStorage.setItem('waiter-ready-notifications', JSON.stringify(notifications));
+        
+        console.log('🔔 [OrderContext] Created ready notification for waiter:', assignedWaiterId, notification);
+      } catch (error) {
+        console.error('❌ [OrderContext] Failed to create notification:', error);
+      }
+    }
+    
     // AGGRESSIVE FIX: Try API first, but always fallback if it fails
     try {
       const response = await axios.put(`${API_ENDPOINTS.base}/orders/${normalizedId}`, { status });

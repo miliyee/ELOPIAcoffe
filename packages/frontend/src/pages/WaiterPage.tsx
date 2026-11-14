@@ -36,6 +36,17 @@ const WaiterPage: React.FC = () => {
   const [forceUpdate, setForceUpdate] = React.useState(0);
   const [showReadyBanner, setShowReadyBanner] = React.useState(false); // Start hidden, will show only for new orders
   const [pollingInterval, setPollingInterval] = React.useState(5000); // Start with 5 seconds (reduced server load)
+  const [readyNotifications, setReadyNotifications] = React.useState<Array<{
+    id: string;
+    orderId: string;
+    orderNumber: string;
+    tableNumber: string;
+    items: string;
+    itemCount: number;
+    status: 'pending' | 'acknowledged';
+    waiterId: string | null;
+    createdAt: string;
+  }>>([]);
   const [dismissedReadyOrderIds, setDismissedReadyOrderIds] = React.useState<Set<string>>(() => {
     try {
       const saved = null /* REMOVED: Use API only */;
@@ -47,6 +58,7 @@ const WaiterPage: React.FC = () => {
     }
     return new Set();
   });
+  const lastAlertedNotificationIds = React.useRef<Set<string>>(new Set());
 
   // Persist dismissed IDs to localStorage
   React.useEffect(() => {
@@ -112,6 +124,35 @@ const WaiterPage: React.FC = () => {
     
     return () => clearInterval(interval);
   }, [pollingInterval]);
+
+  // 🔔 Poll for ready order notifications from localStorage
+  React.useEffect(() => {
+    const fetchReadyNotifications = () => {
+      try {
+        const notificationsData = localStorage.getItem('waiter-ready-notifications');
+        const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
+        
+        // Filter for this waiter's pending notifications
+        const myNotifications = allNotifications.filter((n: any) => 
+          n.status === 'pending' && 
+          (!n.waiterId || n.waiterId === waiterId) // Show if no waiter assigned or assigned to me
+        );
+        
+        setReadyNotifications(myNotifications);
+        console.log('[WAITER] 🔔 Loaded', myNotifications.length, 'ready notifications for waiter:', waiterId);
+      } catch (error) {
+        console.error('[WAITER] ❌ Error loading notifications:', error);
+      }
+    };
+
+    // Fetch immediately
+    fetchReadyNotifications();
+    
+    // Poll every 3 seconds
+    const interval = setInterval(fetchReadyNotifications, 3000);
+    
+    return () => clearInterval(interval);
+  }, [waiterId]);
 
   // Force update when orders array changes
   React.useEffect(() => {
@@ -321,12 +362,79 @@ const WaiterPage: React.FC = () => {
     setPreviousReadyCount(currentReadyCount);
   }, [visibleReadyOrders.length, orders.length]);
 
+  // 🔔 Alert for NEW ready notifications (audio + banner)
+  React.useEffect(() => {
+    if (isInitialMount.current) return;
+    
+    // Find notifications that haven't been alerted yet
+    const newNotifications = readyNotifications.filter(
+      n => !lastAlertedNotificationIds.current.has(n.id)
+    );
+    
+    if (newNotifications.length > 0) {
+      console.log('[WAITER] 🔔 NEW NOTIFICATIONS:', newNotifications.length);
+      
+      // Mark as alerted
+      newNotifications.forEach(n => lastAlertedNotificationIds.current.add(n.id));
+      
+      // Show banner
+      setShowReadyBanner(true);
+      
+      // Add to notification panel
+      newNotifications.forEach(notif => {
+        setNotifications(prev => [{
+          id: notif.id,
+          message: `Order #${notif.orderNumber} Ready! Table ${notif.tableNumber}`,
+          timestamp: new Date(notif.createdAt),
+          type: 'order-ready'
+        }, ...prev].slice(0, 20));
+      });
+      
+      // Play professional notification sound
+      const playNotificationSound = () => {
+        try {
+          const utterance = new SpeechSynthesisUtterance(
+            `Order ${newNotifications[0].orderNumber} ready for table ${newNotifications[0].tableNumber}`
+          );
+          utterance.rate = 1.1;
+          utterance.pitch = 1.0;
+          utterance.volume = 1.0;
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {
+          console.error('[WAITER] Audio alert failed:', e);
+        }
+      };
+      
+      playNotificationSound();
+      
+      // Repeat sound every 5 seconds until acknowledged
+      if ((window as any).readyNotificationInterval) {
+        clearInterval((window as any).readyNotificationInterval);
+      }
+      const soundInterval = setInterval(playNotificationSound, 5000);
+      (window as any).readyNotificationInterval = soundInterval;
+    }
+    
+    // Stop sound if no pending notifications
+    if (readyNotifications.length === 0) {
+      if ((window as any).readyNotificationInterval) {
+        clearInterval((window as any).readyNotificationInterval);
+        (window as any).readyNotificationInterval = null;
+      }
+      window.speechSynthesis.cancel();
+    }
+  }, [readyNotifications.length]);
+
   // Cleanup speech on unmount
   React.useEffect(() => {
     return () => {
       if ((window as any).readyOrderSpeechInterval) {
         clearInterval((window as any).readyOrderSpeechInterval);
         (window as any).readyOrderSpeechInterval = null;
+      }
+      if ((window as any).readyNotificationInterval) {
+        clearInterval((window as any).readyNotificationInterval);
+        (window as any).readyNotificationInterval = null;
       }
       window.speechSynthesis.cancel();
     };
@@ -420,60 +528,136 @@ const WaiterPage: React.FC = () => {
         )}
 
         {/* Ready Orders Banner */}
-        {visibleReadyOrders.length > 0 && showReadyBanner && (
+        {readyNotifications.length > 0 && showReadyBanner && (
           <div className="fixed top-0 left-0 right-0 z-40 bg-gradient-to-r from-orange-500 via-orange-500 to-orange-600 text-white py-5 px-6 shadow-2xl border-b-4 border-orange-700 animate-pulse-opaque">
-            <div className="max-w-7xl mx-auto flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center animate-bounce shadow-xl">
-                  <svg className="w-8 h-8 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                  </svg>
+            <div className="max-w-7xl mx-auto">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center animate-bounce shadow-xl">
+                    <svg className="w-8 h-8 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-2xl font-black drop-shadow-lg">🎉 {readyNotifications.length} Order{readyNotifications.length > 1 ? 's' : ''} Ready!</p>
+                    <p className="text-sm font-semibold opacity-95">Pick up from kitchen now</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-2xl font-black drop-shadow-lg">🎉 {visibleReadyOrders.length} Order{visibleReadyOrders.length > 1 ? 's' : ''} Ready!</p>
-                  <p className="text-sm font-semibold opacity-95">Ready for pickup now</p>
+                <div className="flex items-center gap-4">
+                  {/* Acknowledge All Button */}
+                  <button
+                    onClick={() => {
+                      try {
+                        // Mark all notifications as acknowledged
+                        const notificationsData = localStorage.getItem('waiter-ready-notifications');
+                        const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
+                        const updatedNotifications = allNotifications.map((n: any) => 
+                          readyNotifications.find(rn => rn.id === n.id) 
+                            ? { ...n, status: 'acknowledged' }
+                            : n
+                        );
+                        localStorage.setItem('waiter-ready-notifications', JSON.stringify(updatedNotifications));
+                        
+                        // Stop sound
+                        if ((window as any).readyNotificationInterval) {
+                          clearInterval((window as any).readyNotificationInterval);
+                          (window as any).readyNotificationInterval = null;
+                        }
+                        window.speechSynthesis.cancel();
+                        
+                        setShowReadyBanner(false);
+                        console.log('[WAITER] ✅ Acknowledged', readyNotifications.length, 'notifications');
+                      } catch (error) {
+                        console.error('[WAITER] ❌ Error acknowledging notifications:', error);
+                      }
+                    }}
+                    className="bg-white text-orange-600 font-bold px-6 py-3 rounded-xl hover:bg-orange-50 transition-all shadow-lg hover:shadow-xl flex items-center gap-2"
+                  >
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                    Picked Up
+                  </button>
+                  {/* X Button */}
+                  <button
+                    onClick={() => {
+                      // Stop sound
+                      if ((window as any).readyNotificationInterval) {
+                        clearInterval((window as any).readyNotificationInterval);
+                        (window as any).readyNotificationInterval = null;
+                      }
+                      window.speechSynthesis.cancel();
+                      
+                      setShowReadyBanner(false);
+                    }}
+                    className="bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full p-3 transition-all"
+                  >
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                  </button>
                 </div>
               </div>
-              <div className="flex items-center gap-4">
-                <div className="bg-white bg-opacity-20 rounded-lg px-4 py-2">
-                  <p className="text-xs font-bold uppercase tracking-wider">Tables</p>
-                  <p className="text-lg font-black">
-                    {visibleReadyOrders.map(o => o.tableNumber).join(', ')}
-                  </p>
-                </div>
-                {/* X Button */}
-                <button
-                  onClick={() => {
-                    // Stop sound
-                    if ((window as any).readyOrderSpeechInterval) {
-                      clearInterval((window as any).readyOrderSpeechInterval);
-                      (window as any).readyOrderSpeechInterval = null;
-                    }
-                    window.speechSynthesis.cancel();
-                    
-                    // Add all visible ready orders to dismissed set
-                    const readyIds = visibleReadyOrders.map(o => o.id);
-                    setDismissedReadyOrderIds(prev => {
-                      const newSet = new Set(prev);
-                      readyIds.forEach(id => newSet.add(id));
-                      return newSet;
-                    });
-                    
-                    setShowReadyBanner(false);
-                  }}
-                  className="bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full p-3 transition-all"
-                >
-                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                  </svg>
-                </button>
+              
+              {/* Notification List */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+                {readyNotifications.map(notif => (
+                  <div key={notif.id} className="bg-white bg-opacity-20 backdrop-blur-sm rounded-xl p-4 border-2 border-white border-opacity-30">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1">
+                        <p className="font-black text-lg">Order #{notif.orderNumber}</p>
+                        <p className="text-sm font-bold opacity-95 flex items-center gap-2 mt-1">
+                          <span>🪑 Table {notif.tableNumber}</span>
+                        </p>
+                        <p className="text-xs font-medium opacity-90 mt-2">
+                          {notif.itemCount} item{notif.itemCount > 1 ? 's' : ''}: {notif.items.substring(0, 40)}
+                          {notif.items.length > 40 && '...'}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          try {
+                            // Mark this notification as acknowledged
+                            const notificationsData = localStorage.getItem('waiter-ready-notifications');
+                            const allNotifications = notificationsData ? JSON.parse(notificationsData) : [];
+                            const updatedNotifications = allNotifications.map((n: any) => 
+                              n.id === notif.id ? { ...n, status: 'acknowledged' } : n
+                            );
+                            localStorage.setItem('waiter-ready-notifications', JSON.stringify(updatedNotifications));
+                            
+                            console.log('[WAITER] ✅ Acknowledged notification:', notif.id);
+                            
+                            // If no more notifications, stop sound
+                            const remaining = updatedNotifications.filter((n: any) => n.status === 'pending' && (!n.waiterId || n.waiterId === waiterId));
+                            if (remaining.length === 0) {
+                              if ((window as any).readyNotificationInterval) {
+                                clearInterval((window as any).readyNotificationInterval);
+                                (window as any).readyNotificationInterval = null;
+                              }
+                              window.speechSynthesis.cancel();
+                              setShowReadyBanner(false);
+                            }
+                          } catch (error) {
+                            console.error('[WAITER] ❌ Error acknowledging notification:', error);
+                          }
+                        }}
+                        className="bg-white text-orange-600 rounded-lg p-2 hover:bg-orange-50 transition-all flex-shrink-0"
+                        title="Mark as picked up"
+                      >
+                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         )}
 
         {/* Header Section - Centered Layout with Logo - Professional Size */}
-        <div className={`py-4 mb-4 transition-all ${visibleReadyOrders.length > 0 && showReadyBanner ? 'mt-28' : ''} lg:py-6 lg:mb-6 border-b border-gray-200`}>
+        <div className={`py-4 mb-4 transition-all ${readyNotifications.length > 0 && showReadyBanner ? 'mt-60' : ''} lg:py-6 lg:mb-6 border-b border-gray-200`}>
           <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-4 lg:gap-8">
               {/* 🏆 ELOPIA LOGO - Left - CRITICAL BRANDING */}
@@ -552,9 +736,9 @@ const WaiterPage: React.FC = () => {
             </svg>
             <span className="hidden sm:inline">Order Status</span>
             <span className="sm:hidden">Orders</span>
-            {totalOrders > 0 && (
+            {(totalOrders > 0 || readyNotifications.length > 0) && (
               <span className="ml-1 bg-white text-orange-600 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold lg:ml-2 lg:w-7 lg:h-7 lg:text-sm">
-                {totalOrders}
+                {readyNotifications.length > 0 ? readyNotifications.length : totalOrders}
               </span>
             )}
           </button>
