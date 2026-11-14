@@ -304,39 +304,57 @@ const TablesPage: React.FC = () => {
         pdf.setFillColor(249, 115, 22); // FULL primary orange
         pdf.rect(0, 0, pageWidth, 95, 'F');
         
-        // LUXURY LOGO with framing
-        const logoWidth = 85; // Large logo
+        // LUXURY LOGO with professional shadow and framing
+        const logoWidth = 90; // Larger logo for impact
         const logoHeight = (logoImg.height / logoImg.width) * logoWidth;
         const logoX = (pageWidth - logoWidth) / 2;
-        const logoY = 12;
+        const logoY = 15;
         
-        // Multiple shadow layers for luxury depth
+        const cardPadding = 8;
+        const cardX = logoX - cardPadding;
+        const cardY = logoY - cardPadding;
+        const cardWidth = logoWidth + (cardPadding * 2);
+        const cardHeight = logoHeight + (cardPadding * 2);
+        
+        // Professional multi-layer shadow for depth
         pdf.setFillColor(0, 0, 0);
+        pdf.setGState(pdf.GState({ opacity: 0.20 }));
+        pdf.rect(cardX + 4, cardY + 4, cardWidth, cardHeight, 'F');
         pdf.setGState(pdf.GState({ opacity: 0.15 }));
-        pdf.rect(logoX + 3, logoY + 3, logoWidth, logoHeight, 'F');
-        pdf.setGState(pdf.GState({ opacity: 0.12 }));
-        pdf.rect(logoX + 2, logoY + 2, logoWidth, logoHeight, 'F');
-        pdf.setGState(pdf.GState({ opacity: 0.08 }));
-        pdf.rect(logoX + 1, logoY + 1, logoWidth, logoHeight, 'F');
+        pdf.rect(cardX + 3, cardY + 3, cardWidth, cardHeight, 'F');
+        pdf.setGState(pdf.GState({ opacity: 0.10 }));
+        pdf.rect(cardX + 2, cardY + 2, cardWidth, cardHeight, 'F');
+        pdf.setGState(pdf.GState({ opacity: 0.05 }));
+        pdf.rect(cardX + 1, cardY + 1, cardWidth, cardHeight, 'F');
         pdf.setGState(pdf.GState({ opacity: 1.0 }));
         
-        // White luxury card background for logo
+        // White luxury card background with subtle gradient effect
         pdf.setFillColor(255, 255, 255);
-        pdf.rect(logoX - 5, logoY - 5, logoWidth + 10, logoHeight + 10, 'F');
+        pdf.rect(cardX, cardY, cardWidth, cardHeight, 'F');
         
-        // Gold/orange border around logo (luxury frame)
+        // Inner glow effect - soft orange
+        pdf.setDrawColor(254, 215, 170); // Light orange
+        pdf.setLineWidth(0.5);
+        pdf.rect(cardX + 1, cardY + 1, cardWidth - 2, cardHeight - 2, 'S');
+        
+        // Luxury gold border (outer)
         pdf.setDrawColor(251, 191, 36); // Gold accent
-        pdf.setLineWidth(2);
-        pdf.rect(logoX - 5, logoY - 5, logoWidth + 10, logoHeight + 10, 'S');
+        pdf.setLineWidth(2.5);
+        pdf.rect(cardX, cardY, cardWidth, cardHeight, 'S');
+        
+        // Secondary orange border (inner accent)
+        pdf.setDrawColor(249, 115, 22); // Primary orange
+        pdf.setLineWidth(1.5);
+        pdf.rect(cardX + 2, cardY + 2, cardWidth - 4, cardHeight - 4, 'S');
         
         // Add the ELOPIA logo
         pdf.addImage(logoImg, 'PNG', logoX, logoY, logoWidth, logoHeight);
         
         // "ELOPIA Coffee" text - BOLD and LARGE
         pdf.setTextColor(255, 255, 255); // White on orange
-        pdf.setFontSize(36); // LARGE
+        pdf.setFontSize(38); // LARGE
         pdf.setFont('helvetica', 'bold');
-        pdf.text('ELOPIA Coffee', 105, logoY + logoHeight + 18, { align: 'center' });
+        pdf.text('ELOPIA Coffee', 105, cardY + cardHeight + 15, { align: 'center' });
 
         // Continue with QR code generation
         processQRCode();
@@ -421,16 +439,22 @@ const TablesPage: React.FC = () => {
           pdf.addImage(qrImageData, 'PNG', qrX, qrY, qrDisplaySize, qrDisplaySize, undefined, 'FAST');
 
           // ========================
-          // 3. TABLE NUMBER - HUGE and BOLD
+          // 3. TABLE NUMBER - HUGE and BOLD with "Table" prefix
           // ========================
           
-          const tableY = qrY + qrDisplaySize + 35;
+          const tableY = qrY + qrDisplaySize + 30;
+          
+          // "Table" label - smaller, elegant
+          pdf.setTextColor(100, 100, 100); // Gray
+          pdf.setFontSize(28);
+          pdf.setFont('helvetica', 'normal');
+          pdf.text('Table', 105, tableY, { align: 'center' });
           
           // HUGE table number - vibrant orange
           pdf.setTextColor(249, 115, 22); // Full orange
-          pdf.setFontSize(120); // HUGE
+          pdf.setFontSize(72); // Large but balanced
           pdf.setFont('helvetica', 'bold');
-          pdf.text(table.number, 105, tableY, { align: 'center' });
+          pdf.text(table.number, 105, tableY + 22, { align: 'center' });
 
           // ========================
           // 4. FOOTER - FULL ORANGE with instruction
