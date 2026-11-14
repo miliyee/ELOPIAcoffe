@@ -54,6 +54,24 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           ...order,
           createdAt: new Date(order.createdAt),
         }));
+        
+        // Apply localStorage overrides (local status changes take precedence)
+        try {
+          const overrides = localStorage.getItem('order-status-overrides');
+          if (overrides) {
+            const overrideMap = JSON.parse(overrides);
+            ordersWithDates.forEach((order: any) => {
+              const orderId = order.id || order._id;
+              if (overrideMap[orderId]) {
+                console.log('🔧 [OrderContext] Applying override for', orderId, ':', overrideMap[orderId]);
+                order.status = overrideMap[orderId];
+              }
+            });
+          }
+        } catch (e) {
+          console.warn('⚠️ [OrderContext] Failed to apply localStorage overrides:', e);
+        }
+        
         console.log('✅ [OrderContext] Loaded from MongoDB:', ordersWithDates.length, 'orders');
         setOrders(ordersWithDates);
       }
@@ -98,6 +116,20 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       
       if (response.data.success) {
         console.log('✅ [OrderContext] Order status updated via API, refreshing...');
+        
+        // Clear localStorage override since MongoDB is now the source of truth
+        try {
+          const overrides = localStorage.getItem('order-status-overrides');
+          if (overrides) {
+            const overrideMap = JSON.parse(overrides);
+            delete overrideMap[orderId];
+            localStorage.setItem('order-status-overrides', JSON.stringify(overrideMap));
+            console.log('🧹 [OrderContext] Cleared override for', orderId);
+          }
+        } catch (e) {
+          console.warn('⚠️ [OrderContext] Failed to clear localStorage override:', e);
+        }
+        
         await fetchOrders();
         return;
       }
@@ -107,6 +139,18 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     
     // ALWAYS update local state as fallback (whether API failed or not)
     console.warn('⚠️ [OrderContext] Using local state fallback for order:', orderId);
+    
+    // Save to localStorage overrides
+    try {
+      const overrides = localStorage.getItem('order-status-overrides');
+      const overrideMap = overrides ? JSON.parse(overrides) : {};
+      overrideMap[orderId] = status;
+      localStorage.setItem('order-status-overrides', JSON.stringify(overrideMap));
+      console.log('💾 [OrderContext] Saved override to localStorage:', orderId, '→', status);
+    } catch (e) {
+      console.warn('⚠️ [OrderContext] Failed to save localStorage override:', e);
+    }
+    
     setOrders(prev => prev.map(order => {
       const matches = order.id === orderId || order._id === orderId || String(order.id) === String(orderId);
       if (matches) {
