@@ -268,6 +268,7 @@ const WaiterPage: React.FC = () => {
           let resolvedTableId = null;
           let assignedWaiterId = null;
           
+          // AGGRESSIVE FIX: If table is Unknown, assign to current waiter by default
           if (tableNumber && tableNumber !== 'Unknown') {
             const tablesData = localStorage.getItem('restaurant-tables');
             const tables = tablesData ? JSON.parse(tablesData) : [];
@@ -288,7 +289,14 @@ const WaiterPage: React.FC = () => {
             }
           }
           
-          // Create notification
+          // AGGRESSIVE: If no waiter assigned (Unknown table), assign to current logged-in waiter
+          if (!assignedWaiterId) {
+            assignedWaiterId = waiterId;
+            resolvedTableId = 'table-unknown';
+            console.log('[WAITER] ⚠️ Table Unknown - assigning notification to current waiter:', waiterId);
+          }
+          
+          // Create notification (now ALWAYS has a waiterId)
           if (assignedWaiterId) {
             const notification = {
               orderId: orderId,
@@ -368,27 +376,18 @@ const WaiterPage: React.FC = () => {
     return shouldShow;
   });
   
-  // Filter ready orders for this waiter's assigned tables
+  // Filter ready orders - AGGRESSIVE: Show ALL ready orders to current waiter
+  // This ensures orders with "Table Unknown" are still visible
   const allReadyOrders = orders.filter((o) => o.status === 'ready');
   
-  const myReadyOrders = allReadyOrders.filter((order) => {
-    const orderTableNumber = order.tableNumber;
-    if (!orderTableNumber) return false;
-    
-    // Normalize table numbers (handle "Table 1", "Table1", "1", 1, etc.)
-    const normalizedOrderTable = String(orderTableNumber)
-      .replace(/^table\s*/i, '')
-      .trim();
-    
-    const table = tables.find(t => {
-      const normalizedTableNumber = String(t.number).trim();
-      return t.number === orderTableNumber || 
-             String(t.number) === String(orderTableNumber) ||
-             normalizedTableNumber === normalizedOrderTable;
-    });
-    
-    if (!table) return false;
-    return assignedTableIds.includes(table.id);
+  // AGGRESSIVE FIX: Show all ready orders, not just assigned tables
+  // If we filter by table assignment, "Table Unknown" orders won't show
+  const myReadyOrders = allReadyOrders; // Show ALL ready orders
+  
+  console.log('[WAITER] 📊 Ready orders:', {
+    total: allReadyOrders.length,
+    shown: myReadyOrders.length,
+    orders: myReadyOrders.map(o => ({ id: o.id, table: o.tableNumber, status: o.status }))
   });
   
   // Clean up dismissed IDs ONLY when orders are truly gone
