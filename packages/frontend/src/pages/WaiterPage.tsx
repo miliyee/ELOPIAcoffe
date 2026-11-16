@@ -214,14 +214,59 @@ const WaiterPage: React.FC = () => {
     return () => clearInterval(interval);
   }, [waiterId]);
   
-  // Get waiter table assignments (moved before useEffect to avoid initialization error)
-  const waiterTableAssignments = React.useMemo(() => {
-    try {
-      const saved = localStorage.getItem('restaurant-waiter-assignments');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
+  // Get waiter table assignments from MongoDB API
+  const [waiterTableAssignments, setWaiterTableAssignments] = React.useState<Record<string, string[]>>({});
+  
+  // Fetch waiter assignments from MongoDB
+  React.useEffect(() => {
+    const fetchAssignments = async () => {
+      try {
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const apiUrl = isLocalhost 
+          ? 'http://localhost:3001/api/waiter-assignments'
+          : 'https://elopiacoffe.onrender.com/api/waiter-assignments';
+        
+        const response = await fetch(apiUrl);
+        if (response.ok) {
+          const data = await response.json();
+          const assignments = data.data || data;
+          
+          if (Array.isArray(assignments)) {
+            // Convert array of assignments to Record<waiterId, tableIds[]>
+            const assignmentMap: Record<string, string[]> = {};
+            assignments.forEach((assignment: any) => {
+              if (assignment.status === 'active' && assignment.waiterId) {
+                assignmentMap[assignment.waiterId] = assignment.tableIds || [];
+              }
+            });
+            
+            console.log('[WAITER] 📥 Loaded assignments from MongoDB:', assignmentMap);
+            setWaiterTableAssignments(assignmentMap);
+          }
+        } else {
+          console.warn('[WAITER] ⚠️ Failed to fetch assignments from API, using localStorage fallback');
+          // Fallback to localStorage
+          const saved = localStorage.getItem('restaurant-waiter-assignments');
+          if (saved) {
+            setWaiterTableAssignments(JSON.parse(saved));
+          }
+        }
+      } catch (err) {
+        console.error('[WAITER] ❌ Error fetching assignments:', err);
+        // Fallback to localStorage
+        try {
+          const saved = localStorage.getItem('restaurant-waiter-assignments');
+          if (saved) {
+            setWaiterTableAssignments(JSON.parse(saved));
+          }
+        } catch {}
+      }
+    };
+    
+    fetchAssignments();
+    // Refresh assignments every 30 seconds
+    const interval = setInterval(fetchAssignments, 30000);
+    return () => clearInterval(interval);
   }, []);
   
   // CREATE NOTIFICATIONS FROM LOCALSTORAGE OVERRIDES (for ready orders that exist only locally)
