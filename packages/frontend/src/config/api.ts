@@ -51,6 +51,36 @@ export const API_ENDPOINTS = {
   // Finance
   financeSummary: `${API_BASE_URL}/api/finance/summary`,
   financeTransactions: `${API_BASE_URL}/api/finance/transactions`,
+  financeAnalytics: (period: string) => `${API_BASE_URL}/api/finance/analytics?period=${period}`,
+  
+  // Expenses
+  expenses: `${API_BASE_URL}/api/expenses`,
+  expenseById: (id: string) => `${API_BASE_URL}/api/expenses/${id}`,
+  expenseApprove: (id: string) => `${API_BASE_URL}/api/expenses/${id}/approve`,
+  expenseReject: (id: string) => `${API_BASE_URL}/api/expenses/${id}/reject`,
+  expenseSummary: `${API_BASE_URL}/api/expenses/summary`,
+  
+  // Waiter Assignments
+  waiterAssignments: `${API_BASE_URL}/api/waiter-assignments`,
+  waiterAssignmentById: (id: string) => `${API_BASE_URL}/api/waiter-assignments/${id}`,
+  
+  // Customer Feedback
+  customerFeedback: `${API_BASE_URL}/api/customer-feedback`,
+  customerFeedbackById: (id: string) => `${API_BASE_URL}/api/customer-feedback/${id}`,
+  customerFeedbackStats: `${API_BASE_URL}/api/customer-feedback/stats`,
+  
+  // Settings
+  settings: `${API_BASE_URL}/api/settings`,
+  settingByKey: (key: string) => `${API_BASE_URL}/api/settings/${key}`,
+  
+  // Notifications
+  notifications: `${API_BASE_URL}/api/notifications`,
+  notificationById: (id: string) => `${API_BASE_URL}/api/notifications/${id}`,
+  notificationRead: (id: string) => `${API_BASE_URL}/api/notifications/${id}/read`,
+  notificationDismiss: (id: string) => `${API_BASE_URL}/api/notifications/${id}/dismiss`,
+  
+  // Waiter Notifications
+  waiterNotifications: `${API_BASE_URL}/api/waiter-notifications`,
   
   // Cashier
   cashierPending: `${API_BASE_URL}/api/cashier/pending`,
@@ -61,6 +91,10 @@ export const API_ENDPOINTS = {
   
   // Robots
   robots: `${API_BASE_URL}/api/robots`,
+  
+  // Dashboard
+  dashboard: `${API_BASE_URL}/api/dashboard`,
+  dashboardSummary: `${API_BASE_URL}/api/dashboard/summary`,
   
   // Auth
   login: `${API_BASE_URL}/api/auth/login`,

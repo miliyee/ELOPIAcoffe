@@ -96,6 +96,10 @@ const menuItemSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
+// Add indexes for better query performance
+menuItemSchema.index({ categoryId: 1, isAvailable: 1 });
+menuItemSchema.index({ name: 'text', description: 'text' });
+
 const MenuItem = mongoose.model('MenuItem', menuItemSchema);
 
 // Table Schema
@@ -144,6 +148,11 @@ const orderSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
+// Add indexes for better query performance
+orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index({ tableNumber: 1, status: 1 });
+orderSchema.index({ createdBy: 1, createdAt: -1 });
+
 const Order = mongoose.model('Order', orderSchema);
 
 // Finance Transaction Schema
@@ -164,6 +173,10 @@ const financeTransactionSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
+// Add indexes for better query performance
+financeTransactionSchema.index({ type: 1, date: -1 });
+financeTransactionSchema.index({ status: 1, date: -1 });
+
 const FinanceTransaction = mongoose.model('FinanceTransaction', financeTransactionSchema);
 
 // Attendance Schema
@@ -178,6 +191,10 @@ const attendanceSchema = new mongoose.Schema({
   notes: String,
   createdAt: { type: Date, default: Date.now }
 });
+
+// Add indexes for better query performance
+attendanceSchema.index({ employeeId: 1, date: -1 });
+attendanceSchema.index({ date: -1, status: 1 });
 
 const Attendance = mongoose.model('Attendance', attendanceSchema);
 
@@ -215,6 +232,102 @@ waiterNotificationSchema.index({ createdAt: -1 });
 
 const WaiterNotification = mongoose.model('WaiterNotification', waiterNotificationSchema);
 
+// Expense Schema (separate from FinanceTransaction for better categorization)
+const expenseSchema = new mongoose.Schema({
+  id: { type: String, unique: true, sparse: true },
+  category: { type: String, required: true, enum: ['Supplies', 'Utilities', 'Rent', 'Staff', 'Maintenance', 'Equipment', 'Marketing', 'Transportation', 'Other'] },
+  description: { type: String, required: true },
+  amount: { type: Number, required: true, min: 0 },
+  status: { type: String, enum: ['pending', 'approved', 'rejected', 'completed'], default: 'pending' },
+  approvedBy: String,
+  approvedAt: Date,
+  receipt: String,
+  notes: String,
+  createdBy: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }
+});
+expenseSchema.index({ createdAt: -1 });
+expenseSchema.index({ category: 1, status: 1 });
+
+const Expense = mongoose.model('Expense', expenseSchema);
+
+// Waiter Assignment Schema
+const waiterAssignmentSchema = new mongoose.Schema({
+  waiterId: { type: String, required: true, index: true },
+  waiterName: String,
+  tableIds: [String],
+  assignedAt: { type: Date, default: Date.now },
+  assignedBy: String,
+  shift: String,
+  status: { type: String, enum: ['active', 'inactive'], default: 'active' },
+  createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }
+});
+waiterAssignmentSchema.index({ waiterId: 1, status: 1 });
+
+const WaiterAssignment = mongoose.model('WaiterAssignment', waiterAssignmentSchema);
+
+// Customer Feedback Schema
+const customerFeedbackSchema = new mongoose.Schema({
+  id: { type: String, unique: true, sparse: true },
+  tableNumber: String,
+  orderId: String,
+  rating: { type: Number, required: true, min: 1, max: 5 },
+  foodQuality: Number,
+  serviceQuality: Number,
+  cleanliness: Number,
+  comment: String,
+  category: { type: String, enum: ['excellent', 'good', 'average', 'poor'] },
+  status: { type: String, enum: ['new', 'reviewed', 'resolved'], default: 'new' },
+  reviewedBy: String,
+  reviewedAt: Date,
+  createdAt: { type: Date, default: Date.now }
+});
+customerFeedbackSchema.index({ createdAt: -1 });
+customerFeedbackSchema.index({ rating: -1 });
+customerFeedbackSchema.index({ status: 1 });
+
+const CustomerFeedback = mongoose.model('CustomerFeedback', customerFeedbackSchema);
+
+// System Settings Schema
+const settingsSchema = new mongoose.Schema({
+  key: { type: String, required: true, unique: true },
+  value: mongoose.Schema.Types.Mixed,
+  category: { type: String, enum: ['general', 'payment', 'notification', 'kitchen', 'menu', 'system'], default: 'general' },
+  dataType: { type: String, enum: ['string', 'number', 'boolean', 'json'], default: 'string' },
+  description: String,
+  isPublic: { type: Boolean, default: false },
+  updatedBy: String,
+  updatedAt: { type: Date, default: Date.now },
+  createdAt: { type: Date, default: Date.now }
+});
+settingsSchema.index({ category: 1 });
+
+const Settings = mongoose.model('Settings', settingsSchema);
+
+// General Notification Schema (enhanced version)
+const notificationSchema = new mongoose.Schema({
+  id: { type: String, unique: true, sparse: true },
+  userId: String,
+  userRole: String,
+  type: { type: String, enum: ['order-ready', 'table-call', 'kitchen-alert', 'system', 'payment', 'customer-feedback'], required: true },
+  title: { type: String, required: true },
+  message: { type: String, required: true },
+  data: mongoose.Schema.Types.Mixed,
+  priority: { type: String, enum: ['low', 'medium', 'high', 'urgent'], default: 'medium' },
+  status: { type: String, enum: ['unread', 'read', 'dismissed'], default: 'unread' },
+  readAt: Date,
+  dismissedAt: Date,
+  expiresAt: Date,
+  createdAt: { type: Date, default: Date.now }
+});
+notificationSchema.index({ userId: 1, status: 1, createdAt: -1 });
+notificationSchema.index({ userRole: 1, status: 1, createdAt: -1 });
+notificationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+const Notification = mongoose.model('Notification', notificationSchema);
+
 // ===== INITIALIZE DEFAULT DATA =====
 const initializeDefaultData = async () => {
   try {
@@ -250,6 +363,25 @@ const initializeDefaultData = async () => {
 
       await User.insertMany(defaultUsers);
       console.log('✅ Default users created');
+    }
+    
+    // Initialize default settings
+    const settingsCount = await Settings.countDocuments();
+    if (settingsCount === 0) {
+      console.log('🔧 Initializing default settings...');
+      
+      const defaultSettings = [
+        { key: 'restaurant.name', value: 'ELOPIA Coffee', category: 'general', dataType: 'string', description: 'Restaurant name', isPublic: true },
+        { key: 'restaurant.address', value: 'Addis Ababa, Ethiopia', category: 'general', dataType: 'string', description: 'Restaurant address', isPublic: true },
+        { key: 'payment.vatRate', value: 15, category: 'payment', dataType: 'number', description: 'VAT rate in percentage', isPublic: false },
+        { key: 'payment.currency', value: 'ETB', category: 'payment', dataType: 'string', description: 'Currency code', isPublic: true },
+        { key: 'kitchen.displayDuration', value: 30, category: 'kitchen', dataType: 'number', description: 'Order display duration in minutes', isPublic: false },
+        { key: 'notification.orderReadySound', value: true, category: 'notification', dataType: 'boolean', description: 'Play sound when order is ready', isPublic: false },
+        { key: 'system.sessionTimeout', value: 480, category: 'system', dataType: 'number', description: 'Session timeout in minutes', isPublic: false },
+      ];
+      
+      await Settings.insertMany(defaultSettings);
+      console.log('✅ Default settings created');
     }
     
     // Migrate existing ready orders to notifications (one-time migration)
@@ -1430,26 +1562,869 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // ===== DASHBOARD ENDPOINT =====
-  if (pathname === '/api/dashboard' && req.method === 'GET') {
+  // ===== EXPENSE ENDPOINTS =====
+  
+  // Get all expenses
+  if (pathname === '/api/expenses' && req.method === 'GET') {
     try {
-      const totalOrders = await Order.countDocuments();
-      const pendingOrders = await Order.countDocuments({ status: 'pending' });
-      const activeTables = await Table.countDocuments({ status: { $in: ['occupied', 'call-pending'] } });
+      const { category, status, startDate, endDate } = parsedUrl.query;
+      const filter = {};
+      
+      if (category) filter.category = category;
+      if (status) filter.status = status;
+      if (startDate || endDate) {
+        filter.createdAt = {};
+        if (startDate) filter.createdAt.$gte = new Date(startDate);
+        if (endDate) filter.createdAt.$lte = new Date(endDate);
+      }
+      
+      const expenses = await Expense.find(filter).sort({ createdAt: -1 });
+      console.log(`✅ [EXPENSES] Fetched ${expenses.length} expenses from MongoDB`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: expenses }));
+    } catch (err) {
+      console.error('❌ [EXPENSES] Error fetching expenses:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create expense
+  if (pathname === '/api/expenses' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const expenseData = JSON.parse(body);
+        console.log('🔥 [EXPENSES] Creating new expense:', expenseData);
+        
+        const expense = new Expense(expenseData);
+        await expense.save();
+        
+        console.log('✅ [EXPENSES] Expense created in MongoDB:', expense._id);
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: expense }));
+      } catch (err) {
+        console.error('❌ [EXPENSES] Error creating expense:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Update expense
+  if (pathname.startsWith('/api/expenses/') && !pathname.endsWith('/approve') && !pathname.endsWith('/reject') && req.method === 'PUT') {
+    const expenseId = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        console.log('🔥 [EXPENSES] Updating expense:', expenseId, updates);
+        
+        let expense = await Expense.findOne({ id: expenseId });
+        if (!expense) {
+          expense = await Expense.findById(expenseId).catch(() => null);
+        }
+        
+        if (!expense) {
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'Expense not found' }));
+          return;
+        }
+        
+        Object.assign(expense, updates);
+        expense.updatedAt = new Date();
+        await expense.save();
+        
+        console.log('✅ [EXPENSES] Expense updated in MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: expense }));
+      } catch (err) {
+        console.error('❌ [EXPENSES] Error updating expense:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Approve expense
+  if (pathname.match(/^\/api\/expenses\/[^\/]+\/approve$/) && req.method === 'PUT') {
+    const expenseId = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const { approvedBy } = JSON.parse(body);
+        console.log('🔥 [EXPENSES] Approving expense:', expenseId);
+        
+        let expense = await Expense.findOne({ id: expenseId });
+        if (!expense) {
+          expense = await Expense.findById(expenseId).catch(() => null);
+        }
+        
+        if (!expense) {
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'Expense not found' }));
+          return;
+        }
+        
+        expense.status = 'approved';
+        expense.approvedBy = approvedBy;
+        expense.approvedAt = new Date();
+        expense.updatedAt = new Date();
+        await expense.save();
+        
+        console.log('✅ [EXPENSES] Expense approved in MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: expense }));
+      } catch (err) {
+        console.error('❌ [EXPENSES] Error approving expense:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Reject expense
+  if (pathname.match(/^\/api\/expenses\/[^\/]+\/reject$/) && req.method === 'PUT') {
+    const expenseId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [EXPENSES] Rejecting expense:', expenseId);
+      
+      let expense = await Expense.findOne({ id: expenseId });
+      if (!expense) {
+        expense = await Expense.findById(expenseId).catch(() => null);
+      }
+      
+      if (!expense) {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Expense not found' }));
+        return;
+      }
+      
+      expense.status = 'rejected';
+      expense.updatedAt = new Date();
+      await expense.save();
+      
+      console.log('✅ [EXPENSES] Expense rejected in MongoDB');
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: expense }));
+    } catch (err) {
+      console.error('❌ [EXPENSES] Error rejecting expense:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Delete expense
+  if (pathname.startsWith('/api/expenses/') && req.method === 'DELETE') {
+    const expenseId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [EXPENSES] Deleting expense:', expenseId);
+      
+      let expense = await Expense.findOne({ id: expenseId });
+      if (!expense) {
+        expense = await Expense.findById(expenseId).catch(() => null);
+      }
+      
+      if (expense) {
+        await Expense.deleteOne({ _id: expense._id });
+        console.log('✅ [EXPENSES] Expense deleted from MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Expense deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Expense not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [EXPENSES] Error deleting expense:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Get expense summary
+  if (pathname === '/api/expenses/summary' && req.method === 'GET') {
+    try {
+      const totalExpenses = await Expense.aggregate([
+        { $match: { status: 'approved' } },
+        { $group: { _id: null, total: { $sum: '$amount' } } }
+      ]);
+      
+      const byCategory = await Expense.aggregate([
+        { $match: { status: 'approved' } },
+        { $group: { _id: '$category', total: { $sum: '$amount' }, count: { $sum: 1 } } }
+      ]);
       
       res.writeHead(200);
       res.end(JSON.stringify({
         success: true,
         data: {
-          todayRevenue: 2450.50,
-          totalAsset: 15780.00,
-          todayOrders: totalOrders,
-          pendingOrders: pendingOrders,
-          completedOrders: totalOrders - pendingOrders,
-          activeTables: activeTables
+          totalExpenses: totalExpenses[0]?.total || 0,
+          byCategory: byCategory
         }
       }));
     } catch (err) {
+      console.error('❌ [EXPENSES] Error fetching summary:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== WAITER ASSIGNMENT ENDPOINTS =====
+  
+  // Get all waiter assignments
+  if (pathname === '/api/waiter-assignments' && req.method === 'GET') {
+    try {
+      const { waiterId, status } = parsedUrl.query;
+      const filter = {};
+      
+      if (waiterId) filter.waiterId = waiterId;
+      if (status) filter.status = status;
+      
+      const assignments = await WaiterAssignment.find(filter);
+      console.log(`✅ [ASSIGNMENTS] Fetched ${assignments.length} assignments from MongoDB`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: assignments }));
+    } catch (err) {
+      console.error('❌ [ASSIGNMENTS] Error fetching assignments:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Get assignment for specific waiter
+  if (pathname.match(/^\/api\/waiter-assignments\/[^\/]+$/) && req.method === 'GET') {
+    const waiterId = pathname.split('/')[3];
+    try {
+      const assignment = await WaiterAssignment.findOne({ waiterId, status: 'active' });
+      console.log(`✅ [ASSIGNMENTS] Fetched assignment for waiter ${waiterId}`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: assignment }));
+    } catch (err) {
+      console.error('❌ [ASSIGNMENTS] Error fetching assignment:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create or update waiter assignment
+  if (pathname === '/api/waiter-assignments' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const assignmentData = JSON.parse(body);
+        console.log('🔥 [ASSIGNMENTS] Creating/updating assignment:', assignmentData);
+        
+        // Find existing assignment for this waiter
+        let assignment = await WaiterAssignment.findOne({ waiterId: assignmentData.waiterId });
+        
+        if (assignment) {
+          // Update existing
+          Object.assign(assignment, assignmentData);
+          assignment.updatedAt = new Date();
+        } else {
+          // Create new
+          assignment = new WaiterAssignment(assignmentData);
+        }
+        
+        await assignment.save();
+        
+        console.log('✅ [ASSIGNMENTS] Assignment saved in MongoDB:', assignment._id);
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: assignment }));
+      } catch (err) {
+        console.error('❌ [ASSIGNMENTS] Error saving assignment:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Delete waiter assignment
+  if (pathname.match(/^\/api\/waiter-assignments\/[^\/]+$/) && req.method === 'DELETE') {
+    const waiterId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [ASSIGNMENTS] Deleting assignment for waiter:', waiterId);
+      
+      const assignment = await WaiterAssignment.findOneAndDelete({ waiterId });
+      
+      if (assignment) {
+        console.log('✅ [ASSIGNMENTS] Assignment deleted from MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Assignment deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Assignment not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [ASSIGNMENTS] Error deleting assignment:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== CUSTOMER FEEDBACK ENDPOINTS =====
+  
+  // Get all feedback
+  if (pathname === '/api/customer-feedback' && req.method === 'GET') {
+    try {
+      const { status, rating, startDate, endDate } = parsedUrl.query;
+      const filter = {};
+      
+      if (status) filter.status = status;
+      if (rating) filter.rating = parseInt(rating);
+      if (startDate || endDate) {
+        filter.createdAt = {};
+        if (startDate) filter.createdAt.$gte = new Date(startDate);
+        if (endDate) filter.createdAt.$lte = new Date(endDate);
+      }
+      
+      const feedback = await CustomerFeedback.find(filter).sort({ createdAt: -1 });
+      console.log(`✅ [FEEDBACK] Fetched ${feedback.length} feedback entries from MongoDB`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: feedback }));
+    } catch (err) {
+      console.error('❌ [FEEDBACK] Error fetching feedback:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Submit feedback
+  if (pathname === '/api/customer-feedback' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const feedbackData = JSON.parse(body);
+        console.log('🔥 [FEEDBACK] Submitting new feedback:', feedbackData);
+        
+        // Auto-categorize based on rating
+        if (!feedbackData.category) {
+          if (feedbackData.rating >= 4.5) feedbackData.category = 'excellent';
+          else if (feedbackData.rating >= 3.5) feedbackData.category = 'good';
+          else if (feedbackData.rating >= 2.5) feedbackData.category = 'average';
+          else feedbackData.category = 'poor';
+        }
+        
+        const feedback = new CustomerFeedback(feedbackData);
+        await feedback.save();
+        
+        console.log('✅ [FEEDBACK] Feedback submitted to MongoDB:', feedback._id);
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: feedback }));
+      } catch (err) {
+        console.error('❌ [FEEDBACK] Error submitting feedback:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Update feedback (mark as reviewed/resolved)
+  if (pathname.startsWith('/api/customer-feedback/') && req.method === 'PUT') {
+    const feedbackId = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        console.log('🔥 [FEEDBACK] Updating feedback:', feedbackId, updates);
+        
+        let feedback = await CustomerFeedback.findOne({ id: feedbackId });
+        if (!feedback) {
+          feedback = await CustomerFeedback.findById(feedbackId).catch(() => null);
+        }
+        
+        if (!feedback) {
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'Feedback not found' }));
+          return;
+        }
+        
+        Object.assign(feedback, updates);
+        if (updates.status === 'reviewed' || updates.status === 'resolved') {
+          feedback.reviewedAt = new Date();
+        }
+        await feedback.save();
+        
+        console.log('✅ [FEEDBACK] Feedback updated in MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: feedback }));
+      } catch (err) {
+        console.error('❌ [FEEDBACK] Error updating feedback:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Delete feedback
+  if (pathname.startsWith('/api/customer-feedback/') && req.method === 'DELETE') {
+    const feedbackId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [FEEDBACK] Deleting feedback:', feedbackId);
+      
+      let feedback = await CustomerFeedback.findOne({ id: feedbackId });
+      if (!feedback) {
+        feedback = await CustomerFeedback.findById(feedbackId).catch(() => null);
+      }
+      
+      if (feedback) {
+        await CustomerFeedback.deleteOne({ _id: feedback._id });
+        console.log('✅ [FEEDBACK] Feedback deleted from MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Feedback deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Feedback not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [FEEDBACK] Error deleting feedback:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Get feedback statistics
+  if (pathname === '/api/customer-feedback/stats' && req.method === 'GET') {
+    try {
+      const stats = await CustomerFeedback.aggregate([
+        {
+          $group: {
+            _id: null,
+            averageRating: { $avg: '$rating' },
+            totalFeedback: { $sum: 1 },
+            avgFoodQuality: { $avg: '$foodQuality' },
+            avgServiceQuality: { $avg: '$serviceQuality' },
+            avgCleanliness: { $avg: '$cleanliness' }
+          }
+        }
+      ]);
+      
+      const byCategory = await CustomerFeedback.aggregate([
+        { $group: { _id: '$category', count: { $sum: 1 } } }
+      ]);
+      
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        success: true,
+        data: {
+          ...stats[0],
+          byCategory: byCategory
+        }
+      }));
+    } catch (err) {
+      console.error('❌ [FEEDBACK] Error fetching stats:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== SETTINGS ENDPOINTS =====
+  
+  // Get all settings or by category
+  if (pathname === '/api/settings' && req.method === 'GET') {
+    try {
+      const { category } = parsedUrl.query;
+      const filter = {};
+      
+      if (category) filter.category = category;
+      
+      const settings = await Settings.find(filter);
+      console.log(`✅ [SETTINGS] Fetched ${settings.length} settings from MongoDB`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: settings }));
+    } catch (err) {
+      console.error('❌ [SETTINGS] Error fetching settings:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Get specific setting by key
+  if (pathname.match(/^\/api\/settings\/[^\/]+$/) && req.method === 'GET') {
+    const key = pathname.split('/')[3];
+    try {
+      const setting = await Settings.findOne({ key });
+      
+      if (setting) {
+        console.log(`✅ [SETTINGS] Fetched setting: ${key}`);
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: setting }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Setting not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [SETTINGS] Error fetching setting:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create new setting
+  if (pathname === '/api/settings' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const settingData = JSON.parse(body);
+        console.log('🔥 [SETTINGS] Creating new setting:', settingData);
+        
+        const setting = new Settings(settingData);
+        await setting.save();
+        
+        console.log('✅ [SETTINGS] Setting created in MongoDB:', setting._id);
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: setting }));
+      } catch (err) {
+        console.error('❌ [SETTINGS] Error creating setting:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Update setting by key
+  if (pathname.match(/^\/api\/settings\/[^\/]+$/) && req.method === 'PUT') {
+    const key = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        console.log('🔥 [SETTINGS] Updating setting:', key, updates);
+        
+        const setting = await Settings.findOneAndUpdate(
+          { key },
+          { ...updates, updatedAt: new Date() },
+          { new: true, upsert: true }
+        );
+        
+        console.log('✅ [SETTINGS] Setting updated in MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: setting }));
+      } catch (err) {
+        console.error('❌ [SETTINGS] Error updating setting:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // ===== NOTIFICATION ENDPOINTS =====
+  
+  // Get notifications for user
+  if (pathname === '/api/notifications' && req.method === 'GET') {
+    try {
+      const { userId, userRole, status, type } = parsedUrl.query;
+      const filter = {};
+      
+      if (userId) filter.userId = userId;
+      if (userRole) filter.userRole = userRole;
+      if (status) filter.status = status;
+      if (type) filter.type = type;
+      
+      const notifications = await Notification.find(filter).sort({ createdAt: -1 }).limit(100);
+      console.log(`✅ [NOTIFICATIONS] Fetched ${notifications.length} general notifications from MongoDB`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: notifications }));
+    } catch (err) {
+      console.error('❌ [NOTIFICATIONS] Error fetching notifications:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create notification
+  if (pathname === '/api/notifications' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const notificationData = JSON.parse(body);
+        console.log('🔥 [NOTIFICATIONS] Creating new notification:', notificationData);
+        
+        const notification = new Notification(notificationData);
+        await notification.save();
+        
+        console.log('✅ [NOTIFICATIONS] Notification created in MongoDB:', notification._id);
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: notification }));
+      } catch (err) {
+        console.error('❌ [NOTIFICATIONS] Error creating notification:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Mark notification as read
+  if (pathname.match(/^\/api\/notifications\/[^\/]+\/read$/) && req.method === 'PUT') {
+    const notificationId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [NOTIFICATIONS] Marking notification as read:', notificationId);
+      
+      const notification = await Notification.findByIdAndUpdate(
+        notificationId,
+        { status: 'read', readAt: new Date() },
+        { new: true }
+      );
+      
+      if (notification) {
+        console.log('✅ [NOTIFICATIONS] Notification marked as read');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: notification }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Notification not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [NOTIFICATIONS] Error marking as read:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Dismiss notification
+  if (pathname.match(/^\/api\/notifications\/[^\/]+\/dismiss$/) && req.method === 'PUT') {
+    const notificationId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [NOTIFICATIONS] Dismissing notification:', notificationId);
+      
+      const notification = await Notification.findByIdAndUpdate(
+        notificationId,
+        { status: 'dismissed', dismissedAt: new Date() },
+        { new: true }
+      );
+      
+      if (notification) {
+        console.log('✅ [NOTIFICATIONS] Notification dismissed');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: notification }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Notification not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [NOTIFICATIONS] Error dismissing notification:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Delete notification
+  if (pathname.startsWith('/api/notifications/') && req.method === 'DELETE') {
+    const notificationId = pathname.split('/')[3];
+    try {
+      console.log('🔥 [NOTIFICATIONS] Deleting notification:', notificationId);
+      
+      const notification = await Notification.findByIdAndDelete(notificationId);
+      
+      if (notification) {
+        console.log('✅ [NOTIFICATIONS] Notification deleted from MongoDB');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Notification deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Notification not found' }));
+      }
+    } catch (err) {
+      console.error('❌ [NOTIFICATIONS] Error deleting notification:', err);
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== DASHBOARD ENDPOINT =====
+  if (pathname === '/api/dashboard' && req.method === 'GET') {
+    try {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      // Run aggregations in parallel for performance
+      const [todayOrders, activeOrders, waiterCalls, todayRevenue, totalExpenses] = await Promise.all([
+        Order.countDocuments({ createdAt: { $gte: today } }),
+        Order.countDocuments({ status: { $in: ['pending', 'preparing', 'ready'] } }),
+        WaiterCall.countDocuments({ status: 'pending' }),
+        FinanceTransaction.aggregate([
+          { $match: { type: 'income', date: { $gte: today }, status: 'completed' } },
+          { $group: { _id: null, total: { $sum: '$amount' } } }
+        ]),
+        Expense.aggregate([
+          { $match: { status: 'approved', createdAt: { $gte: today } } },
+          { $group: { _id: null, total: { $sum: '$amount' } } }
+        ])
+      ]);
+      
+      const activeTables = await Table.countDocuments({ status: { $in: ['occupied', 'call-pending'] } });
+      const totalOrders = await Order.countDocuments();
+      const pendingOrders = await Order.countDocuments({ status: 'pending' });
+      
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        success: true,
+        data: {
+          todayRevenue: todayRevenue[0]?.total || 0,
+          todayExpenses: totalExpenses[0]?.total || 0,
+          todayOrders: todayOrders,
+          totalOrders: totalOrders,
+          pendingOrders: pendingOrders,
+          completedOrders: totalOrders - pendingOrders,
+          activeTables: activeTables,
+          activeOrders: activeOrders,
+          pendingWaiterCalls: waiterCalls
+        }
+      }));
+    } catch (err) {
+      console.error('❌ [DASHBOARD] Error fetching dashboard data:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Dashboard summary with analytics
+  if (pathname === '/api/dashboard/summary' && req.method === 'GET') {
+    try {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      const [
+        todayOrders,
+        activeOrders,
+        waiterCalls,
+        todayRevenue,
+        popularItems,
+        ordersByStatus
+      ] = await Promise.all([
+        Order.countDocuments({ createdAt: { $gte: today } }),
+        Order.countDocuments({ status: { $in: ['pending', 'preparing', 'ready'] } }),
+        WaiterCall.countDocuments({ status: 'pending' }),
+        FinanceTransaction.aggregate([
+          { $match: { type: 'income', date: { $gte: today }, status: 'completed' } },
+          { $group: { _id: null, total: { $sum: '$amount' } } }
+        ]),
+        Order.aggregate([
+          { $match: { createdAt: { $gte: today } } },
+          { $unwind: '$items' },
+          { $group: { _id: '$items.name', orderCount: { $sum: '$items.quantity' } } },
+          { $sort: { orderCount: -1 } },
+          { $limit: 5 }
+        ]),
+        Order.aggregate([
+          { $group: { _id: '$status', count: { $sum: 1 } } }
+        ])
+      ]);
+      
+      const statusBreakdown = ordersByStatus.reduce((acc, item) => {
+        acc[item._id] = item.count;
+        return acc;
+      }, {});
+      
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        success: true,
+        data: {
+          todaySales: todayRevenue[0]?.total || 0,
+          todayOrders: todayOrders,
+          activeOrders: activeOrders,
+          pendingWaiterCalls: waiterCalls,
+          popularItems: popularItems,
+          orderStatusBreakdown: statusBreakdown
+        }
+      }));
+    } catch (err) {
+      console.error('❌ [DASHBOARD] Error fetching summary:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Finance analytics endpoint
+  if (pathname === '/api/finance/analytics' && req.method === 'GET') {
+    try {
+      const { period } = parsedUrl.query;
+      const today = new Date();
+      let startDate = new Date(today);
+      
+      if (period === 'week') {
+        startDate.setDate(today.getDate() - 7);
+      } else if (period === 'month') {
+        startDate.setMonth(today.getMonth() - 1);
+      } else {
+        startDate.setHours(0, 0, 0, 0);
+      }
+      
+      const [revenueData, expenseData, transactionCount] = await Promise.all([
+        FinanceTransaction.aggregate([
+          { $match: { type: 'income', date: { $gte: startDate }, status: 'completed' } },
+          { $group: { 
+            _id: null, 
+            total: { $sum: '$amount' },
+            totalVAT: { $sum: '$vatAmount' },
+            count: { $sum: 1 }
+          }}
+        ]),
+        Expense.aggregate([
+          { $match: { status: 'approved', createdAt: { $gte: startDate } } },
+          { $group: { 
+            _id: null, 
+            total: { $sum: '$amount' },
+            count: { $sum: 1 }
+          }}
+        ]),
+        FinanceTransaction.countDocuments({ date: { $gte: startDate } })
+      ]);
+      
+      const revenue = revenueData[0]?.total || 0;
+      const expenses = expenseData[0]?.total || 0;
+      const vat = revenueData[0]?.totalVAT || 0;
+      
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        success: true,
+        data: {
+          totalRevenue: revenue,
+          totalExpenses: expenses,
+          netProfit: revenue - expenses,
+          totalVAT: vat,
+          transactionCount: transactionCount,
+          averageTransactionValue: transactionCount > 0 ? revenue / transactionCount : 0
+        }
+      }));
+    } catch (err) {
+      console.error('❌ [FINANCE] Error fetching analytics:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
