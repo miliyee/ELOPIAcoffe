@@ -1983,8 +1983,11 @@ const server = http.createServer(async (req, res) => {
         const assignmentData = JSON.parse(body);
         console.log('🔥 [ASSIGNMENTS] Creating/updating assignment:', assignmentData);
         
-        // Find existing assignment for this waiter
-        let assignment = await WaiterAssignment.findOne({ waiterId: assignmentData.waiterId });
+        // Find existing assignment for this waiter AND kitchen (separate assignments per kitchen)
+        let assignment = await WaiterAssignment.findOne({ 
+          waiterId: assignmentData.waiterId,
+          kitchenId: assignmentData.kitchenId 
+        });
         
         if (assignment) {
           // Update existing
