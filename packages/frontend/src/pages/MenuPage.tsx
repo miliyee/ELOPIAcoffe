@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useMenuContext, MenuItem } from '../contexts/MenuContext';
 import { useOrderContext } from '../contexts/OrderContext';
 import { useTableStore } from '../store/tableStore';
+import { useAuthStore } from '../store/authStore';
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { ElopiaLogo } from '../components/ElopiaLogo';
@@ -205,46 +206,6 @@ const MenuPage: React.FC = () => {
     console.log('[MenuPage] 🟢 Total waiter calls:', waiterCalls.length);
     console.log('[MenuPage] 🟢 Total tables:', tables.length);
     
-    // Get table number from multiple sources (prioritize localStorage for persistence)
-    let currentTableNumber = 'Unknown';
-    
-    // 1. Try to get from localStorage (persisted from waiter page)
-    const storedTableNumber = null /* REMOVED: Use API only */;
-    if (storedTableNumber) {
-      currentTableNumber = storedTableNumber;
-      console.log('[MenuPage] ✅ Got table number from localStorage:', currentTableNumber);
-    }
-    // 2. Fallback to accepted call
-    else if (acceptedCalls.length > 0 && acceptedCalls[0].tableNumber) {
-      currentTableNumber = acceptedCalls[0].tableNumber;
-      console.log('[MenuPage] ✅ Got table number from accepted call:', currentTableNumber);
-    }
-    // 3. Last resort: try to find from table store
-    else if (tables.length > 0) {
-      const firstOccupiedTable = tables.find(t => t.status === 'occupied');
-      if (firstOccupiedTable) {
-        currentTableNumber = String(firstOccupiedTable.number);
-        console.log('[MenuPage] ⚠️ Using first occupied table as fallback:', currentTableNumber);
-      }
-    }
-    
-    console.log('[MenuPage] 📍 Final order table number:', currentTableNumber);
-    
-    // Get waiter name from auth
-    const authData = null /* REMOVED: Use API only */;
-    let waiterName = 'Unknown Waiter';
-    if (authData) {
-      try {
-        const user = JSON.parse(authData);
-        if (user && user.name) {
-          waiterName = user.name;
-        }
-      } catch (e) {
-        console.error('[MenuPage] Error parsing auth:', e);
-      }
-    }
-    console.log('[MenuPage] 👤 Waiter name:', waiterName);
-    
     acceptedCalls.forEach((call) => {
       console.log('[MenuPage] ✅ COMPLETING CALL:', call.id);
       
@@ -268,26 +229,59 @@ const MenuPage: React.FC = () => {
       }
     });
 
-    // Create order with actual table number and waiter name
+    // Get current table ID and number from accepted call or tables
+    let currentTableId = acceptedCalls.length > 0 ? acceptedCalls[0].tableId : '';
+    let currentTableNumber = acceptedCalls.length > 0 ? acceptedCalls[0].tableNumber : 'Unknown';
+    
+    // Fallback: find table by ID
+    if (!currentTableNumber || currentTableNumber === 'Unknown') {
+      const table = tables.find(t => t.id === currentTableId || t.status === 'occupied');
+      if (table) {
+        currentTableId = table.id;
+        currentTableNumber = String(table.number);
+      }
+    }
+    
+    console.log('[MenuPage] 📍 Order table ID:', currentTableId, 'Number:', currentTableNumber);
+    
+    // Get waiter ID and name from auth store
+    let waiterId = '';
+    let waiterName = 'Unknown Waiter';
+    try {
+      const authState = useAuthStore.getState();
+      const user = authState.user;
+      if (user) {
+        waiterId = user.id || user._id || user.username || '';
+        waiterName = user.firstName || user.name || user.username || 'Unknown Waiter';
+        console.log('[MenuPage] 👤 Waiter ID:', waiterId, 'Name:', waiterName);
+      }
+    } catch (e) {
+      console.error('[MenuPage] Error getting auth:', e);
+    }
+
+    // Create order with table ID, table number, and waiter ID for proper kitchen routing
     const order = {
       id: `order-${Date.now()}`,
       orderNumber: `#${String(Date.now()).slice(-4)}`,
+      tableId: currentTableId,              // ← CRITICAL: Include for kitchen routing
       tableNumber: currentTableNumber,
       items: cartItems.map((item) => ({
         id: item.id,
         name: item.name,
         price: item.price,
-        quantity: 1, // TODO: Track quantity in cart
+        quantity: 1,
       })),
       totalAmount: cartTotal,
       status: 'pending' as const,
       priority: 'medium' as const,
       createdAt: new Date(),
-      createdBy: waiterName,
+      createdBy: waiterId || waiterName,    // ← Use waiter ID for assignment lookup
     };
 
-    console.log('[MenuPage] 🟠 Submitting order for table:', currentTableNumber);
-    console.log('[MenuPage] 🟠 Created by waiter:', waiterName);
+    console.log('[MenuPage] 🟠 Submitting order with kitchen routing info:');
+    console.log('[MenuPage] 🟠 - Table ID:', currentTableId);
+    console.log('[MenuPage] 🟠 - Table Number:', currentTableNumber);
+    console.log('[MenuPage] 🟠 - Created by:', waiterId || waiterName);
     console.log('[MenuPage] 🟠 Full order:', order);
     addOrder(order);
 
