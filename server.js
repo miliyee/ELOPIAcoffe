@@ -1042,13 +1042,52 @@ const server = http.createServer(async (req, res) => {
   // ===== ORDER ENDPOINTS =====
   
   // Helper function to get waiter's kitchen assignment
-  async function getWaiterKitchenAssignment(waiterId) {
+  async function getWaiterKitchenAssignment(waiterId, tableNumber, tableId) {
     try {
-      const assignment = await WaiterAssignment.findOne({ 
+      // Find ALL assignments for this waiter (they may have assignments in both kitchens)
+      const assignments = await WaiterAssignment.find({ 
         waiterId, 
         status: 'active' 
       });
-      return assignment ? assignment.kitchenId : null;
+      
+      if (!assignments || assignments.length === 0) {
+        console.log(`⚠️ [ORDERS] No active assignments found for waiter ${waiterId}`);
+        return null;
+      }
+      
+      // If tableId or tableNumber provided, find which kitchen this table belongs to
+      if (tableId || tableNumber) {
+        for (const assignment of assignments) {
+          if (assignment.tableIds && assignment.tableIds.length > 0) {
+            // Check if table ID matches
+            if (tableId && assignment.tableIds.includes(tableId)) {
+              console.log(`🎯 [ORDERS] Found tableId ${tableId} in ${assignment.kitchenId} for waiter ${waiterId}`);
+              return assignment.kitchenId;
+            }
+            // Also check by finding the table and matching by number
+            if (tableNumber) {
+              for (const assignedTableId of assignment.tableIds) {
+                const table = await Table.findOne({ 
+                  $or: [
+                    { id: assignedTableId },
+                    { _id: assignedTableId },
+                    { number: tableNumber }
+                  ]
+                });
+                if (table && table.number === tableNumber) {
+                  console.log(`🎯 [ORDERS] Found table number ${tableNumber} (id: ${assignedTableId}) in ${assignment.kitchenId} for waiter ${waiterId}`);
+                  return assignment.kitchenId;
+                }
+              }
+            }
+          }
+        }
+        console.log(`⚠️ [ORDERS] Table ${tableId || tableNumber} not found in any assignment for waiter ${waiterId}`);
+      }
+      
+      // Fallback: return first assignment's kitchen
+      console.log(`ℹ️ [ORDERS] Using first assignment kitchen: ${assignments[0].kitchenId} for waiter ${waiterId}`);
+      return assignments[0].kitchenId;
     } catch (err) {
       console.error('❌ [ORDERS] Error fetching waiter assignment:', err);
       return null;
@@ -1087,14 +1126,28 @@ const server = http.createServer(async (req, res) => {
         const orderData = JSON.parse(body);
         console.log('🔥 [ORDERS] Creating new order:', orderData);
         
-        // Automatically assign kitchen based on waiter's assignment
-        if (orderData.createdBy) {
-          const kitchenId = await getWaiterKitchenAssignment(orderData.createdBy);
+        // Automatically assign kitchen based on waiter's assignment AND table
+        if (orderData.createdBy && (orderData.tableNumber || orderData.tableId)) {
+          const kitchenId = await getWaiterKitchenAssignment(
+            orderData.createdBy, 
+            orderData.tableNumber, 
+            orderData.tableId
+          );
           if (kitchenId) {
             orderData.assignedKitchen = kitchenId;
-            console.log(`🔥 [ORDERS] Auto-assigned to ${kitchenId} based on waiter ${orderData.createdBy}`);
+            console.log(`🔥 [ORDERS] Auto-assigned to ${kitchenId} based on waiter ${orderData.createdBy} and table ${orderData.tableNumber || orderData.tableId}`);
           } else {
             // Default to kitchen1 if no assignment found
+            orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
+            console.log(`🔥 [ORDERS] No waiter assignment found for table ${orderData.tableNumber || orderData.tableId}, defaulting to ${orderData.assignedKitchen}`);
+          }
+        } else if (orderData.createdBy) {
+          // Fallback: try without table
+          const kitchenId = await getWaiterKitchenAssignment(orderData.createdBy, null, null);
+          if (kitchenId) {
+            orderData.assignedKitchen = kitchenId;
+            console.log(`🔥 [ORDERS] Auto-assigned to ${kitchenId} based on waiter ${orderData.createdBy} (no table info)`);
+          } else {
             orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
             console.log(`🔥 [ORDERS] No waiter assignment found, defaulting to ${orderData.assignedKitchen}`);
           }
