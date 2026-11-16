@@ -21,9 +21,11 @@
     "render:start": "node server.js"
   },
   "dependencies": {
+    "@babel/core": "^7.24.0",
+    "bcrypt": "6.0.0",
     "dotenv": "^16.4.7",
-    "mongoose": "^8.9.3",
-    "@babel/core": "^7.24.0"
+    "jsonwebtoken": "9.0.3",
+    "mongoose": "^8.9.3"
   },
   "devDependencies": {
     "concurrently": "^8.2.0",
@@ -35,4 +37,3 @@
     "npm": ">=9.0.0"
   }
 }
-
