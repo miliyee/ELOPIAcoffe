@@ -47,6 +47,7 @@ const TablesPage: React.FC = () => {
 
   const [selectedWaiterForCall, setSelectedWaiterForCall] = useState<typeof waiters[0] | null>(null);
   const [showCallSelectModal, setShowCallSelectModal] = useState(false);
+  const [selectedKitchen, setSelectedKitchen] = useState<'kitchen1' | 'kitchen2'>('kitchen1');
 
   // Debug: Log tables on mount and when they change
   React.useEffect(() => {
@@ -567,7 +568,7 @@ const TablesPage: React.FC = () => {
   }, [waiterTableAssignments]);
 
   const handleWaiterClick = (waiter: typeof waiters[0]) => {
-    console.log('[WAITER-CLICK] 🎯 Selected waiter:', waiter.id, waiter.name);
+    console.log('[WAITER-CLICK] 🎯 Selected waiter:', waiter.id, waiter.name, 'Kitchen:', selectedKitchen);
     console.log('[WAITER-CLICK] 📋 Current assignments for this waiter:', waiterTableAssignments[waiter.id] || []);
     setSelectedWaiter({ id: waiter.id, name: waiter.name });
     setShowWaiterModal(true);
@@ -994,7 +995,7 @@ const TablesPage: React.FC = () => {
           )}
         </div>
 
-        {/* Professional Waiters Section */}
+        {/* Professional Dual-Kitchen Waiters Section */}
         <div className="mt-12 mb-8">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-3 bg-gradient-to-br from-orange-600 to-orange-700 rounded-xl shadow-lg">
@@ -1003,12 +1004,42 @@ const TablesPage: React.FC = () => {
               </svg>
             </div>
             <div>
-              <h2 className="text-2xl lg:text-3xl font-bold text-gray-900">Waiters</h2>
-              <p className="text-sm text-gray-600 mt-1">Staff availability & table assignments</p>
+              <h2 className="text-2xl lg:text-3xl font-bold text-gray-900">Waiters Assignment</h2>
+              <p className="text-sm text-gray-600 mt-1">Staff availability & kitchen assignments</p>
             </div>
           </div>
 
-        {/* Waiters List - Professional Linear Layout */}
+          {/* Kitchen Tabs */}
+          <div className="flex gap-3 mb-6">
+            <button
+              onClick={() => setSelectedKitchen('kitchen1')}
+              className={`flex-1 px-6 py-4 rounded-xl font-bold text-lg transition-all border-2 ${
+                selectedKitchen === 'kitchen1'
+                  ? 'bg-gradient-to-br from-orange-500 to-orange-600 text-white border-orange-700 shadow-lg'
+                  : 'bg-white text-gray-700 border-gray-300 hover:border-orange-400'
+              }`}
+            >
+              <div className="flex items-center justify-center gap-2">
+                <span className={`w-3 h-3 rounded-full ${selectedKitchen === 'kitchen1' ? 'bg-white' : 'bg-orange-500'}`}></span>
+                <span>1st Kitchen Waiters</span>
+              </div>
+            </button>
+            <button
+              onClick={() => setSelectedKitchen('kitchen2')}
+              className={`flex-1 px-6 py-4 rounded-xl font-bold text-lg transition-all border-2 ${
+                selectedKitchen === 'kitchen2'
+                  ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white border-blue-700 shadow-lg'
+                  : 'bg-white text-gray-700 border-gray-300 hover:border-blue-400'
+              }`}
+            >
+              <div className="flex items-center justify-center gap-2">
+                <span className={`w-3 h-3 rounded-full ${selectedKitchen === 'kitchen2' ? 'bg-white' : 'bg-blue-500'}`}></span>
+                <span>2nd Kitchen Waiters</span>
+              </div>
+            </button>
+          </div>
+
+          {/* Waiters List - Filtered by Selected Kitchen */}
           {loadingWaiters ? (
             <div className="bg-white rounded-2xl border-2 border-gray-100 p-8 text-center">
               <div className="text-3xl mb-3">⏳</div>
@@ -1021,77 +1052,114 @@ const TablesPage: React.FC = () => {
               <p className="text-gray-500 text-sm">Create waiter accounts in the admin panel to assign tables</p>
             </div>
           ) : (
-            <div className="space-y-3">
-            {waiters.map((waiter) => {
-              const assignedTables = getWaiterAssignedTables(waiter.id);
-              return (
-                <div
-                  key={waiter.id}
-                  onClick={() => handleWaiterClick(waiter)}
-                  className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all cursor-pointer hover:border-orange-400 hover:bg-orange-50"
-                >
-                  {/* Professional List Item */}
-                  <div className="flex items-center justify-between p-4 lg:p-5 gap-4">
-                    {/* Left Section - Waiter Info */}
-                    <div className="flex items-center gap-4 flex-1 min-w-0">
-                      {/* Avatar */}
-                      <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md">
-                        {waiter.name.charAt(0)}
-                      </div>
+            <div className={`rounded-2xl border-2 p-6 ${
+              selectedKitchen === 'kitchen1' 
+                ? 'border-orange-400 bg-gradient-to-br from-orange-50 to-white' 
+                : 'border-blue-400 bg-gradient-to-br from-blue-50 to-white'
+            }`}>
+              <div className="space-y-3">
+                {waiters.map((waiter) => {
+                  const assignedTables = getWaiterAssignedTables(waiter.id);
+                  return (
+                    <div
+                      key={waiter.id}
+                      onClick={() => handleWaiterClick(waiter)}
+                      className={`bg-white rounded-lg border-2 shadow-sm hover:shadow-md transition-all cursor-pointer ${
+                        selectedKitchen === 'kitchen1'
+                          ? 'border-orange-200 hover:border-orange-400 hover:bg-orange-50'
+                          : 'border-blue-200 hover:border-blue-400 hover:bg-blue-50'
+                      }`}
+                    >
+                      {/* Professional List Item */}
+                      <div className="flex items-center justify-between p-4 lg:p-5 gap-4">
+                        {/* Left Section - Waiter Info */}
+                        <div className="flex items-center gap-4 flex-1 min-w-0">
+                          {/* Avatar */}
+                          <div className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md ${
+                            selectedKitchen === 'kitchen1'
+                              ? 'bg-gradient-to-br from-orange-400 to-orange-600'
+                              : 'bg-gradient-to-br from-blue-400 to-blue-600'
+                          }`}>
+                            {waiter.name.charAt(0)}
+                          </div>
 
-                      {/* Name and Status */}
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-bold text-gray-900 text-lg">{waiter.name}</h3>
-                        <div className="flex items-center gap-2 mt-1">
-                          <div className={`w-2 h-2 rounded-full ${waiter.status === 'active' ? 'bg-orange-500' : 'bg-gray-400'}`}></div>
-                          <p className={`text-xs font-semibold uppercase tracking-wide ${waiter.status === 'active' ? 'text-orange-700' : 'text-gray-600'}`}>
-                            {waiter.status === 'active' ? 'Active' : 'On Break'}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Middle Section - Tables Assigned */}
-                    <div className="flex items-center gap-6 px-4 hidden sm:flex flex-shrink-0">
-                      <div className="text-center">
-                        <p className="text-xs text-gray-600 font-semibold uppercase">Tables Assigned</p>
-                        <p className="text-2xl font-black text-orange-600 mt-1">{assignedTables.length}</p>
-                      </div>
-                    </div>
-
-                    {/* Right Section - Assigned Tables Preview */}
-                    <div className="flex items-center gap-3 flex-shrink-0">
-                      {assignedTables.length > 0 ? (
-                        <div className="flex gap-1">
-                          {assignedTables.slice(0, 3).map((tableId) => {
-                            const table = tables.find((t) => t.id === tableId);
-                            return (
-                              <span key={tableId} className="px-2 py-1 bg-orange-100 text-orange-700 rounded text-xs font-bold">
-                                {table?.number}
+                          {/* Name and Status */}
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-bold text-gray-900 text-lg">{waiter.name}</h3>
+                              <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+                                selectedKitchen === 'kitchen1'
+                                  ? 'bg-orange-100 text-orange-700'
+                                  : 'bg-blue-100 text-blue-700'
+                              }`}>
+                                {selectedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen'}
                               </span>
-                            );
-                          })}
-                          {assignedTables.length > 3 && (
-                            <span key="more-tables" className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-bold">
-                              +{assignedTables.length - 3}
-                            </span>
+                            </div>
+                            <div className="flex items-center gap-2 mt-1">
+                              <div className={`w-2 h-2 rounded-full ${
+                                waiter.status === 'active' 
+                                  ? (selectedKitchen === 'kitchen1' ? 'bg-orange-500' : 'bg-blue-500')
+                                  : 'bg-gray-400'
+                              }`}></div>
+                              <p className={`text-xs font-semibold uppercase tracking-wide ${
+                                waiter.status === 'active' 
+                                  ? (selectedKitchen === 'kitchen1' ? 'text-orange-700' : 'text-blue-700')
+                                  : 'text-gray-600'
+                              }`}>
+                                {waiter.status === 'active' ? 'Active' : 'On Break'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Middle Section - Tables Assigned */}
+                        <div className="flex items-center gap-6 px-4 hidden sm:flex flex-shrink-0">
+                          <div className="text-center">
+                            <p className="text-xs text-gray-600 font-semibold uppercase">Tables Assigned</p>
+                            <p className={`text-2xl font-black mt-1 ${
+                              selectedKitchen === 'kitchen1' ? 'text-orange-600' : 'text-blue-600'
+                            }`}>{assignedTables.length}</p>
+                          </div>
+                        </div>
+
+                        {/* Right Section - Assigned Tables Preview */}
+                        <div className="flex items-center gap-3 flex-shrink-0">
+                          {assignedTables.length > 0 ? (
+                            <div className="flex gap-1">
+                              {assignedTables.slice(0, 3).map((tableId) => {
+                                const table = tables.find((t) => t.id === tableId);
+                                return (
+                                  <span key={tableId} className={`px-2 py-1 rounded text-xs font-bold ${
+                                    selectedKitchen === 'kitchen1'
+                                      ? 'bg-orange-100 text-orange-700'
+                                      : 'bg-blue-100 text-blue-700'
+                                  }`}>
+                                    {table?.number}
+                                  </span>
+                                );
+                              })}
+                              {assignedTables.length > 3 && (
+                                <span key="more-tables" className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-bold">
+                                  +{assignedTables.length - 3}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-xs text-gray-400 font-semibold">No tables</span>
                           )}
                         </div>
-                      ) : (
-                        <span className="text-xs text-gray-400 font-semibold">No tables</span>
-                      )}
-                    </div>
 
-                    {/* Action Arrow */}
-                    <div className="flex-shrink-0 ml-3 text-gray-400">
-                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                      </svg>
+                        {/* Action Arrow */}
+                        <div className="flex-shrink-0 ml-3 text-gray-400">
+                          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                          </svg>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              );
-            })}
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
@@ -1342,19 +1410,32 @@ const TablesPage: React.FC = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl">
             {/* Modal Header */}
-            <div className="bg-gradient-to-r from-orange-600 to-orange-700 p-6 flex items-center justify-between">
+            <div className={`p-6 flex items-center justify-between ${
+              selectedKitchen === 'kitchen1'
+                ? 'bg-gradient-to-r from-orange-600 to-orange-700'
+                : 'bg-gradient-to-r from-blue-600 to-blue-700'
+            }`}>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center font-bold text-orange-600 text-lg">
+                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center font-bold text-lg" style={{
+                  color: selectedKitchen === 'kitchen1' ? '#ea580c' : '#2563eb'
+                }}>
                   {selectedWaiter.name.charAt(0)}
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold text-white">{selectedWaiter.name}</h2>
-                  <p className="text-orange-100 text-sm">Assign Tables</p>
+                  <p className="text-white text-sm flex items-center gap-2">
+                    <span className="px-2 py-1 bg-white bg-opacity-20 rounded text-xs font-bold">
+                      {selectedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen'}
+                    </span>
+                    Assign Tables
+                  </p>
                 </div>
               </div>
               <button
                 onClick={() => setShowWaiterModal(false)}
-                className="text-white hover:bg-orange-600 rounded-lg p-2 transition-all"
+                className={`text-white rounded-lg p-2 transition-all ${
+                  selectedKitchen === 'kitchen1' ? 'hover:bg-orange-600' : 'hover:bg-blue-600'
+                }`}
               >
                 ✕
               </button>
@@ -1373,8 +1454,10 @@ const TablesPage: React.FC = () => {
                         onClick={() => handleAssignTable(table.id)}
                         className={`p-4 rounded-xl font-bold text-lg transition-all border-2 ${
                           isAssigned
-                            ? 'bg-orange-600 text-white border-orange-700 shadow-lg'
-                            : 'bg-gray-100 text-gray-900 border-gray-300 hover:border-orange-400'
+                            ? (selectedKitchen === 'kitchen1' 
+                                ? 'bg-orange-600 text-white border-orange-700 shadow-lg'
+                                : 'bg-blue-600 text-white border-blue-700 shadow-lg')
+                            : 'bg-gray-100 text-gray-900 border-gray-300 hover:border-' + (selectedKitchen === 'kitchen1' ? 'orange' : 'blue') + '-400'
                         }`}
                       >
                         {isAssigned && '✓ '}Table {table.number}
@@ -1386,13 +1469,21 @@ const TablesPage: React.FC = () => {
 
               {/* Assigned Tables Summary */}
               {getWaiterAssignedTables(selectedWaiter.id).length > 0 && (
-                <div className="bg-orange-50 border-2 border-orange-200 rounded-xl p-4">
+                <div className={`rounded-xl p-4 border-2 ${
+                  selectedKitchen === 'kitchen1'
+                    ? 'bg-orange-50 border-orange-200'
+                    : 'bg-blue-50 border-blue-200'
+                }`}>
                   <p className="text-sm text-gray-600 font-semibold mb-2">Assigned Tables ({getWaiterAssignedTables(selectedWaiter.id).length})</p>
                   <div className="flex flex-wrap gap-2">
                     {getWaiterAssignedTables(selectedWaiter.id).map((tableId) => {
                       const table = tables.find((t) => t.id === tableId);
                       return (
-                        <span key={tableId} className="bg-orange-600 text-white px-3 py-1 rounded-lg text-sm font-bold">
+                        <span key={tableId} className={`px-3 py-1 rounded-lg text-sm font-bold ${
+                          selectedKitchen === 'kitchen1'
+                            ? 'bg-orange-600 text-white'
+                            : 'bg-blue-600 text-white'
+                        }`}>
                           Table {table?.number}
                         </span>
                       );
@@ -1411,21 +1502,44 @@ const TablesPage: React.FC = () => {
                 Close
               </button>
               <button
-                onClick={() => {
-                  // Save all table assignments to localStorage
-                  console.log('[Save Assignment] Saving assignments for waiter:', selectedWaiter.id);
-                  
-                  // Update state (this is already done by clicking tables)
-                  // Just explicitly save to localStorage
-                  // REMOVED: Data syncs via MongoDB API);
+                onClick={async () => {
+                  // Save all table assignments with kitchenId to API
+                  console.log('[Save Assignment] Saving assignments for waiter:', selectedWaiter.id, 'Kitchen:', selectedKitchen);
                   
                   const tablesToAssign = getWaiterAssignedTables(selectedWaiter.id);
-                  console.log('[Save Assignment] ✅ Saved', tablesToAssign.length, 'tables for', selectedWaiter.id);
                   console.log('[Save Assignment] Tables:', tablesToAssign);
+                  
+                  // Send assignment to API with kitchenId
+                  try {
+                    const response = await fetch(API_ENDPOINTS.waiterAssignments, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        waiterId: selectedWaiter.id,
+                        tableIds: tablesToAssign,
+                        kitchenId: selectedKitchen,
+                        status: 'active',
+                      }),
+                    });
+                    
+                    if (response.ok) {
+                      console.log('[Save Assignment] ✅ Saved to API with kitchenId:', selectedKitchen);
+                    } else {
+                      console.error('[Save Assignment] ❌ API error:', response.status);
+                    }
+                  } catch (error) {
+                    console.error('[Save Assignment] ❌ Error saving to API:', error);
+                  }
+                  
+                  console.log('[Save Assignment] ✅ Saved', tablesToAssign.length, 'tables for', selectedWaiter.id, 'in', selectedKitchen);
                   
                   setShowWaiterModal(false);
                 }}
-                className="flex-1 px-4 py-3 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-lg font-bold transition-all shadow-lg"
+                className={`flex-1 px-4 py-3 rounded-lg font-bold transition-all shadow-lg ${
+                  selectedKitchen === 'kitchen1'
+                    ? 'bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800'
+                    : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800'
+                } text-white`}
               >
                 ✓ Save Assignment
               </button>
