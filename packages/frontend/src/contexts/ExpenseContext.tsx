@@ -69,8 +69,29 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
     console.log('🚀 [ExpenseContext] Component mounted - fetching from API');
     fetchExpenses();
     
-    const interval = setInterval(fetchExpenses, 5000);
-    return () => clearInterval(interval);
+    // Smart polling: 20s active, 120s when hidden
+    let interval: NodeJS.Timeout;
+    let isTabVisible = true;
+    
+    const startPolling = () => {
+      const pollInterval = isTabVisible ? 20000 : 120000; // 20s / 2min
+      interval = setInterval(fetchExpenses, pollInterval);
+    };
+    
+    const handleVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      clearInterval(interval);
+      if (isTabVisible) fetchExpenses();
+      startPolling();
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    startPolling();
+    
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
   const addExpense = async (expense: Omit<Expense, 'id' | 'createdAt' | 'updatedAt'>) => {

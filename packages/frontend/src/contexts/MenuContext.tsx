@@ -60,9 +60,29 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
     console.log('🚀 [MenuContext] Component mounted - fetching from API');
     fetchItems();
     
-    // 🔥 Poll for updates every 5 seconds to keep in sync
-    const interval = setInterval(fetchItems, 5000);
-    return () => clearInterval(interval);
+    // Smart polling: 15s active, 60s when hidden
+    let interval: NodeJS.Timeout;
+    let isTabVisible = true;
+    
+    const startPolling = () => {
+      const pollInterval = isTabVisible ? 15000 : 60000; // 15s / 60s
+      interval = setInterval(fetchItems, pollInterval);
+    };
+    
+    const handleVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      clearInterval(interval);
+      if (isTabVisible) fetchItems();
+      startPolling();
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    startPolling();
+    
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
   // 🔥 AGGRESSIVE FIX: Add item to MongoDB API with default ELOPIA logo

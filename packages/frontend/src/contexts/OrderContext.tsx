@@ -72,13 +72,36 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
-  // Load on mount + poll for updates every 5 seconds
+  // Smart polling: longer interval + pause when tab hidden
   useEffect(() => {
     console.log('🚀 [OrderContext] Component mounted - fetching from API');
     fetchOrders();
     
-    const interval = setInterval(fetchOrders, 5000);
-    return () => clearInterval(interval);
+    let interval: NodeJS.Timeout;
+    let isTabVisible = true;
+    
+    const startPolling = () => {
+      // Poll every 10 seconds when active, 60 seconds when tab hidden
+      const pollInterval = isTabVisible ? 10000 : 60000;
+      interval = setInterval(fetchOrders, pollInterval);
+    };
+    
+    const handleVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      clearInterval(interval);
+      if (isTabVisible) {
+        fetchOrders(); // Immediate fetch when tab becomes visible
+      }
+      startPolling();
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    startPolling();
+    
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
   const addOrder = async (order: Order) => {

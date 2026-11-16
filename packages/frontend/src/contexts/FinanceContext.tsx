@@ -67,8 +67,29 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     console.log('🚀 [FinanceContext] Component mounted - fetching from API');
     fetchTransactions();
     
-    const interval = setInterval(fetchTransactions, 5000);
-    return () => clearInterval(interval);
+    // Smart polling: 15s active, 120s when hidden
+    let interval: NodeJS.Timeout;
+    let isTabVisible = true;
+    
+    const startPolling = () => {
+      const pollInterval = isTabVisible ? 15000 : 120000; // 15s / 2min
+      interval = setInterval(fetchTransactions, pollInterval);
+    };
+    
+    const handleVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      clearInterval(interval);
+      if (isTabVisible) fetchTransactions();
+      startPolling();
+    };
+    
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    startPolling();
+    
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
   const addTransaction = async (transaction: Omit<FinanceTransaction, 'id' | 'date'>) => {
