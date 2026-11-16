@@ -30,24 +30,28 @@ const TablesPage: React.FC = () => {
   const [qrTable, setQRTable] = useState<Table | null>(null);
   const [selectedWaiter, setSelectedWaiter] = useState<{ id: string; name: string } | null>(null);
   const [showWaiterModal, setShowWaiterModal] = useState(false);
-  const [waiterTableAssignments, setWaiterTableAssignments] = useState<Record<string, string[]>>(() => {
-    // Load from localStorage on initialization
-    try {
-      const saved = localStorage.getItem('restaurant-waiter-assignments');
-      if (saved) {
-        console.log('[INIT] ✅ Loaded waiter assignments from localStorage');
-        return JSON.parse(saved);
-      }
-    } catch (err) {
-      console.error('[INIT] ❌ Error loading assignments:', err);
-    }
-    console.log('[INIT] 📝 Using empty assignments');
-    return {};
-  });
+  
+  // SEPARATE assignments for Kitchen 1 and Kitchen 2
+  const [kitchen1Assignments, setKitchen1Assignments] = useState<Record<string, string[]>>({});
+  const [kitchen2Assignments, setKitchen2Assignments] = useState<Record<string, string[]>>({});
 
   const [selectedWaiterForCall, setSelectedWaiterForCall] = useState<typeof waiters[0] | null>(null);
   const [showCallSelectModal, setShowCallSelectModal] = useState(false);
   const [selectedKitchen, setSelectedKitchen] = useState<'kitchen1' | 'kitchen2'>('kitchen1');
+
+  // Get current kitchen's assignments based on selected kitchen
+  const getCurrentKitchenAssignments = () => {
+    return selectedKitchen === 'kitchen1' ? kitchen1Assignments : kitchen2Assignments;
+  };
+
+  // Set current kitchen's assignments
+  const setCurrentKitchenAssignments = (assignments: Record<string, string[]>) => {
+    if (selectedKitchen === 'kitchen1') {
+      setKitchen1Assignments(assignments);
+    } else {
+      setKitchen2Assignments(assignments);
+    }
+  };
 
   // Debug: Log tables on mount and when they change
   React.useEffect(() => {
@@ -78,15 +82,48 @@ const TablesPage: React.FC = () => {
     return () => clearInterval(interval);
   }, [tables]);
 
-  // Save waiter assignments to localStorage
+  // Load waiter assignments from API for both kitchens on mount
   React.useEffect(() => {
-    try {
-      localStorage.setItem('restaurant-waiter-assignments', JSON.stringify(waiterTableAssignments));
-      console.log('[SAVE] 💾 Saved assignments to localStorage:', waiterTableAssignments);
-    } catch (err) {
-      console.error('[SAVE] ❌ Error saving assignments:', err);
-    }
-  }, [waiterTableAssignments]);
+    const loadAssignments = async () => {
+      try {
+        // Load Kitchen 1 assignments
+        const response1 = await fetch(`${API_ENDPOINTS.base}/api/waiter-assignments?kitchenId=kitchen1`);
+        if (response1.ok) {
+          const data1 = await response1.json();
+          const assignments1: Record<string, string[]> = {};
+          if (data1.data && Array.isArray(data1.data)) {
+            data1.data.forEach((assignment: any) => {
+              if (assignment.waiterId && assignment.tableIds) {
+                assignments1[assignment.waiterId] = assignment.tableIds;
+              }
+            });
+          }
+          setKitchen1Assignments(assignments1);
+          console.log('[LOAD] ✅ Loaded Kitchen 1 assignments:', assignments1);
+        }
+
+        // Load Kitchen 2 assignments
+        const response2 = await fetch(`${API_ENDPOINTS.base}/api/waiter-assignments?kitchenId=kitchen2`);
+        if (response2.ok) {
+          const data2 = await response2.json();
+          const assignments2: Record<string, string[]> = {};
+          if (data2.data && Array.isArray(data2.data)) {
+            data2.data.forEach((assignment: any) => {
+              if (assignment.waiterId && assignment.tableIds) {
+                assignments2[assignment.waiterId] = assignment.tableIds;
+              }
+            });
+          }
+          setKitchen2Assignments(assignments2);
+          console.log('[LOAD] ✅ Loaded Kitchen 2 assignments:', assignments2);
+        }
+      } catch (err) {
+        console.error('[LOAD] ❌ Error loading assignments:', err);
+      }
+    };
+
+    loadAssignments();
+  }, []);
 
   // Validate form
   const validateForm = (): boolean => {
@@ -149,12 +186,8 @@ const TablesPage: React.FC = () => {
     
     // Find which waiter is assigned to this table
     const waiterTableAssignments = (() => {
-      try {
-        const saved = null /* REMOVED: Use API only */;
-        return saved ? JSON.parse(saved) : {};
-      } catch {
-        return {};
-      }
+      // Combine both kitchen assignments to find the waiter
+      return { ...kitchen1Assignments, ...kitchen2Assignments };
     })();
 
     // Find the waiter assigned to this table
@@ -515,7 +548,7 @@ const TablesPage: React.FC = () => {
   const [waiters, setWaiters] = useState<Array<{ id: string; name: string; status: string; tablesAssigned: number; currentOrder: string }>>([]);
   const [loadingWaiters, setLoadingWaiters] = useState(true);
 
-  // Fetch waiters from API on component mount (ONLY waiter role)
+  // Fetch waiters from API on component mount (ONLY waiter role) - RELOAD when kitchen assignments change
   React.useEffect(() => {
     const fetchWaiters = async () => {
       try {
@@ -534,6 +567,9 @@ const TablesPage: React.FC = () => {
           console.log('[FETCH-WAITERS] 📥 Raw API response:', result);
           
           if (result.data && Array.isArray(result.data)) {
+            // Get current kitchen assignments
+            const currentAssignments = getCurrentKitchenAssignments();
+            
             // Filter to show ONLY waiter role accounts and normalize IDs
             const waitersData = result.data
               .filter((user: any) => user.role === 'waiter') // Only waiter role
@@ -546,7 +582,7 @@ const TablesPage: React.FC = () => {
                   name: `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username || 'Waiter',
                   username: user.username,
                   status: user.status === 'active' ? 'active' : 'break',
-                  tablesAssigned: getWaiterAssignedTables(waiterId).length,
+                  tablesAssigned: (currentAssignments[waiterId] || []).length,
                   currentOrder: '',
                 };
               });
@@ -565,11 +601,12 @@ const TablesPage: React.FC = () => {
     };
 
     fetchWaiters();
-  }, [waiterTableAssignments]);
+  }, [kitchen1Assignments, kitchen2Assignments, selectedKitchen]);
 
   const handleWaiterClick = (waiter: typeof waiters[0]) => {
     console.log('[WAITER-CLICK] 🎯 Selected waiter:', waiter.id, waiter.name, 'Kitchen:', selectedKitchen);
-    console.log('[WAITER-CLICK] 📋 Current assignments for this waiter:', waiterTableAssignments[waiter.id] || []);
+    const currentAssignments = getCurrentKitchenAssignments();
+    console.log('[WAITER-CLICK] 📋 Current assignments for this waiter:', currentAssignments[waiter.id] || []);
     setSelectedWaiter({ id: waiter.id, name: waiter.name });
     setShowWaiterModal(true);
   };
@@ -584,33 +621,27 @@ const TablesPage: React.FC = () => {
     
     console.log('[ASSIGN] 🔄 Toggling table', tableId, 'for waiter', waiter.id, waiter.name, 'Kitchen:', selectedKitchen);
     
-    setWaiterTableAssignments((prev) => {
-      const currentTables = prev[waiter.id] || [];
-      const isAssigned = currentTables.includes(tableId);
-      const newTables = isAssigned
-        ? currentTables.filter((id) => id !== tableId)
-        : [...currentTables, tableId];
-      
-      const newAssignments = {
-        ...prev,
-        [waiter.id]: newTables,
-      };
-      
-      console.log('[ASSIGN]', isAssigned ? '➖ Removed' : '➕ Added', 'table', tableId);
-      console.log('[ASSIGN] 📋 New assignments for', waiter.id, ':', newTables);
-      console.log('[ASSIGN] 🗃️ Full assignments:', newAssignments);
-      
-      return newAssignments;
-    });
+    const currentAssignments = getCurrentKitchenAssignments();
+    const currentTables = currentAssignments[waiter.id] || [];
+    const isAssigned = currentTables.includes(tableId);
+    const newTables = isAssigned
+      ? currentTables.filter((id) => id !== tableId)
+      : [...currentTables, tableId];
+    
+    const newAssignments = {
+      ...currentAssignments,
+      [waiter.id]: newTables,
+    };
+    
+    console.log('[ASSIGN]', isAssigned ? '➖ Removed' : '➕ Added', 'table', tableId);
+    console.log('[ASSIGN] 📋 New assignments for', waiter.id, ':', newTables);
+    console.log('[ASSIGN] 🗃️ Full assignments for', selectedKitchen, ':', newAssignments);
+    
+    // Update the correct kitchen's assignments
+    setCurrentKitchenAssignments(newAssignments);
 
     // Save waiter assignment to MongoDB with kitchen information
     try {
-      const currentTables = waiterTableAssignments[waiter.id] || [];
-      const isAssigned = currentTables.includes(tableId);
-      const newTables = isAssigned
-        ? currentTables.filter((id) => id !== tableId)
-        : [...currentTables, tableId];
-
       const assignmentData = {
         waiterId: waiter.id,
         waiterName: waiter.name,
@@ -637,7 +668,8 @@ const TablesPage: React.FC = () => {
   };
 
   const getWaiterAssignedTables = (waiterId: string): string[] => {
-    return waiterTableAssignments[waiterId] || [];
+    const currentAssignments = getCurrentKitchenAssignments();
+    return currentAssignments[waiterId] || [];
   };
 
   const getStatusColor = (status: string) => {
@@ -766,22 +798,43 @@ const TablesPage: React.FC = () => {
                           
                           {/* Assigned Waiter Display - ULTRA AGGRESSIVE */}
                           {(() => {
-                            // Find which waiter is assigned to this table
+                            // Find which waiter is assigned to this table (check both kitchens)
                             let assignedWaiterInfo = null;
-                            for (const [waiterId, tableIds] of Object.entries(waiterTableAssignments)) {
+                            let assignedKitchen = null;
+                            
+                            // Check Kitchen 1
+                            for (const [waiterId, tableIds] of Object.entries(kitchen1Assignments)) {
                               if ((tableIds as string[]).includes(table.id)) {
                                 const waiter = waiters.find(w => w.id === waiterId);
                                 if (waiter) {
                                   assignedWaiterInfo = waiter;
+                                  assignedKitchen = 'kitchen1';
                                 }
                                 break;
                               }
                             }
                             
+                            // Check Kitchen 2 if not found
+                            if (!assignedWaiterInfo) {
+                              for (const [waiterId, tableIds] of Object.entries(kitchen2Assignments)) {
+                                if ((tableIds as string[]).includes(table.id)) {
+                                  const waiter = waiters.find(w => w.id === waiterId);
+                                  if (waiter) {
+                                    assignedWaiterInfo = waiter;
+                                    assignedKitchen = 'kitchen2';
+                                  }
+                                  break;
+                                }
+                              }
+                            }
+                            
                             if (assignedWaiterInfo) {
                               return (
-                                <p className="text-xs text-orange-600 font-semibold mt-1">
-                                  <svg className="w-3 h-3 inline mr-1" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" /></svg>Assigned to: {assignedWaiterInfo.name}
+                                <p className={`text-xs font-semibold mt-1 ${
+                                  assignedKitchen === 'kitchen1' ? 'text-orange-600' : 'text-blue-600'
+                                }`}>
+                                  <svg className="w-3 h-3 inline mr-1" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" /></svg>
+                                  {assignedWaiterInfo.name} ({assignedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen'})
                                 </p>
                               );
                             } else {
@@ -1041,37 +1094,7 @@ const TablesPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Kitchen Tabs */}
-          <div className="flex gap-3 mb-6">
-            <button
-              onClick={() => setSelectedKitchen('kitchen1')}
-              className={`flex-1 px-6 py-4 rounded-xl font-bold text-lg transition-all border-2 ${
-                selectedKitchen === 'kitchen1'
-                  ? 'bg-gradient-to-br from-orange-500 to-orange-600 text-white border-orange-700 shadow-lg'
-                  : 'bg-white text-gray-700 border-gray-300 hover:border-orange-400'
-              }`}
-            >
-              <div className="flex items-center justify-center gap-2">
-                <span className={`w-3 h-3 rounded-full ${selectedKitchen === 'kitchen1' ? 'bg-white' : 'bg-orange-500'}`}></span>
-                <span>1st Kitchen Waiters</span>
-              </div>
-            </button>
-            <button
-              onClick={() => setSelectedKitchen('kitchen2')}
-              className={`flex-1 px-6 py-4 rounded-xl font-bold text-lg transition-all border-2 ${
-                selectedKitchen === 'kitchen2'
-                  ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white border-blue-700 shadow-lg'
-                  : 'bg-white text-gray-700 border-gray-300 hover:border-blue-400'
-              }`}
-            >
-              <div className="flex items-center justify-center gap-2">
-                <span className={`w-3 h-3 rounded-full ${selectedKitchen === 'kitchen2' ? 'bg-white' : 'bg-blue-500'}`}></span>
-                <span>2nd Kitchen Waiters</span>
-              </div>
-            </button>
-          </div>
-
-          {/* Waiters List - Filtered by Selected Kitchen */}
+          {/* SIDE-BY-SIDE Kitchen Assignment Sections */}
           {loadingWaiters ? (
             <div className="bg-white rounded-2xl border-2 border-gray-100 p-8 text-center">
               <div className="text-3xl mb-3">⏳</div>
@@ -1084,113 +1107,163 @@ const TablesPage: React.FC = () => {
               <p className="text-gray-500 text-sm">Create waiter accounts in the admin panel to assign tables</p>
             </div>
           ) : (
-            <div className={`rounded-2xl border-2 p-6 ${
-              selectedKitchen === 'kitchen1' 
-                ? 'border-orange-400 bg-gradient-to-br from-orange-50 to-white' 
-                : 'border-blue-400 bg-gradient-to-br from-blue-50 to-white'
-            }`}>
-              <div className="space-y-3">
-                {waiters.map((waiter) => {
-                  const assignedTables = getWaiterAssignedTables(waiter.id);
-                  return (
-                    <div
-                      key={waiter.id}
-                      onClick={() => handleWaiterClick(waiter)}
-                      className={`bg-white rounded-lg border-2 shadow-sm hover:shadow-md transition-all cursor-pointer ${
-                        selectedKitchen === 'kitchen1'
-                          ? 'border-orange-200 hover:border-orange-400 hover:bg-orange-50'
-                          : 'border-blue-200 hover:border-blue-400 hover:bg-blue-50'
-                      }`}
-                    >
-                      {/* Professional List Item */}
-                      <div className="flex items-center justify-between p-4 lg:p-5 gap-4">
-                        {/* Left Section - Waiter Info */}
-                        <div className="flex items-center gap-4 flex-1 min-w-0">
-                          {/* Avatar */}
-                          <div className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md ${
-                            selectedKitchen === 'kitchen1'
-                              ? 'bg-gradient-to-br from-orange-400 to-orange-600'
-                              : 'bg-gradient-to-br from-blue-400 to-blue-600'
-                          }`}>
-                            {waiter.name.charAt(0)}
-                          </div>
-
-                          {/* Name and Status */}
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <h3 className="font-bold text-gray-900 text-lg">{waiter.name}</h3>
-                              <span className={`px-2 py-1 rounded-full text-xs font-bold ${
-                                selectedKitchen === 'kitchen1'
-                                  ? 'bg-orange-100 text-orange-700'
-                                  : 'bg-blue-100 text-blue-700'
-                              }`}>
-                                {selectedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen'}
-                              </span>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* KITCHEN 1 SECTION */}
+              <div className="rounded-2xl border-4 border-orange-400 bg-gradient-to-br from-orange-50 to-white p-6 shadow-xl">
+                {/* Kitchen 1 Header */}
+                <div className="mb-6 pb-4 border-b-2 border-orange-300">
+                  <div className="flex items-center gap-3">
+                    <div className="w-4 h-4 rounded-full bg-orange-500 animate-pulse"></div>
+                    <h3 className="text-2xl font-bold text-orange-900">1st Kitchen Waiters</h3>
+                  </div>
+                  <p className="text-sm text-orange-700 mt-2 ml-7">Click waiter to assign tables for Kitchen 1</p>
+                </div>
+                
+                {/* Kitchen 1 Waiters List */}
+                <div className="space-y-3">
+                  {waiters.map((waiter) => {
+                    const assignedTables = kitchen1Assignments[waiter.id] || [];
+                    return (
+                      <div
+                        key={`k1-${waiter.id}`}
+                        onClick={() => {
+                          setSelectedKitchen('kitchen1');
+                          handleWaiterClick(waiter);
+                        }}
+                        className="bg-white rounded-lg border-2 border-orange-200 shadow-sm hover:shadow-md hover:border-orange-400 hover:bg-orange-50 transition-all cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between p-4 gap-4">
+                          {/* Waiter Info */}
+                          <div className="flex items-center gap-3 flex-1 min-w-0">
+                            {/* Avatar */}
+                            <div className="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md bg-gradient-to-br from-orange-400 to-orange-600">
+                              {waiter.name.charAt(0)}
                             </div>
-                            <div className="flex items-center gap-2 mt-1">
-                              <div className={`w-2 h-2 rounded-full ${
-                                waiter.status === 'active' 
-                                  ? (selectedKitchen === 'kitchen1' ? 'bg-orange-500' : 'bg-blue-500')
-                                  : 'bg-gray-400'
-                              }`}></div>
-                              <p className={`text-xs font-semibold uppercase tracking-wide ${
-                                waiter.status === 'active' 
-                                  ? (selectedKitchen === 'kitchen1' ? 'text-orange-700' : 'text-blue-700')
-                                  : 'text-gray-600'
-                              }`}>
-                                {waiter.status === 'active' ? 'Active' : 'On Break'}
-                              </p>
+                            
+                            {/* Name */}
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-bold text-gray-900 text-base truncate">{waiter.name}</h4>
+                              <p className="text-sm text-orange-600">Kitchen 1</p>
                             </div>
                           </div>
-                        </div>
 
-                        {/* Middle Section - Tables Assigned */}
-                        <div className="flex items-center gap-6 px-4 hidden sm:flex flex-shrink-0">
-                          <div className="text-center">
-                            <p className="text-xs text-gray-600 font-semibold uppercase">Tables Assigned</p>
-                            <p className={`text-2xl font-black mt-1 ${
-                              selectedKitchen === 'kitchen1' ? 'text-orange-600' : 'text-blue-600'
-                            }`}>{assignedTables.length}</p>
+                          {/* Tables Count */}
+                          <div className="text-center px-3">
+                            <p className="text-xs text-gray-600 font-semibold uppercase mb-1">Tables</p>
+                            <p className="text-2xl font-black text-orange-600">{assignedTables.length}</p>
                           </div>
-                        </div>
 
-                        {/* Right Section - Assigned Tables Preview */}
-                        <div className="flex items-center gap-3 flex-shrink-0">
-                          {assignedTables.length > 0 ? (
-                            <div className="flex gap-1">
-                              {assignedTables.slice(0, 3).map((tableId) => {
-                                const table = tables.find((t) => t.id === tableId);
-                                return (
-                                  <span key={tableId} className={`px-2 py-1 rounded text-xs font-bold ${
-                                    selectedKitchen === 'kitchen1'
-                                      ? 'bg-orange-100 text-orange-700'
-                                      : 'bg-blue-100 text-blue-700'
-                                  }`}>
-                                    {table?.number}
+                          {/* Assigned Tables Preview */}
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            {assignedTables.length > 0 ? (
+                              <div className="flex gap-1">
+                                {assignedTables.slice(0, 2).map((tableId) => {
+                                  const table = tables.find((t) => t.id === tableId);
+                                  return (
+                                    <span key={tableId} className="px-2 py-1 rounded text-xs font-bold bg-orange-100 text-orange-700">
+                                      T{table?.number}
+                                    </span>
+                                  );
+                                })}
+                                {assignedTables.length > 2 && (
+                                  <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-bold">
+                                    +{assignedTables.length - 2}
                                   </span>
-                                );
-                              })}
-                              {assignedTables.length > 3 && (
-                                <span key="more-tables" className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-bold">
-                                  +{assignedTables.length - 3}
-                                </span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-xs text-gray-400 font-semibold">No tables</span>
-                          )}
-                        </div>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-xs text-gray-400 font-semibold">None</span>
+                            )}
+                          </div>
 
-                        {/* Action Arrow */}
-                        <div className="flex-shrink-0 ml-3 text-gray-400">
-                          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                          {/* Arrow */}
+                          <svg className="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
                           </svg>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* KITCHEN 2 SECTION */}
+              <div className="rounded-2xl border-4 border-blue-400 bg-gradient-to-br from-blue-50 to-white p-6 shadow-xl">
+                {/* Kitchen 2 Header */}
+                <div className="mb-6 pb-4 border-b-2 border-blue-300">
+                  <div className="flex items-center gap-3">
+                    <div className="w-4 h-4 rounded-full bg-blue-500 animate-pulse"></div>
+                    <h3 className="text-2xl font-bold text-blue-900">2nd Kitchen Waiters</h3>
+                  </div>
+                  <p className="text-sm text-blue-700 mt-2 ml-7">Click waiter to assign tables for Kitchen 2</p>
+                </div>
+                
+                {/* Kitchen 2 Waiters List */}
+                <div className="space-y-3">
+                  {waiters.map((waiter) => {
+                    const assignedTables = kitchen2Assignments[waiter.id] || [];
+                    return (
+                      <div
+                        key={`k2-${waiter.id}`}
+                        onClick={() => {
+                          setSelectedKitchen('kitchen2');
+                          handleWaiterClick(waiter);
+                        }}
+                        className="bg-white rounded-lg border-2 border-blue-200 shadow-sm hover:shadow-md hover:border-blue-400 hover:bg-blue-50 transition-all cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between p-4 gap-4">
+                          {/* Waiter Info */}
+                          <div className="flex items-center gap-3 flex-1 min-w-0">
+                            {/* Avatar */}
+                            <div className="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-md bg-gradient-to-br from-blue-400 to-blue-600">
+                              {waiter.name.charAt(0)}
+                            </div>
+                            
+                            {/* Name */}
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-bold text-gray-900 text-base truncate">{waiter.name}</h4>
+                              <p className="text-sm text-blue-600">Kitchen 2</p>
+                            </div>
+                          </div>
+
+                          {/* Tables Count */}
+                          <div className="text-center px-3">
+                            <p className="text-xs text-gray-600 font-semibold uppercase mb-1">Tables</p>
+                            <p className="text-2xl font-black text-blue-600">{assignedTables.length}</p>
+                          </div>
+
+                          {/* Assigned Tables Preview */}
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            {assignedTables.length > 0 ? (
+                              <div className="flex gap-1">
+                                {assignedTables.slice(0, 2).map((tableId) => {
+                                  const table = tables.find((t) => t.id === tableId);
+                                  return (
+                                    <span key={tableId} className="px-2 py-1 rounded text-xs font-bold bg-blue-100 text-blue-700">
+                                      T{table?.number}
+                                    </span>
+                                  );
+                                })}
+                                {assignedTables.length > 2 && (
+                                  <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-bold">
+                                    +{assignedTables.length - 2}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-xs text-gray-400 font-semibold">None</span>
+                            )}
+                          </div>
+
+                          {/* Arrow */}
+                          <svg className="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                          </svg>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}
@@ -1556,6 +1629,22 @@ const TablesPage: React.FC = () => {
                     
                     if (response.ok) {
                       console.log('[Save Assignment] ✅ Saved to API with kitchenId:', selectedKitchen);
+                      
+                      // Reload assignments from API to ensure consistency
+                      const reloadResponse = await fetch(`${API_ENDPOINTS.base}/api/waiter-assignments?kitchenId=${selectedKitchen}`);
+                      if (reloadResponse.ok) {
+                        const reloadData = await reloadResponse.json();
+                        const reloadedAssignments: Record<string, string[]> = {};
+                        if (reloadData.data && Array.isArray(reloadData.data)) {
+                          reloadData.data.forEach((assignment: any) => {
+                            if (assignment.waiterId && assignment.tableIds) {
+                              reloadedAssignments[assignment.waiterId] = assignment.tableIds;
+                            }
+                          });
+                        }
+                        setCurrentKitchenAssignments(reloadedAssignments);
+                        console.log('[Save Assignment] ✅ Reloaded assignments from API');
+                      }
                     } else {
                       console.error('[Save Assignment] ❌ API error:', response.status);
                     }
