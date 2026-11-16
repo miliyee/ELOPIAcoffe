@@ -536,6 +536,18 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // ===== SYSTEM ENDPOINTS =====
+  
+  // Get system logo (returns empty or default for now)
+  if (pathname === '/api/system/logo' && req.method === 'GET') {
+    res.writeHead(200);
+    res.end(JSON.stringify({ 
+      success: true, 
+      data: null // No custom logo set, frontend will use default
+    }));
+    return;
+  }
+
   // ===== AUTH ENDPOINTS =====
   
   // Login
