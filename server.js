@@ -353,6 +353,27 @@ const initializeDefaultData = async () => {
           role: 'admin'
         },
         {
+          username: 'kitchen',
+          password: 'kitchen',
+          firstName: 'Kitchen',
+          lastName: 'Staff',
+          role: 'kitchen'
+        },
+        {
+          username: 'waiter',
+          password: 'waiter',
+          firstName: 'Waiter',
+          lastName: 'Staff',
+          role: 'waiter'
+        },
+        {
+          username: 'cashier',
+          password: 'cashier',
+          firstName: 'Cashier',
+          lastName: 'Staff',
+          role: 'cashier'
+        },
+        {
           username: 'waiter1',
           password: 'waiter1',
           firstName: 'John',
@@ -582,12 +603,21 @@ const server = http.createServer(async (req, res) => {
         
         // Verify password - support both hashed and plain text (for migration)
         let passwordValid = false;
+        console.log('🔐 [LOGIN] Password check for:', username);
+        console.log('🔐 [LOGIN] Stored password starts with:', user.password.substring(0, 10));
+        console.log('🔐 [LOGIN] Is hashed:', user.password.startsWith('$2b$') || user.password.startsWith('$2a$'));
+        
         if (user.password.startsWith('$2b$') || user.password.startsWith('$2a$')) {
           // Bcrypt hashed password
+          console.log('🔐 [LOGIN] Comparing with bcrypt...');
           passwordValid = await bcrypt.compare(password, user.password);
+          console.log('🔐 [LOGIN] Bcrypt result:', passwordValid);
         } else {
           // Plain text password (legacy)
+          console.log('🔐 [LOGIN] Comparing plain text...');
           passwordValid = (password === user.password);
+          console.log('🔐 [LOGIN] Plain text result:', passwordValid);
+          console.log('🔐 [LOGIN] Expected:', user.password, 'Got:', password);
           
           // Auto-migrate to hashed password
           if (passwordValid) {
