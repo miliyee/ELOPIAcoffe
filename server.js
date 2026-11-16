@@ -145,6 +145,7 @@ const orderSchema = new mongoose.Schema({
   priority: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
   createdBy: String,
   notes: String,
+  assignedKitchen: { type: String, enum: ['kitchen1', 'kitchen2'], default: 'kitchen1' },
   createdAt: { type: Date, default: Date.now }
 });
 
@@ -152,6 +153,7 @@ const orderSchema = new mongoose.Schema({
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ tableNumber: 1, status: 1 });
 orderSchema.index({ createdBy: 1, createdAt: -1 });
+orderSchema.index({ assignedKitchen: 1, status: 1, createdAt: -1 });
 
 const Order = mongoose.model('Order', orderSchema);
 
@@ -261,10 +263,12 @@ const waiterAssignmentSchema = new mongoose.Schema({
   assignedBy: String,
   shift: String,
   status: { type: String, enum: ['active', 'inactive'], default: 'active' },
+  kitchenId: { type: String, enum: ['kitchen1', 'kitchen2'], required: true, default: 'kitchen1' },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
 waiterAssignmentSchema.index({ waiterId: 1, status: 1 });
+waiterAssignmentSchema.index({ kitchenId: 1, status: 1 });
 
 const WaiterAssignment = mongoose.model('WaiterAssignment', waiterAssignmentSchema);
 
@@ -1784,11 +1788,12 @@ const server = http.createServer(async (req, res) => {
   // Get all waiter assignments
   if (pathname === '/api/waiter-assignments' && req.method === 'GET') {
     try {
-      const { waiterId, status } = parsedUrl.query;
+      const { waiterId, status, kitchenId } = parsedUrl.query;
       const filter = {};
       
       if (waiterId) filter.waiterId = waiterId;
       if (status) filter.status = status;
+      if (kitchenId) filter.kitchenId = kitchenId;
       
       const assignments = await WaiterAssignment.find(filter);
       console.log(`✅ [ASSIGNMENTS] Fetched ${assignments.length} assignments from MongoDB`);
