@@ -557,11 +557,16 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const { username, password } = JSON.parse(body);
+        console.log('🔐 [LOGIN] Attempt:', username);
+        
         const user = await User.findOne({ username, password });
 
         if (user) {
+          console.log('✅ [LOGIN] Success:', username, 'Role:', user.role);
+          
           // Check if user is suspended
           if (user.status === 'suspended') {
+            console.warn('⚠️ [LOGIN] Suspended account:', username);
             res.writeHead(403);
             res.end(JSON.stringify({ success: false, error: 'Account is suspended. Please contact administrator.' }));
             return;
@@ -573,7 +578,7 @@ const server = http.createServer(async (req, res) => {
             success: true,
             data: {
               accessToken: token,
-              refreshToken: token, // Using same token for simplicity
+              refreshToken: token,
               user: {
                 id: user._id.toString(),
                 username: user.username,
@@ -584,10 +589,12 @@ const server = http.createServer(async (req, res) => {
             }
           }));
         } else {
+          console.error('❌ [LOGIN] Invalid credentials for:', username);
           res.writeHead(401);
-          res.end(JSON.stringify({ success: false, error: 'Invalid credentials' }));
+          res.end(JSON.stringify({ success: false, error: 'Invalid username or password' }));
         }
       } catch (err) {
+        console.error('❌ [LOGIN] Error:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }

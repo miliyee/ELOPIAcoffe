@@ -1,12 +1,11 @@
 import axios, { AxiosInstance } from 'axios';
 import { useAuthStore } from '../store/authStore';
+import { API_BASE_URL } from '../config/api';
 
-// ALWAYS use relative URLs - works in both development and production
-// Development: Vite proxy routes /api/* to localhost:3001
-// Production (Render): Same server serves both frontend and API
-const API_URL = '';
+// Use configured API base URL from config
+const API_URL = API_BASE_URL;
 
-console.log('[API CONFIG] Using relative URLs for same-origin API calls');
+console.log('[API CONFIG] API Base URL:', API_URL);
 
 let api: AxiosInstance | null = null;
 
