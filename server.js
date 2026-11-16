@@ -961,13 +961,19 @@ const server = http.createServer(async (req, res) => {
 
   // ===== WAITER CALL ENDPOINTS =====
   
-  // Get all waiter calls
+  // Get all waiter calls - WITH PENDING STATUS FILTER
   if (pathname === '/api/waiter-calls' && req.method === 'GET') {
     try {
-      const calls = await WaiterCall.find({});
+      // Only return pending or accepted calls (not completed)
+      const calls = await WaiterCall.find({ 
+        status: { $in: ['pending', 'accepted'] } 
+      }).sort({ timestamp: -1 });
+      
+      console.log(`✅ [WAITER-CALLS] Fetched ${calls.length} active calls from MongoDB`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: calls }));
     } catch (err) {
+      console.error('❌ [WAITER-CALLS] Error fetching calls:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -981,16 +987,88 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const callData = JSON.parse(body);
+        console.log('📞 [WAITER-CALLS] Creating new call:', callData);
         const call = new WaiterCall(callData);
         await call.save();
         
+        console.log('✅ [WAITER-CALLS] Call created:', call._id);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: call }));
       } catch (err) {
+        console.error('❌ [WAITER-CALLS] Error creating call:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
     });
+    return;
+  }
+
+  // Update waiter call (e.g., accept call, complete call)
+  if (pathname.startsWith('/api/waiter-calls/') && req.method === 'PUT') {
+    const callId = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        console.log('📞 [WAITER-CALLS] Updating call:', callId, updates);
+        
+        // Find by MongoDB _id or custom id field
+        let call = await WaiterCall.findById(callId).catch(() => null);
+        if (!call) {
+          call = await WaiterCall.findOne({ id: callId });
+        }
+        
+        if (!call) {
+          console.error('❌ [WAITER-CALLS] Call not found:', callId);
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'Call not found' }));
+          return;
+        }
+        
+        // Update fields
+        Object.assign(call, updates);
+        if (updates.status === 'accepted' && !call.acceptedAt) {
+          call.acceptedAt = new Date().toISOString();
+        }
+        await call.save();
+        
+        console.log('✅ [WAITER-CALLS] Call updated:', call._id, 'Status:', call.status);
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: call }));
+      } catch (err) {
+        console.error('❌ [WAITER-CALLS] Error updating call:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Delete waiter call
+  if (pathname.startsWith('/api/waiter-calls/') && req.method === 'DELETE') {
+    const callId = pathname.split('/')[3];
+    try {
+      console.log('📞 [WAITER-CALLS] Deleting call:', callId);
+      
+      // Find by MongoDB _id or custom id field
+      let call = await WaiterCall.findById(callId).catch(() => null);
+      if (!call) {
+        call = await WaiterCall.findOne({ id: callId });
+      }
+      
+      if (call) {
+        await call.deleteOne();
+        console.log('✅ [WAITER-CALLS] Call deleted:', callId);
+      }
+      
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true }));
+    } catch (err) {
+      console.error('❌ [WAITER-CALLS] Error deleting call:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
