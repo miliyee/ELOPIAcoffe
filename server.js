@@ -641,35 +641,6 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-          const token = `token-${user._id}`;
-          res.writeHead(200);
-          res.end(JSON.stringify({
-            success: true,
-            data: {
-              accessToken: token,
-              refreshToken: token,
-              user: {
-                id: user._id.toString(),
-                username: user.username,
-                firstName: user.firstName,
-                lastName: user.lastName,
-                role: user.role
-              }
-            }
-          }));
-        } else {
-          console.error('âŒ [LOGIN] Invalid credentials for:', username);
-          res.writeHead(401);
-          res.end(JSON.stringify({ success: false, error: 'Invalid username or password' }));
-        }
-      } catch (err) {
-        console.error('âŒ [LOGIN] Error:', err);
-        res.writeHead(400);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
-    return;
-  }
 
   // ===== USER ENDPOINTS =====
   
