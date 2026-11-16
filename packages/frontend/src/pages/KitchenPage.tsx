@@ -15,8 +15,8 @@ interface KitchenTicket {
 }
 
 const KitchenPage: React.FC = () => {
-  const { getKitchenOrders, updateOrderStatus, orders } = useOrderContext();
-  const kitchenOrders = getKitchenOrders();
+  const { useKitchen1Orders, updateOrderStatus, orders } = useOrderContext();
+  const kitchenOrders = useKitchen1Orders();
   const [activeTab, setActiveTab] = useState<'active' | 'delivered'>('active');
 
   // Get waiter name from order's createdBy field

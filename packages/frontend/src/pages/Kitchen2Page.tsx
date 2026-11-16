@@ -1,0 +1,525 @@
+import React, { useState } from 'react';
+import { useOrderContext } from '../contexts/OrderContext';
+import clsx from 'clsx';
+import SystemLogo from '../components/SystemLogo';
+import { ElopiaLogo } from '../components/ElopiaLogo';
+
+interface KitchenTicket {
+  id: string;
+  orderNumber: string;
+  items: string[];
+  status: 'pending' | 'preparing' | 'ready' | 'completed';
+  priority: 'low' | 'medium' | 'high';
+  createdAt: Date;
+  estimatedTime: number;
+}
+
+const Kitchen2Page: React.FC = () => {
+  const { useKitchen2Orders, updateOrderStatus, orders } = useOrderContext();
+  const kitchenOrders = useKitchen2Orders();
+  const [activeTab, setActiveTab] = useState<'active' | 'delivered'>('active');
+
+  // Get waiter name from order's createdBy field
+  const getWaiterNameForOrder = (order: any): string => {
+    // The order already has the waiter name in createdBy field
+    if (order.createdBy && order.createdBy !== 'Unknown Waiter') {
+      return order.createdBy;
+    }
+    
+    // Fallback: try to get from current logged-in user localStorage
+    try {
+      const authData = localStorage.getItem('auth-storage');
+      if (authData) {
+        const parsed = JSON.parse(authData);
+        const user = parsed.state?.user;
+        if (user && (user.firstName || user.name || user.username)) {
+          return user.firstName || user.name || user.username;
+        }
+      }
+    } catch (error) {
+      console.error('[Kitchen] Error getting waiter name:', error);
+    }
+    
+    return 'Unknown Waiter';
+  };
+
+  const pendingTickets = kitchenOrders.filter(o => o.status === 'pending').length;
+  const preparingTickets = kitchenOrders.filter(o => o.status === 'preparing').length;
+  const readyTickets = kitchenOrders.filter(o => o.status === 'ready').length;
+  const completedTickets = kitchenOrders.filter(o => o.status === 'completed').length;
+
+  const activeOrders = kitchenOrders.filter(o => o.status !== 'completed');
+  const completedOrders = kitchenOrders.filter(o => o.status === 'completed');
+
+  // Completion rate: completed orders / total orders (excludes paid orders)
+  const totalOrdersForCompletion = kitchenOrders.length;
+  const completionRate = totalOrdersForCompletion > 0 
+    ? ((completedTickets / totalOrdersForCompletion) * 100).toFixed(0)
+    : 0;
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'high':
+        return 'bg-red-100 text-red-700 border-red-300';
+      case 'medium':
+        return 'bg-orange-100 text-orange-700 border-orange-300';
+      case 'low':
+        return 'bg-orange-100 text-orange-700 border-orange-300';
+      default:
+        return 'bg-gray-100 text-gray-700 border-gray-300';
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'bg-orange-100 text-orange-700';
+      case 'preparing':
+        return 'bg-orange-100 text-orange-700';
+      case 'ready':
+        return 'bg-orange-100 text-orange-700';
+      case 'completed':
+        return 'bg-gray-100 text-gray-700';
+      default:
+        return 'bg-gray-100 text-gray-700';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white pb-24">
+      <div className="w-full px-4 py-2 lg:px-8 lg:py-4">{/* HEADER - Professional with Centered Title */}
+        <div className="mb-4 lg:mb-6">
+          <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
+            <div className="flex items-center justify-between gap-3">
+              {/* ELOPIA Logo - Left */}
+              <div className="flex-shrink-0">
+                <ElopiaLogo size="xl" showGlow />
+              </div>
+              {/* Title - Center */}
+              <div className="flex-1 text-center">
+                <h1 className="text-xl font-black bg-gradient-to-r from-purple-600 to-purple-600 bg-clip-text text-transparent lg:text-3xl">
+                  2nd Kitchen Dashboard
+                </h1>
+                <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Order Preparation</p>
+              </div>
+              {/* Icon - Right */}
+              <div className="p-2.5 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
+                <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                  <path fillRule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2H3a1 1 0 00-1 1v10a1 1 0 001 1h14a1 1 0 001-1V6a1 1 0 00-1-1h-3a1 1 0 000-2 2 2 0 00-2-2H6a2 2 0 00-2 2zm9 6a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* TABS - Larger and More Prominent */}
+        <div className="flex gap-2 mb-4 lg:gap-3 lg:mb-6">
+          <button
+            onClick={() => setActiveTab('active')}
+            className={clsx(
+              'flex-1 px-4 py-3 lg:px-6 lg:py-4 text-sm lg:text-lg font-bold transition-all rounded-xl flex items-center justify-center gap-2 lg:gap-3 shadow-sm',
+              activeTab === 'active'
+                ? 'text-white bg-gradient-to-r from-purple-600 to-purple-600 shadow-lg'
+                : 'text-gray-600 bg-white border-2 border-gray-200 hover:border-purple-400 hover:text-purple-600'
+            )}
+          >
+            <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+              <path fillRule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2H3a1 1 0 00-1 1v10a1 1 0 001 1h14a1 1 0 001-1V6a1 1 0 00-1-1h-3a1 1 0 000-2 2 2 0 00-2-2H6a2 2 0 00-2 2zm9 6a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
+            </svg>
+            <span>Active Orders</span>
+            <span className={clsx(
+              'ml-1 lg:ml-2 rounded-full px-2.5 py-1 lg:px-3 lg:py-1.5 text-xs lg:text-sm font-bold',
+              activeTab === 'active'
+                ? 'bg-white/20 text-white'
+                : 'bg-purple-100 text-purple-700'
+            )}>
+              {activeOrders.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('delivered')}
+            className={clsx(
+              'flex-1 px-4 py-3 lg:px-6 lg:py-4 text-sm lg:text-lg font-bold transition-all rounded-xl flex items-center justify-center gap-2 lg:gap-3 shadow-sm',
+              activeTab === 'delivered'
+                ? 'text-white bg-gradient-to-r from-purple-600 to-purple-600 shadow-lg'
+                : 'text-gray-600 bg-white border-2 border-gray-200 hover:border-purple-400 hover:text-purple-600'
+            )}
+          >
+            <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            </svg>
+            <span>Delivered</span>
+            <span className={clsx(
+              'ml-1 lg:ml-2 rounded-full px-2.5 py-1 lg:px-3 lg:py-1.5 text-xs lg:text-sm font-bold',
+              activeTab === 'delivered'
+                ? 'bg-white/20 text-white'
+                : 'bg-purple-100 text-purple-700'
+            )}>
+              {completedTickets}
+            </span>
+          </button>
+        </div>
+
+        {/* KPI STATS - Professional Horizontal Cards */}
+        {activeTab === 'active' ? (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-4 lg:mb-6">
+            {/* Pending */}
+            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-gray-500 font-semibold uppercase">Pending</p>
+                  <p className="text-2xl lg:text-3xl font-bold text-gray-900">{pendingTickets}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Preparing */}
+            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M3 12v3c0 1.657 3.134 3 7 3s7-1.343 7-3v-3c0 1.657-3.134 3-7 3s-7-1.343-7-3z" />
+                    <path d="M3 7v3c0 1.657 3.134 3 7 3s7-1.343 7-3V7c0 1.657-3.134 3-7 3S3 8.657 3 7z" />
+                    <path d="M17 5c0 1.657-3.134 3-7 3S3 6.657 3 5s3.134-3 7-3 7 1.343 7 3z" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-gray-500 font-semibold uppercase">Preparing</p>
+                  <p className="text-2xl lg:text-3xl font-bold text-gray-900">{preparingTickets}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Ready */}
+            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-gray-500 font-semibold uppercase">Ready</p>
+                  <p className="text-2xl lg:text-3xl font-bold text-gray-900">{readyTickets}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Total */}
+            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                    <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-gray-500 font-semibold uppercase">Total</p>
+                  <p className="text-2xl lg:text-3xl font-bold text-gray-900">{activeOrders.length}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 lg:gap-4 mb-4 lg:mb-6">
+            {/* Completed */}
+            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-gray-500 font-semibold uppercase">Completed</p>
+                  <p className="text-2xl lg:text-3xl font-bold text-gray-900">{completedTickets}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Total */}
+            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                    <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-gray-500 font-semibold uppercase">Total Orders</p>
+                  <p className="text-2xl lg:text-3xl font-bold text-gray-900">{kitchenOrders.length}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Success Rate */}
+            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs text-gray-500 font-semibold uppercase">Success Rate</p>
+                  <p className="text-2xl lg:text-3xl font-bold text-gray-900">{completionRate}%</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Content - Active or Delivered Orders */}
+        <div className="space-y-3">
+          {activeTab === 'active' ? (
+            // ACTIVE ORDERS
+            activeOrders.length === 0 ? (
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
+                <svg className="w-16 h-16 text-gray-300 mx-auto mb-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <p className="text-gray-600 font-medium text-lg">No active orders</p>
+                <p className="text-gray-500 text-sm mt-1">All orders are completed!</p>
+              </div>
+            ) : (
+              activeOrders.map((order) => (
+                <div
+                  key={order.id}
+                  className={clsx(
+                    'rounded-2xl shadow-lg hover:shadow-2xl overflow-hidden transition-all border-l-8',
+                    {
+                      'bg-gradient-to-r from-yellow-50 to-yellow-50 border-yellow-500': order.status === 'pending',
+                      'bg-gradient-to-r from-orange-50 to-orange-50 border-orange-500': order.status === 'preparing',
+                      'bg-gradient-to-r from-blue-50 to-blue-50 border-blue-500': order.status === 'ready',
+                    }
+                  )}
+                >
+                  <div className="p-6">
+                    {/* Header Row: Order# + Status + Table */}
+                    <div className="flex items-center justify-between mb-5">
+                      <div className="flex items-center gap-4">
+                        {/* Order Number */}
+                        <h3 className="text-5xl font-black text-gray-900">{order.orderNumber}</h3>
+                        
+                        {/* Status Badge */}
+                        <span className={clsx(
+                          'px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider shadow-md',
+                          {
+                            'bg-yellow-500 text-white': order.status === 'pending',
+                            'bg-orange-500 text-white': order.status === 'preparing',
+                            'bg-blue-500 text-white': order.status === 'ready',
+                          }
+                        )}>
+                          {order.status === 'preparing' ? 'PREPARING' : order.status.toUpperCase()}
+                        </span>
+                      </div>
+                      
+                      {/* Table Badge */}
+                      <div className="flex items-center gap-2 bg-white px-5 py-3 rounded-xl shadow-md border-2 border-purple-400">
+                        <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                        </svg>
+                        <span className="text-xl font-black text-purple-900">
+                          {order.tableNumber ? `Table ${order.tableNumber}` : 'Table Unknown'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Items + Action Row */}
+                    <div className="flex items-center justify-between gap-6">
+                      {/* Items List - Simplified */}
+                      <div className="flex-1 space-y-2.5">
+                        {order.items.map((item, idx) => (
+                          <div 
+                            key={idx} 
+                            className="flex items-center gap-4 bg-white px-5 py-3.5 rounded-xl shadow-sm hover:shadow-md transition-all"
+                          >
+                            {/* Number Badge */}
+                            <div className={clsx(
+                              'w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 font-black text-white text-sm shadow-md',
+                              {
+                                'bg-yellow-500': order.status === 'pending',
+                                'bg-orange-500': order.status === 'preparing',
+                                'bg-blue-500': order.status === 'ready',
+                              }
+                            )}>
+                              {idx + 1}
+                            </div>
+                            
+                            {/* Item Name */}
+                            <p className="text-xl font-bold text-gray-900 flex-1">{item.name}</p>
+                            
+                            {/* Quantity */}
+                            <span className={clsx(
+                              'px-4 py-2 rounded-xl text-base font-black shadow-sm',
+                              {
+                                'bg-yellow-100 text-yellow-700': order.status === 'pending',
+                                'bg-orange-100 text-orange-700': order.status === 'preparing',
+                                'bg-blue-100 text-blue-700': order.status === 'ready',
+                              }
+                            )}>
+                              × {item.quantity}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Action Button - Vertical */}
+                      <div className="flex-shrink-0">
+                        {order.status === 'pending' && (
+                          <button
+                            onClick={() => updateOrderStatus(order.id, 'preparing')}
+                            className="px-10 py-5 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
+                          >
+                            Start
+                          </button>
+                        )}
+                        {order.status === 'preparing' && (
+                          <button
+                            onClick={() => updateOrderStatus(order.id, 'ready')}
+                            className="px-10 py-5 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
+                          >
+                            Ready
+                          </button>
+                        )}
+                        {order.status === 'ready' && (
+                          <button
+                            onClick={() => updateOrderStatus(order.id, 'completed')}
+                            className="px-10 py-5 bg-gradient-to-r from-gray-800 to-gray-900 hover:from-gray-900 hover:to-black text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
+                          >
+                            Complete
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    
+                    {/* Waiter Info - Bottom (if exists) */}
+                    {order.createdBy && (
+                      <div className="mt-4 pt-4 border-t-2 border-white/50">
+                        <div className="flex items-center gap-2 text-gray-700">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                          </svg>
+                          <span className="text-sm font-bold">Waiter: {getWaiterNameForOrder(order)}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))
+            )
+          ) : (
+            // DELIVERED ORDERS
+            completedOrders.length === 0 ? (
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
+                <svg className="w-16 h-16 text-gray-300 mx-auto mb-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <p className="text-gray-600 font-medium text-lg">No delivered orders yet</p>
+                <p className="text-gray-500 text-sm mt-1">Completed orders will appear here</p>
+              </div>
+            ) : (
+              completedOrders.map((order) => (
+                <div
+                  key={order.id}
+                  className="bg-gradient-to-r from-gray-50 to-slate-50 rounded-2xl shadow-lg hover:shadow-2xl overflow-hidden transition-all border-l-8 border-gray-600"
+                >
+                  <div className="p-6">
+                    {/* Header Row: Checkmark + Order# + Table + Time */}
+                    <div className="flex items-center justify-between mb-5">
+                      <div className="flex items-center gap-4">
+                        {/* Checkmark */}
+                        <div className="w-14 h-14 bg-purple-500 rounded-full flex items-center justify-center shadow-lg">
+                          <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        </div>
+                        
+                        {/* Order Number */}
+                        <div>
+                          <h3 className="text-5xl font-black text-gray-900">{order.orderNumber}</h3>
+                          <span className="inline-block mt-1 px-4 py-1.5 rounded-full text-xs font-black uppercase bg-gray-700 text-white shadow-md">
+                            DELIVERED
+                          </span>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center gap-3">
+                        {/* Table Badge */}
+                        <div className="flex items-center gap-2 bg-white px-5 py-3 rounded-xl shadow-md border-2 border-orange-400">
+                          <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                          </svg>
+                          <span className="text-xl font-black text-purple-900">
+                            Table {order.tableNumber || '?'}
+                          </span>
+                        </div>
+                        
+                        {/* Time Badge */}
+                        <div className="flex items-center gap-2 bg-white px-4 py-3 rounded-xl shadow-md border-2 border-gray-300">
+                          <svg className="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                          </svg>
+                          <span className="text-base font-bold text-gray-700">
+                            {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Items List - Simplified */}
+                    <div className="space-y-2.5">
+                      {order.items.map((item, idx) => (
+                        <div 
+                          key={idx} 
+                          className="flex items-center gap-4 bg-white px-5 py-3.5 rounded-xl shadow-sm hover:shadow-md transition-all"
+                        >
+                          {/* Number Badge */}
+                          <div className="w-9 h-9 bg-gray-600 rounded-full flex items-center justify-center flex-shrink-0 font-black text-white text-sm shadow-md">
+                            {idx + 1}
+                          </div>
+                          
+                          {/* Item Name */}
+                          <p className="text-xl font-bold text-gray-900 flex-1">{item.name}</p>
+                          
+                          {/* Quantity */}
+                          <span className="px-4 py-2 bg-gray-200 text-gray-800 rounded-xl text-base font-black shadow-sm">
+                            × {item.quantity}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    
+                    {/* Waiter Info - Bottom (if exists) */}
+                    {order.createdBy && (
+                      <div className="mt-4 pt-4 border-t-2 border-white/80">
+                        <div className="flex items-center gap-2 text-gray-700">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                          </svg>
+                          <span className="text-sm font-bold">Waiter: {getWaiterNameForOrder(order)}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))
+            )
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Kitchen2Page;

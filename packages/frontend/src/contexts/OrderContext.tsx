@@ -2,6 +2,8 @@ import { API_ENDPOINTS } from '../config/api';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
+export type KitchenId = 'kitchen1' | 'kitchen2';
+
 export interface OrderItem {
   id: string;
   name: string;
@@ -21,6 +23,7 @@ export interface Order {
   createdAt: Date;
   createdBy: string;
   notes?: string;
+  assignedKitchen?: KitchenId;
 }
 
 interface OrderContextType {
@@ -32,8 +35,10 @@ interface OrderContextType {
   deleteOrder: (orderId: string) => Promise<void>;
   clearPaidOrders: () => void;
   getOrdersByStatus: (status: Order['status']) => Order[];
-  getKitchenOrders: () => Order[];
+  getKitchenOrders: (kitchenId?: KitchenId) => Order[];
   getCashierOrders: () => Order[];
+  useKitchen1Orders: () => Order[];
+  useKitchen2Orders: () => Order[];
 }
 
 const OrderContext = createContext<OrderContextType | undefined>(undefined);
@@ -214,11 +219,26 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return orders.filter((order) => order.status === status);
   };
 
-  const getKitchenOrders = () => {
+  const getKitchenOrders = (kitchenId?: KitchenId) => {
     // Kitchen sees: pending, preparing, ready, completed (not paid)
-    return orders.filter((order) =>
+    const kitchenOrdersList = orders.filter((order) =>
       ['pending', 'preparing', 'ready', 'completed'].includes(order.status)
     );
+    
+    // If kitchenId is specified, filter by assignedKitchen (default to kitchen1 for backward compatibility)
+    if (kitchenId) {
+      return kitchenOrdersList.filter((order) => (order.assignedKitchen || 'kitchen1') === kitchenId);
+    }
+    
+    return kitchenOrdersList;
+  };
+
+  const useKitchen1Orders = () => {
+    return getKitchenOrders('kitchen1');
+  };
+
+  const useKitchen2Orders = () => {
+    return getKitchenOrders('kitchen2');
   };
 
   const getCashierOrders = () => {
@@ -239,6 +259,8 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     getOrdersByStatus,
     getKitchenOrders,
     getCashierOrders,
+    useKitchen1Orders,
+    useKitchen2Orders,
   };
 
   return (

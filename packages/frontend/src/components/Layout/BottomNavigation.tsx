@@ -55,6 +55,7 @@ const BottomNavigation: React.FC = () => {
         { path: '/menu-management', label: 'Menu Mgmt', icon: MenuIcon },
         { path: '/orders', label: 'Orders', icon: OrdersIcon },
         { path: '/kitchen', label: 'Kitchen', icon: KitchenIcon },
+        { path: '/kitchen2', label: '2nd Kitchen', icon: KitchenIcon },
         { path: '/cashier', label: 'Cashier', icon: CashierIcon },
         { path: '/expense', label: 'Expense', icon: ExpenseIcon },
         { path: '/finance', label: 'Finance', icon: FinanceIcon },

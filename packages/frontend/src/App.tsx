@@ -18,6 +18,7 @@ import CustomerMenuPage from './pages/CustomerMenuPage';
 import MenuManagementPage from './pages/MenuManagementPage';
 import OrdersPage from './pages/OrdersPage';
 import KitchenPage from './pages/KitchenPage';
+import Kitchen2Page from './pages/Kitchen2Page';
 import FinancePage from './pages/FinancePage';
 import ExpensePage from './pages/ExpensePage';
 import SettingsPage from './pages/SettingsPage';
@@ -118,6 +119,14 @@ const AppContent: React.FC = () => {
               element={
                 <ProtectedRoute roles={['admin', 'kitchen']}>
                   <KitchenPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/kitchen2"
+              element={
+                <ProtectedRoute roles={['admin', 'kitchen']}>
+                  <Kitchen2Page />
                 </ProtectedRoute>
               }
             />
