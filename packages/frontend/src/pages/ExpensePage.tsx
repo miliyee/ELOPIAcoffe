@@ -1,34 +1,33 @@
 import React, { useState } from 'react';
-import { useFinanceContext } from '../contexts/FinanceContext';
+import { useExpenseContext } from '../contexts/ExpenseContext';
 import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 
 const ExpensePage: React.FC = () => {
-  const { transactions, addTransaction, deleteTransaction } = useFinanceContext();
+  const { expenses, addExpense, deleteExpense, getExpensesByCategory, getTotalExpenses } = useExpenseContext();
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
-    category: 'Supplies',
+    category: 'Supplies' as const,
     description: '',
     amount: 0,
   });
 
-  const expenses = transactions.filter(t => t.type === 'expense');
-  const totalExpenses = expenses.reduce((sum, t) => sum + t.amount, 0);
+  const totalExpenses = getTotalExpenses();
   const averageExpense = expenses.length > 0 ? (totalExpenses / expenses.length) : 0;
 
-  const handleAddExpense = () => {
+  const handleAddExpense = async () => {
     if (!formData.description || !formData.amount) {
       alert('Please fill in all fields');
       return;
     }
 
-    addTransaction({
-      type: 'expense',
+    await addExpense({
       category: formData.category,
       description: formData.description,
       amount: formData.amount,
       status: 'completed',
+      createdBy: 'admin', // TODO: Get from auth context
     });
 
     setFormData({ category: 'Supplies', description: '', amount: 0 });
@@ -36,9 +35,9 @@ const ExpensePage: React.FC = () => {
     alert('✓ Expense added successfully!');
   };
 
-  const handleDeleteExpense = (id: string) => {
+  const handleDeleteExpense = async (id: string) => {
     if (confirm('Delete this expense?')) {
-      deleteTransaction(id);
+      await deleteExpense(id);
     }
   };
 
@@ -80,8 +79,8 @@ const ExpensePage: React.FC = () => {
   // Group expenses by category
   const expensesByCategory = expenseCategories.map(cat => ({
     category: cat,
-    total: expenses.filter(e => e.category === cat).reduce((sum, e) => sum + e.amount, 0),
-    count: expenses.filter(e => e.category === cat).length,
+    total: getExpensesByCategory(cat).reduce((sum, e) => sum + e.amount, 0),
+    count: getExpensesByCategory(cat).length,
   })).filter(item => item.count > 0);
 
   return (
@@ -309,7 +308,7 @@ const ExpensePage: React.FC = () => {
                       </td>
                       <td className="px-5 py-4 hidden md:table-cell lg:px-6 lg:py-4">
                         <p className="text-sm text-gray-500 lg:text-base">
-                          {expense.date.toLocaleDateString()} {expense.date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {expense.createdAt.toLocaleDateString()} {expense.createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </td>
                       <td className="px-5 py-4 text-right lg:px-6 lg:py-4">
@@ -319,8 +318,14 @@ const ExpensePage: React.FC = () => {
                         <span className="text-xs text-gray-500 ml-1 font-medium lg:text-sm"> ብር</span>
                       </td>
                       <td className="px-5 py-4 text-center lg:px-6 lg:py-4">
-                        <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm bg-orange-100 text-orange-700 border border-orange-300 lg:text-sm lg:px-4 lg:py-2">
-                          Completed
+                        <span className={clsx(
+                          'inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm border lg:text-sm lg:px-4 lg:py-2',
+                          expense.status === 'approved' && 'bg-green-100 text-green-700 border-green-300',
+                          expense.status === 'pending' && 'bg-yellow-100 text-yellow-700 border-yellow-300',
+                          expense.status === 'rejected' && 'bg-red-100 text-red-700 border-red-300',
+                          expense.status === 'completed' && 'bg-orange-100 text-orange-700 border-orange-300'
+                        )}>
+                          {expense.status.charAt(0).toUpperCase() + expense.status.slice(1)}
                         </span>
                       </td>
                       <td className="px-5 py-4 text-center lg:px-6 lg:py-4">

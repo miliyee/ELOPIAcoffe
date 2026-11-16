@@ -1,0 +1,42 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "severity": "HIGH",
+      "description": "OrderContext applies localStorage overrides after fetching from MongoDB (lines 71-86), creating data inconsistency. Local state takes precedence over database truth, causing multi-device sync failures. Violates requirement 'No mock data or local-only state remains'.",
+      "file": "packages/frontend/src/contexts/OrderContext.tsx",
+      "suggestion": "Remove localStorage override logic entirely (delete lines 71-86). All status updates should persist to MongoDB via API immediately. Use database state as single source of truth without local overrides."
+    },
+    {
+      "severity": "HIGH",
+      "description": "OrderContext retrieves waiter assignments from localStorage (lines 131-153) instead of using WaiterAssignment API endpoint when creating order-ready notifications. Assignments don't persist across devices, breaking critical business flow: order ready → notify assigned waiter.",
+      "file": "packages/frontend/src/contexts/OrderContext.tsx",
+      "suggestion": "Replace localStorage.getItem('restaurant-waiter-assignments') with axios.get(API_ENDPOINTS.waiterAssignments). Use API to fetch current assignments instead of local storage. The WaiterAssignment schema and endpoints exist in server.js but are not being used."
+    },
+    {
+      "severity": "HIGH",
+      "description": "ExpenseContext was created with proper MongoDB integration, but ExpensePage still uses FinanceContext for expense management. Expense approval workflow (pending → approved/rejected) and category filtering are unavailable, defeating the purpose of creating separate Expense schema.",
+      "file": "packages/frontend/src/pages/ExpensePage.tsx",
+      "suggestion": "Update ExpensePage.tsx to import and use ExpenseContext instead of FinanceContext. Replace useFinance() with useExpense() and use expense-specific methods: addExpense, approveExpense, rejectExpense, getExpensesByCategory."
+    },
+    {
+      "severity": "HIGH",
+      "description": "SettingsContext was created with Settings API integration but no UI page consumes it. System settings (VAT rate, restaurant name, currency) cannot be managed through frontend. Settings API endpoints are unreachable from user interface, violating 'ALL sections connected to MongoDB' requirement.",
+      "file": "packages/frontend/src/contexts/SettingsContext.tsx",
+      "suggestion": "Create packages/frontend/src/pages/SettingsPage.tsx that uses useSettings() hook. Provide UI for managing settings grouped by category (general, payment, notification, kitchen). Add route to App.tsx and navigation link for admin users."
+    },
+    {
+      "severity": "MEDIUM",
+      "description": "Build output shows duplicate object key 'bg-orange-100 text-orange-700' for order status badges (lines 366-368). Last duplicate wins, causing pending/preparing/ready orders to display identical styling instead of distinct colors.",
+      "file": "Build warning - likely in order list component",
+      "suggestion": "Differentiate status badge colors: 'bg-yellow-100 text-yellow-700' for pending, 'bg-orange-100 text-orange-700' for preparing, 'bg-blue-100 text-blue-700' for ready. Each status should have distinct visual styling."
+    },
+    {
+      "severity": "MEDIUM",
+      "description": "Implementation claims 'All API endpoints tested: WORKING' but provides no concrete testing evidence - no test code, curl results, or verification logs showing CRUD operations working end-to-end. Cannot verify data persistence requirement without test results.",
+      "file": "Testing documentation missing",
+      "suggestion": "Provide concrete testing evidence: (1) Server startup logs showing MongoDB connection and schema initialization, (2) API test results (curl commands or Postman collection), (3) Order lifecycle test (pending → paid → transaction created), (4) Multi-device sync test showing data consistency."
+    }
+  ],
+  "reviewDoc": "c:\\Users\\Milion's\\Desktop\\Desktop\\Resturant\\restaurant-management-system\\.agents\\tasks\\mongodb-integration\\review.md"
+}

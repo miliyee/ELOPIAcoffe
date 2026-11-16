@@ -298,9 +298,9 @@ const KitchenPage: React.FC = () => {
                   className={clsx(
                     'rounded-2xl shadow-lg hover:shadow-2xl overflow-hidden transition-all border-l-8',
                     {
-                      'bg-gradient-to-r from-orange-50 to-orange-50 border-orange-500': order.status === 'pending',
+                      'bg-gradient-to-r from-yellow-50 to-yellow-50 border-yellow-500': order.status === 'pending',
                       'bg-gradient-to-r from-orange-50 to-orange-50 border-orange-500': order.status === 'preparing',
-                      'bg-gradient-to-r from-orange-50 to-orange-50 border-orange-500': order.status === 'ready',
+                      'bg-gradient-to-r from-blue-50 to-blue-50 border-blue-500': order.status === 'ready',
                     }
                   )}
                 >
@@ -315,9 +315,9 @@ const KitchenPage: React.FC = () => {
                         <span className={clsx(
                           'px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider shadow-md',
                           {
-                            'bg-orange-500 text-white': order.status === 'pending',
+                            'bg-yellow-500 text-white': order.status === 'pending',
                             'bg-orange-500 text-white': order.status === 'preparing',
-                            'bg-orange-500 text-white': order.status === 'ready',
+                            'bg-blue-500 text-white': order.status === 'ready',
                           }
                         )}>
                           {order.status === 'preparing' ? 'PREPARING' : order.status.toUpperCase()}
@@ -348,9 +348,9 @@ const KitchenPage: React.FC = () => {
                             <div className={clsx(
                               'w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 font-black text-white text-sm shadow-md',
                               {
-                                'bg-orange-500': order.status === 'pending',
+                                'bg-yellow-500': order.status === 'pending',
                                 'bg-orange-500': order.status === 'preparing',
-                                'bg-orange-500': order.status === 'ready',
+                                'bg-blue-500': order.status === 'ready',
                               }
                             )}>
                               {idx + 1}
@@ -363,9 +363,9 @@ const KitchenPage: React.FC = () => {
                             <span className={clsx(
                               'px-4 py-2 rounded-xl text-base font-black shadow-sm',
                               {
-                                'bg-orange-100 text-orange-700': order.status === 'pending',
+                                'bg-yellow-100 text-yellow-700': order.status === 'pending',
                                 'bg-orange-100 text-orange-700': order.status === 'preparing',
-                                'bg-orange-100 text-orange-700': order.status === 'ready',
+                                'bg-blue-100 text-blue-700': order.status === 'ready',
                               }
                             )}>
                               × {item.quantity}

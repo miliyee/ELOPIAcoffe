@@ -4,6 +4,8 @@ import { useAuthStore } from './store/authStore';
 import { MenuProvider } from './contexts/MenuContext';
 import { OrderProvider } from './contexts/OrderContext';
 import { FinanceProvider } from './contexts/FinanceContext';
+import { ExpenseProvider } from './contexts/ExpenseContext';
+import { SettingsProvider } from './contexts/SettingsContext';
 import { useInactivityTimeout } from './hooks/useInactivityTimeout';
 
 // Pages
@@ -18,6 +20,7 @@ import OrdersPage from './pages/OrdersPage';
 import KitchenPage from './pages/KitchenPage';
 import FinancePage from './pages/FinancePage';
 import ExpensePage from './pages/ExpensePage';
+import SettingsPage from './pages/SettingsPage';
 import CashierPage from './pages/CashierPage';
 import CustomersPage from './pages/CustomersPage';
 import WaiterPage from './pages/WaiterPage';
@@ -174,6 +177,14 @@ const AppContent: React.FC = () => {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute roles={['admin']}>
+                  <SettingsPage />
+                </ProtectedRoute>
+              }
+            />
 
             <Route path="/debug" element={<DebugPage />} />
             <Route path="/test-order" element={<TestOrderChangePage />} />
@@ -202,9 +213,13 @@ const App: React.FC = () => {
     <MenuProvider>
       <OrderProvider>
         <FinanceProvider>
-          <Router>
-            <AppContent />
-          </Router>
+          <ExpenseProvider>
+            <SettingsProvider>
+              <Router>
+                <AppContent />
+              </Router>
+            </SettingsProvider>
+          </ExpenseProvider>
         </FinanceProvider>
       </OrderProvider>
     </MenuProvider>
