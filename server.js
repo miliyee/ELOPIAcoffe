@@ -1041,11 +1041,33 @@ const server = http.createServer(async (req, res) => {
 
   // ===== ORDER ENDPOINTS =====
   
+  // Helper function to get waiter's kitchen assignment
+  async function getWaiterKitchenAssignment(waiterId) {
+    try {
+      const assignment = await WaiterAssignment.findOne({ 
+        waiterId, 
+        status: 'active' 
+      });
+      return assignment ? assignment.kitchenId : null;
+    } catch (err) {
+      console.error('❌ [ORDERS] Error fetching waiter assignment:', err);
+      return null;
+    }
+  }
+  
   // Get all orders
   if (pathname === '/api/orders' && req.method === 'GET') {
     try {
-      const orders = await Order.find({}).sort({ createdAt: -1 });
-      console.log(`✅ [ORDERS] Fetched ${orders.length} orders from MongoDB`);
+      const urlParams = new URL(req.url, `http://${req.headers.host}`);
+      const assignedKitchen = urlParams.searchParams.get('assignedKitchen');
+      
+      const query = {};
+      if (assignedKitchen) {
+        query.assignedKitchen = assignedKitchen;
+      }
+      
+      const orders = await Order.find(query).sort({ createdAt: -1 });
+      console.log(`✅ [ORDERS] Fetched ${orders.length} orders from MongoDB${assignedKitchen ? ` (filtered by ${assignedKitchen})` : ''}`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: orders }));
     } catch (err) {
@@ -1065,10 +1087,27 @@ const server = http.createServer(async (req, res) => {
         const orderData = JSON.parse(body);
         console.log('🔥 [ORDERS] Creating new order:', orderData);
         
+        // Automatically assign kitchen based on waiter's assignment
+        if (orderData.createdBy) {
+          const kitchenId = await getWaiterKitchenAssignment(orderData.createdBy);
+          if (kitchenId) {
+            orderData.assignedKitchen = kitchenId;
+            console.log(`🔥 [ORDERS] Auto-assigned to ${kitchenId} based on waiter ${orderData.createdBy}`);
+          } else {
+            // Default to kitchen1 if no assignment found
+            orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
+            console.log(`🔥 [ORDERS] No waiter assignment found, defaulting to ${orderData.assignedKitchen}`);
+          }
+        } else {
+          // Default to kitchen1 if no createdBy field
+          orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
+          console.log(`🔥 [ORDERS] No createdBy field, defaulting to ${orderData.assignedKitchen}`);
+        }
+        
         const order = new Order(orderData);
         await order.save();
         
-        console.log('✅ [ORDERS] Order created in MongoDB:', order._id);
+        console.log('✅ [ORDERS] Order created in MongoDB:', order._id, 'Kitchen:', order.assignedKitchen);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: order }));
       } catch (err) {
