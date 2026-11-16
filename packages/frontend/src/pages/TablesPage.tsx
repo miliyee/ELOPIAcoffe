@@ -574,7 +574,7 @@ const TablesPage: React.FC = () => {
     setShowWaiterModal(true);
   };
 
-  const handleAssignTable = (tableId: string) => {
+  const handleAssignTable = async (tableId: string) => {
     // Check which modal is open and get the correct waiter
     const waiter = showCallSelectModal ? selectedWaiterForCall : selectedWaiter;
     if (!waiter) {
@@ -582,7 +582,7 @@ const TablesPage: React.FC = () => {
       return;
     }
     
-    console.log('[ASSIGN] 🔄 Toggling table', tableId, 'for waiter', waiter.id, waiter.name);
+    console.log('[ASSIGN] 🔄 Toggling table', tableId, 'for waiter', waiter.id, waiter.name, 'Kitchen:', selectedKitchen);
     
     setWaiterTableAssignments((prev) => {
       const currentTables = prev[waiter.id] || [];
@@ -602,6 +602,38 @@ const TablesPage: React.FC = () => {
       
       return newAssignments;
     });
+
+    // Save waiter assignment to MongoDB with kitchen information
+    try {
+      const currentTables = waiterTableAssignments[waiter.id] || [];
+      const isAssigned = currentTables.includes(tableId);
+      const newTables = isAssigned
+        ? currentTables.filter((id) => id !== tableId)
+        : [...currentTables, tableId];
+
+      const assignmentData = {
+        waiterId: waiter.id,
+        waiterName: waiter.name,
+        tableIds: newTables,
+        kitchenId: selectedKitchen,
+        status: 'active',
+        assignedBy: user?.username || 'admin',
+      };
+
+      const response = await fetch(`${API_ENDPOINTS.base}/api/waiter-assignments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(assignmentData),
+      });
+
+      if (response.ok) {
+        console.log('[ASSIGN] ✅ Saved waiter assignment to MongoDB with kitchen:', selectedKitchen);
+      } else {
+        console.error('[ASSIGN] ❌ Failed to save waiter assignment');
+      }
+    } catch (error) {
+      console.error('[ASSIGN] ❌ Error saving waiter assignment:', error);
+    }
   };
 
   const getWaiterAssignedTables = (waiterId: string): string[] => {

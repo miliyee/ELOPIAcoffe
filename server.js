@@ -1183,6 +1183,65 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // ===== WAITER ASSIGNMENT ENDPOINTS =====
+  
+  // Get waiter assignments
+  if (pathname === '/api/waiter-assignments' && req.method === 'GET') {
+    try {
+      const assignments = await WaiterAssignment.find({ status: 'active' });
+      console.log(`✅ [WAITER-ASSIGN] Fetched ${assignments.length} active assignments from MongoDB`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: assignments }));
+    } catch (err) {
+      console.error('❌ [WAITER-ASSIGN] Error fetching assignments:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create/Update waiter assignment
+  if (pathname === '/api/waiter-assignments' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const assignmentData = JSON.parse(body);
+        console.log('🔥 [WAITER-ASSIGN] Creating/updating assignment:', assignmentData);
+        
+        // Find existing assignment for this waiter
+        const existing = await WaiterAssignment.findOne({ 
+          waiterId: assignmentData.waiterId,
+          status: 'active'
+        });
+        
+        if (existing) {
+          // Update existing assignment
+          Object.assign(existing, {
+            ...assignmentData,
+            updatedAt: new Date()
+          });
+          await existing.save();
+          console.log('✅ [WAITER-ASSIGN] Updated assignment in MongoDB');
+          res.writeHead(200);
+          res.end(JSON.stringify({ success: true, data: existing }));
+        } else {
+          // Create new assignment
+          const assignment = new WaiterAssignment(assignmentData);
+          await assignment.save();
+          console.log('✅ [WAITER-ASSIGN] Created assignment in MongoDB');
+          res.writeHead(201);
+          res.end(JSON.stringify({ success: true, data: assignment }));
+        }
+      } catch (err) {
+        console.error('❌ [WAITER-ASSIGN] Error saving assignment:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
   // ===== FINANCE ENDPOINTS =====
   
   // Get all transactions
