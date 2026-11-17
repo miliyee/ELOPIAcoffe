@@ -18,29 +18,57 @@ const KitchenPage: React.FC = () => {
   const { useKitchen1Orders, updateOrderStatus, orders } = useOrderContext();
   const kitchenOrders = useKitchen1Orders();
   const [activeTab, setActiveTab] = useState<'active' | 'delivered'>('active');
+  const [waiterNames, setWaiterNames] = useState<Record<string, string>>({});
+
+  // Fetch waiter names when component mounts or orders change
+  React.useEffect(() => {
+    const fetchWaiterNames = async () => {
+      // Get unique waiter IDs from orders
+      const waiterIds = [...new Set(kitchenOrders.map(o => o.createdBy).filter(Boolean))];
+      
+      if (waiterIds.length === 0) return;
+      
+      try {
+        const apiUrl = window.location.hostname === 'localhost' 
+          ? 'http://localhost:3001'
+          : 'https://elopiacoffe.onrender.com';
+        
+        const response = await fetch(`${apiUrl}/api/users`);
+        if (response.ok) {
+          const data = await response.json();
+          const users = data.data || [];
+          
+          // Create a map of waiter ID to waiter name
+          const nameMap: Record<string, string> = {};
+          users.forEach((user: any) => {
+            const userId = user._id || user.id;
+            const name = user.firstName 
+              ? `${user.firstName} ${user.lastName || ''}`.trim()
+              : user.username || user.name || 'Unknown';
+            nameMap[userId] = name;
+          });
+          
+          setWaiterNames(nameMap);
+          console.log('[Kitchen1] Loaded waiter names:', nameMap);
+        }
+      } catch (error) {
+        console.error('[Kitchen1] Error fetching waiter names:', error);
+      }
+    };
+    
+    fetchWaiterNames();
+  }, [kitchenOrders.length]); // Re-fetch when order count changes
 
   // Get waiter name from order's createdBy field
   const getWaiterNameForOrder = (order: any): string => {
-    // The order already has the waiter name in createdBy field
-    if (order.createdBy && order.createdBy !== 'Unknown Waiter') {
-      return order.createdBy;
+    const waiterId = order.createdBy;
+    
+    if (!waiterId || waiterId === 'system' || waiterId === 'Unknown Waiter') {
+      return 'System';
     }
     
-    // Fallback: try to get from current logged-in user localStorage
-    try {
-      const authData = localStorage.getItem('auth-storage');
-      if (authData) {
-        const parsed = JSON.parse(authData);
-        const user = parsed.state?.user;
-        if (user && (user.firstName || user.name || user.username)) {
-          return user.firstName || user.name || user.username;
-        }
-      }
-    } catch (error) {
-      console.error('[Kitchen] Error getting waiter name:', error);
-    }
-    
-    return 'Unknown Waiter';
+    // Look up waiter name from our fetched map
+    return waiterNames[waiterId] || waiterId;
   };
 
   const pendingTickets = kitchenOrders.filter(o => o.status === 'pending').length;

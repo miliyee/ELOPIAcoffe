@@ -231,18 +231,42 @@ const MenuPage: React.FC = () => {
 
     // Get current table ID and number from accepted call or tables
     let currentTableId = acceptedCalls.length > 0 ? acceptedCalls[0].tableId : '';
-    let currentTableNumber = acceptedCalls.length > 0 ? acceptedCalls[0].tableNumber : 'Unknown';
+    let currentTableNumber = acceptedCalls.length > 0 ? acceptedCalls[0].tableNumber : '';
     
-    // Fallback: find table by ID
-    if (!currentTableNumber || currentTableNumber === 'Unknown') {
-      const table = tables.find(t => t.id === currentTableId || t.status === 'occupied');
-      if (table) {
-        currentTableId = table.id;
-        currentTableNumber = String(table.number);
+    // AGGRESSIVE FIX: Check URL parameters for table info (from QR code scan)
+    if (!currentTableNumber) {
+      const urlParams = new URLSearchParams(window.location.search);
+      const tableParam = urlParams.get('table');
+      if (tableParam) {
+        currentTableNumber = tableParam;
+        console.log('[MenuPage] 📍 Got table from URL param:', tableParam);
       }
     }
     
-    console.log('[MenuPage] 📍 Order table ID:', currentTableId, 'Number:', currentTableNumber);
+    // Fallback: find table by ID or by occupied status
+    if (!currentTableNumber || currentTableNumber === 'Unknown') {
+      const table = tables.find(t => 
+        (currentTableId && (t.id === currentTableId || t._id === currentTableId)) || 
+        t.status === 'occupied'
+      );
+      if (table) {
+        currentTableId = table.id || table._id;
+        currentTableNumber = String(table.number);
+        console.log('[MenuPage] 📍 Found table from store:', table.number);
+      }
+    }
+    
+    // LAST RESORT: Use table ID as number if we still don't have a number
+    if ((!currentTableNumber || currentTableNumber === 'Unknown') && currentTableId) {
+      // Extract number from table ID if it has a pattern like "table-5"
+      const match = currentTableId.match(/table-?(\d+)/i);
+      if (match) {
+        currentTableNumber = match[1];
+        console.log('[MenuPage] 📍 Extracted table number from ID:', currentTableNumber);
+      }
+    }
+    
+    console.log('[MenuPage] 📍 FINAL Order table ID:', currentTableId, 'Number:', currentTableNumber);
     
     // Get waiter ID and name from auth store
     let waiterId = '';
