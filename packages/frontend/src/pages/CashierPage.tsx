@@ -62,7 +62,7 @@ const getBankIcon = (bankType: string) => {
 const CashierPage: React.FC = () => {
   const { getCashierOrders, updateOrderStatus } = useOrderContext();
   const { addTransaction } = useFinanceContext();
-  const cashierOrders = getCashierOrders();
+  const cashierOrders = getCashierOrders() || [];
   const [filterTab, setFilterTab] = useState<'all' | 'pending' | 'completed'>('all');
   const [paymentModal, setPaymentModal] = useState(false);
   const [showBankDropdown, setShowBankDropdown] = useState(false);
