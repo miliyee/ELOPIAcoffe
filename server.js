@@ -1298,44 +1298,6 @@ const server = http.createServer(async (req, res) => {
     }
   }
       
-      // If tableId or tableNumber provided, find which kitchen this table belongs to
-      if (tableId || tableNumber) {
-        for (const assignment of assignments) {
-          if (assignment.tableIds && assignment.tableIds.length > 0) {
-            // Check if table ID matches
-            if (tableId && assignment.tableIds.includes(tableId)) {
-              console.log(`ðŸŽ¯ [ORDERS] Found tableId ${tableId} in ${assignment.kitchenId} for waiter ${waiterId}`);
-              return assignment.kitchenId;
-            }
-            // Also check by finding the table and matching by number
-            if (tableNumber) {
-              for (const assignedTableId of assignment.tableIds) {
-                const table = await Table.findOne({ 
-                  $or: [
-                    { id: assignedTableId },
-                    { _id: assignedTableId },
-                    { number: tableNumber }
-                  ]
-                });
-                if (table && table.number === tableNumber) {
-                  console.log(`ðŸŽ¯ [ORDERS] Found table number ${tableNumber} (id: ${assignedTableId}) in ${assignment.kitchenId} for waiter ${waiterId}`);
-                  return assignment.kitchenId;
-                }
-              }
-            }
-          }
-        }
-        console.log(`âš ï¸ [ORDERS] Table ${tableId || tableNumber} not found in any assignment for waiter ${waiterId}`);
-      }
-      
-      // Fallback: return first assignment's kitchen
-      console.log(`â„¹ï¸ [ORDERS] Using first assignment kitchen: ${assignments[0].kitchenId} for waiter ${waiterId}`);
-      return assignments[0].kitchenId;
-    } catch (err) {
-      console.error('âŒ [ORDERS] Error fetching waiter assignment:', err);
-      return null;
-    }
-  }
   
   // Get all orders
   if (pathname === '/api/orders' && req.method === 'GET') {
