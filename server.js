@@ -1320,52 +1320,11 @@ const server = http.createServer(async (req, res) => {
         console.log(`  Assignment ${i+1}: Kitchen=${a.kitchenId}, Tables=${a.tableIds?.length || 0}`);
       });
       
-      // If tableId or tableNumber provided, find which kitchen this table belongs to
-      if (tableId || tableNumber) {
-        console.log(`[KITCHEN-LOOKUP] Looking for table ${tableNumber || tableId} in assignments...`);
-        
-        for (const assignment of assignments) {
-          if (assignment.tableIds && assignment.tableIds.length > 0) {
-            // Check if table ID matches directly (convert both to string for comparison)
-            if (tableId) {
-              const foundMatch = assignment.tableIds.some(assignedTableId => 
-                String(assignedTableId) === String(tableId)
-              );
-              if (foundMatch) {
-                console.log(`[KITCHEN-LOOKUP] MATCHED tableId "${tableId}" in ${assignment.kitchenId}`);
-                return assignment.kitchenId;
-              }
-            }
-            
-            // Also check by finding the table and matching by number
-            if (tableNumber) {
-              for (const assignedTableId of assignment.tableIds) {
-                const table = await Table.findOne({ 
-                  $or: [
-                    { id: assignedTableId },
-                    { _id: assignedTableId },
-                    { number: tableNumber },
-                    { number: String(tableNumber) }
-                  ]
-                });
-                if (table) {
-                  console.log(`  Found table in DB: number=${table.number}, id=${table.id}, _id=${table._id}`);
-                  if (table.number === tableNumber || String(table.number) === String(tableNumber)) {
-                    console.log(`[KITCHEN-LOOKUP] MATCHED table number ${tableNumber} (db id: ${assignedTableId}) in ${assignment.kitchenId}`);
-                    return assignment.kitchenId;
-                  }
-                }
-              }
-            }
-          }
-        }
-        console.log(`[KITCHEN-LOOKUP] Table ${tableId || tableNumber} NOT FOUND in any assignment for this waiter`);
-      }
-      
-      // Fallback: return first assignment's kitchen
-      const fallbackKitchen = assignments[0].kitchenId;
-      console.log(`[KITCHEN-LOOKUP] Using FALLBACK - first assignment kitchen: ${fallbackKitchen}`);
-      return fallbackKitchen;
+      // SIMPLIFIED ROUTING: Just use the waiter's kitchen assignment
+      // Table matching is too complex and failing - waiters are assigned to ONE kitchen
+      const assignedKitchen = assignments[0].kitchenId;
+      console.log(`[KITCHEN-LOOKUP] ✅ SIMPLE ROUTING: Waiter "${waiterId}" → ${assignedKitchen}`);
+      return assignedKitchen;
     } catch (err) {
       console.error('[KITCHEN-LOOKUP] Error fetching waiter assignment:', err);
       return null;
