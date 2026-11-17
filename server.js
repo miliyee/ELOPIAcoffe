@@ -77,6 +77,7 @@ const userSchema = new mongoose.Schema({
   firstName: { type: String, required: true },
   lastName: { type: String, required: true },
   role: { type: String, enum: ['admin', 'waiter', 'kitchen', 'finance', 'cashier'], default: 'waiter' },
+  assignedKitchen: { type: String, enum: ['kitchen1', 'kitchen2'] },
   status: { type: String, enum: ['active', 'suspended'], default: 'active' },
   createdAt: { type: Date, default: Date.now }
 });
