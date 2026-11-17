@@ -19,44 +19,64 @@ const KitchenPage: React.FC = () => {
   const kitchenOrders = useKitchen1Orders();
   const [activeTab, setActiveTab] = useState<'active' | 'delivered'>('active');
   const [waiterNames, setWaiterNames] = useState<Record<string, string>>({});
+  const [tableNumbers, setTableNumbers] = useState<Record<string, string>>({});
 
-  // Fetch waiter names when component mounts or orders change
+  // Fetch waiter names and table numbers when component mounts or orders change
   React.useEffect(() => {
-    const fetchWaiterNames = async () => {
-      // Get unique waiter IDs from orders
-      const waiterIds = [...new Set(kitchenOrders.map(o => o.createdBy).filter(Boolean))];
-      
-      if (waiterIds.length === 0) return;
-      
+    const fetchData = async () => {
       try {
         const apiUrl = window.location.hostname === 'localhost' 
           ? 'http://localhost:3001'
           : 'https://elopiacoffe.onrender.com';
         
-        const response = await fetch(`${apiUrl}/api/users`);
-        if (response.ok) {
-          const data = await response.json();
-          const users = data.data || [];
-          
-          // Create a map of waiter ID to waiter name
-          const nameMap: Record<string, string> = {};
-          users.forEach((user: any) => {
-            const userId = user._id || user.id;
-            const name = user.firstName 
-              ? `${user.firstName} ${user.lastName || ''}`.trim()
-              : user.username || user.name || 'Unknown';
-            nameMap[userId] = name;
-          });
-          
-          setWaiterNames(nameMap);
-          console.log('[Kitchen1] Loaded waiter names:', nameMap);
+        // Fetch waiter names
+        const waiterIds = [...new Set(kitchenOrders.map(o => o.createdBy).filter(Boolean))];
+        if (waiterIds.length > 0) {
+          const userResponse = await fetch(`${apiUrl}/api/users`);
+          if (userResponse.ok) {
+            const userData = await userResponse.json();
+            const users = userData.data || [];
+            
+            // Create a map of waiter ID to waiter name
+            const nameMap: Record<string, string> = {};
+            users.forEach((user: any) => {
+              const userId = user._id || user.id;
+              const name = user.firstName 
+                ? `${user.firstName} ${user.lastName || ''}`.trim()
+                : user.username || user.name || 'Unknown';
+              nameMap[userId] = name;
+            });
+            
+            setWaiterNames(nameMap);
+            console.log('[Kitchen1] Loaded waiter names:', nameMap);
+          }
+        }
+
+        // Fetch table numbers
+        const tableIds = [...new Set(kitchenOrders.map(o => o.tableId).filter(Boolean))];
+        if (tableIds.length > 0) {
+          const tableResponse = await fetch(`${apiUrl}/api/tables`);
+          if (tableResponse.ok) {
+            const tableData = await tableResponse.json();
+            const tables = tableData.data || [];
+            
+            // Create a map of table ID to table number
+            const numberMap: Record<string, string> = {};
+            tables.forEach((table: any) => {
+              const tableId = table._id || table.id;
+              numberMap[tableId] = table.tableNumber || table.number || 'Unknown';
+            });
+            
+            setTableNumbers(numberMap);
+            console.log('[Kitchen1] Loaded table numbers:', numberMap);
+          }
         }
       } catch (error) {
-        console.error('[Kitchen1] Error fetching waiter names:', error);
+        console.error('[Kitchen1] Error fetching data:', error);
       }
     };
     
-    fetchWaiterNames();
+    fetchData();
   }, [kitchenOrders.length]); // Re-fetch when order count changes
 
   // Get waiter name from order's createdBy field
@@ -69,6 +89,18 @@ const KitchenPage: React.FC = () => {
     
     // Look up waiter name from our fetched map
     return waiterNames[waiterId] || waiterId;
+  };
+
+  // Get table number from order's tableId field
+  const getTableNumberForOrder = (order: any): string => {
+    const tableId = order.tableId;
+    
+    if (!tableId) {
+      return 'Unknown';
+    }
+    
+    // Look up table number from our fetched map
+    return tableNumbers[tableId] || 'Unknown';
   };
 
   const pendingTickets = kitchenOrders.filter(o => o.status === 'pending').length;
@@ -358,7 +390,7 @@ const KitchenPage: React.FC = () => {
                           <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                         </svg>
                         <span className="text-xl font-black text-orange-900">
-                          {order.tableNumber ? `Table ${order.tableNumber}` : 'Table Unknown'}
+                          Table {getTableNumberForOrder(order)}
                         </span>
                       </div>
                     </div>
@@ -524,7 +556,7 @@ const KitchenPage: React.FC = () => {
                             <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                           </svg>
                           <span className="text-xl font-black text-orange-900">
-                            Table {order.tableNumber || '?'}
+                            Table {getTableNumberForOrder(order)}
                           </span>
                         </div>
                         
