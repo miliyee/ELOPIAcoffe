@@ -885,6 +885,65 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // ===== DEBUG ENDPOINTS =====
+  
+  // Debug: Get full order document
+  if (pathname.startsWith('/api/debug/order/') && req.method === 'GET') {
+    const orderId = pathname.split('/')[4];
+    try {
+      console.log('[DEBUG] Looking up order:', orderId);
+      let order = await Order.findOne({ id: orderId });
+      if (!order && orderId.length === 24) {
+        order = await Order.findById(orderId).catch(() => null);
+      }
+      if (order) {
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: order, debug: { _id: order._id, id: order.id } }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Order not found' }));
+      }
+    } catch (err) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+  
+  // Debug: Get waiter assignments
+  if (pathname.startsWith('/api/debug/waiter-assignment/') && req.method === 'GET') {
+    const waiterId = pathname.split('/')[4];
+    try {
+      console.log('[DEBUG] Looking up assignments for waiter:', waiterId);
+      const assignments = await WaiterAssignment.find({ waiterId: waiterId, status: 'active' });
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: assignments, count: assignments.length }));
+    } catch (err) {
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+  
+  // Debug: Test routing
+  if (pathname === '/api/debug/test-routing' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const { waiterId, tableId, tableNumber } = JSON.parse(body);
+        console.log('[DEBUG] Testing routing for:', { waiterId, tableId, tableNumber });
+        const kitchenId = await getWaiterKitchenAssignment(waiterId, tableNumber, tableId);
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, result: kitchenId, input: { waiterId, tableId, tableNumber } }));
+      } catch (err) {
+        res.writeHead(500);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
   // ===== TABLE ENDPOINTS =====
   
   // Get all tables
@@ -1333,6 +1392,7 @@ const server = http.createServer(async (req, res) => {
         console.log('ðŸ”¥ [ORDERS] Creating new order:', orderData);
         
         // Automatically assign kitchen based on waiter's assignment AND table
+        console.log('[ORDER-ROUTING] createdBy:', orderData.createdBy, 'tableNumber:', orderData.tableNumber, 'tableId:', orderData.tableId);
         if (orderData.createdBy && (orderData.tableNumber || orderData.tableId)) {
           const kitchenId = await getWaiterKitchenAssignment(
             orderData.createdBy, 
@@ -1395,18 +1455,25 @@ const server = http.createServer(async (req, res) => {
         console.log('ðŸ”¥ [ORDERS] Updating order:', orderId, updates);
         
         let order = await Order.findOne({ id: orderId });
-        if (!order) {
-          order = await Order.findById(orderId).catch(() => null);
+        if (!order && orderId && orderId.length === 24 && /^[a-f0-9]+$/i.test(orderId)) {
+          console.log('🔍 [ORDERS] Trying MongoDB _id lookup:', orderId);
+          order = await Order.findById(orderId).catch((err) => {
+            console.log('⚠️ [ORDERS] findById failed:', err.message);
+            return null;
+          });
         }
         
         if (!order) {
+          console.error('❌ [ORDERS] Order NOT FOUND - orderId:', orderId);
           res.writeHead(404);
           res.end(JSON.stringify({ success: false, error: 'Order not found' }));
           return;
         }
         
+        console.log('ðŸ"¥ [ORDERS] Found order _id:', order._id, 'id:', order.id, 'status before:', order.status);
         Object.assign(order, updates);
         await order.save();
+        console.log('✅ [ORDERS] Saved - status after:', order.status, 'kitchen:', order.assignedKitchen);
         
         // Log status changes specifically
         if (updates.status) {
