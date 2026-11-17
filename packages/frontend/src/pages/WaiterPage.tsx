@@ -421,18 +421,18 @@ const WaiterPage: React.FC = () => {
     return shouldShow;
   });
   
-  // Filter ready orders - AGGRESSIVE: Show ALL ready orders to current waiter
-  // This ensures orders with "Table Unknown" are still visible
+  // Filter ready orders - show ONLY orders created by THIS waiter
   const allReadyOrders = orders.filter((o) => o.status === 'ready');
   
-  // AGGRESSIVE FIX: Show all ready orders, not just assigned tables
-  // If we filter by table assignment, "Table Unknown" orders won't show
-  const myReadyOrders = allReadyOrders; // Show ALL ready orders
+  // CRITICAL FIX: Show only ready orders created by current waiter
+  // Use createdBy field to filter (most accurate)
+  const myReadyOrders = allReadyOrders.filter(o => o.createdBy === waiterId);
   
   console.log('[WAITER] 📊 Ready orders:', {
     total: allReadyOrders.length,
-    shown: myReadyOrders.length,
-    orders: myReadyOrders.map(o => ({ id: o.id, table: o.tableNumber, status: o.status }))
+    shownToMe: myReadyOrders.length,
+    myWaiterId: waiterId,
+    orders: myReadyOrders.map(o => ({ id: o.id, table: o.tableNumber, status: o.status, createdBy: o.createdBy }))
   });
   
   // Clean up dismissed IDs ONLY when orders are truly gone
