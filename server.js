@@ -1363,7 +1363,12 @@ const server = http.createServer(async (req, res) => {
         Object.assign(order, updates);
         await order.save();
         
-        console.log('âœ… [ORDERS] Order updated in MongoDB');
+        // Log status changes specifically
+        if (updates.status) {
+          console.log(`✅ [KITCHEN] Order ${orderId} status updated: ${updates.status} (Kitchen: ${order.assignedKitchen})`);
+        } else {
+          console.log('✅ [ORDERS] Order updated in MongoDB');
+        }
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: order }));
       } catch (err) {
@@ -1408,8 +1413,16 @@ const server = http.createServer(async (req, res) => {
   // Get waiter assignments
   if (pathname === '/api/waiter-assignments' && req.method === 'GET') {
     try {
-      const assignments = await WaiterAssignment.find({ status: 'active' });
-      console.log(`âœ… [WAITER-ASSIGN] Fetched ${assignments.length} active assignments from MongoDB`);
+      const urlParams = new URL(req.url, `http://${req.headers.host}`);
+      const kitchenId = urlParams.searchParams.get('kitchenId');
+      
+      const query = { status: 'active' };
+      if (kitchenId) {
+        query.kitchenId = kitchenId;
+      }
+      
+      const assignments = await WaiterAssignment.find(query);
+      console.log(`✅ [ASSIGNMENT] Fetched ${assignments.length} active assignments from MongoDB${kitchenId ? ` (filtered by ${kitchenId})` : ''}`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: assignments }));
     } catch (err) {
@@ -1429,9 +1442,11 @@ const server = http.createServer(async (req, res) => {
         const assignmentData = JSON.parse(body);
         console.log('ðŸ”¥ [WAITER-ASSIGN] Creating/updating assignment:', assignmentData);
         
-        // Find existing assignment for this waiter
+        // Find existing assignment for this waiter AND kitchen
+        console.log(`🔍 [ASSIGNMENT] Looking for existing: waiterId=${assignmentData.waiterId}, kitchenId=${assignmentData.kitchenId}`);
         const existing = await WaiterAssignment.findOne({ 
           waiterId: assignmentData.waiterId,
+          kitchenId: assignmentData.kitchenId,
           status: 'active'
         });
         
@@ -1442,14 +1457,14 @@ const server = http.createServer(async (req, res) => {
             updatedAt: new Date()
           });
           await existing.save();
-          console.log('âœ… [WAITER-ASSIGN] Updated assignment in MongoDB');
+          console.log(`✅ [ASSIGNMENT] Updated ${assignmentData.kitchenId}: waiterId=${assignmentData.waiterId}, tables=${assignmentData.tableIds.join(',')}`);
           res.writeHead(200);
           res.end(JSON.stringify({ success: true, data: existing }));
         } else {
           // Create new assignment
           const assignment = new WaiterAssignment(assignmentData);
           await assignment.save();
-          console.log('âœ… [WAITER-ASSIGN] Created assignment in MongoDB');
+          console.log(`✅ [ASSIGNMENT] Created ${assignmentData.kitchenId}: waiterId=${assignmentData.waiterId}, tables=${assignmentData.tableIds.join(',')}`);
           res.writeHead(201);
           res.end(JSON.stringify({ success: true, data: assignment }));
         }
