@@ -141,15 +141,22 @@ const WaiterPage: React.FC = () => {
               const tableNumber = n.tableNumber;
               if (tableNumber) {
                 // Get table data to find tableId
-                const tablesData = localStorage.getItem('restaurant-tables');
-                const tables = tablesData ? JSON.parse(tablesData) : [];
-                const table = tables.find((t: any) => 
-                  String(t.number) === String(tableNumber) || 
-                  t.number === tableNumber
-                );
-                
-                if (table && assignedTableIds.includes(table.id)) {
-                  return true;
+                try {
+                  const tablesData = localStorage.getItem('restaurant-tables');
+                  const tables = tablesData ? JSON.parse(tablesData) : [];
+                  // CRITICAL FIX: Ensure tables is an array before calling .find()
+                  if (Array.isArray(tables)) {
+                    const table = tables.find((t: any) => 
+                      String(t.number) === String(tableNumber) || 
+                      t.number === tableNumber
+                    );
+                    
+                    if (table && assignedTableIds.includes(table.id)) {
+                      return true;
+                    }
+                  }
+                } catch (e) {
+                  // Silent fail - localStorage parsing error
                 }
               }
             }
@@ -297,22 +304,29 @@ const WaiterPage: React.FC = () => {
           
           // AGGRESSIVE FIX: If table is Unknown, assign to current waiter by default
           if (tableNumber && tableNumber !== 'Unknown') {
-            const tablesData = localStorage.getItem('restaurant-tables');
-            const tables = tablesData ? JSON.parse(tablesData) : [];
-            const table = tables.find((t: any) => 
-              String(t.number) === String(tableNumber) || t.number === tableNumber
-            );
-            
-            if (table) {
-              resolvedTableId = table.id;
-              // Find waiter
-              const assignments = waiterTableAssignments;
-              for (const [wId, tableIds] of Object.entries(assignments)) {
-                if ((tableIds as string[]).includes(table.id)) {
-                  assignedWaiterId = wId;
-                  break;
+            try {
+              const tablesData = localStorage.getItem('restaurant-tables');
+              const tables = tablesData ? JSON.parse(tablesData) : [];
+              // CRITICAL FIX: Ensure tables is an array before calling .find()
+              if (Array.isArray(tables)) {
+                const table = tables.find((t: any) => 
+                  String(t.number) === String(tableNumber) || t.number === tableNumber
+                );
+                
+                if (table) {
+                  resolvedTableId = table.id;
+                  // Find waiter
+                  const assignments = waiterTableAssignments;
+                  for (const [wId, tableIds] of Object.entries(assignments)) {
+                    if ((tableIds as string[]).includes(table.id)) {
+                      assignedWaiterId = wId;
+                      break;
+                    }
+                  }
                 }
               }
+            } catch (e) {
+              // Silent fail - localStorage parsing error
             }
           }
           
