@@ -659,11 +659,18 @@ const TablesPage: React.FC = () => {
 
       if (response.ok) {
         console.log('[ASSIGN] ✅ Saved waiter assignment to MongoDB with kitchen:', selectedKitchen);
+        // User-visible success feedback
+        alert(`✅ Assignment saved successfully!\n\nWaiter: ${waiter.name}\nKitchen: ${selectedKitchen === 'kitchen1' ? 'Kitchen 1' : 'Kitchen 2'}\nTables: ${newTables.join(', ')}`);
       } else {
+        const errorData = await response.json().catch(() => ({}));
         console.error('[ASSIGN] ❌ Failed to save waiter assignment');
+        // User-visible error feedback
+        alert(`❌ Failed to save assignment!\n\nPlease try again. If the problem persists, contact support.`);
       }
     } catch (error) {
       console.error('[ASSIGN] ❌ Error saving waiter assignment:', error);
+      // User-visible error feedback for network/system errors
+      alert(`❌ Error saving assignment!\n\nNetwork error or system unavailable. Please check your connection and try again.`);
     }
   };
 

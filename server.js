@@ -1302,7 +1302,7 @@ const server = http.createServer(async (req, res) => {
           );
           if (kitchenId) {
             orderData.assignedKitchen = kitchenId;
-            console.log(`ðŸ”¥ [ORDERS] Auto-assigned to ${kitchenId} based on waiter ${orderData.createdBy} and table ${orderData.tableNumber || orderData.tableId}`);
+            console.log(`ðŸ”¥ [ORDER] Auto-assigned to ${kitchenId} based on waiter + table`);
           } else {
             // Default to kitchen1 if no assignment found
             orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
@@ -1313,7 +1313,7 @@ const server = http.createServer(async (req, res) => {
           const kitchenId = await getWaiterKitchenAssignment(orderData.createdBy, null, null);
           if (kitchenId) {
             orderData.assignedKitchen = kitchenId;
-            console.log(`ðŸ”¥ [ORDERS] Auto-assigned to ${kitchenId} based on waiter ${orderData.createdBy} (no table info)`);
+            console.log(`ðŸ”¥ [ORDER] Auto-assigned to ${kitchenId} based on waiter + table`);
           } else {
             orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
             console.log(`ðŸ”¥ [ORDERS] No waiter assignment found, defaulting to ${orderData.assignedKitchen}`);

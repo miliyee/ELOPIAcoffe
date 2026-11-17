@@ -46,12 +46,21 @@ const OrderContext = createContext<OrderContextType | undefined>(undefined);
 export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [previousReadyOrderIds, setPreviousReadyOrderIds] = useState<Set<string>>(new Set());
 
   // Fetch orders from MongoDB API
-  const fetchOrders = async () => {
+  const fetchOrders = async (kitchenId?: KitchenId) => {
     try {
-      console.log('🔥 [OrderContext] Fetching orders from API');
-      const response = await axios.get(API_ENDPOINTS.orders || `${API_ENDPOINTS.base}/orders`);
+      // Build API URL with optional kitchenId filter for server-side filtering
+      let apiUrl = API_ENDPOINTS.orders || `${API_ENDPOINTS.base}/orders`;
+      if (kitchenId) {
+        apiUrl += `?assignedKitchen=${kitchenId}`;
+        console.log(`🔥 [OrderContext] Fetching orders from API (filtered by ${kitchenId})`);
+      } else {
+        console.log('🔥 [OrderContext] Fetching orders from API (all kitchens)');
+      }
+      
+      const response = await axios.get(apiUrl);
       
       if (response.data.success) {
         const fetchedOrders = response.data.data || [];
@@ -61,13 +70,21 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           createdAt: new Date(order.createdAt),
         }));
         
-        // Log ready orders for cross-device sync verification
+        // Track new ready orders for cross-device sync verification
         const readyOrders = ordersWithDates.filter((o: any) => o.status === 'ready');
+        const currentReadyIds = new Set(readyOrders.map((o: any) => o.id || o._id));
+        
+        // Detect NEW ready orders that weren't ready before
+        const newReadyOrders = readyOrders.filter((o: any) => !previousReadyOrderIds.has(o.id || o._id));
+        
         console.log(`✅ [OrderContext] Loaded ${ordersWithDates.length} orders (${readyOrders.length} ready)`);
-        if (readyOrders.length > 0) {
-          console.log('[SYNC] Ready order IDs:', readyOrders.map((o: any) => o.orderNumber).join(', '));
+        if (newReadyOrders.length > 0) {
+          console.log(`[SYNC] Loaded ${newReadyOrders.length} new ready orders from API`);
+          console.log('[SYNC] New ready order IDs:', newReadyOrders.map((o: any) => o.orderNumber).join(', '));
         }
         
+        // Update tracking state
+        setPreviousReadyOrderIds(currentReadyIds);
         setOrders(ordersWithDates);
       }
     } catch (error) {
