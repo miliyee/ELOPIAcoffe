@@ -4,6 +4,7 @@ export type UserStatus = 'active' | 'inactive' | 'suspended';
 
 export interface User {
   id: string;
+  _id?: string; // MongoDB _id field from server
   email: string;
   firstName: string;
   lastName: string;
@@ -11,6 +12,7 @@ export interface User {
   status: UserStatus;
   restaurantId: string;
   branchId?: string;
+  username?: string; // For backward compatibility
 }
 
 export interface AuthToken {

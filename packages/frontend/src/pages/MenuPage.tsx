@@ -251,9 +251,9 @@ const MenuPage: React.FC = () => {
       const authState = useAuthStore.getState();
       const user = authState.user;
       if (user) {
-        // CRITICAL: Use _id for assignments, fall back to id, never use username for waiterId
+        // CRITICAL: Use _id for assignments, fall back to id, NEVER use username/name string
         waiterId = user._id || user.id || '';
-        waiterName = user.firstName || user.name || user.username || 'Unknown Waiter';
+        waiterName = user.firstName || user.username || 'Unknown Waiter';
         console.log('[MenuPage] 👤 Waiter _id:', user._id, 'id:', user.id, 'Using:', waiterId);
       }
     } catch (e) {
@@ -276,7 +276,7 @@ const MenuPage: React.FC = () => {
       status: 'pending' as const,
       priority: 'medium' as const,
       createdAt: new Date(),
-      createdBy: waiterId || waiterName,    // ← Use waiter ID for assignment lookup
+      createdBy: waiterId || 'system',    // ← FIXED: Never use name string, default to 'system'
     };
 
     console.log('[MenuPage] 🟠 Submitting order with kitchen routing info:');

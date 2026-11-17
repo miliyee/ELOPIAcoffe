@@ -1363,6 +1363,12 @@ const server = http.createServer(async (req, res) => {
           console.log(`ðŸ”¥ [ORDER] No createdBy field, defaulting to ${orderData.assignedKitchen}`);
         }
         
+        // ENFORCE: Always ensure assignedKitchen has a value
+        if (!orderData.assignedKitchen) {
+          orderData.assignedKitchen = 'kitchen1';
+          console.log(`🔥 [ORDER] FALLBACK ENFORCEMENT: Set to kitchen1`);
+        }
+        
         const order = new Order(orderData);
         await order.save();
         
@@ -1448,6 +1454,31 @@ const server = http.createServer(async (req, res) => {
   }
 
   // ===== WAITER ASSIGNMENT ENDPOINTS =====
+  
+  // FIX: Cleanup orphaned orders - assign kitchen1 to orders without assignedKitchen
+  if (pathname === '/api/orders/fix-orphaned' && req.method === 'POST') {
+    try {
+      console.log('🔧 [ORDERS] Fixing orphaned orders without assignedKitchen...');
+      
+      const result = await Order.updateMany(
+        { $or: [{ assignedKitchen: { $exists: false } }, { assignedKitchen: null }, { assignedKitchen: '' }] },
+        { $set: { assignedKitchen: 'kitchen1' } }
+      );
+      
+      console.log(`✅ [ORDERS] Fixed ${result.modifiedCount} orphaned orders, set to kitchen1`);
+      res.writeHead(200);
+      res.end(JSON.stringify({ 
+        success: true, 
+        message: `Fixed ${result.modifiedCount} orphaned orders`,
+        modifiedCount: result.modifiedCount 
+      }));
+    } catch (err) {
+      console.error('❌ [ORDERS] Error fixing orphaned orders:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
   
   // Get waiter assignments
   if (pathname === '/api/waiter-assignments' && req.method === 'GET') {
