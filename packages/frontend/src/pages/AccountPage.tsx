@@ -375,6 +375,18 @@ const AccountPage: React.FC = () => {
                             <div className="w-2 h-2 rounded-full bg-current"></div>
                             {u.role.charAt(0).toUpperCase() + u.role.slice(1)}
                           </span>
+                          {/* Show kitchen assignment for kitchen role */}
+                          {u.role === 'kitchen' && u.assignedKitchen && (
+                            <div className="mt-1">
+                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold ${
+                                u.assignedKitchen === 'kitchen1' 
+                                  ? 'bg-orange-100 text-orange-700' 
+                                  : 'bg-purple-100 text-purple-700'
+                              }`}>
+                                {u.assignedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen'}
+                              </span>
+                            </div>
+                          )}
                         </td>
                         <td className="px-6 py-4">
                           <span
@@ -437,6 +449,18 @@ const AccountPage: React.FC = () => {
                         <div className="w-2 h-2 rounded-full bg-current"></div>
                         {u.role === 'kitchen' ? 'Kitchen' : u.role.charAt(0).toUpperCase() + u.role.slice(1)}
                       </span>
+                      {/* Show kitchen assignment for kitchen role */}
+                      {u.role === 'kitchen' && u.assignedKitchen && (
+                        <div className="mt-2">
+                          <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-bold ${
+                            u.assignedKitchen === 'kitchen1' 
+                              ? 'bg-orange-100 text-orange-700' 
+                              : 'bg-purple-100 text-purple-700'
+                          }`}>
+                            {u.assignedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen'}
+                          </span>
+                        </div>
+                      )}
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-gray-600 uppercase mb-1.5">Created</p>
