@@ -47,28 +47,10 @@ const WaiterPage: React.FC = () => {
     waiterId: string | null;
     createdAt: string;
   }>>([]);
-  const [dismissedReadyOrderIds, setDismissedReadyOrderIds] = React.useState<Set<string>>(() => {
-    try {
-      const saved = null /* REMOVED: Use API only */;
-      if (saved) {
-        return new Set(JSON.parse(saved));
-      }
-    } catch (e) {
-      // Silent fail
-    }
-    return new Set();
-  });
+  // CRITICAL FIX: Store dismissed orders per SESSION, not localStorage
+  // This prevents cross-device sync issues where dismissing on device A affects device B
+  const [dismissedReadyOrderIds, setDismissedReadyOrderIds] = React.useState<Set<string>>(new Set());
   const lastAlertedNotificationIds = React.useRef<Set<string>>(new Set());
-
-  // Persist dismissed IDs to localStorage
-  React.useEffect(() => {
-    try {
-      const idsArray = Array.from(dismissedReadyOrderIds);
-      // REMOVED: Data syncs via MongoDB API);
-    } catch (e) {
-      // Silent fail
-    }
-  }, [dismissedReadyOrderIds]);
   
   // Real-time sync: Poll API with exponential backoff on errors
   React.useEffect(() => {
