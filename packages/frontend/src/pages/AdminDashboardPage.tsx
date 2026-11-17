@@ -155,35 +155,54 @@ const AdminDashboardPage: React.FC = () => {
         
         console.log('🔄 Dashboard: Fetching stats...');
         
-        // Parse Finance Data from localStorage
+        // Fetch Finance Data from API
         let financeData = { totalIncome: 0, totalVAT: 0, totalExpense: 0, profit: 0 };
-        const storedTransactions = JSON.parse(null /* REMOVED: Use API only */ || '[]');
-        console.log('💰 Finance transactions:', storedTransactions.length);
-        
-        financeData.totalIncome = storedTransactions
-          .filter((t: any) => t.type === 'income')
-          .reduce((sum: number, t: any) => sum + (t.amountExclVAT || t.amount || 0), 0);
-        
-        financeData.totalVAT = storedTransactions
-          .filter((t: any) => t.type === 'income')
-          .reduce((sum: number, t: any) => sum + (t.vatAmount || 0), 0);
-        
-        financeData.totalExpense = storedTransactions
-          .filter((t: any) => t.type === 'expense')
-          .reduce((sum: number, t: any) => sum + (t.amount || 0), 0);
-        
-        financeData.profit = financeData.totalIncome - financeData.totalExpense;
+        try {
+          const financeRes = await fetch(API_ENDPOINTS.financeTransactions);
+          if (financeRes.ok) {
+            const data = await financeRes.json();
+            const transactions = data.data || [];
+            console.log('💰 Finance transactions:', transactions.length);
+            
+            financeData.totalIncome = transactions
+              .filter((t: any) => t.type === 'income')
+              .reduce((sum: number, t: any) => sum + (t.amountExclVAT || t.amount || 0), 0);
+            
+            financeData.totalVAT = transactions
+              .filter((t: any) => t.type === 'income')
+              .reduce((sum: number, t: any) => sum + (t.vatAmount || 0), 0);
+            
+            financeData.totalExpense = transactions
+              .filter((t: any) => t.type === 'expense')
+              .reduce((sum: number, t: any) => sum + (t.amount || 0), 0);
+            
+            financeData.profit = financeData.totalIncome - financeData.totalExpense;
+          }
+        } catch (err) {
+          console.warn('⚠️ Failed to fetch finance:', err);
+        }
         
         console.log('💰 Finance data:', financeData);
 
-        // Parse Cashier Data from localStorage
+        // Fetch Orders from API
         let cashierPending = 0;
-        const restaurantOrders = JSON.parse(null /* REMOVED: Use API only */ || '[]');
-        console.log('📦 Restaurant orders:', restaurantOrders.length);
-        
-        const pendingOrders = restaurantOrders.filter((o: any) => o.status === 'pending' || !o.paid);
-        cashierPending = pendingOrders.reduce((sum: number, o: any) => sum + (o.total || 0), 0);
-        console.log('💵 Cashier pending:', cashierPending);
+        let restaurantOrders: any[] = [];
+        try {
+          const ordersRes = await fetch(API_ENDPOINTS.orders);
+          if (ordersRes.ok) {
+            const data = await ordersRes.json();
+            restaurantOrders = data.data || [];
+            console.log('📦 Restaurant orders:', restaurantOrders.length);
+            
+            const pendingOrders = restaurantOrders.filter((o: any) => 
+              o.status === 'pending' || o.status === 'ready' || o.status === 'preparing'
+            );
+            cashierPending = pendingOrders.reduce((sum: number, o: any) => sum + (o.totalAmount || 0), 0);
+            console.log('💵 Cashier pending:', cashierPending);
+          }
+        } catch (err) {
+          console.warn('⚠️ Failed to fetch orders:', err);
+        }
 
         // Parse Waiter Calls from API
         let currentTableCalls = 0;
@@ -199,15 +218,14 @@ const AdminDashboardPage: React.FC = () => {
           console.warn('⚠️ Failed to fetch waiter calls:', err);
         }
 
-        // Parse Kitchen Orders from localStorage
+        // Calculate Kitchen Orders from fetched orders
         let kitchenData = { pendingOrders: 0, preparingOrders: 0, readyOrders: 0, deliveredOrders: 0 };
-        const kitchenOrders = JSON.parse(null /* REMOVED: Use API only */ || '[]');
-        console.log('🍳 Kitchen orders:', kitchenOrders.length);
-        
-        kitchenData.pendingOrders = restaurantOrders.filter((o: any) => o.status === 'pending' || o.status === 'submitted').length;
-        kitchenData.preparingOrders = kitchenOrders.filter((o: any) => o.status === 'preparing').length;
-        kitchenData.readyOrders = kitchenOrders.filter((o: any) => o.status === 'ready').length;
-        kitchenData.deliveredOrders = kitchenOrders.filter((o: any) => o.status === 'delivered' || o.status === 'completed').length;
+        kitchenData.pendingOrders = restaurantOrders.filter((o: any) => o.status === 'pending').length;
+        kitchenData.preparingOrders = restaurantOrders.filter((o: any) => o.status === 'preparing').length;
+        kitchenData.readyOrders = restaurantOrders.filter((o: any) => o.status === 'ready').length;
+        kitchenData.deliveredOrders = restaurantOrders.filter((o: any) => 
+          o.status === 'delivered' || o.status === 'completed' || o.status === 'paid'
+        ).length;
         console.log('🍳 Kitchen data:', kitchenData);
 
         // Parse Tables from API
@@ -232,11 +250,26 @@ const AdminDashboardPage: React.FC = () => {
           if (waitersRes.ok) {
             const data = await waitersRes.json();
             const waiters = data.data || [];
-            const assignments = JSON.parse(null /* REMOVED: Use API only */ || '{}');
+            
+            // Fetch waiter assignments from API
+            let assignments: any = {};
+            try {
+              const assignmentsRes = await fetch(API_ENDPOINTS.waiterAssignments);
+              if (assignmentsRes.ok) {
+                const assignData = await assignmentsRes.json();
+                const allAssignments = assignData.data || [];
+                // Create map of waiterId to table count
+                allAssignments.forEach((a: any) => {
+                  assignments[a.waiterId] = a.tableIds || [];
+                });
+              }
+            } catch (err) {
+              console.warn('⚠️ Failed to fetch assignments:', err);
+            }
             
             waitersData = waiters.map((w: any) => ({
               name: `${w.firstName || ''} ${w.lastName || ''}`.trim() || w.username || 'Waiter',
-              assignedTables: assignments[w._id]?.length || 0
+              assignedTables: (assignments[w._id] || []).length
             }));
             console.log('👨‍💼 Waiters:', waitersData.length);
           }
@@ -244,48 +277,70 @@ const AdminDashboardPage: React.FC = () => {
           console.warn('⚠️ Failed to fetch waiters:', err);
         }
 
-        // Parse Menu Items from localStorage
+        // Fetch Menu Items from API
         let totalMenuItems = 0;
-        const menuItems = JSON.parse(null /* REMOVED: Use API only */ || '[]');
-        totalMenuItems = menuItems.length;
-        console.log('📖 Menu items:', totalMenuItems);
-
-        // Parse Total Orders
-        let totalOrders = restaurantOrders.length + kitchenOrders.length;
-        console.log('📋 Total orders:', totalOrders);
-
-        // Parse Attendance from localStorage
-        let attendanceData = { totalStaff: 0, present: 0, late: 0, absent: 0 };
-        const todayAttendance = JSON.parse(null /* REMOVED: Use API only */ || '[]');
-        const today = new Date().toISOString().split('T')[0];
-        const todayRecords = todayAttendance.filter((a: any) => 
-          new Date(a.date || a.timestamp).toISOString().split('T')[0] === today
-        );
-        
         try {
-          const usersRes = await fetch(API_ENDPOINTS.users);
-          if (usersRes.ok) {
-            const data = await usersRes.json();
-            attendanceData.totalStaff = (data.data || []).length;
+          const menuRes = await fetch(API_ENDPOINTS.menuItems);
+          if (menuRes.ok) {
+            const data = await menuRes.json();
+            const menuItems = data.data || [];
+            totalMenuItems = menuItems.length;
+            console.log('📖 Menu items:', totalMenuItems);
           }
         } catch (err) {
-          console.warn('⚠️ Failed to fetch users for attendance:', err);
-          attendanceData.totalStaff = todayRecords.length;
+          console.warn('⚠️ Failed to fetch menu:', err);
         }
-        
-        attendanceData.present = todayRecords.filter((a: any) => a.status === 'present' || a.status === 'on-time').length;
-        attendanceData.late = todayRecords.filter((a: any) => a.status === 'late').length;
-        attendanceData.absent = attendanceData.totalStaff - attendanceData.present - attendanceData.late;
-        console.log('👥 Attendance:', attendanceData);
 
-        // Parse Robot Status from localStorage
+        // Total Orders already calculated from fetched orders
+        let totalOrders = restaurantOrders.length;
+        console.log('📋 Total orders:', totalOrders);
+
+        // Fetch Attendance from API
+        let attendanceData = { totalStaff: 0, present: 0, late: 0, absent: 0 };
+        try {
+          const attendanceRes = await fetch(API_ENDPOINTS.attendanceToday);
+          if (attendanceRes.ok) {
+            const data = await attendanceRes.json();
+            const todayRecords = data.data || [];
+            
+            // Fetch total staff count
+            try {
+              const usersRes = await fetch(API_ENDPOINTS.users);
+              if (usersRes.ok) {
+                const userData = await usersRes.json();
+                attendanceData.totalStaff = (userData.data || []).length;
+              }
+            } catch (err) {
+              attendanceData.totalStaff = todayRecords.length;
+            }
+            
+            attendanceData.present = todayRecords.filter((a: any) => 
+              a.status === 'present' || a.status === 'on-time'
+            ).length;
+            attendanceData.late = todayRecords.filter((a: any) => a.status === 'late').length;
+            attendanceData.absent = attendanceData.totalStaff - attendanceData.present - attendanceData.late;
+            console.log('👥 Attendance:', attendanceData);
+          }
+        } catch (err) {
+          console.warn('⚠️ Failed to fetch attendance:', err);
+        }
+
+        // Fetch Robot Status from API
         let robotStatus = 'Offline';
         let robotBattery = 0;
-        const robots = JSON.parse(null /* REMOVED: Use API only */ || '[]');
-        if (robots.length > 0) {
-          const activeRobot = robots[0];
-          robotStatus = activeRobot.status || 'Idle';
-          robotBattery = activeRobot.battery || 0;
+        try {
+          const robotsRes = await fetch(API_ENDPOINTS.robots);
+          if (robotsRes.ok) {
+            const data = await robotsRes.json();
+            const robots = data.data || [];
+            if (robots.length > 0) {
+              const activeRobot = robots[0];
+              robotStatus = activeRobot.status || 'Idle';
+              robotBattery = activeRobot.battery || 0;
+            }
+          }
+        } catch (err) {
+          console.warn('⚠️ Failed to fetch robots:', err);
         }
         console.log('🤖 Robot:', { robotStatus, robotBattery });
 
