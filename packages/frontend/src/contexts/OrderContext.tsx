@@ -77,9 +77,10 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         // Detect NEW ready orders that weren't ready before
         const newReadyOrders = readyOrders.filter((o: any) => !previousReadyOrderIds.has(o.id || o._id));
         
-        console.log(`✅ [OrderContext] Loaded ${ordersWithDates.length} orders (${readyOrders.length} ready)`);
+        // Always log new ready count for cross-device sync verification
+        console.log(`✅ [OrderContext] Loaded ${ordersWithDates.length} orders (${readyOrders.length} ready, ${newReadyOrders.length} new ready)`);
+        console.log(`[SYNC] Loaded ${newReadyOrders.length} new ready orders from API`);
         if (newReadyOrders.length > 0) {
-          console.log(`[SYNC] Loaded ${newReadyOrders.length} new ready orders from API`);
           console.log('[SYNC] New ready order IDs:', newReadyOrders.map((o: any) => o.orderNumber).join(', '));
         }
         
@@ -280,10 +281,70 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const useKitchen1Orders = () => {
+    // Trigger server-side filtered fetch for kitchen1 on mount and poll
+    useEffect(() => {
+      fetchOrders('kitchen1');
+      
+      let interval: NodeJS.Timeout;
+      let isTabVisible = true;
+      
+      const startPolling = () => {
+        const pollInterval = isTabVisible ? 3000 : 15000;
+        interval = setInterval(() => fetchOrders('kitchen1'), pollInterval);
+      };
+      
+      const handleVisibilityChange = () => {
+        isTabVisible = !document.hidden;
+        clearInterval(interval);
+        if (isTabVisible) {
+          fetchOrders('kitchen1');
+        }
+        startPolling();
+      };
+      
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      startPolling();
+      
+      return () => {
+        clearInterval(interval);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      };
+    }, []);
+    
     return getKitchenOrders('kitchen1');
   };
 
   const useKitchen2Orders = () => {
+    // Trigger server-side filtered fetch for kitchen2 on mount and poll
+    useEffect(() => {
+      fetchOrders('kitchen2');
+      
+      let interval: NodeJS.Timeout;
+      let isTabVisible = true;
+      
+      const startPolling = () => {
+        const pollInterval = isTabVisible ? 3000 : 15000;
+        interval = setInterval(() => fetchOrders('kitchen2'), pollInterval);
+      };
+      
+      const handleVisibilityChange = () => {
+        isTabVisible = !document.hidden;
+        clearInterval(interval);
+        if (isTabVisible) {
+          fetchOrders('kitchen2');
+        }
+        startPolling();
+      };
+      
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      startPolling();
+      
+      return () => {
+        clearInterval(interval);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      };
+    }, []);
+    
     return getKitchenOrders('kitchen2');
   };
 

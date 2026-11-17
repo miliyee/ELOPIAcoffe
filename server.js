@@ -1,4 +1,4 @@
-﻿// ELOPIA Coffee - MongoDB Backend Server
+// ELOPIA Coffee - MongoDB Backend Server
 require('dotenv').config();
 const http = require('http');
 const url = require('url');
@@ -1306,7 +1306,7 @@ const server = http.createServer(async (req, res) => {
           } else {
             // Default to kitchen1 if no assignment found
             orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
-            console.log(`ðŸ”¥ [ORDERS] No waiter assignment found for table ${orderData.tableNumber || orderData.tableId}, defaulting to ${orderData.assignedKitchen}`);
+            console.log(`ðŸ”¥ [ORDER] No waiter assignment found for table ${orderData.tableNumber || orderData.tableId}, defaulting to ${orderData.assignedKitchen}`);
           }
         } else if (orderData.createdBy) {
           // Fallback: try without table
@@ -1316,12 +1316,12 @@ const server = http.createServer(async (req, res) => {
             console.log(`ðŸ”¥ [ORDER] Auto-assigned to ${kitchenId} based on waiter + table`);
           } else {
             orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
-            console.log(`ðŸ”¥ [ORDERS] No waiter assignment found, defaulting to ${orderData.assignedKitchen}`);
+            console.log(`ðŸ”¥ [ORDER] No waiter assignment found, defaulting to ${orderData.assignedKitchen}`);
           }
         } else {
           // Default to kitchen1 if no createdBy field
           orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
-          console.log(`ðŸ”¥ [ORDERS] No createdBy field, defaulting to ${orderData.assignedKitchen}`);
+          console.log(`ðŸ”¥ [ORDER] No createdBy field, defaulting to ${orderData.assignedKitchen}`);
         }
         
         const order = new Order(orderData);
