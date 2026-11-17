@@ -1,17 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { useLogoStore } from '../store/logoStore';
-
-// API Endpoints configuration
-const API_ENDPOINTS = {
-  financeSummary: 'http://localhost:3001/api/finance/summary',
-  cashierPending: 'http://localhost:3001/api/cashier/pending',
-  waiterCalls: 'http://localhost:3001/api/waiter-calls',
-  kitchenOrders: 'http://localhost:3001/api/kitchen/orders',
-  tables: 'http://localhost:3001/api/tables',
-  attendanceToday: 'http://localhost:3001/api/attendance/today',
-  robots: 'http://localhost:3001/api/robots'
-};
+import { API_ENDPOINTS } from '../config/api';
 
 interface DashboardStats {
   // Finance
@@ -92,9 +82,9 @@ const DashboardPage: React.FC = () => {
           fetch(API_ENDPOINTS.waiterCalls),
           fetch(API_ENDPOINTS.kitchenOrders),
           fetch(API_ENDPOINTS.tables),
-          fetch('http://localhost:3001/api/users?role=waiter'),
-          fetch('http://localhost:3001/api/menu-items'),
-          fetch('http://localhost:3001/api/orders'),
+          fetch(`${API_ENDPOINTS.users}?role=waiter`),
+          fetch(API_ENDPOINTS.menuItems),
+          fetch(API_ENDPOINTS.orders),
           fetch(API_ENDPOINTS.attendanceToday),
           fetch(API_ENDPOINTS.robots)
         ]);
