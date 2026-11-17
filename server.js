@@ -1,4 +1,4 @@
-﻿// ELOPIA Coffee - MongoDB Backend Server
+// ELOPIA Coffee - MongoDB Backend Server
 require('dotenv').config();
 const http = require('http');
 const url = require('url');
@@ -16,19 +16,19 @@ const MONGODB_URI = process.env.MONGODB_URI
   ? process.env.MONGODB_URI.replace('<db_password>', DB_PASSWORD)
   : 'mongodb://localhost:27017/elopia-coffee';
 
-console.log('ðŸš€ Starting ELOPIA Coffee Server...');
-console.log('ðŸ“¦ Environment:', NODE_ENV);
-console.log('ðŸ”Œ Port:', PORT);
-console.log('ðŸ” Debug - Environment Variables:');
+console.log('🚀 Starting ELOPIA Coffee Server...');
+console.log('📦 Environment:', NODE_ENV);
+console.log('🔌 Port:', PORT);
+console.log('🔍 Debug - Environment Variables:');
 console.log('   MONGODB_URI exists:', !!process.env.MONGODB_URI);
 console.log('   DB_PASSWORD exists:', !!process.env.DB_PASSWORD);
 console.log('   Connecting to:', MONGODB_URI.includes('mongodb.net') ? 'MongoDB Atlas' : 'Local MongoDB');
 if (!process.env.MONGODB_URI) {
-  console.warn('âš ï¸  WARNING: MONGODB_URI not set! Using localhost fallback.');
-  console.warn('âš ï¸  Set MONGODB_URI in Render Environment Variables!');
+  console.warn('⚠️  WARNING: MONGODB_URI not set! Using localhost fallback.');
+  console.warn('⚠️  Set MONGODB_URI in Render Environment Variables!');
 }
 if (!process.env.DB_PASSWORD) {
-  console.warn('âš ï¸  WARNING: DB_PASSWORD not set!');
+  console.warn('⚠️  WARNING: DB_PASSWORD not set!');
 }
 
 // ===== MONGODB CONNECTION =====
@@ -38,16 +38,16 @@ const connectDB = async () => {
       serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,
     });
-    console.log('âœ… MongoDB connected successfully');
-    console.log('ðŸ“ Database:', MONGODB_URI.includes('mongodb.net') ? 'MongoDB Atlas' : 'Local MongoDB');
+    console.log('✅ MongoDB connected successfully');
+    console.log('📍 Database:', MONGODB_URI.includes('mongodb.net') ? 'MongoDB Atlas' : 'Local MongoDB');
     
     // Initialize default data after connection
     await initializeDefaultData();
   } catch (err) {
-    console.error('âŒ MongoDB connection error:', err.message);
-    console.error('ðŸ’¡ Check your MONGODB_URI and DB_PASSWORD environment variables');
-    console.warn('âš ï¸  WARNING: Continuing WITHOUT database - data will be in-memory only!');
-    console.warn('âš ï¸  To enable multi-device access, provide a valid MongoDB Atlas URL');
+    console.error('❌ MongoDB connection error:', err.message);
+    console.error('💡 Check your MONGODB_URI and DB_PASSWORD environment variables');
+    console.warn('⚠️  WARNING: Continuing WITHOUT database - data will be in-memory only!');
+    console.warn('⚠️  To enable multi-device access, provide a valid MongoDB Atlas URL');
     // DON'T EXIT - continue without DB for now
     await initializeDefaultData();
   }
@@ -55,16 +55,16 @@ const connectDB = async () => {
 
 // Handle MongoDB connection events
 mongoose.connection.on('error', (err) => {
-  console.error('âŒ MongoDB error:', err);
+  console.error('❌ MongoDB error:', err);
 });
 
 mongoose.connection.on('disconnected', () => {
-  console.warn('âš ï¸  MongoDB disconnected');
+  console.warn('⚠️  MongoDB disconnected');
 });
 
 process.on('SIGINT', async () => {
   await mongoose.connection.close();
-  console.log('ðŸ‘‹ MongoDB connection closed through app termination');
+  console.log('👋 MongoDB connection closed through app termination');
   process.exit(0);
 });
 
@@ -342,7 +342,7 @@ const initializeDefaultData = async () => {
     const adminExists = await User.findOne({ username: 'admin' });
     
     if (!adminExists) {
-      console.log('ðŸ”§ Initializing default users...');
+      console.log('🔧 Initializing default users...');
       
       const defaultUsers = [
         {
@@ -390,13 +390,13 @@ const initializeDefaultData = async () => {
       ];
 
       await User.insertMany(defaultUsers);
-      console.log('âœ… Default users created');
+      console.log('✅ Default users created');
     }
     
     // Initialize default settings
     const settingsCount = await Settings.countDocuments();
     if (settingsCount === 0) {
-      console.log('ðŸ”§ Initializing default settings...');
+      console.log('🔧 Initializing default settings...');
       
       const defaultSettings = [
         { key: 'restaurant.name', value: 'ELOPIA Coffee', category: 'general', dataType: 'string', description: 'Restaurant name', isPublic: true },
@@ -409,14 +409,14 @@ const initializeDefaultData = async () => {
       ];
       
       await Settings.insertMany(defaultSettings);
-      console.log('âœ… Default settings created');
+      console.log('✅ Default settings created');
     }
     
     // Migrate existing ready orders to notifications (one-time migration)
     await migrateExistingReadyOrders();
     
   } catch (err) {
-    console.error('âŒ Error initializing data:', err);
+    console.error('❌ Error initializing data:', err);
   }
 };
 
@@ -430,7 +430,7 @@ const migrateExistingReadyOrders = async () => {
       return; // No ready orders to migrate
     }
     
-    console.log(`ðŸ”„ Checking ${readyOrders.length} ready orders for missing notifications...`);
+    console.log(`🔄 Checking ${readyOrders.length} ready orders for missing notifications...`);
     
     let created = 0;
     
@@ -471,11 +471,11 @@ const migrateExistingReadyOrders = async () => {
     }
     
     if (created > 0) {
-      console.log(`âœ… Migrated ${created} ready orders to notifications`);
+      console.log(`✅ Migrated ${created} ready orders to notifications`);
     }
     
   } catch (error) {
-    console.error('âŒ Migration error:', error.message);
+    console.error('❌ Migration error:', error.message);
   }
 };
 
@@ -581,13 +581,13 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const { username, password } = JSON.parse(body);
-        console.log('Ã°Å¸" [LOGIN] Attempt:', username);
+        console.log('ðŸ" [LOGIN] Attempt:', username);
         
         // Find user by username
         const user = await User.findOne({ username });
         
         if (!user) {
-          console.error('Ã¢Å’ [LOGIN] User not found:', username);
+          console.error('âŒ [LOGIN] User not found:', username);
           res.writeHead(401);
           res.end(JSON.stringify({ success: false, error: 'Invalid username or password' }));
           return;
@@ -595,7 +595,7 @@ const server = http.createServer(async (req, res) => {
         
         // Check if user is suspended before password check
         if (user.status === 'suspended') {
-          console.warn('Ã¢Å¡ Ã¯Â¸ [LOGIN] Suspended account:', username);
+          console.warn('âš ï¸ [LOGIN] Suspended account:', username);
           res.writeHead(403);
           res.end(JSON.stringify({ success: false, error: 'Account is suspended. Please contact administrator.' }));
           return;
@@ -603,32 +603,32 @@ const server = http.createServer(async (req, res) => {
         
         // Verify password - support both hashed and plain text (for migration)
         let passwordValid = false;
-        console.log('🔐 [LOGIN] Password check for:', username);
-        console.log('🔐 [LOGIN] Stored password starts with:', user.password.substring(0, 10));
-        console.log('🔐 [LOGIN] Is hashed:', user.password.startsWith('$2b$') || user.password.startsWith('$2a$'));
+        console.log('?? [LOGIN] Password check for:', username);
+        console.log('?? [LOGIN] Stored password starts with:', user.password.substring(0, 10));
+        console.log('?? [LOGIN] Is hashed:', user.password.startsWith('$2b$') || user.password.startsWith('$2a$'));
         
         if (user.password.startsWith('$2b$') || user.password.startsWith('$2a$')) {
           // Bcrypt hashed password
-          console.log('🔐 [LOGIN] Comparing with bcrypt...');
+          console.log('?? [LOGIN] Comparing with bcrypt...');
           passwordValid = await bcrypt.compare(password, user.password);
-          console.log('🔐 [LOGIN] Bcrypt result:', passwordValid);
+          console.log('?? [LOGIN] Bcrypt result:', passwordValid);
         } else {
           // Plain text password (legacy)
-          console.log('🔐 [LOGIN] Comparing plain text...');
+          console.log('?? [LOGIN] Comparing plain text...');
           passwordValid = (password === user.password);
-          console.log('🔐 [LOGIN] Plain text result:', passwordValid);
-          console.log('🔐 [LOGIN] Expected:', user.password, 'Got:', password);
+          console.log('?? [LOGIN] Plain text result:', passwordValid);
+          console.log('?? [LOGIN] Expected:', user.password, 'Got:', password);
           
           // Auto-migrate to hashed password
           if (passwordValid) {
-            console.log('Ã°Å¸"â€ž [LOGIN] Auto-migrating password to bcrypt for:', username);
+            console.log('ðŸ"„ [LOGIN] Auto-migrating password to bcrypt for:', username);
             user.password = await bcrypt.hash(password, 10);
             await user.save();
           }
         }
         
         if (!passwordValid) {
-          console.error('Ã¢Å’ [LOGIN] Invalid password for:', username);
+          console.error('âŒ [LOGIN] Invalid password for:', username);
           res.writeHead(401);
           res.end(JSON.stringify({ success: false, error: 'Invalid username or password' }));
           return;
@@ -645,7 +645,7 @@ const server = http.createServer(async (req, res) => {
           { expiresIn: '24h' }
         );
         
-        console.log('Ã¢Å“â€¦ [LOGIN] Success:', username, 'Role:', user.role);
+        console.log('âœ… [LOGIN] Success:', username, 'Role:', user.role);
         
         res.writeHead(200);
         res.end(JSON.stringify({
@@ -655,7 +655,7 @@ const server = http.createServer(async (req, res) => {
             refreshToken: token,
             user: {
               id: user._id.toString(),
-              _id: user._id.toString(), // ← ADD: Include _id for frontend consistency
+              _id: user._id.toString(), // ? ADD: Include _id for frontend consistency
               username: user.username,
               firstName: user.firstName,
               lastName: user.lastName,
@@ -664,7 +664,7 @@ const server = http.createServer(async (req, res) => {
           }
         }));
       } catch (err) {
-        console.error('Ã¢Å’ [LOGIN] Error:', err);
+        console.error('âŒ [LOGIN] Error:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -720,7 +720,7 @@ const server = http.createServer(async (req, res) => {
       try {
         const updates = JSON.parse(body);
         
-        // ðŸ”’ SAFETY: Never accidentally clear the password
+        // 🔒 SAFETY: Never accidentally clear the password
         // If password is undefined, null, or empty string, don't update it
         if (!updates.password || updates.password.trim() === '') {
           delete updates.password;
@@ -769,11 +769,11 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/menu-items' && req.method === 'GET') {
     try {
       const items = await MenuItem.find({});
-      console.log(`âœ… [MENU] Fetched ${items.length} items from MongoDB`);
+      console.log(`✅ [MENU] Fetched ${items.length} items from MongoDB`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: items }));
     } catch (err) {
-      console.error('âŒ [MENU] Error fetching items:', err);
+      console.error('❌ [MENU] Error fetching items:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -787,16 +787,16 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const itemData = JSON.parse(body);
-        console.log('ðŸ”¥ [MENU] Creating new item:', itemData);
+        console.log('🔥 [MENU] Creating new item:', itemData);
         
         const item = new MenuItem(itemData);
         await item.save();
         
-        console.log('âœ… [MENU] Item created in MongoDB:', item._id);
+        console.log('✅ [MENU] Item created in MongoDB:', item._id);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: item }));
       } catch (err) {
-        console.error('âŒ [MENU] Error creating item:', err);
+        console.error('❌ [MENU] Error creating item:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -812,7 +812,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const updates = JSON.parse(body);
-        console.log('ðŸ”¥ [MENU] Updating item:', itemId, updates);
+        console.log('🔥 [MENU] Updating item:', itemId, updates);
         
         // Try to find by id field first (custom ID), then by MongoDB _id
         let item = await MenuItem.findOne({ id: itemId });
@@ -830,11 +830,11 @@ const server = http.createServer(async (req, res) => {
         Object.assign(item, updates);
         await item.save();
         
-        console.log('âœ… [MENU] Item updated in MongoDB');
+        console.log('✅ [MENU] Item updated in MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: item }));
       } catch (err) {
-        console.error('âŒ [MENU] Error updating item:', err);
+        console.error('❌ [MENU] Error updating item:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -846,7 +846,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith('/api/menu-items/') && req.method === 'DELETE') {
     const itemId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [MENU] Deleting item:', itemId);
+      console.log('🔥 [MENU] Deleting item:', itemId);
       
       // Try to find by id field first (custom ID), then by MongoDB _id
       let item = await MenuItem.findOne({ id: itemId });
@@ -857,7 +857,7 @@ const server = http.createServer(async (req, res) => {
       
       if (item) {
         await MenuItem.deleteOne({ _id: item._id });
-        console.log('âœ… [MENU] Item deleted from MongoDB');
+        console.log('✅ [MENU] Item deleted from MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, message: 'Item deleted' }));
       } else {
@@ -865,7 +865,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Item not found' }));
       }
     } catch (err) {
-      console.error('âŒ [MENU] Error deleting item:', err);
+      console.error('❌ [MENU] Error deleting item:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -951,7 +951,7 @@ const server = http.createServer(async (req, res) => {
     try {
       // Check MongoDB connection
       if (mongoose.connection.readyState !== 1) {
-        console.error('âŒ MongoDB not connected. State:', mongoose.connection.readyState);
+        console.error('❌ MongoDB not connected. State:', mongoose.connection.readyState);
         res.writeHead(503);
         res.end(JSON.stringify({ success: false, error: 'Database not connected' }));
         return;
@@ -961,7 +961,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: tables }));
     } catch (err) {
-      console.error('âŒ Error fetching tables:', err);
+      console.error('❌ Error fetching tables:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -1011,7 +1011,7 @@ const server = http.createServer(async (req, res) => {
       
       // If table doesn't exist, create it automatically (for QR code scans)
       if (!table) {
-        console.log(`ðŸ“ Creating new table: ${tableId}`);
+        console.log(`📝 Creating new table: ${tableId}`);
         
         // Generate next table number based on existing tables
         const existingTables = await Table.find({});
@@ -1027,7 +1027,7 @@ const server = http.createServer(async (req, res) => {
           status: 'available'
         });
         await table.save();
-        console.log(`âœ… Table created: ${tableId} (Table #${nextNumber})`);
+        console.log(`✅ Table created: ${tableId} (Table #${nextNumber})`);
       }
       
       res.writeHead(200);
@@ -1118,11 +1118,11 @@ const server = http.createServer(async (req, res) => {
         status: { $in: ['pending', 'accepted'] } 
       }).sort({ timestamp: -1 });
       
-      console.log(`âœ… [WAITER-CALLS] Fetched ${calls.length} active calls from MongoDB`);
+      console.log(`✅ [WAITER-CALLS] Fetched ${calls.length} active calls from MongoDB`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: calls }));
     } catch (err) {
-      console.error('âŒ [WAITER-CALLS] Error fetching calls:', err);
+      console.error('❌ [WAITER-CALLS] Error fetching calls:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -1136,15 +1136,15 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const callData = JSON.parse(body);
-        console.log('ðŸ“ž [WAITER-CALLS] Creating new call:', callData);
+        console.log('📞 [WAITER-CALLS] Creating new call:', callData);
         const call = new WaiterCall(callData);
         await call.save();
         
-        console.log('âœ… [WAITER-CALLS] Call created:', call._id);
+        console.log('✅ [WAITER-CALLS] Call created:', call._id);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: call }));
       } catch (err) {
-        console.error('âŒ [WAITER-CALLS] Error creating call:', err);
+        console.error('❌ [WAITER-CALLS] Error creating call:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -1160,7 +1160,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const updates = JSON.parse(body);
-        console.log('ðŸ“ž [WAITER-CALLS] Updating call:', callId, updates);
+        console.log('📞 [WAITER-CALLS] Updating call:', callId, updates);
         
         // Find by MongoDB _id or custom id field
         let call = await WaiterCall.findById(callId).catch(() => null);
@@ -1169,7 +1169,7 @@ const server = http.createServer(async (req, res) => {
         }
         
         if (!call) {
-          console.error('âŒ [WAITER-CALLS] Call not found:', callId);
+          console.error('❌ [WAITER-CALLS] Call not found:', callId);
           res.writeHead(404);
           res.end(JSON.stringify({ success: false, error: 'Call not found' }));
           return;
@@ -1182,11 +1182,11 @@ const server = http.createServer(async (req, res) => {
         }
         await call.save();
         
-        console.log('âœ… [WAITER-CALLS] Call updated:', call._id, 'Status:', call.status);
+        console.log('✅ [WAITER-CALLS] Call updated:', call._id, 'Status:', call.status);
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: call }));
       } catch (err) {
-        console.error('âŒ [WAITER-CALLS] Error updating call:', err);
+        console.error('❌ [WAITER-CALLS] Error updating call:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -1198,7 +1198,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith('/api/waiter-calls/') && req.method === 'DELETE') {
     const callId = pathname.split('/')[3];
     try {
-      console.log('ðŸ“ž [WAITER-CALLS] Deleting call:', callId);
+      console.log('📞 [WAITER-CALLS] Deleting call:', callId);
       
       // Find by MongoDB _id or custom id field
       let call = await WaiterCall.findById(callId).catch(() => null);
@@ -1208,13 +1208,13 @@ const server = http.createServer(async (req, res) => {
       
       if (call) {
         await call.deleteOne();
-        console.log('âœ… [WAITER-CALLS] Call deleted:', callId);
+        console.log('✅ [WAITER-CALLS] Call deleted:', callId);
       }
       
       res.writeHead(200);
       res.end(JSON.stringify({ success: true }));
     } catch (err) {
-      console.error('âŒ [WAITER-CALLS] Error deleting call:', err);
+      console.error('❌ [WAITER-CALLS] Error deleting call:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -1372,83 +1372,6 @@ const server = http.createServer(async (req, res) => {
     }
   }
       
-      // Try as-is
-      waiterLookupQueries.push({ waiterId: waiterId });
-      
-      console.log(`[KITCHEN-LOOKUP] Trying ${waiterLookupQueries.length} waiter ID formats`);
-      
-      let assignments = [];
-      for (const query of waiterLookupQueries) {
-        const found = await WaiterAssignment.find({ 
-          ...query,
-          status: 'active' 
-        });
-        if (found && found.length > 0) {
-          assignments = found;
-          console.log(`[KITCHEN-LOOKUP] Found ${found.length} assignments with query:`, query);
-          break;
-        } else {
-          console.log(`[KITCHEN-LOOKUP] No assignments found with query:`, query);
-        }
-      }
-      
-      if (!assignments || assignments.length === 0) {
-        console.log(`[KITCHEN-LOOKUP] NO ACTIVE ASSIGNMENTS found for waiter "${waiterId}" after trying all formats`);
-        console.log(`[KITCHEN-LOOKUP] This order will DEFAULT TO kitchen1`);
-        return null;
-      }
-      
-      console.log(`[KITCHEN-LOOKUP] Found ${assignments.length} total assignments for waiter`);
-      assignments.forEach((a, i) => {
-        console.log(`  Assignment ${i+1}: Kitchen=${a.kitchenId}, Tables=${a.tableIds?.length || 0}`);
-      });
-      
-      // If tableId or tableNumber provided, find which kitchen this table belongs to
-      if (tableId || tableNumber) {
-        console.log(`[KITCHEN-LOOKUP] Looking for table ${tableNumber || tableId} in assignments...`);
-        
-        for (const assignment of assignments) {
-          if (assignment.tableIds && assignment.tableIds.length > 0) {
-            // Check if table ID matches directly
-            if (tableId && assignment.tableIds.includes(tableId)) {
-              console.log(`[KITCHEN-LOOKUP] MATCHED tableId "${tableId}" in ${assignment.kitchenId}`);
-              return assignment.kitchenId;
-            }
-            
-            // Also check by finding the table and matching by number
-            if (tableNumber) {
-              for (const assignedTableId of assignment.tableIds) {
-                const table = await Table.findOne({ 
-                  $or: [
-                    { id: assignedTableId },
-                    { _id: assignedTableId },
-                    { number: tableNumber }
-                  ]
-                });
-                if (table) {
-                  console.log(`  Found table in DB: number=${table.number}, id=${table.id}, _id=${table._id}`);
-                  if (table.number === tableNumber || String(table.number) === String(tableNumber)) {
-                    console.log(`[KITCHEN-LOOKUP] MATCHED table number ${tableNumber} (db id: ${assignedTableId}) in ${assignment.kitchenId}`);
-                    return assignment.kitchenId;
-                  }
-                }
-              }
-            }
-          }
-        }
-        console.log(`[KITCHEN-LOOKUP] Table ${tableId || tableNumber} NOT FOUND in any assignment for this waiter`);
-      }
-      
-      // Fallback: return first assignment's kitchen
-      const fallbackKitchen = assignments[0].kitchenId;
-      console.log(`[KITCHEN-LOOKUP] Using FALLBACK - first assignment kitchen: ${fallbackKitchen}`);
-      return fallbackKitchen;
-    } catch (err) {
-      console.error('[KITCHEN-LOOKUP] Error fetching waiter assignment:', err);
-      return null;
-    }
-  }
-      
   
   // Get all orders
   if (pathname === '/api/orders' && req.method === 'GET') {
@@ -1462,11 +1385,11 @@ const server = http.createServer(async (req, res) => {
       }
       
       const orders = await Order.find(query).sort({ createdAt: -1 });
-      console.log(`âœ… [ORDERS] Fetched ${orders.length} orders from MongoDB${assignedKitchen ? ` (filtered by ${assignedKitchen})` : ''}`);
+      console.log(`✅ [ORDERS] Fetched ${orders.length} orders from MongoDB${assignedKitchen ? ` (filtered by ${assignedKitchen})` : ''}`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: orders }));
     } catch (err) {
-      console.error('âŒ [ORDERS] Error fetching orders:', err);
+      console.error('❌ [ORDERS] Error fetching orders:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -1480,7 +1403,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const orderData = JSON.parse(body);
-        console.log('ðŸ”¥ [ORDERS] Creating new order:', orderData);
+        console.log('🔥 [ORDERS] Creating new order:', orderData);
         
         // Automatically assign kitchen based on waiter's assignment AND table
         console.log('[ORDER-ROUTING] createdBy:', orderData.createdBy, 'tableNumber:', orderData.tableNumber, 'tableId:', orderData.tableId);
@@ -1492,42 +1415,42 @@ const server = http.createServer(async (req, res) => {
           );
           if (kitchenId) {
             orderData.assignedKitchen = kitchenId;
-            console.log(`ðŸ”¥ [ORDER] Auto-assigned to ${kitchenId} based on waiter + table`);
+            console.log(`🔥 [ORDER] Auto-assigned to ${kitchenId} based on waiter + table`);
           } else {
             // Default to kitchen1 if no assignment found
             orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
-            console.log(`ðŸ”¥ [ORDER] No waiter assignment found for table ${orderData.tableNumber || orderData.tableId}, defaulting to ${orderData.assignedKitchen}`);
+            console.log(`🔥 [ORDER] No waiter assignment found for table ${orderData.tableNumber || orderData.tableId}, defaulting to ${orderData.assignedKitchen}`);
           }
         } else if (orderData.createdBy) {
           // Fallback: try without table
           const kitchenId = await getWaiterKitchenAssignment(orderData.createdBy, null, null);
           if (kitchenId) {
             orderData.assignedKitchen = kitchenId;
-            console.log(`ðŸ”¥ [ORDER] Auto-assigned to ${kitchenId} based on waiter + table`);
+            console.log(`🔥 [ORDER] Auto-assigned to ${kitchenId} based on waiter + table`);
           } else {
             orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
-            console.log(`ðŸ”¥ [ORDER] No waiter assignment found, defaulting to ${orderData.assignedKitchen}`);
+            console.log(`🔥 [ORDER] No waiter assignment found, defaulting to ${orderData.assignedKitchen}`);
           }
         } else {
           // Default to kitchen1 if no createdBy field
           orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
-          console.log(`ðŸ”¥ [ORDER] No createdBy field, defaulting to ${orderData.assignedKitchen}`);
+          console.log(`🔥 [ORDER] No createdBy field, defaulting to ${orderData.assignedKitchen}`);
         }
         
         // ENFORCE: Always ensure assignedKitchen has a value
         if (!orderData.assignedKitchen) {
           orderData.assignedKitchen = 'kitchen1';
-          console.log(`🔥 [ORDER] FALLBACK ENFORCEMENT: Set to kitchen1`);
+          console.log(`?? [ORDER] FALLBACK ENFORCEMENT: Set to kitchen1`);
         }
         
         const order = new Order(orderData);
         await order.save();
         
-        console.log('âœ… [ORDERS] Order created in MongoDB:', order._id, 'Kitchen:', order.assignedKitchen);
+        console.log('✅ [ORDERS] Order created in MongoDB:', order._id, 'Kitchen:', order.assignedKitchen);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: order }));
       } catch (err) {
-        console.error('âŒ [ORDERS] Error creating order:', err);
+        console.error('❌ [ORDERS] Error creating order:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -1642,34 +1565,12 @@ const server = http.createServer(async (req, res) => {
     });
     return;
   }
-        
-        console.log('ðŸ"¥ [ORDERS] Found order _id:', order._id, 'id:', order.id, 'status before:', order.status);
-        Object.assign(order, updates);
-        await order.save();
-        console.log('✅ [ORDERS] Saved - status after:', order.status, 'kitchen:', order.assignedKitchen);
-        
-        // Log status changes specifically
-        if (updates.status) {
-          console.log(`✅ [KITCHEN] Order ${orderId} status updated: ${updates.status} (Kitchen: ${order.assignedKitchen})`);
-        } else {
-          console.log('✅ [ORDERS] Order updated in MongoDB');
-        }
-        res.writeHead(200);
-        res.end(JSON.stringify({ success: true, data: order }));
-      } catch (err) {
-        console.error('âŒ [ORDERS] Error updating order:', err);
-        res.writeHead(400);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
-    return;
-  }
 
   // Delete order
   if (pathname.startsWith('/api/orders/') && req.method === 'DELETE') {
     const orderId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [ORDERS] Deleting order:', orderId);
+      console.log('🔥 [ORDERS] Deleting order:', orderId);
       
       let order = await Order.findOne({ id: orderId });
       if (!order) {
@@ -1678,7 +1579,7 @@ const server = http.createServer(async (req, res) => {
       
       if (order) {
         await Order.deleteOne({ _id: order._id });
-        console.log('âœ… [ORDERS] Order deleted from MongoDB');
+        console.log('✅ [ORDERS] Order deleted from MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, message: 'Order deleted' }));
       } else {
@@ -1686,7 +1587,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Order not found' }));
       }
     } catch (err) {
-      console.error('âŒ [ORDERS] Error deleting order:', err);
+      console.error('❌ [ORDERS] Error deleting order:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -1698,14 +1599,14 @@ const server = http.createServer(async (req, res) => {
   // FIX: Cleanup orphaned orders - assign kitchen1 to orders without assignedKitchen
   if (pathname === '/api/orders/fix-orphaned' && req.method === 'POST') {
     try {
-      console.log('🔧 [ORDERS] Fixing orphaned orders without assignedKitchen...');
+      console.log('?? [ORDERS] Fixing orphaned orders without assignedKitchen...');
       
       const result = await Order.updateMany(
         { $or: [{ assignedKitchen: { $exists: false } }, { assignedKitchen: null }, { assignedKitchen: '' }] },
         { $set: { assignedKitchen: 'kitchen1' } }
       );
       
-      console.log(`✅ [ORDERS] Fixed ${result.modifiedCount} orphaned orders, set to kitchen1`);
+      console.log(`? [ORDERS] Fixed ${result.modifiedCount} orphaned orders, set to kitchen1`);
       res.writeHead(200);
       res.end(JSON.stringify({ 
         success: true, 
@@ -1713,7 +1614,7 @@ const server = http.createServer(async (req, res) => {
         modifiedCount: result.modifiedCount 
       }));
     } catch (err) {
-      console.error('❌ [ORDERS] Error fixing orphaned orders:', err);
+      console.error('? [ORDERS] Error fixing orphaned orders:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -1732,11 +1633,11 @@ const server = http.createServer(async (req, res) => {
       }
       
       const assignments = await WaiterAssignment.find(query);
-      console.log(`✅ [ASSIGNMENT] Fetched ${assignments.length} active assignments from MongoDB${kitchenId ? ` (filtered by ${kitchenId})` : ''}`);
+      console.log(`? [ASSIGNMENT] Fetched ${assignments.length} active assignments from MongoDB${kitchenId ? ` (filtered by ${kitchenId})` : ''}`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: assignments }));
     } catch (err) {
-      console.error('âŒ [WAITER-ASSIGN] Error fetching assignments:', err);
+      console.error('❌ [WAITER-ASSIGN] Error fetching assignments:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -1750,10 +1651,10 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const assignmentData = JSON.parse(body);
-        console.log('ðŸ”¥ [WAITER-ASSIGN] Creating/updating assignment:', assignmentData);
+        console.log('🔥 [WAITER-ASSIGN] Creating/updating assignment:', assignmentData);
         
         // Find existing assignment for this waiter AND kitchen
-        console.log(`🔍 [ASSIGNMENT] Looking for existing: waiterId=${assignmentData.waiterId}, kitchenId=${assignmentData.kitchenId}`);
+        console.log(`?? [ASSIGNMENT] Looking for existing: waiterId=${assignmentData.waiterId}, kitchenId=${assignmentData.kitchenId}`);
         const existing = await WaiterAssignment.findOne({ 
           waiterId: assignmentData.waiterId,
           kitchenId: assignmentData.kitchenId,
@@ -1767,19 +1668,19 @@ const server = http.createServer(async (req, res) => {
             updatedAt: new Date()
           });
           await existing.save();
-          console.log(`✅ [ASSIGNMENT] Updated ${assignmentData.kitchenId}: waiterId=${assignmentData.waiterId}, tables=${assignmentData.tableIds.join(',')}`);
+          console.log(`? [ASSIGNMENT] Updated ${assignmentData.kitchenId}: waiterId=${assignmentData.waiterId}, tables=${assignmentData.tableIds.join(',')}`);
           res.writeHead(200);
           res.end(JSON.stringify({ success: true, data: existing }));
         } else {
           // Create new assignment
           const assignment = new WaiterAssignment(assignmentData);
           await assignment.save();
-          console.log(`✅ [ASSIGNMENT] Created ${assignmentData.kitchenId}: waiterId=${assignmentData.waiterId}, tables=${assignmentData.tableIds.join(',')}`);
+          console.log(`? [ASSIGNMENT] Created ${assignmentData.kitchenId}: waiterId=${assignmentData.waiterId}, tables=${assignmentData.tableIds.join(',')}`);
           res.writeHead(201);
           res.end(JSON.stringify({ success: true, data: assignment }));
         }
       } catch (err) {
-        console.error('âŒ [WAITER-ASSIGN] Error saving assignment:', err);
+        console.error('❌ [WAITER-ASSIGN] Error saving assignment:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -1793,11 +1694,11 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/finance/transactions' && req.method === 'GET') {
     try {
       const transactions = await FinanceTransaction.find({}).sort({ date: -1 });
-      console.log(`âœ… [FINANCE] Fetched ${transactions.length} transactions from MongoDB`);
+      console.log(`✅ [FINANCE] Fetched ${transactions.length} transactions from MongoDB`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: transactions }));
     } catch (err) {
-      console.error('âŒ [FINANCE] Error fetching transactions:', err);
+      console.error('❌ [FINANCE] Error fetching transactions:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -1811,16 +1712,16 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const transactionData = JSON.parse(body);
-        console.log('ðŸ”¥ [FINANCE] Creating new transaction:', transactionData);
+        console.log('🔥 [FINANCE] Creating new transaction:', transactionData);
         
         const transaction = new FinanceTransaction(transactionData);
         await transaction.save();
         
-        console.log('âœ… [FINANCE] Transaction created in MongoDB:', transaction._id);
+        console.log('✅ [FINANCE] Transaction created in MongoDB:', transaction._id);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: transaction }));
       } catch (err) {
-        console.error('âŒ [FINANCE] Error creating transaction:', err);
+        console.error('❌ [FINANCE] Error creating transaction:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -1836,7 +1737,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const updates = JSON.parse(body);
-        console.log('ðŸ”¥ [FINANCE] Updating transaction:', transactionId, updates);
+        console.log('🔥 [FINANCE] Updating transaction:', transactionId, updates);
         
         let transaction = await FinanceTransaction.findOne({ id: transactionId });
         if (!transaction) {
@@ -1852,11 +1753,11 @@ const server = http.createServer(async (req, res) => {
         Object.assign(transaction, updates);
         await transaction.save();
         
-        console.log('âœ… [FINANCE] Transaction updated in MongoDB');
+        console.log('✅ [FINANCE] Transaction updated in MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: transaction }));
       } catch (err) {
-        console.error('âŒ [FINANCE] Error updating transaction:', err);
+        console.error('❌ [FINANCE] Error updating transaction:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -1868,7 +1769,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith('/api/finance/transactions/') && req.method === 'DELETE') {
     const transactionId = pathname.split('/')[4];
     try {
-      console.log('ðŸ”¥ [FINANCE] Deleting transaction:', transactionId);
+      console.log('🔥 [FINANCE] Deleting transaction:', transactionId);
       
       let transaction = await FinanceTransaction.findOne({ id: transactionId });
       if (!transaction) {
@@ -1877,7 +1778,7 @@ const server = http.createServer(async (req, res) => {
       
       if (transaction) {
         await FinanceTransaction.deleteOne({ _id: transaction._id });
-        console.log('âœ… [FINANCE] Transaction deleted from MongoDB');
+        console.log('✅ [FINANCE] Transaction deleted from MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, message: 'Transaction deleted' }));
       } else {
@@ -1885,7 +1786,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Transaction not found' }));
       }
     } catch (err) {
-      console.error('âŒ [FINANCE] Error deleting transaction:', err);
+      console.error('❌ [FINANCE] Error deleting transaction:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -1898,11 +1799,11 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/attendance' && req.method === 'GET') {
     try {
       const records = await Attendance.find({}).sort({ date: -1 });
-      console.log(`âœ… [ATTENDANCE] Fetched ${records.length} records from MongoDB`);
+      console.log(`✅ [ATTENDANCE] Fetched ${records.length} records from MongoDB`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: records }));
     } catch (err) {
-      console.error('âŒ [ATTENDANCE] Error fetching records:', err);
+      console.error('❌ [ATTENDANCE] Error fetching records:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -1916,16 +1817,16 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const attendanceData = JSON.parse(body);
-        console.log('ðŸ”¥ [ATTENDANCE] Creating new record:', attendanceData);
+        console.log('🔥 [ATTENDANCE] Creating new record:', attendanceData);
         
         const record = new Attendance(attendanceData);
         await record.save();
         
-        console.log('âœ… [ATTENDANCE] Record created in MongoDB:', record._id);
+        console.log('✅ [ATTENDANCE] Record created in MongoDB:', record._id);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: record }));
       } catch (err) {
-        console.error('âŒ [ATTENDANCE] Error creating record:', err);
+        console.error('❌ [ATTENDANCE] Error creating record:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -1941,7 +1842,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const updates = JSON.parse(body);
-        console.log('ðŸ”¥ [ATTENDANCE] Updating record:', recordId, updates);
+        console.log('🔥 [ATTENDANCE] Updating record:', recordId, updates);
         
         let record = await Attendance.findOne({ id: recordId });
         if (!record) {
@@ -1957,11 +1858,11 @@ const server = http.createServer(async (req, res) => {
         Object.assign(record, updates);
         await record.save();
         
-        console.log('âœ… [ATTENDANCE] Record updated in MongoDB');
+        console.log('✅ [ATTENDANCE] Record updated in MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: record }));
       } catch (err) {
-        console.error('âŒ [ATTENDANCE] Error updating record:', err);
+        console.error('❌ [ATTENDANCE] Error updating record:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -1973,7 +1874,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith('/api/attendance/') && req.method === 'DELETE') {
     const recordId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [ATTENDANCE] Deleting record:', recordId);
+      console.log('🔥 [ATTENDANCE] Deleting record:', recordId);
       
       let record = await Attendance.findOne({ id: recordId });
       if (!record) {
@@ -1982,7 +1883,7 @@ const server = http.createServer(async (req, res) => {
       
       if (record) {
         await Attendance.deleteOne({ _id: record._id });
-        console.log('âœ… [ATTENDANCE] Record deleted from MongoDB');
+        console.log('✅ [ATTENDANCE] Record deleted from MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, message: 'Record deleted' }));
       } else {
@@ -1990,7 +1891,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Record not found' }));
       }
     } catch (err) {
-      console.error('âŒ [ATTENDANCE] Error deleting record:', err);
+      console.error('❌ [ATTENDANCE] Error deleting record:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2003,11 +1904,11 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/robots' && req.method === 'GET') {
     try {
       const robots = await Robot.find({});
-      console.log(`âœ… [ROBOTS] Fetched ${robots.length} robots from MongoDB`);
+      console.log(`✅ [ROBOTS] Fetched ${robots.length} robots from MongoDB`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: robots }));
     } catch (err) {
-      console.error('âŒ [ROBOTS] Error fetching robots:', err);
+      console.error('❌ [ROBOTS] Error fetching robots:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2021,16 +1922,16 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const robotData = JSON.parse(body);
-        console.log('ðŸ”¥ [ROBOTS] Creating new robot:', robotData);
+        console.log('🔥 [ROBOTS] Creating new robot:', robotData);
         
         const robot = new Robot(robotData);
         await robot.save();
         
-        console.log('âœ… [ROBOTS] Robot created in MongoDB:', robot._id);
+        console.log('✅ [ROBOTS] Robot created in MongoDB:', robot._id);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: robot }));
       } catch (err) {
-        console.error('âŒ [ROBOTS] Error creating robot:', err);
+        console.error('❌ [ROBOTS] Error creating robot:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -2046,7 +1947,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const updates = JSON.parse(body);
-        console.log('ðŸ”¥ [ROBOTS] Updating robot:', robotId, updates);
+        console.log('🔥 [ROBOTS] Updating robot:', robotId, updates);
         
         let robot = await Robot.findOne({ id: robotId });
         if (!robot) {
@@ -2062,11 +1963,11 @@ const server = http.createServer(async (req, res) => {
         Object.assign(robot, updates);
         await robot.save();
         
-        console.log('âœ… [ROBOTS] Robot updated in MongoDB');
+        console.log('✅ [ROBOTS] Robot updated in MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: robot }));
       } catch (err) {
-        console.error('âŒ [ROBOTS] Error updating robot:', err);
+        console.error('❌ [ROBOTS] Error updating robot:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -2078,7 +1979,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith('/api/robots/') && req.method === 'DELETE') {
     const robotId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [ROBOTS] Deleting robot:', robotId);
+      console.log('🔥 [ROBOTS] Deleting robot:', robotId);
       
       let robot = await Robot.findOne({ id: robotId });
       if (!robot) {
@@ -2087,7 +1988,7 @@ const server = http.createServer(async (req, res) => {
       
       if (robot) {
         await Robot.deleteOne({ _id: robot._id });
-        console.log('âœ… [ROBOTS] Robot deleted from MongoDB');
+        console.log('✅ [ROBOTS] Robot deleted from MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, message: 'Robot deleted' }));
       } else {
@@ -2095,7 +1996,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Robot not found' }));
       }
     } catch (err) {
-      console.error('âŒ [ROBOTS] Error deleting robot:', err);
+      console.error('❌ [ROBOTS] Error deleting robot:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2119,11 +2020,11 @@ const server = http.createServer(async (req, res) => {
       }
       
       const notifications = await WaiterNotification.find(filter).sort({ createdAt: -1 });
-      console.log(`âœ… [NOTIFICATIONS] Fetched ${notifications.length} notifications from MongoDB`);
+      console.log(`✅ [NOTIFICATIONS] Fetched ${notifications.length} notifications from MongoDB`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: notifications }));
     } catch (err) {
-      console.error('âŒ [NOTIFICATIONS] Error fetching notifications:', err);
+      console.error('❌ [NOTIFICATIONS] Error fetching notifications:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2137,16 +2038,16 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const notificationData = JSON.parse(body);
-        console.log('ðŸ”¥ [NOTIFICATIONS] Creating new notification:', notificationData);
+        console.log('🔥 [NOTIFICATIONS] Creating new notification:', notificationData);
         
         const notification = new WaiterNotification(notificationData);
         await notification.save();
         
-        console.log('âœ… [NOTIFICATIONS] Notification created in MongoDB:', notification._id);
+        console.log('✅ [NOTIFICATIONS] Notification created in MongoDB:', notification._id);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: notification }));
       } catch (err) {
-        console.error('âŒ [NOTIFICATIONS] Error creating notification:', err);
+        console.error('❌ [NOTIFICATIONS] Error creating notification:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -2158,7 +2059,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.match(/^\/api\/waiter-notifications\/[^\/]+\/acknowledge$/) && req.method === 'PUT') {
     const notificationId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [NOTIFICATIONS] Acknowledging notification:', notificationId);
+      console.log('🔥 [NOTIFICATIONS] Acknowledging notification:', notificationId);
       
       const notification = await WaiterNotification.findByIdAndUpdate(
         notificationId,
@@ -2170,7 +2071,7 @@ const server = http.createServer(async (req, res) => {
       );
       
       if (notification) {
-        console.log('âœ… [NOTIFICATIONS] Notification acknowledged in MongoDB');
+        console.log('✅ [NOTIFICATIONS] Notification acknowledged in MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: notification }));
       } else {
@@ -2178,7 +2079,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Notification not found' }));
       }
     } catch (err) {
-      console.error('âŒ [NOTIFICATIONS] Error acknowledging notification:', err);
+      console.error('❌ [NOTIFICATIONS] Error acknowledging notification:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2189,12 +2090,12 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith('/api/waiter-notifications/') && req.method === 'DELETE') {
     const notificationId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [NOTIFICATIONS] Deleting notification:', notificationId);
+      console.log('🔥 [NOTIFICATIONS] Deleting notification:', notificationId);
       
       const notification = await WaiterNotification.findByIdAndDelete(notificationId);
       
       if (notification) {
-        console.log('âœ… [NOTIFICATIONS] Notification deleted from MongoDB');
+        console.log('✅ [NOTIFICATIONS] Notification deleted from MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, message: 'Notification deleted' }));
       } else {
@@ -2202,7 +2103,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Notification not found' }));
       }
     } catch (err) {
-      console.error('âŒ [NOTIFICATIONS] Error deleting notification:', err);
+      console.error('❌ [NOTIFICATIONS] Error deleting notification:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2226,11 +2127,11 @@ const server = http.createServer(async (req, res) => {
       }
       
       const expenses = await Expense.find(filter).sort({ createdAt: -1 });
-      console.log(`âœ… [EXPENSES] Fetched ${expenses.length} expenses from MongoDB`);
+      console.log(`✅ [EXPENSES] Fetched ${expenses.length} expenses from MongoDB`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: expenses }));
     } catch (err) {
-      console.error('âŒ [EXPENSES] Error fetching expenses:', err);
+      console.error('❌ [EXPENSES] Error fetching expenses:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2244,16 +2145,16 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const expenseData = JSON.parse(body);
-        console.log('ðŸ”¥ [EXPENSES] Creating new expense:', expenseData);
+        console.log('🔥 [EXPENSES] Creating new expense:', expenseData);
         
         const expense = new Expense(expenseData);
         await expense.save();
         
-        console.log('âœ… [EXPENSES] Expense created in MongoDB:', expense._id);
+        console.log('✅ [EXPENSES] Expense created in MongoDB:', expense._id);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: expense }));
       } catch (err) {
-        console.error('âŒ [EXPENSES] Error creating expense:', err);
+        console.error('❌ [EXPENSES] Error creating expense:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -2269,7 +2170,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const updates = JSON.parse(body);
-        console.log('ðŸ”¥ [EXPENSES] Updating expense:', expenseId, updates);
+        console.log('🔥 [EXPENSES] Updating expense:', expenseId, updates);
         
         let expense = await Expense.findOne({ id: expenseId });
         if (!expense) {
@@ -2286,11 +2187,11 @@ const server = http.createServer(async (req, res) => {
         expense.updatedAt = new Date();
         await expense.save();
         
-        console.log('âœ… [EXPENSES] Expense updated in MongoDB');
+        console.log('✅ [EXPENSES] Expense updated in MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: expense }));
       } catch (err) {
-        console.error('âŒ [EXPENSES] Error updating expense:', err);
+        console.error('❌ [EXPENSES] Error updating expense:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -2306,7 +2207,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const { approvedBy } = JSON.parse(body);
-        console.log('ðŸ”¥ [EXPENSES] Approving expense:', expenseId);
+        console.log('🔥 [EXPENSES] Approving expense:', expenseId);
         
         let expense = await Expense.findOne({ id: expenseId });
         if (!expense) {
@@ -2325,11 +2226,11 @@ const server = http.createServer(async (req, res) => {
         expense.updatedAt = new Date();
         await expense.save();
         
-        console.log('âœ… [EXPENSES] Expense approved in MongoDB');
+        console.log('✅ [EXPENSES] Expense approved in MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: expense }));
       } catch (err) {
-        console.error('âŒ [EXPENSES] Error approving expense:', err);
+        console.error('❌ [EXPENSES] Error approving expense:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -2341,7 +2242,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.match(/^\/api\/expenses\/[^\/]+\/reject$/) && req.method === 'PUT') {
     const expenseId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [EXPENSES] Rejecting expense:', expenseId);
+      console.log('🔥 [EXPENSES] Rejecting expense:', expenseId);
       
       let expense = await Expense.findOne({ id: expenseId });
       if (!expense) {
@@ -2358,11 +2259,11 @@ const server = http.createServer(async (req, res) => {
       expense.updatedAt = new Date();
       await expense.save();
       
-      console.log('âœ… [EXPENSES] Expense rejected in MongoDB');
+      console.log('✅ [EXPENSES] Expense rejected in MongoDB');
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: expense }));
     } catch (err) {
-      console.error('âŒ [EXPENSES] Error rejecting expense:', err);
+      console.error('❌ [EXPENSES] Error rejecting expense:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2373,7 +2274,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith('/api/expenses/') && req.method === 'DELETE') {
     const expenseId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [EXPENSES] Deleting expense:', expenseId);
+      console.log('🔥 [EXPENSES] Deleting expense:', expenseId);
       
       let expense = await Expense.findOne({ id: expenseId });
       if (!expense) {
@@ -2382,7 +2283,7 @@ const server = http.createServer(async (req, res) => {
       
       if (expense) {
         await Expense.deleteOne({ _id: expense._id });
-        console.log('âœ… [EXPENSES] Expense deleted from MongoDB');
+        console.log('✅ [EXPENSES] Expense deleted from MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, message: 'Expense deleted' }));
       } else {
@@ -2390,7 +2291,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Expense not found' }));
       }
     } catch (err) {
-      console.error('âŒ [EXPENSES] Error deleting expense:', err);
+      console.error('❌ [EXPENSES] Error deleting expense:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2419,7 +2320,7 @@ const server = http.createServer(async (req, res) => {
         }
       }));
     } catch (err) {
-      console.error('âŒ [EXPENSES] Error fetching summary:', err);
+      console.error('❌ [EXPENSES] Error fetching summary:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2439,11 +2340,11 @@ const server = http.createServer(async (req, res) => {
       if (kitchenId) filter.kitchenId = kitchenId;
       
       const assignments = await WaiterAssignment.find(filter);
-      console.log(`âœ… [ASSIGNMENTS] Fetched ${assignments.length} assignments from MongoDB`);
+      console.log(`✅ [ASSIGNMENTS] Fetched ${assignments.length} assignments from MongoDB`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: assignments }));
     } catch (err) {
-      console.error('âŒ [ASSIGNMENTS] Error fetching assignments:', err);
+      console.error('❌ [ASSIGNMENTS] Error fetching assignments:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2455,11 +2356,11 @@ const server = http.createServer(async (req, res) => {
     const waiterId = pathname.split('/')[3];
     try {
       const assignment = await WaiterAssignment.findOne({ waiterId, status: 'active' });
-      console.log(`âœ… [ASSIGNMENTS] Fetched assignment for waiter ${waiterId}`);
+      console.log(`✅ [ASSIGNMENTS] Fetched assignment for waiter ${waiterId}`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: assignment }));
     } catch (err) {
-      console.error('âŒ [ASSIGNMENTS] Error fetching assignment:', err);
+      console.error('❌ [ASSIGNMENTS] Error fetching assignment:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2473,7 +2374,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const assignmentData = JSON.parse(body);
-        console.log('ðŸ”¥ [ASSIGNMENTS] Creating/updating assignment:', assignmentData);
+        console.log('🔥 [ASSIGNMENTS] Creating/updating assignment:', assignmentData);
         
         // Find existing assignment for this waiter AND kitchen (separate assignments per kitchen)
         let assignment = await WaiterAssignment.findOne({ 
@@ -2492,11 +2393,11 @@ const server = http.createServer(async (req, res) => {
         
         await assignment.save();
         
-        console.log('âœ… [ASSIGNMENTS] Assignment saved in MongoDB:', assignment._id);
+        console.log('✅ [ASSIGNMENTS] Assignment saved in MongoDB:', assignment._id);
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: assignment }));
       } catch (err) {
-        console.error('âŒ [ASSIGNMENTS] Error saving assignment:', err);
+        console.error('❌ [ASSIGNMENTS] Error saving assignment:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -2508,12 +2409,12 @@ const server = http.createServer(async (req, res) => {
   if (pathname.match(/^\/api\/waiter-assignments\/[^\/]+$/) && req.method === 'DELETE') {
     const waiterId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [ASSIGNMENTS] Deleting assignment for waiter:', waiterId);
+      console.log('🔥 [ASSIGNMENTS] Deleting assignment for waiter:', waiterId);
       
       const assignment = await WaiterAssignment.findOneAndDelete({ waiterId });
       
       if (assignment) {
-        console.log('âœ… [ASSIGNMENTS] Assignment deleted from MongoDB');
+        console.log('✅ [ASSIGNMENTS] Assignment deleted from MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, message: 'Assignment deleted' }));
       } else {
@@ -2521,7 +2422,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Assignment not found' }));
       }
     } catch (err) {
-      console.error('âŒ [ASSIGNMENTS] Error deleting assignment:', err);
+      console.error('❌ [ASSIGNMENTS] Error deleting assignment:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2545,11 +2446,11 @@ const server = http.createServer(async (req, res) => {
       }
       
       const feedback = await CustomerFeedback.find(filter).sort({ createdAt: -1 });
-      console.log(`âœ… [FEEDBACK] Fetched ${feedback.length} feedback entries from MongoDB`);
+      console.log(`✅ [FEEDBACK] Fetched ${feedback.length} feedback entries from MongoDB`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: feedback }));
     } catch (err) {
-      console.error('âŒ [FEEDBACK] Error fetching feedback:', err);
+      console.error('❌ [FEEDBACK] Error fetching feedback:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2563,7 +2464,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const feedbackData = JSON.parse(body);
-        console.log('ðŸ”¥ [FEEDBACK] Submitting new feedback:', feedbackData);
+        console.log('🔥 [FEEDBACK] Submitting new feedback:', feedbackData);
         
         // Auto-categorize based on rating
         if (!feedbackData.category) {
@@ -2576,11 +2477,11 @@ const server = http.createServer(async (req, res) => {
         const feedback = new CustomerFeedback(feedbackData);
         await feedback.save();
         
-        console.log('âœ… [FEEDBACK] Feedback submitted to MongoDB:', feedback._id);
+        console.log('✅ [FEEDBACK] Feedback submitted to MongoDB:', feedback._id);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: feedback }));
       } catch (err) {
-        console.error('âŒ [FEEDBACK] Error submitting feedback:', err);
+        console.error('❌ [FEEDBACK] Error submitting feedback:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -2596,7 +2497,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const updates = JSON.parse(body);
-        console.log('ðŸ”¥ [FEEDBACK] Updating feedback:', feedbackId, updates);
+        console.log('🔥 [FEEDBACK] Updating feedback:', feedbackId, updates);
         
         let feedback = await CustomerFeedback.findOne({ id: feedbackId });
         if (!feedback) {
@@ -2615,11 +2516,11 @@ const server = http.createServer(async (req, res) => {
         }
         await feedback.save();
         
-        console.log('âœ… [FEEDBACK] Feedback updated in MongoDB');
+        console.log('✅ [FEEDBACK] Feedback updated in MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: feedback }));
       } catch (err) {
-        console.error('âŒ [FEEDBACK] Error updating feedback:', err);
+        console.error('❌ [FEEDBACK] Error updating feedback:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -2631,7 +2532,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith('/api/customer-feedback/') && req.method === 'DELETE') {
     const feedbackId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [FEEDBACK] Deleting feedback:', feedbackId);
+      console.log('🔥 [FEEDBACK] Deleting feedback:', feedbackId);
       
       let feedback = await CustomerFeedback.findOne({ id: feedbackId });
       if (!feedback) {
@@ -2640,7 +2541,7 @@ const server = http.createServer(async (req, res) => {
       
       if (feedback) {
         await CustomerFeedback.deleteOne({ _id: feedback._id });
-        console.log('âœ… [FEEDBACK] Feedback deleted from MongoDB');
+        console.log('✅ [FEEDBACK] Feedback deleted from MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, message: 'Feedback deleted' }));
       } else {
@@ -2648,7 +2549,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Feedback not found' }));
       }
     } catch (err) {
-      console.error('âŒ [FEEDBACK] Error deleting feedback:', err);
+      console.error('❌ [FEEDBACK] Error deleting feedback:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2684,7 +2585,7 @@ const server = http.createServer(async (req, res) => {
         }
       }));
     } catch (err) {
-      console.error('âŒ [FEEDBACK] Error fetching stats:', err);
+      console.error('❌ [FEEDBACK] Error fetching stats:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2702,11 +2603,11 @@ const server = http.createServer(async (req, res) => {
       if (category) filter.category = category;
       
       const settings = await Settings.find(filter);
-      console.log(`âœ… [SETTINGS] Fetched ${settings.length} settings from MongoDB`);
+      console.log(`✅ [SETTINGS] Fetched ${settings.length} settings from MongoDB`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: settings }));
     } catch (err) {
-      console.error('âŒ [SETTINGS] Error fetching settings:', err);
+      console.error('❌ [SETTINGS] Error fetching settings:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2720,7 +2621,7 @@ const server = http.createServer(async (req, res) => {
       const setting = await Settings.findOne({ key });
       
       if (setting) {
-        console.log(`âœ… [SETTINGS] Fetched setting: ${key}`);
+        console.log(`✅ [SETTINGS] Fetched setting: ${key}`);
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: setting }));
       } else {
@@ -2728,7 +2629,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Setting not found' }));
       }
     } catch (err) {
-      console.error('âŒ [SETTINGS] Error fetching setting:', err);
+      console.error('❌ [SETTINGS] Error fetching setting:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2742,16 +2643,16 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const settingData = JSON.parse(body);
-        console.log('ðŸ”¥ [SETTINGS] Creating new setting:', settingData);
+        console.log('🔥 [SETTINGS] Creating new setting:', settingData);
         
         const setting = new Settings(settingData);
         await setting.save();
         
-        console.log('âœ… [SETTINGS] Setting created in MongoDB:', setting._id);
+        console.log('✅ [SETTINGS] Setting created in MongoDB:', setting._id);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: setting }));
       } catch (err) {
-        console.error('âŒ [SETTINGS] Error creating setting:', err);
+        console.error('❌ [SETTINGS] Error creating setting:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -2767,7 +2668,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const updates = JSON.parse(body);
-        console.log('ðŸ”¥ [SETTINGS] Updating setting:', key, updates);
+        console.log('🔥 [SETTINGS] Updating setting:', key, updates);
         
         const setting = await Settings.findOneAndUpdate(
           { key },
@@ -2775,11 +2676,11 @@ const server = http.createServer(async (req, res) => {
           { new: true, upsert: true }
         );
         
-        console.log('âœ… [SETTINGS] Setting updated in MongoDB');
+        console.log('✅ [SETTINGS] Setting updated in MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: setting }));
       } catch (err) {
-        console.error('âŒ [SETTINGS] Error updating setting:', err);
+        console.error('❌ [SETTINGS] Error updating setting:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -2801,11 +2702,11 @@ const server = http.createServer(async (req, res) => {
       if (type) filter.type = type;
       
       const notifications = await Notification.find(filter).sort({ createdAt: -1 }).limit(100);
-      console.log(`âœ… [NOTIFICATIONS] Fetched ${notifications.length} general notifications from MongoDB`);
+      console.log(`✅ [NOTIFICATIONS] Fetched ${notifications.length} general notifications from MongoDB`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: notifications }));
     } catch (err) {
-      console.error('âŒ [NOTIFICATIONS] Error fetching notifications:', err);
+      console.error('❌ [NOTIFICATIONS] Error fetching notifications:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2819,16 +2720,16 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const notificationData = JSON.parse(body);
-        console.log('ðŸ”¥ [NOTIFICATIONS] Creating new notification:', notificationData);
+        console.log('🔥 [NOTIFICATIONS] Creating new notification:', notificationData);
         
         const notification = new Notification(notificationData);
         await notification.save();
         
-        console.log('âœ… [NOTIFICATIONS] Notification created in MongoDB:', notification._id);
+        console.log('✅ [NOTIFICATIONS] Notification created in MongoDB:', notification._id);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: notification }));
       } catch (err) {
-        console.error('âŒ [NOTIFICATIONS] Error creating notification:', err);
+        console.error('❌ [NOTIFICATIONS] Error creating notification:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -2840,7 +2741,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.match(/^\/api\/notifications\/[^\/]+\/read$/) && req.method === 'PUT') {
     const notificationId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [NOTIFICATIONS] Marking notification as read:', notificationId);
+      console.log('🔥 [NOTIFICATIONS] Marking notification as read:', notificationId);
       
       const notification = await Notification.findByIdAndUpdate(
         notificationId,
@@ -2849,7 +2750,7 @@ const server = http.createServer(async (req, res) => {
       );
       
       if (notification) {
-        console.log('âœ… [NOTIFICATIONS] Notification marked as read');
+        console.log('✅ [NOTIFICATIONS] Notification marked as read');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: notification }));
       } else {
@@ -2857,7 +2758,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Notification not found' }));
       }
     } catch (err) {
-      console.error('âŒ [NOTIFICATIONS] Error marking as read:', err);
+      console.error('❌ [NOTIFICATIONS] Error marking as read:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2868,7 +2769,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname.match(/^\/api\/notifications\/[^\/]+\/dismiss$/) && req.method === 'PUT') {
     const notificationId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [NOTIFICATIONS] Dismissing notification:', notificationId);
+      console.log('🔥 [NOTIFICATIONS] Dismissing notification:', notificationId);
       
       const notification = await Notification.findByIdAndUpdate(
         notificationId,
@@ -2877,7 +2778,7 @@ const server = http.createServer(async (req, res) => {
       );
       
       if (notification) {
-        console.log('âœ… [NOTIFICATIONS] Notification dismissed');
+        console.log('✅ [NOTIFICATIONS] Notification dismissed');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: notification }));
       } else {
@@ -2885,7 +2786,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Notification not found' }));
       }
     } catch (err) {
-      console.error('âŒ [NOTIFICATIONS] Error dismissing notification:', err);
+      console.error('❌ [NOTIFICATIONS] Error dismissing notification:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2896,12 +2797,12 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith('/api/notifications/') && req.method === 'DELETE') {
     const notificationId = pathname.split('/')[3];
     try {
-      console.log('ðŸ”¥ [NOTIFICATIONS] Deleting notification:', notificationId);
+      console.log('🔥 [NOTIFICATIONS] Deleting notification:', notificationId);
       
       const notification = await Notification.findByIdAndDelete(notificationId);
       
       if (notification) {
-        console.log('âœ… [NOTIFICATIONS] Notification deleted from MongoDB');
+        console.log('✅ [NOTIFICATIONS] Notification deleted from MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, message: 'Notification deleted' }));
       } else {
@@ -2909,7 +2810,7 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Notification not found' }));
       }
     } catch (err) {
-      console.error('âŒ [NOTIFICATIONS] Error deleting notification:', err);
+      console.error('❌ [NOTIFICATIONS] Error deleting notification:', err);
       res.writeHead(400);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -2957,7 +2858,7 @@ const server = http.createServer(async (req, res) => {
         }
       }));
     } catch (err) {
-      console.error('âŒ [DASHBOARD] Error fetching dashboard data:', err);
+      console.error('❌ [DASHBOARD] Error fetching dashboard data:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -3015,7 +2916,7 @@ const server = http.createServer(async (req, res) => {
         }
       }));
     } catch (err) {
-      console.error('âŒ [DASHBOARD] Error fetching summary:', err);
+      console.error('❌ [DASHBOARD] Error fetching summary:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
@@ -3075,10 +2976,45 @@ const server = http.createServer(async (req, res) => {
         }
       }));
     } catch (err) {
-      console.error('âŒ [FINANCE] Error fetching analytics:', err);
+      console.error('❌ [FINANCE] Error fetching analytics:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
+    return;
+  }
+
+  // EMERGENCY OVERRIDE: Force kitchen assignment
+  if (pathname === '/api/admin/force-order-kitchen' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const { orderId, kitchenId } = JSON.parse(body);
+        console.log('[ADMIN] Force kitchen assignment:', orderId, '->', kitchenId);
+        
+        let order = await Order.findOne({ id: orderId });
+        if (!order && orderId.length === 24) {
+          order = await Order.findById(orderId).catch(() => null);
+        }
+        
+        if (!order) {
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'Order not found' }));
+          return;
+        }
+        
+        order.assignedKitchen = kitchenId;
+        await order.save();
+        
+        console.log(`[ADMIN] Order ${orderId} reassigned to ${kitchenId}`);
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: order }));
+      } catch (err) {
+        console.error('[ADMIN] Error forcing kitchen assignment:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
     return;
   }
 
@@ -3109,90 +3045,19 @@ const server = http.createServer(async (req, res) => {
   serveStaticFile(filePath, res);
 });
 
-
-  // EMERGENCY OVERRIDE: Force kitchen assignment
-  if (pathname === '/api/admin/force-order-kitchen' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => body += chunk);
-    req.on('end', async () => {
-      try {
-        const { orderId, kitchenId } = JSON.parse(body);
-        console.log('[ADMIN] Force kitchen assignment:', orderId, '->', kitchenId);
-        
-        let order = await Order.findOne({ id: orderId });
-        if (!order && orderId.length === 24) {
-          order = await Order.findById(orderId).catch(() => null);
-        }
-        
-        if (!order) {
-          res.writeHead(404);
-          res.end(JSON.stringify({ success: false, error: 'Order not found' }));
-          return;
-        }
-        
-        order.assignedKitchen = kitchenId;
-        await order.save();
-        
-        console.log(`[ADMIN] Order ${orderId} reassigned to ${kitchenId}`);
-        res.writeHead(200);
-        res.end(JSON.stringify({ success: true, data: order }));
-      } catch (err) {
-        console.error('[ADMIN] Error forcing kitchen assignment:', err);
-        res.writeHead(400);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
-    return;
-  }
-
-  // EMERGENCY OVERRIDE: Force kitchen assignment
-  if (pathname === '/api/admin/force-order-kitchen' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => body += chunk);
-    req.on('end', async () => {
-      try {
-        const { orderId, kitchenId } = JSON.parse(body);
-        console.log('[ADMIN] Force kitchen assignment:', orderId, '->', kitchenId);
-        
-        let order = await Order.findOne({ id: orderId });
-        if (!order && orderId.length === 24) {
-          order = await Order.findById(orderId).catch(() => null);
-        }
-        
-        if (!order) {
-          res.writeHead(404);
-          res.end(JSON.stringify({ success: false, error: 'Order not found' }));
-          return;
-        }
-        
-        order.assignedKitchen = kitchenId;
-        await order.save();
-        
-        console.log(`[ADMIN] Order ${orderId} reassigned to ${kitchenId}`);
-        res.writeHead(200);
-        res.end(JSON.stringify({ success: true, data: order }));
-      } catch (err) {
-        console.error('[ADMIN] Error forcing kitchen assignment:', err);
-        res.writeHead(400);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
-    return;
-  }
-
 // Start server and connect to database
 const startServer = async () => {
   await connectDB();
   
   server.listen(PORT, '0.0.0.0', () => {
     console.log('');
-    console.log('ðŸš€ ELOPIA Coffee Server Started');
-    console.log(`ðŸ“¡ Server running on port ${PORT}`);
-    console.log(`ðŸŒ Health check: http://localhost:${PORT}/health`);
-    console.log(`ðŸ’¾ Database: ${mongoose.connection.readyState === 1 ? 'Connected âœ…' : 'Connecting...'}`);
-    console.log(`ðŸŒ Environment: ${NODE_ENV}`);
+    console.log('🚀 ELOPIA Coffee Server Started');
+    console.log(`📡 Server running on port ${PORT}`);
+    console.log(`🌐 Health check: http://localhost:${PORT}/health`);
+    console.log(`💾 Database: ${mongoose.connection.readyState === 1 ? 'Connected ✅' : 'Connecting...'}`);
+    console.log(`🌍 Environment: ${NODE_ENV}`);
     console.log('');
-    console.log('ðŸ“‹ Default Credentials:');
+    console.log('📋 Default Credentials:');
     console.log('   Admin: admin/admin');
     console.log('   Waiter 1: waiter1/waiter1');
     console.log('   Waiter 2: waiter2/waiter2');
@@ -3201,16 +3066,16 @@ const startServer = async () => {
 };
 
 startServer().catch(err => {
-  console.error('âŒ Failed to start server:', err);
+  console.error('❌ Failed to start server:', err);
   process.exit(1);
 });
 
 // Graceful shutdown
 process.on('SIGTERM', async () => {
-  console.log('ðŸ›‘ SIGTERM received, shutting down gracefully...');
+  console.log('🛑 SIGTERM received, shutting down gracefully...');
   await mongoose.connection.close();
   server.close(() => {
-    console.log('âœ… Server closed');
+    console.log('✅ Server closed');
     process.exit(0);
   });
 });
