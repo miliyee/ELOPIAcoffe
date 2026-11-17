@@ -458,10 +458,14 @@ const WaiterPage: React.FC = () => {
   // Filter out dismissed orders
   const visibleReadyOrders = myReadyOrders.filter(o => !dismissedReadyOrderIds.has(o.id));
 
-  // Auto-hide banner if no visible ready orders
+  // CRITICAL FIX: Always show banner when there are visible ready orders (cross-device sync)
   React.useEffect(() => {
-    if (visibleReadyOrders.length === 0 && showReadyBanner) {
+    if (visibleReadyOrders.length > 0) {
+      setShowReadyBanner(true);
+      console.log('[WAITER] 🟢 BANNER SYNC: Showing banner for', visibleReadyOrders.length, 'ready orders');
+    } else if (visibleReadyOrders.length === 0 && showReadyBanner) {
       setShowReadyBanner(false);
+      console.log('[WAITER] 🔴 BANNER SYNC: Hiding banner - no ready orders');
     }
   }, [visibleReadyOrders.length, showReadyBanner]);
 

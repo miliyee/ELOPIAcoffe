@@ -1138,10 +1138,36 @@ const server = http.createServer(async (req, res) => {
       try {
         const callData = JSON.parse(body);
         console.log('📞 [WAITER-CALLS] Creating new call:', callData);
-        const call = new WaiterCall(callData);
+        
+        // CRITICAL FIX: Look up which waiter is assigned to this table
+        let assignedWaiterId = null;
+        if (callData.tableId) {
+          try {
+            // Try to find table by MongoDB _id first, then by custom id field
+            let table = await Table.findById(callData.tableId).catch(() => null);
+            if (!table) {
+              table = await Table.findOne({ id: callData.tableId });
+            }
+            
+            if (table && table.assignedWaiterId && table.assignedWaiterId !== 'UNASSIGNED') {
+              assignedWaiterId = table.assignedWaiterId;
+              console.log('📞 [WAITER-CALLS] Found assigned waiter for table:', table.number, '→', assignedWaiterId);
+            } else {
+              console.log('⚠️ [WAITER-CALLS] Table has no waiter assignment:', callData.tableId);
+            }
+          } catch (err) {
+            console.error('❌ [WAITER-CALLS] Error looking up table assignment:', err);
+          }
+        }
+        
+        // Create call with assignedWaiterId
+        const call = new WaiterCall({
+          ...callData,
+          assignedWaiterId: assignedWaiterId // CRITICAL: Save the waiter assignment
+        });
         await call.save();
         
-        console.log('✅ [WAITER-CALLS] Call created:', call._id);
+        console.log('✅ [WAITER-CALLS] Call created with waiter assignment:', call._id, 'waiterId:', assignedWaiterId);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: call }));
       } catch (err) {
