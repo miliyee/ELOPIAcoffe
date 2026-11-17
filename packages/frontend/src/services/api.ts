@@ -171,10 +171,20 @@ export const userAPI = {
     getApiClient().get('/api/users', { params: { role, status } }),
   getById: (userId: string) =>
     getApiClient().get(`/api/users/${userId}`),
-  create: (data: any) =>
-    getApiClient().post('/api/users', data),
-  update: (userId: string, data: any) =>
-    getApiClient().put(`/api/users/${userId}`, data),
+  create: (data: any) => {
+    console.log('🔥 [USER-API] Creating user, payload:', JSON.stringify(data));
+    if (data.role === 'kitchen') {
+      console.log('🔥 [USER-API] KITCHEN role - assignedKitchen:', data.assignedKitchen);
+    }
+    return getApiClient().post('/api/users', data);
+  },
+  update: (userId: string, data: any) => {
+    console.log('🔥 [USER-API] Updating user:', userId, 'payload:', JSON.stringify(data));
+    if (data.role === 'kitchen' || data.assignedKitchen) {
+      console.log('🔥 [USER-API] KITCHEN update - assignedKitchen:', data.assignedKitchen);
+    }
+    return getApiClient().put(`/api/users/${userId}`, data);
+  },
   delete: (userId: string) =>
     getApiClient().delete(`/api/users/${userId}`),
 };
