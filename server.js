@@ -696,8 +696,15 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const userData = JSON.parse(body);
+        console.log('📝 [USER-CREATE] Received data:', JSON.stringify(userData));
+        console.log('📝 [USER-CREATE] Role:', userData.role);
+        console.log('📝 [USER-CREATE] assignedKitchen:', userData.assignedKitchen);
+        
         const user = new User(userData);
         await user.save();
+        
+        console.log('✅ [USER-CREATE] Saved user:', user._id);
+        console.log('✅ [USER-CREATE] Saved assignedKitchen:', user.assignedKitchen);
         
         const userResponse = user.toObject();
         delete userResponse.password;
@@ -705,6 +712,7 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: userResponse }));
       } catch (err) {
+        console.error('❌ [USER-CREATE] Error:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -720,6 +728,9 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const updates = JSON.parse(body);
+        console.log('📝 [USER-UPDATE] User ID:', userId);
+        console.log('📝 [USER-UPDATE] Updates:', JSON.stringify(updates));
+        console.log('📝 [USER-UPDATE] assignedKitchen:', updates.assignedKitchen);
         
         // 🔒 SAFETY: Never accidentally clear the password
         // If password is undefined, null, or empty string, don't update it
@@ -730,13 +741,17 @@ const server = http.createServer(async (req, res) => {
         const user = await User.findByIdAndUpdate(userId, updates, { new: true }).select('-password');
         
         if (user) {
+          console.log('✅ [USER-UPDATE] Updated user:', user._id);
+          console.log('✅ [USER-UPDATE] Final assignedKitchen:', user.assignedKitchen);
           res.writeHead(200);
           res.end(JSON.stringify({ success: true, data: user }));
         } else {
+          console.error('❌ [USER-UPDATE] User not found:', userId);
           res.writeHead(404);
           res.end(JSON.stringify({ success: false, error: 'User not found' }));
         }
       } catch (err) {
+        console.error('❌ [USER-UPDATE] Error:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
