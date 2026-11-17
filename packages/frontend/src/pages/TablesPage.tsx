@@ -1559,20 +1559,45 @@ const TablesPage: React.FC = () => {
                 <h3 className="text-lg font-bold text-gray-900 mb-4">Available Tables</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {tables.map((table) => {
-                    const isAssigned = getWaiterAssignedTables(selectedWaiter.id).includes(table.id);
+                    const isAssignedToMe = getWaiterAssignedTables(selectedWaiter.id).includes(table.id);
+                    
+                    // Check if table is assigned to ANOTHER waiter in THIS kitchen
+                    const currentKitchenAssignments = getCurrentKitchenAssignments();
+                    let assignedToOtherWaiter = null;
+                    for (const [waiterId, assignedTables] of Object.entries(currentKitchenAssignments)) {
+                      if (waiterId !== selectedWaiter.id && (assignedTables as string[]).includes(table.id)) {
+                        // Find waiter name
+                        const otherWaiter = waiters.find(w => w.id === waiterId);
+                        assignedToOtherWaiter = otherWaiter?.name || 'Another Waiter';
+                        break;
+                      }
+                    }
+                    
+                    const isDisabled = !!assignedToOtherWaiter;
+                    
                     return (
                       <button
                         key={table.id}
-                        onClick={() => handleAssignTable(table.id)}
+                        onClick={() => !isDisabled && handleAssignTable(table.id)}
+                        disabled={isDisabled}
                         className={`p-4 rounded-xl font-bold text-lg transition-all border-2 ${
-                          isAssigned
+                          isDisabled
+                            ? 'bg-gray-200 text-gray-400 border-gray-300 cursor-not-allowed opacity-60'
+                            : isAssignedToMe
                             ? (selectedKitchen === 'kitchen1' 
                                 ? 'bg-orange-600 text-white border-orange-700 shadow-lg'
                                 : 'bg-blue-600 text-white border-blue-700 shadow-lg')
                             : 'bg-gray-100 text-gray-900 border-gray-300 hover:border-' + (selectedKitchen === 'kitchen1' ? 'orange' : 'blue') + '-400'
                         }`}
                       >
-                        {isAssigned && '✓ '}Table {table.number}
+                        {isDisabled ? (
+                          <div className="flex flex-col items-center">
+                            <span className="text-sm">Table {table.number}</span>
+                            <span className="text-xs mt-1">Assigned to {assignedToOtherWaiter}</span>
+                          </div>
+                        ) : (
+                          <>{isAssignedToMe && '✓ '}Table {table.number}</>
+                        )}
                       </button>
                     );
                   })}
@@ -1706,18 +1731,43 @@ const TablesPage: React.FC = () => {
                 <h3 className="text-lg font-bold text-gray-900 mb-4">📋 Assign Tables to This Waiter</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {tables.map((table) => {
-                    const isAssigned = getWaiterAssignedTables(selectedWaiterForCall.id).includes(table.id);
+                    const isAssignedToMe = getWaiterAssignedTables(selectedWaiterForCall.id).includes(table.id);
+                    
+                    // Check if table is assigned to ANOTHER waiter in THIS kitchen
+                    const currentKitchenAssignments = getCurrentKitchenAssignments();
+                    let assignedToOtherWaiter = null;
+                    for (const [waiterId, assignedTables] of Object.entries(currentKitchenAssignments)) {
+                      if (waiterId !== selectedWaiterForCall.id && (assignedTables as string[]).includes(table.id)) {
+                        // Find waiter name
+                        const otherWaiter = waiters.find(w => w.id === waiterId);
+                        assignedToOtherWaiter = otherWaiter?.name || 'Another Waiter';
+                        break;
+                      }
+                    }
+                    
+                    const isDisabled = !!assignedToOtherWaiter;
+                    
                     return (
                       <button
                         key={table.id}
-                        onClick={() => handleAssignTable(table.id)}
+                        onClick={() => !isDisabled && handleAssignTable(table.id)}
+                        disabled={isDisabled}
                         className={`p-4 rounded-xl font-bold text-lg transition-all border-2 ${
-                          isAssigned
+                          isDisabled
+                            ? 'bg-gray-200 text-gray-400 border-gray-300 cursor-not-allowed opacity-60'
+                            : isAssignedToMe
                             ? 'bg-orange-600 text-white border-orange-700 shadow-lg'
                             : 'bg-gray-100 text-gray-900 border-gray-300 hover:border-orange-400'
                         }`}
                       >
-                        {isAssigned && '✓ '}Table {table.number}
+                        {isDisabled ? (
+                          <div className="flex flex-col items-center">
+                            <span className="text-sm">Table {table.number}</span>
+                            <span className="text-xs mt-1">Assigned to {assignedToOtherWaiter}</span>
+                          </div>
+                        ) : (
+                          <>{isAssignedToMe && '✓ '}Table {table.number}</>
+                        )}
                       </button>
                     );
                   })}

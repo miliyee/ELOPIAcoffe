@@ -1,4 +1,4 @@
-// ELOPIA Coffee - MongoDB Backend Server
+﻿// ELOPIA Coffee - MongoDB Backend Server
 require('dotenv').config();
 const http = require('http');
 const url = require('url');
@@ -1210,17 +1210,93 @@ const server = http.createServer(async (req, res) => {
   
   // Helper function to get waiter's kitchen assignment
   async function getWaiterKitchenAssignment(waiterId, tableNumber, tableId) {
+    console.log(`[KITCHEN-LOOKUP] Starting lookup for waiter: "${waiterId}", table: ${tableNumber || tableId}`);
+    
     try {
-      // Find ALL assignments for this waiter (they may have assignments in both kitchens)
-      const assignments = await WaiterAssignment.find({ 
-        waiterId, 
-        status: 'active' 
-      });
+      // AGGRESSIVE LOOKUP: Try multiple ID formats for waiter
+      const waiterLookupQueries = [];
+      
+      // Try as MongoDB ObjectId string (24 hex chars)
+      if (waiterId && waiterId.length === 24 && /^[a-f0-9]+$/i.test(waiterId)) {
+        waiterLookupQueries.push({ waiterId: waiterId });
+      }
+      
+      // Try as-is
+      waiterLookupQueries.push({ waiterId: waiterId });
+      
+      console.log(`[KITCHEN-LOOKUP] Trying ${waiterLookupQueries.length} waiter ID formats`);
+      
+      let assignments = [];
+      for (const query of waiterLookupQueries) {
+        const found = await WaiterAssignment.find({ 
+          ...query,
+          status: 'active' 
+        });
+        if (found && found.length > 0) {
+          assignments = found;
+          console.log(`[KITCHEN-LOOKUP] Found ${found.length} assignments with query:`, query);
+          break;
+        } else {
+          console.log(`[KITCHEN-LOOKUP] No assignments found with query:`, query);
+        }
+      }
       
       if (!assignments || assignments.length === 0) {
-        console.log(`âš ï¸ [ORDERS] No active assignments found for waiter ${waiterId}`);
+        console.log(`[KITCHEN-LOOKUP] NO ACTIVE ASSIGNMENTS found for waiter "${waiterId}" after trying all formats`);
+        console.log(`[KITCHEN-LOOKUP] This order will DEFAULT TO kitchen1`);
         return null;
       }
+      
+      console.log(`[KITCHEN-LOOKUP] Found ${assignments.length} total assignments for waiter`);
+      assignments.forEach((a, i) => {
+        console.log(`  Assignment ${i+1}: Kitchen=${a.kitchenId}, Tables=${a.tableIds?.length || 0}`);
+      });
+      
+      // If tableId or tableNumber provided, find which kitchen this table belongs to
+      if (tableId || tableNumber) {
+        console.log(`[KITCHEN-LOOKUP] Looking for table ${tableNumber || tableId} in assignments...`);
+        
+        for (const assignment of assignments) {
+          if (assignment.tableIds && assignment.tableIds.length > 0) {
+            // Check if table ID matches directly
+            if (tableId && assignment.tableIds.includes(tableId)) {
+              console.log(`[KITCHEN-LOOKUP] MATCHED tableId "${tableId}" in ${assignment.kitchenId}`);
+              return assignment.kitchenId;
+            }
+            
+            // Also check by finding the table and matching by number
+            if (tableNumber) {
+              for (const assignedTableId of assignment.tableIds) {
+                const table = await Table.findOne({ 
+                  $or: [
+                    { id: assignedTableId },
+                    { _id: assignedTableId },
+                    { number: tableNumber }
+                  ]
+                });
+                if (table) {
+                  console.log(`  Found table in DB: number=${table.number}, id=${table.id}, _id=${table._id}`);
+                  if (table.number === tableNumber || String(table.number) === String(tableNumber)) {
+                    console.log(`[KITCHEN-LOOKUP] MATCHED table number ${tableNumber} (db id: ${assignedTableId}) in ${assignment.kitchenId}`);
+                    return assignment.kitchenId;
+                  }
+                }
+              }
+            }
+          }
+        }
+        console.log(`[KITCHEN-LOOKUP] Table ${tableId || tableNumber} NOT FOUND in any assignment for this waiter`);
+      }
+      
+      // Fallback: return first assignment's kitchen
+      const fallbackKitchen = assignments[0].kitchenId;
+      console.log(`[KITCHEN-LOOKUP] Using FALLBACK - first assignment kitchen: ${fallbackKitchen}`);
+      return fallbackKitchen;
+    } catch (err) {
+      console.error('[KITCHEN-LOOKUP] Error fetching waiter assignment:', err);
+      return null;
+    }
+  }
       
       // If tableId or tableNumber provided, find which kitchen this table belongs to
       if (tableId || tableNumber) {
