@@ -399,7 +399,14 @@ const WaiterPage: React.FC = () => {
     const isMyTable = assignedTableIds.includes(call.tableId);
     const isUnassignedCall = !call.assignedWaiterId; // No waiter assigned to this call
     const isAssignedToMe = call.assignedWaiterId === waiterId; // Call assigned to me
-    const shouldShow = isPending && isMyTable && (isUnassignedCall || isAssignedToMe);
+    
+    // CRITICAL FIX: If this waiter has NO table assignments, show ALL unassigned calls
+    // This allows the system to work even when admin hasn't assigned tables yet
+    const noTableAssignments = assignedTableIds.length === 0;
+    const shouldShow = isPending && (
+      (isMyTable && (isUnassignedCall || isAssignedToMe)) || // Normal case: my tables
+      (noTableAssignments && isUnassignedCall) // Fallback: show unassigned calls when waiter has no assignments
+    );
     
     if (waiterCalls.length > 0) {
       console.log('[WAITER] 🔍 Filtering call:', { 
@@ -411,6 +418,7 @@ const WaiterPage: React.FC = () => {
         isPending,
         isUnassignedCall,
         isAssignedToMe,
+        noTableAssignments,
         shouldShow
       });
     }
