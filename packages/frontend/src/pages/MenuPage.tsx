@@ -251,9 +251,10 @@ const MenuPage: React.FC = () => {
       const authState = useAuthStore.getState();
       const user = authState.user;
       if (user) {
-        waiterId = user.id || user._id || user.username || '';
+        // CRITICAL: Use _id for assignments, fall back to id, never use username for waiterId
+        waiterId = user._id || user.id || '';
         waiterName = user.firstName || user.name || user.username || 'Unknown Waiter';
-        console.log('[MenuPage] 👤 Waiter ID:', waiterId, 'Name:', waiterName);
+        console.log('[MenuPage] 👤 Waiter _id:', user._id, 'id:', user.id, 'Using:', waiterId);
       }
     } catch (e) {
       console.error('[MenuPage] Error getting auth:', e);

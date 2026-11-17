@@ -574,12 +574,12 @@ const TablesPage: React.FC = () => {
             const waitersData = result.data
               .filter((user: any) => user.role === 'waiter') // Only waiter role
               .map((user: any) => {
-                // Normalize ID: MongoDB returns _id, we need id
-                const waiterId = user.id || user._id || user.username;
+                // Normalize ID: Always use MongoDB _id for consistency
+                const waiterId = user._id ? user._id.toString() : user.id || user.username;
                 return {
                   id: waiterId,
                   _id: user._id, // Keep original for reference
-                  name: `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username || 'Waiter',
+                  name: `${user.firstName || user.first_name || ''} ${user.lastName || user.last_name || ''}`.trim() || user.username || 'Waiter',
                   username: user.username,
                   status: user.status === 'active' ? 'active' : 'break',
                   tablesAssigned: (currentAssignments[waiterId] || []).length,
