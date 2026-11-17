@@ -378,7 +378,20 @@ const KitchenPage: React.FC = () => {
                       <div className="flex-shrink-0">
                         {order.status === 'pending' && (
                           <button
-                            onClick={() => updateOrderStatus(order.id || order._id, 'preparing')}
+                            onClick={() => {
+                              console.log('🔥🔥🔥 [KITCHEN1] START BUTTON CLICKED!');
+                              console.log('Order:', order);
+                              console.log('Order ID:', order.id);
+                              console.log('Order _id:', order._id);
+                              console.log('Using ID:', order.id || order._id);
+                              try {
+                                updateOrderStatus(order.id || order._id, 'preparing');
+                                console.log('✅ updateOrderStatus called successfully');
+                              } catch (err) {
+                                console.error('❌ ERROR calling updateOrderStatus:', err);
+                                alert('ERROR: ' + err.message);
+                              }
+                            }}
                             className="px-10 py-5 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
                           >
                             Start
@@ -386,7 +399,18 @@ const KitchenPage: React.FC = () => {
                         )}
                         {order.status === 'preparing' && (
                           <button
-                            onClick={() => updateOrderStatus(order.id || order._id, 'ready')}
+                            onClick={() => {
+                              console.log('🔥🔥🔥 [KITCHEN1] READY BUTTON CLICKED!');
+                              console.log('Order:', order);
+                              console.log('Using ID:', order.id || order._id);
+                              try {
+                                updateOrderStatus(order.id || order._id, 'ready');
+                                console.log('✅ updateOrderStatus called successfully');
+                              } catch (err) {
+                                console.error('❌ ERROR calling updateOrderStatus:', err);
+                                alert('ERROR: ' + err.message);
+                              }
+                            }}
                             className="px-10 py-5 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
                           >
                             Ready
@@ -394,7 +418,18 @@ const KitchenPage: React.FC = () => {
                         )}
                         {order.status === 'ready' && (
                           <button
-                            onClick={() => updateOrderStatus(order.id || order._id, 'completed')}
+                            onClick={() => {
+                              console.log('🔥🔥🔥 [KITCHEN1] COMPLETE BUTTON CLICKED!');
+                              console.log('Order:', order);
+                              console.log('Using ID:', order.id || order._id);
+                              try {
+                                updateOrderStatus(order.id || order._id, 'completed');
+                                console.log('✅ updateOrderStatus called successfully');
+                              } catch (err) {
+                                console.error('❌ ERROR calling updateOrderStatus:', err);
+                                alert('ERROR: ' + err.message);
+                              }
+                            }}
                             className="px-10 py-5 bg-gradient-to-r from-gray-800 to-gray-900 hover:from-gray-900 hover:to-black text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
                           >
                             Complete

@@ -144,6 +144,10 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const updateOrderStatus = async (orderId: string, status: Order['status']) => {
+    console.log('🔥🔥🔥 [OrderContext] updateOrderStatus CALLED');
+    console.log('   - orderId:', orderId);
+    console.log('   - status:', status);
+    
     // Validate orderId parameter
     if (!orderId) {
       console.error('❌ [OrderContext] Cannot update order: invalid orderId');
@@ -153,7 +157,10 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     
     // Normalize ID: find the order in current state and extract consistent ID
     const targetOrder = orders.find(o => o.id === orderId || o._id === orderId || String(o.id) === String(orderId));
+    console.log('   - targetOrder found:', !!targetOrder);
+    
     const normalizedId = targetOrder ? (targetOrder.id || targetOrder._id) : orderId;
+    console.log('   - normalizedId:', normalizedId);
     
     if (!normalizedId) {
       console.error('❌ [OrderContext] Cannot update order: unable to normalize orderId', orderId);
@@ -162,12 +169,16 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     
     console.log('🔥 [OrderContext] Updating order status via API:', normalizedId, status);
+    console.log('   - Full URL:', `${API_ENDPOINTS.base}/orders/${normalizedId}`);
     
     try {
+      console.log('   - Sending PUT request...');
       const response = await axios.put(`${API_ENDPOINTS.base}/orders/${normalizedId}`, { status });
+      console.log('   - Response received:', response.data);
       
       if (response.data.success) {
         console.log('✅ [OrderContext] Order status updated via API, refreshing...');
+        alert('✅ Order status updated to: ' + status);
         
         // 🔔 CREATE WAITER NOTIFICATION WHEN ORDER BECOMES READY (after API confirms)
         if (status === 'ready' && targetOrder) {
@@ -234,9 +245,16 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return;
       }
     } catch (error: any) {
-      console.error('❌ [OrderContext] API update failed:', error.message);
+      console.error('❌❌❌ [OrderContext] API update FAILED!');
+      console.error('   - Error type:', error.constructor.name);
+      console.error('   - Error message:', error.message);
+      console.error('   - Error response:', error.response?.data);
+      console.error('   - Error status:', error.response?.status);
+      console.error('   - Full error:', error);
+      
       // User-visible error feedback
-      alert(`❌ Error updating order status!\n\nPlease try again. If the problem persists, contact support.\n\nError: ${error.message}`);
+      const errorMsg = error.response?.data?.error || error.message || 'Unknown error';
+      alert(`❌ Error updating order status!\n\nError: ${errorMsg}\n\nOrder ID: ${normalizedId}\nTarget Status: ${status}`);
       throw error; // Propagate error instead of silently falling back
     }
   };
