@@ -169,11 +169,11 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     
     console.log('🔥 [OrderContext] Updating order status via API:', normalizedId, status);
-    console.log('   - Full URL:', `${API_ENDPOINTS.base}/orders/${normalizedId}`);
+    console.log('   - Full URL:', `${API_ENDPOINTS.base}/api/orders/${normalizedId}`);
     
     try {
       console.log('   - Sending PUT request...');
-      const response = await axios.put(`${API_ENDPOINTS.base}/orders/${normalizedId}`, { status });
+      const response = await axios.put(`${API_ENDPOINTS.base}/api/orders/${normalizedId}`, { status });
       console.log('   - Response received:', response.data);
       
       if (response.data.success) {
