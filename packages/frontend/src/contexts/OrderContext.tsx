@@ -183,58 +183,44 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         // 🔔 CREATE WAITER NOTIFICATION WHEN ORDER BECOMES READY (after API confirms)
         if (status === 'ready' && targetOrder) {
           try {
-            // Get waiter assignments and tables from API (not localStorage)
-            const [assignmentsResponse, tablesResponse] = await Promise.all([
-              axios.get(API_ENDPOINTS.waiterAssignments),
-              axios.get(API_ENDPOINTS.tables)
-            ]);
+            // AGGRESSIVE FIX: Use order's createdBy field to identify the waiter
+            // This is MORE ACCURATE than looking up table assignments
+            const assignedWaiterId = targetOrder.createdBy;
             
-            let assignedWaiterId: string | null = null;
-            let resolvedTableId: string | null = null;
-            const tableNumber = targetOrder.tableNumber;
+            console.log('🔔 [OrderContext] Order marked ready:', {
+              orderId: normalizedId,
+              orderNumber: targetOrder.orderNumber,
+              createdBy: targetOrder.createdBy,
+              tableNumber: targetOrder.tableNumber
+            });
             
-            if (tableNumber && assignmentsResponse.data.success && tablesResponse.data.success) {
-              const assignments = assignmentsResponse.data.data || [];
-              const tables = tablesResponse.data.data || [];
+            // Only create notification if we have a valid waiter ID (not 'system' or empty)
+            if (assignedWaiterId && 
+                assignedWaiterId !== 'system' && 
+                assignedWaiterId !== 'Unknown Waiter' &&
+                assignedWaiterId.length > 0) {
               
-              // Find table by number
-              const table = tables.find((t: any) => 
-                String(t.number) === String(tableNumber) || 
-                t.number === tableNumber
-              );
-              
-              if (table) {
-                resolvedTableId = table.id || table._id;
-                // Find waiter assigned to this table
-                const assignment = assignments.find((a: any) => 
-                  a.status === 'active' && 
-                  a.tableIds && 
-                  a.tableIds.includes(resolvedTableId)
-                );
-                assignedWaiterId = assignment?.waiterId;
-              }
-            }
-            
-            // Only create notification if waiter is assigned (prevent showing to everyone)
-            if (assignedWaiterId) {
               const notification = {
                 orderId: normalizedId,
                 orderNumber: targetOrder.orderNumber,
                 tableNumber: targetOrder.tableNumber,
-                tableId: resolvedTableId || targetOrder.tableNumber,
+                tableId: targetOrder.tableId || targetOrder.tableNumber,
                 items: targetOrder.items.map(i => i.name).join(', '),
                 itemCount: targetOrder.items.length,
                 status: 'pending',
-                waiterId: assignedWaiterId,
+                waiterId: assignedWaiterId, // Use the waiter who created the order
                 type: 'order-ready'
               };
               
-              const notificationResponse = await axios.post(`${API_ENDPOINTS.base}/waiter-notifications`, notification);
+              console.log('🔔 [OrderContext] Creating notification for SPECIFIC waiter:', assignedWaiterId);
+              
+              const notificationResponse = await axios.post(`${API_ENDPOINTS.base}/api/waiter-notifications`, notification);
               if (notificationResponse.data.success) {
-                console.log('🔔 [OrderContext] Created ready notification in MongoDB for waiter:', assignedWaiterId);
+                console.log('✅ [OrderContext] Notification created successfully for waiter:', assignedWaiterId);
               }
             } else {
-              console.warn('⚠️ [OrderContext] No waiter assigned to table', tableNumber, '- notification not created');
+              console.warn('⚠️ [OrderContext] No valid waiter ID - notification NOT created');
+              console.warn('   createdBy value:', assignedWaiterId);
             }
           } catch (error) {
             console.error('❌ [OrderContext] Failed to create notification:', error);
