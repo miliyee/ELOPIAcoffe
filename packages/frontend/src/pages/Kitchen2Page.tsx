@@ -378,7 +378,10 @@ const Kitchen2Page: React.FC = () => {
                       <div className="flex-shrink-0">
                         {order.status === 'pending' && (
                           <button
-                            onClick={() => updateOrderStatus(order.id, 'preparing')}
+                            onClick={() => {
+                              console.log('[Kitchen2] Order object:', order, 'ID:', order.id, '_id:', order._id);
+                              updateOrderStatus(order.id || order._id, 'preparing');
+                            }}
                             className="px-10 py-5 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
                           >
                             Start
@@ -386,7 +389,10 @@ const Kitchen2Page: React.FC = () => {
                         )}
                         {order.status === 'preparing' && (
                           <button
-                            onClick={() => updateOrderStatus(order.id, 'ready')}
+                            onClick={() => {
+                              console.log('[Kitchen2] Order object:', order, 'ID:', order.id, '_id:', order._id);
+                              updateOrderStatus(order.id || order._id, 'ready');
+                            }}
                             className="px-10 py-5 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
                           >
                             Ready
@@ -394,7 +400,10 @@ const Kitchen2Page: React.FC = () => {
                         )}
                         {order.status === 'ready' && (
                           <button
-                            onClick={() => updateOrderStatus(order.id, 'completed')}
+                            onClick={() => {
+                              console.log('[Kitchen2] Order object:', order, 'ID:', order.id, '_id:', order._id);
+                              updateOrderStatus(order.id || order._id, 'completed');
+                            }}
                             className="px-10 py-5 bg-gradient-to-r from-gray-800 to-gray-900 hover:from-gray-900 hover:to-black text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
                           >
                             Complete
