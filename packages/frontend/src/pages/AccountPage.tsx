@@ -12,6 +12,7 @@ interface User {
   lastName: string;
   password: string;
   role: 'admin' | 'waiter' | 'kitchen' | 'finance' | 'cashier';
+  assignedKitchen?: 'kitchen1' | 'kitchen2';
   status: 'active' | 'suspended';
   createdAt: string;
 }
@@ -23,6 +24,7 @@ interface FormData {
   password: string;
   verifyPassword: string;
   role: 'admin' | 'waiter' | 'kitchen' | 'finance' | 'cashier';
+  assignedKitchen?: 'kitchen1' | 'kitchen2';
 }
 
 const AccountPage: React.FC = () => {
@@ -112,6 +114,7 @@ const AccountPage: React.FC = () => {
       password: '',
       verifyPassword: '',
       role: 'waiter',
+      assignedKitchen: 'kitchen1',
     });
     setFormErrors({});
     setShowPassword(false);
@@ -128,6 +131,7 @@ const AccountPage: React.FC = () => {
       password: '', // Leave empty - user can change if needed
       verifyPassword: '',
       role: selectedUser.role,
+      assignedKitchen: selectedUser.assignedKitchen || 'kitchen1',
     });
     setFormErrors({});
     setShowPassword(false);
@@ -169,16 +173,25 @@ const AccountPage: React.FC = () => {
         if (formData.password) {
           updateData.password = formData.password;
         }
+        // Include assignedKitchen if role is kitchen
+        if (formData.role === 'kitchen') {
+          updateData.assignedKitchen = formData.assignedKitchen || 'kitchen1';
+        }
         await userAPI.update(editingId, updateData);
       } else {
         // Create new user
-        await userAPI.create({
+        const createData: any = {
           username: formData.username,
           firstName: formData.firstName,
           lastName: formData.lastName,
           role: formData.role,
           password: formData.password,
-        });
+        };
+        // Include assignedKitchen if role is kitchen
+        if (formData.role === 'kitchen') {
+          createData.assignedKitchen = formData.assignedKitchen || 'kitchen1';
+        }
+        await userAPI.create(createData);
       }
 
       setShowModal(false);
@@ -694,6 +707,44 @@ const AccountPage: React.FC = () => {
                     )}
                   </div>
                 </div>
+
+                {/* Kitchen Selection - Only show when role is 'kitchen' */}
+                {formData.role === 'kitchen' && (
+                  <div>
+                    <label className="block text-sm font-bold text-gray-900 mb-3">Assigned Kitchen</label>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4">
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, assignedKitchen: 'kitchen1' })}
+                        className={`p-4 rounded-xl border-2 text-left transition-all ${
+                          formData.assignedKitchen === 'kitchen1'
+                            ? 'bg-orange-100 border-orange-300 border-2 shadow-lg'
+                            : 'bg-gray-50 border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <p className={`font-bold text-base ${formData.assignedKitchen === 'kitchen1' ? 'text-orange-700' : 'text-gray-700'}`}>
+                          1st Kitchen
+                        </p>
+                        <p className="text-xs text-gray-600 mt-1">Primary kitchen operations</p>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setFormData({ ...formData, assignedKitchen: 'kitchen2' })}
+                        className={`p-4 rounded-xl border-2 text-left transition-all ${
+                          formData.assignedKitchen === 'kitchen2'
+                            ? 'bg-purple-100 border-purple-300 border-2 shadow-lg'
+                            : 'bg-gray-50 border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <p className={`font-bold text-base ${formData.assignedKitchen === 'kitchen2' ? 'text-purple-700' : 'text-gray-700'}`}>
+                          2nd Kitchen
+                        </p>
+                        <p className="text-xs text-gray-600 mt-1">Secondary kitchen operations</p>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Danger Zone - Suspend & Delete (only when editing existing user) */}

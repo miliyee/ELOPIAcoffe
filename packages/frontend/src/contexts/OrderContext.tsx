@@ -147,6 +147,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Validate orderId parameter
     if (!orderId) {
       console.error('❌ [OrderContext] Cannot update order: invalid orderId');
+      alert('❌ Error: Invalid order ID. Cannot update order status.');
       return;
     }
     
@@ -156,6 +157,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     
     if (!normalizedId) {
       console.error('❌ [OrderContext] Cannot update order: unable to normalize orderId', orderId);
+      alert('❌ Error: Unable to find order. Please refresh the page.');
       return;
     }
     
@@ -233,6 +235,8 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     } catch (error: any) {
       console.error('❌ [OrderContext] API update failed:', error.message);
+      // User-visible error feedback
+      alert(`❌ Error updating order status!\n\nPlease try again. If the problem persists, contact support.\n\nError: ${error.message}`);
       throw error; // Propagate error instead of silently falling back
     }
   };

@@ -98,7 +98,7 @@ const KitchenPage: React.FC = () => {
               {/* Title - Center */}
               <div className="flex-1 text-center">
                 <h1 className="text-xl font-black bg-gradient-to-r from-orange-600 to-orange-600 bg-clip-text text-transparent lg:text-3xl">
-                  Kitchen Dashboard
+                  1st Kitchen Dashboard
                 </h1>
                 <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Order Preparation</p>
               </div>

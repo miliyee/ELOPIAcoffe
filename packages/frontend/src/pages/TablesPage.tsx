@@ -660,7 +660,7 @@ const TablesPage: React.FC = () => {
       if (response.ok) {
         console.log('[ASSIGN] ✅ Saved waiter assignment to MongoDB with kitchen:', selectedKitchen);
         // User-visible success feedback
-        alert(`✅ Assignment saved successfully!\n\nWaiter: ${waiter.name}\nKitchen: ${selectedKitchen === 'kitchen1' ? 'Kitchen 1' : 'Kitchen 2'}\nTables: ${newTables.join(', ')}`);
+        alert(`✅ Assignment saved successfully!\n\nWaiter: ${waiter.name}\nKitchen: ${selectedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen'}\nTables: ${newTables.join(', ')}`);
       } else {
         const errorData = await response.json().catch(() => ({}));
         console.error('[ASSIGN] ❌ Failed to save waiter assignment');
@@ -1123,7 +1123,7 @@ const TablesPage: React.FC = () => {
                     <div className="w-4 h-4 rounded-full bg-orange-500 animate-pulse"></div>
                     <h3 className="text-2xl font-bold text-orange-900">1st Kitchen Waiters</h3>
                   </div>
-                  <p className="text-sm text-orange-700 mt-2 ml-7">Click waiter to assign tables for Kitchen 1</p>
+                  <p className="text-sm text-orange-700 mt-2 ml-7">Click waiter to assign tables for 1st Kitchen</p>
                 </div>
                 
                 {/* Kitchen 1 Waiters List */}
@@ -1150,7 +1150,7 @@ const TablesPage: React.FC = () => {
                             {/* Name */}
                             <div className="flex-1 min-w-0">
                               <h4 className="font-bold text-gray-900 text-base truncate">{waiter.name}</h4>
-                              <p className="text-sm text-orange-600">Kitchen 1</p>
+                              <p className="text-sm text-orange-600">1st Kitchen</p>
                             </div>
                           </div>
 
@@ -1202,7 +1202,7 @@ const TablesPage: React.FC = () => {
                     <div className="w-4 h-4 rounded-full bg-blue-500 animate-pulse"></div>
                     <h3 className="text-2xl font-bold text-blue-900">2nd Kitchen Waiters</h3>
                   </div>
-                  <p className="text-sm text-blue-700 mt-2 ml-7">Click waiter to assign tables for Kitchen 2</p>
+                  <p className="text-sm text-blue-700 mt-2 ml-7">Click waiter to assign tables for 2nd Kitchen</p>
                 </div>
                 
                 {/* Kitchen 2 Waiters List */}
@@ -1229,7 +1229,7 @@ const TablesPage: React.FC = () => {
                             {/* Name */}
                             <div className="flex-1 min-w-0">
                               <h4 className="font-bold text-gray-900 text-base truncate">{waiter.name}</h4>
-                              <p className="text-sm text-blue-600">Kitchen 2</p>
+                              <p className="text-sm text-blue-600">2nd Kitchen</p>
                             </div>
                           </div>
 

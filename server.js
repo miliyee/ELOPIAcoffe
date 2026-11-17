@@ -655,6 +655,7 @@ const server = http.createServer(async (req, res) => {
             refreshToken: token,
             user: {
               id: user._id.toString(),
+              _id: user._id.toString(), // ← ADD: Include _id for frontend consistency
               username: user.username,
               firstName: user.firstName,
               lastName: user.lastName,
