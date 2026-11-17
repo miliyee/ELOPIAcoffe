@@ -61,7 +61,13 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           createdAt: new Date(order.createdAt),
         }));
         
-        console.log('✅ [OrderContext] Loaded from MongoDB:', ordersWithDates.length, 'orders');
+        // Log ready orders for cross-device sync verification
+        const readyOrders = ordersWithDates.filter((o: any) => o.status === 'ready');
+        console.log(`✅ [OrderContext] Loaded ${ordersWithDates.length} orders (${readyOrders.length} ready)`);
+        if (readyOrders.length > 0) {
+          console.log('[SYNC] Ready order IDs:', readyOrders.map((o: any) => o.orderNumber).join(', '));
+        }
+        
         setOrders(ordersWithDates);
       }
     } catch (error) {
@@ -81,8 +87,8 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     let isTabVisible = true;
     
     const startPolling = () => {
-      // Poll every 10 seconds when active, 60 seconds when tab hidden
-      const pollInterval = isTabVisible ? 10000 : 60000;
+      // Poll every 3 seconds when active, 15 seconds when tab hidden
+      const pollInterval = isTabVisible ? 3000 : 15000;
       interval = setInterval(fetchOrders, pollInterval);
     };
     
