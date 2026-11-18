@@ -57,6 +57,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   error: null,
 
   setUser: (user) => {
+    // Map snake_case to camelCase for assignedKitchen
+    if (user && user.assigned_kitchen) {
+      user.assignedKitchen = user.assigned_kitchen;
+    }
+    console.log('🔥 [AUTH-STORE] setUser called, user:', user?.username, 'role:', user?.role, 'assignedKitchen:', user?.assignedKitchen);
+    
     set({ user });
     // PERSIST: Save to localStorage
     if (user) {

@@ -13,6 +13,8 @@ export interface User {
   restaurantId: string;
   branchId?: string;
   username?: string; // For backward compatibility
+  assignedKitchen?: 'kitchen1' | 'kitchen2'; // Kitchen assignment
+  assigned_kitchen?: 'kitchen1' | 'kitchen2'; // Backend snake_case format
 }
 
 export interface AuthToken {

@@ -54,7 +54,7 @@ export class AuthService {
   async login(username: string, password: string): Promise<{ user: User; tokens: AuthToken }> {
     // Find user
     const result = await query(
-      'SELECT id, username, password_hash, first_name, last_name, role, status, restaurant_id, branch_id FROM users WHERE username = $1',
+      'SELECT id, username, password_hash, first_name, last_name, role, status, restaurant_id, branch_id, assigned_kitchen FROM users WHERE username = $1',
       [username]
     );
 
@@ -90,6 +90,9 @@ export class AuthService {
     });
 
     delete user.password_hash;
+    
+    console.log('🔥 [AUTH-SERVICE] Login successful for user:', user.username, 'role:', user.role, 'assignedKitchen:', user.assigned_kitchen);
+    
     return { user, tokens };
   }
 
@@ -99,7 +102,7 @@ export class AuthService {
 
       // Fetch latest user data
       const result = await query(
-        'SELECT id, username, role, restaurant_id, branch_id FROM users WHERE id = $1',
+        'SELECT id, username, role, restaurant_id, branch_id, assigned_kitchen FROM users WHERE id = $1',
         [payload.userId]
       );
 
