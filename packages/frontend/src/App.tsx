@@ -204,6 +204,8 @@ const AppContent: React.FC = () => {
               isAuthenticated ? (
                 user?.role === 'waiter' ? (
                   <Navigate to="/waiter" replace />
+                ) : user?.role === 'kitchen' ? (
+                  <Navigate to={user?.assignedKitchen === 'kitchen2' ? '/kitchen2' : '/kitchen'} replace />
                 ) : (
                   <Navigate to="/dashboard" replace />
                 )

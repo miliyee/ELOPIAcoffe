@@ -54,7 +54,16 @@ const LoginPage: React.FC = () => {
       // 🎯 AUTOMATIC ATTENDANCE RECORDING ON LOGIN
       recordAttendanceOnLogin(user.id, user.username);
 
-      navigate('/dashboard');
+      // Redirect based on role and assigned kitchen
+      if (user.role === 'kitchen') {
+        const kitchenPath = user.assignedKitchen === 'kitchen2' ? '/kitchen2' : '/kitchen';
+        console.log('[LOGIN] Kitchen user, redirecting to:', kitchenPath, 'assignedKitchen:', user.assignedKitchen);
+        navigate(kitchenPath);
+      } else if (user.role === 'waiter') {
+        navigate('/waiter');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err: any) {
       console.error('[LOGIN] Failed:', err);
       console.error('[LOGIN] Error response:', err.response?.data);

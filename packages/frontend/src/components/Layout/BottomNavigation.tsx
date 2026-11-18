@@ -68,7 +68,11 @@ const BottomNavigation: React.FC = () => {
       ],
       kitchen: [
         { path: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
-        { path: '/kitchen', label: 'Kitchen Orders', icon: KitchenOrdersIcon },
+        { 
+          path: user.assignedKitchen === 'kitchen2' ? '/kitchen2' : '/kitchen', 
+          label: user.assignedKitchen === 'kitchen2' ? '2nd Kitchen' : '1st Kitchen', 
+          icon: KitchenOrdersIcon 
+        },
       ],
       finance: [
         { path: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
