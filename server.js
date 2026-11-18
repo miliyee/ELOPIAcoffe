@@ -660,7 +660,8 @@ const server = http.createServer(async (req, res) => {
               username: user.username,
               firstName: user.firstName,
               lastName: user.lastName,
-              role: user.role
+              role: user.role,
+              assignedKitchen: user.assignedKitchen // 🔥 ADD: Include assignedKitchen for kitchen routing
             }
           }
         }));
