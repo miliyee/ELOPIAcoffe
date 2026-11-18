@@ -45,6 +45,7 @@ CREATE TABLE users (
     status user_status NOT NULL DEFAULT 'active',
     restaurant_id UUID NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
     branch_id UUID REFERENCES branches(id) ON DELETE SET NULL,
+    assigned_kitchen VARCHAR(20) CHECK (assigned_kitchen IS NULL OR assigned_kitchen IN ('kitchen1', 'kitchen2')),
     last_login TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -54,6 +55,7 @@ CREATE INDEX idx_users_restaurant_id ON users(restaurant_id);
 CREATE INDEX idx_users_branch_id ON users(branch_id);
 CREATE INDEX idx_users_username ON users(username);
 CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_assigned_kitchen ON users(assigned_kitchen);
 
 -- =====================================================
 -- TABLES AND QR CODES

@@ -111,11 +111,24 @@ app.use(errorHandler);
 const PORT = parseInt(process.env.PORT || '3001');
 const HOST = process.env.HOST || 'localhost';
 
-server.listen(PORT, HOST, () => {
-  console.log(`\n🍽️  Restaurant Management System`);
-  console.log(`✓ Server running on http://${HOST}:${PORT}`);
-  console.log(`✓ Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`✓ Socket.IO enabled\n`);
+// Run auto-migrations before starting server
+import { runAutoMigrations } from './database/auto-migrate';
+
+runAutoMigrations().then(() => {
+  server.listen(PORT, HOST, () => {
+    console.log(`\n🍽️  Restaurant Management System`);
+    console.log(`✓ Server running on http://${HOST}:${PORT}`);
+    console.log(`✓ Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`✓ Socket.IO enabled\n`);
+  });
+}).catch((error) => {
+  console.error('Failed to run migrations, starting server anyway:', error);
+  server.listen(PORT, HOST, () => {
+    console.log(`\n🍽️  Restaurant Management System`);
+    console.log(`✓ Server running on http://${HOST}:${PORT}`);
+    console.log(`✓ Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`✓ Socket.IO enabled\n`);
+  });
 });
 
 // Graceful shutdown
