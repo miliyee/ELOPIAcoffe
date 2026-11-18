@@ -19,17 +19,64 @@ interface AuthState {
   isWaiter: () => boolean;
   isFinance: () => boolean;
   loadFromStorage: () => void;
+  updateLastActivity: () => void;
 }
+
+// Session timeout: 3 hours in milliseconds
+const SESSION_TIMEOUT = 3 * 60 * 60 * 1000; // 3 hours
+
+// Check if session is still valid (within 3 hours)
+const isSessionValid = (): boolean => {
+  try {
+    const lastActivity = localStorage.getItem('auth_last_activity');
+    if (!lastActivity) return false;
+    
+    const lastActivityTime = parseInt(lastActivity, 10);
+    const now = Date.now();
+    const timeDiff = now - lastActivityTime;
+    
+    const isValid = timeDiff < SESSION_TIMEOUT;
+    
+    if (!isValid) {
+      console.log('[AUTH STORE] ⏰ Session expired (3 hours passed)');
+    } else {
+      const remainingMinutes = Math.floor((SESSION_TIMEOUT - timeDiff) / 1000 / 60);
+      console.log(`[AUTH STORE] ✓ Session valid (${remainingMinutes} minutes remaining)`);
+    }
+    
+    return isValid;
+  } catch (err) {
+    console.error('[AUTH STORE] Error checking session validity:', err);
+    return false;
+  }
+};
 
 // ULTRA AGGRESSIVE: Load from localStorage on initialization
 const loadInitialState = () => {
   try {
-    const savedUser = null /* REMOVED: Use API only */;
-    const savedAccessToken = null /* REMOVED: Use API only */;
-    const savedRefreshToken = null /* REMOVED: Use API only */;
+    const savedUser = localStorage.getItem('auth_user');
+    const savedAccessToken = localStorage.getItem('auth_access_token');
+    const savedRefreshToken = localStorage.getItem('auth_refresh_token');
     
     if (savedUser && savedAccessToken) {
+      // Check if session is still valid (within 3 hours)
+      if (!isSessionValid()) {
+        console.log('[AUTH STORE] 🚫 Session expired, clearing data');
+        localStorage.removeItem('auth_user');
+        localStorage.removeItem('auth_access_token');
+        localStorage.removeItem('auth_refresh_token');
+        localStorage.removeItem('auth_last_activity');
+        return {
+          user: null,
+          accessToken: null,
+          refreshToken: null,
+        };
+      }
+      
       console.log('[AUTH STORE] 🔐 Restored session from localStorage');
+      // Update last activity on restore
+      localStorage.setItem('auth_last_activity', Date.now().toString());
+      
       return {
         user: JSON.parse(savedUser),
         accessToken: savedAccessToken,
@@ -67,12 +114,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     console.log('🔥 [AUTH-STORE] setUser called, user:', user?.username, 'role:', user?.role, 'assignedKitchen:', user?.assignedKitchen);
     
     set({ user });
-    // PERSIST: Save to localStorage
+    // PERSIST: Save to localStorage with timestamp
     if (user) {
-      // REMOVED: Data syncs via MongoDB API);
-      console.log('[AUTH STORE] 💾 Saved user to localStorage');
+      localStorage.setItem('auth_user', JSON.stringify(user));
+      localStorage.setItem('auth_last_activity', Date.now().toString());
+      console.log('[AUTH STORE] 💾 Saved user to localStorage with timestamp');
     } else {
-      // REMOVED: Use API for data management
+      localStorage.removeItem('auth_user');
+      localStorage.removeItem('auth_last_activity');
     }
   },
 
@@ -81,12 +130,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
     });
-    // PERSIST: Save tokens to localStorage
-    // REMOVED: Data syncs via MongoDB API
+    // PERSIST: Save tokens to localStorage with timestamp
+    localStorage.setItem('auth_access_token', tokens.accessToken);
     if (tokens.refreshToken) {
-      // REMOVED: Data syncs via MongoDB API
+      localStorage.setItem('auth_refresh_token', tokens.refreshToken);
     }
-    console.log('[AUTH STORE] 💾 Saved tokens to localStorage');
+    localStorage.setItem('auth_last_activity', Date.now().toString());
+    console.log('[AUTH STORE] 💾 Saved tokens to localStorage with timestamp');
   },
 
   setLoading: (isLoading) => set({ isLoading }),
@@ -115,9 +165,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       error: null,
     });
     // CLEAR: Remove from localStorage
-    // REMOVED: Use API for data management
-    // REMOVED: Use API for data management
-    // REMOVED: Use API for data management
+    localStorage.removeItem('auth_user');
+    localStorage.removeItem('auth_access_token');
+    localStorage.removeItem('auth_refresh_token');
+    localStorage.removeItem('auth_last_activity');
     console.log('[AUTH STORE] 🚪 Cleared session from localStorage');
   },
 
@@ -126,9 +177,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set(state);
   },
 
+  updateLastActivity: () => {
+    localStorage.setItem('auth_last_activity', Date.now().toString());
+  },
+
   isAuthenticated: () => {
     const { accessToken } = get();
-    return !!accessToken;
+    
+    // Check if we have a token
+    if (!accessToken) {
+      return false;
+    }
+    
+    // Check if session is still valid (within 3 hours)
+    if (!isSessionValid()) {
+      console.log('[AUTH STORE] ⏰ Session expired, logging out');
+      get().logout();
+      return false;
+    }
+    
+    return true;
   },
 
   isAdmin: () => {

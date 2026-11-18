@@ -1,0 +1,43 @@
+════════════════════════════════════════════════════════════════
+  ✅ KITCHEN ROUTING FIX - DEPLOYED
+════════════════════════════════════════════════════════════════
+
+WHAT WAS FIXED:
+✅ Backend now returns assignedKitchen field in login response
+✅ Code committed and pushed to GitHub
+✅ Render auto-deployment triggered
+
+════════════════════════════════════════════════════════════════
+  🎯 WHAT TO DO NOW:
+════════════════════════════════════════════════════════════════
+
+1. WAIT FOR RENDER DEPLOYMENT (2-5 minutes)
+   Check: https://dashboard.render.com → elopiacoffe → Events
+
+2. ASSIGN KITCHEN TO USER
+   - Login as admin
+   - Go to Account section
+   - Edit the "kitchen" user
+   - Select "2nd Kitchen" from dropdown
+   - Click Save
+
+3. TEST THE ROUTING
+   - Logout
+   - Login with kitchen user
+   - Should redirect to /kitchen2 ✅
+
+════════════════════════════════════════════════════════════════
+  📊 EXPECTED CONSOLE LOGS:
+════════════════════════════════════════════════════════════════
+
+Before Fix:
+  🔥 [AUTH-STORE] assignedKitchen: undefined ❌
+  [LOGIN] Kitchen user, redirecting to: /kitchen
+
+After Fix:
+  🔥 [AUTH-STORE] assignedKitchen: kitchen2 ✅
+  [LOGIN] Kitchen user, redirecting to: /kitchen2
+
+════════════════════════════════════════════════════════════════
+
+For detailed info, see: ASSIGNED-KITCHEN-FIX-COMPLETE.md

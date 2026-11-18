@@ -7,6 +7,7 @@ import { FinanceProvider } from './contexts/FinanceContext';
 import { ExpenseProvider } from './contexts/ExpenseContext';
 import { SettingsProvider } from './contexts/SettingsContext';
 import { useInactivityTimeout } from './hooks/useInactivityTimeout';
+import { startSessionManager, stopSessionManager } from './services/sessionManager';
 
 // Pages
 import LoginPage from './pages/LoginPage';
@@ -41,6 +42,21 @@ const AppContent: React.FC = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated());
   const user = useAuthStore((state) => state.user);
   const location = useLocation();
+
+  // Start session manager when authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      console.log('[APP] Starting session manager (3-hour timeout)');
+      startSessionManager();
+    } else {
+      console.log('[APP] Stopping session manager');
+      stopSessionManager();
+    }
+    
+    return () => {
+      stopSessionManager();
+    };
+  }, [isAuthenticated]);
 
   // Apply inactivity timeout for waiter users (1 minute)
   useInactivityTimeout(60000);
