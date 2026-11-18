@@ -301,12 +301,14 @@ const MenuPage: React.FC = () => {
       priority: 'medium' as const,
       createdAt: new Date(),
       createdBy: waiterId || 'system',    // ← FIXED: Never use name string, default to 'system'
+      assignedKitchen: user?.assignedKitchen || 'kitchen1',  // ← NEW: Use waiter's assigned kitchen
     };
 
     console.log('[MenuPage] 🟠 Submitting order with kitchen routing info:');
     console.log('[MenuPage] 🟠 - Table ID:', currentTableId);
     console.log('[MenuPage] 🟠 - Table Number:', currentTableNumber);
     console.log('[MenuPage] 🟠 - Created by:', waiterId || waiterName);
+    console.log('[MenuPage] 🟠 - Assigned Kitchen:', user?.assignedKitchen || 'kitchen1');
     console.log('[MenuPage] 🟠 Full order:', order);
     addOrder(order);
 
