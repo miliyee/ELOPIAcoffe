@@ -105,7 +105,7 @@ export const recordAttendanceOnLogin = (userId: string, username: string) => {
   lastLoginDates[userId] = today;
   // REMOVED: Data syncs via MongoDB API);
   
-  console.log(`[AUTO-ATTENDANCE] ✅ Recorded attendance for ${username}:`, {
+  console.log(`[AUTO-ATTENDANCE] ✓ Recorded attendance for ${username}:`, {
     time: now.toLocaleTimeString(),
     status: status.toUpperCase(),
     checkIn: now.toISOString(),
@@ -113,9 +113,28 @@ export const recordAttendanceOnLogin = (userId: string, username: string) => {
   
   // Show notification to user
   if (typeof window !== 'undefined') {
-    const statusEmoji = status === 'present' ? '✅' : '⚠️';
     const statusText = status === 'present' ? 'ON TIME' : 'LATE';
-    const message = `${statusEmoji} Attendance Recorded: ${statusText}`;
+    
+    // Professional SVG icons
+    const successIcon = `
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+    `;
+    
+    const warningIcon = `
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+      </svg>
+    `;
+    
+    const clockIcon = `
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+    `;
+    
+    const icon = status === 'present' ? successIcon : warningIcon;
     
     // Create a temporary notification element
     const notification = document.createElement('div');
@@ -126,10 +145,13 @@ export const recordAttendanceOnLogin = (userId: string, username: string) => {
     } animate-bounce`;
     notification.innerHTML = `
       <div class="flex items-center gap-3">
-        <span class="text-2xl">${statusEmoji}</span>
+        <div class="flex-shrink-0">${icon}</div>
         <div>
-          <p class="font-bold text-lg">${message}</p>
-          <p class="text-sm opacity-90">Check-in: ${now.toLocaleTimeString()}</p>
+          <p class="font-bold text-lg">Attendance Recorded: ${statusText}</p>
+          <p class="text-sm opacity-90 flex items-center gap-1 mt-1">
+            ${clockIcon}
+            <span>Check-in: ${now.toLocaleTimeString()}</span>
+          </p>
         </div>
       </div>
     `;
@@ -183,7 +205,7 @@ export const recordCheckoutOnLogout = (userId: string, username: string) => {
   // Save updated records
   // REMOVED: Data syncs via MongoDB API);
   
-  console.log(`[AUTO-ATTENDANCE] ✅ Recorded checkout for ${username}:`, {
+  console.log(`[AUTO-ATTENDANCE] ✓ Recorded checkout for ${username}:`, {
     time: now.toLocaleTimeString(),
     workHours: workHours.toFixed(2),
     overtime: todayRecord.overtimeHours.toFixed(2),
