@@ -45,8 +45,13 @@ const LoginPage: React.FC = () => {
       
       const response = await authAPI.login(formData.username, formData.password);
       console.log('[LOGIN] Success:', response.data);
+      console.log('🔥🔥🔥 [LOGIN] RAW USER DATA FROM BACKEND:', JSON.stringify(response.data.data.user));
       
       const { user, accessToken, refreshToken } = response.data.data;
+      
+      console.log('🔥🔥🔥 [LOGIN] user.assigned_kitchen:', user.assigned_kitchen);
+      console.log('🔥🔥🔥 [LOGIN] user.assignedKitchen:', user.assignedKitchen);
+      console.log('🔥🔥🔥 [LOGIN] user.role:', user.role);
 
       setUser(user);
       setTokens({ accessToken, refreshToken, expiresIn: 900 });

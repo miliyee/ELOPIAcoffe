@@ -57,9 +57,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   error: null,
 
   setUser: (user) => {
+    console.log('🔥🔥🔥 [AUTH-STORE] setUser called with RAW user:', JSON.stringify(user));
+    
     // Map snake_case to camelCase for assignedKitchen
     if (user && user.assigned_kitchen) {
       user.assignedKitchen = user.assigned_kitchen;
+      console.log('🔥🔥🔥 [AUTH-STORE] Mapped assigned_kitchen to assignedKitchen:', user.assignedKitchen);
     }
     console.log('🔥 [AUTH-STORE] setUser called, user:', user?.username, 'role:', user?.role, 'assignedKitchen:', user?.assignedKitchen);
     
