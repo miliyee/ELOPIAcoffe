@@ -3,6 +3,7 @@ import { useOrderContext } from '../contexts/OrderContext';
 import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
+import { NewOrderBanner } from '../components/NewOrderBanner';
 
 interface KitchenTicket {
   id: string;
@@ -20,6 +21,10 @@ const KitchenPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'active' | 'delivered'>('active');
   const [waiterNames, setWaiterNames] = useState<Record<string, string>>({});
   const [tableNumbers, setTableNumbers] = useState<Record<string, string>>({});
+  
+  // New Order Banner State
+  const [dismissedOrderIds, setDismissedOrderIds] = useState<Set<string>>(new Set());
+  const [newOrders, setNewOrders] = useState<any[]>([]);
 
   // Fetch waiter names and table numbers when component mounts or orders change
   React.useEffect(() => {
@@ -78,6 +83,29 @@ const KitchenPage: React.FC = () => {
     
     fetchData();
   }, [kitchenOrders.length]); // Re-fetch when order count changes
+
+  // Detect new orders and show banner (only for pending status, not dismissed)
+  React.useEffect(() => {
+    const pendingOrders = kitchenOrders.filter(
+      order => order.status === 'pending' && !dismissedOrderIds.has(order.id)
+    );
+    
+    const ordersForBanner = pendingOrders.map(order => ({
+      id: order.id,
+      orderNumber: order.orderNumber || order.id.slice(0, 8),
+      tableNumber: getTableNumberForOrder(order),
+      waiterName: getWaiterNameForOrder(order),
+      timestamp: order.createdAt || new Date(),
+      items: order.items || []
+    }));
+    
+    setNewOrders(ordersForBanner);
+  }, [kitchenOrders, dismissedOrderIds, waiterNames, tableNumbers]);
+
+  // Dismiss a new order banner
+  const handleDismissOrder = (orderId: string) => {
+    setDismissedOrderIds(prev => new Set([...prev, orderId]));
+  };
 
   // Get waiter name from order's createdBy field
   const getWaiterNameForOrder = (order: any): string => {
@@ -147,6 +175,9 @@ const KitchenPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white pb-24">
+      {/* New Order Banner */}
+      <NewOrderBanner orders={newOrders} onDismiss={handleDismissOrder} />
+      
       <div className="w-full px-4 py-2 lg:px-8 lg:py-4">{/* HEADER - Professional with Centered Title */}
         <div className="mb-4 lg:mb-6">
           <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
