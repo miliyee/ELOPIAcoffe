@@ -87,12 +87,12 @@ const Kitchen2Page: React.FC = () => {
   // Detect new orders and show banner (only for pending status, not dismissed)
   React.useEffect(() => {
     const pendingOrders = kitchenOrders.filter(
-      order => order.status === 'pending' && !dismissedOrderIds.has(order.id)
+      order => order && order.id && order.status === 'pending' && !dismissedOrderIds.has(order.id)
     );
     
     const ordersForBanner = pendingOrders.map(order => ({
       id: order.id,
-      orderNumber: order.orderNumber || order.id.slice(0, 8),
+      orderNumber: order.orderNumber || (order.id ? order.id.slice(0, 8) : 'N/A'),
       tableNumber: getTableNumberForOrder(order),
       waiterName: getWaiterNameForOrder(order),
       timestamp: order.createdAt || new Date(),
