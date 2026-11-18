@@ -94,9 +94,16 @@ const AccountPage: React.FC = () => {
           password: '', // Password not returned by server for security
           role: u.role,
           status: u.status === 'active' ? 'active' : 'suspended',
+          assignedKitchen: u.assignedKitchen || u.assigned_kitchen || undefined,
           createdAt: u.createdAt || u.created_at ? new Date(u.createdAt || u.created_at).toISOString().split('T')[0] : 'N/A',
         }))
       );
+      
+      console.log('🔥 [ACCOUNT] Loaded users with kitchen assignments:', userData.map(u => ({ 
+        name: u.firstName, 
+        role: u.role, 
+        assignedKitchen: u.assignedKitchen || u.assigned_kitchen 
+      })));
     } catch (error: any) {
       console.error('Failed to load users:', error);
       setApiError('Failed to load users: ' + (error.message || 'Unknown error'));
@@ -150,6 +157,9 @@ const AccountPage: React.FC = () => {
       errors.verifyPassword = 'Passwords do not match';
     if (editingId && formData.password && formData.password !== formData.verifyPassword)
       errors.verifyPassword = 'Passwords do not match';
+    // Require kitchen selection for kitchen role
+    if (formData.role === 'kitchen' && !formData.assignedKitchen)
+      errors.assignedKitchen = 'Please select 1st Kitchen or 2nd Kitchen';
 
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
@@ -175,7 +185,8 @@ const AccountPage: React.FC = () => {
         }
         // Include assignedKitchen if role is kitchen
         if (formData.role === 'kitchen') {
-          updateData.assignedKitchen = formData.assignedKitchen || 'kitchen1';
+          updateData.assignedKitchen = formData.assignedKitchen;
+          console.log('🔥 [ACCOUNT] Updating KITCHEN user, assignedKitchen:', updateData.assignedKitchen);
         }
         await userAPI.update(editingId, updateData);
       } else {
@@ -189,7 +200,7 @@ const AccountPage: React.FC = () => {
         };
         // Include assignedKitchen if role is kitchen
         if (formData.role === 'kitchen') {
-          createData.assignedKitchen = formData.assignedKitchen || 'kitchen1';
+          createData.assignedKitchen = formData.assignedKitchen;
           console.log('🔥 [ACCOUNT] Creating KITCHEN user with assignment:', createData.assignedKitchen);
         }
         console.log('🔥 [ACCOUNT] Full create data:', JSON.stringify(createData));
@@ -759,6 +770,9 @@ const AccountPage: React.FC = () => {
                         <p className="text-xs text-gray-600 mt-1">Secondary kitchen operations</p>
                       </button>
                     </div>
+                    {formErrors.assignedKitchen && (
+                      <p className="text-red-600 text-sm mt-2 font-semibold">⚠️ {formErrors.assignedKitchen}</p>
+                    )}
                   </div>
                 )}
               </div>
