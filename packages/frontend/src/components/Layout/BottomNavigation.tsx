@@ -74,6 +74,9 @@ const BottomNavigation: React.FC = () => {
           icon: KitchenOrdersIcon 
         },
       ],
+      cashier: [
+        { path: '/cashier', label: 'Cashier', icon: CashierIcon },
+      ],
       finance: [
         { path: '/dashboard', label: 'Dashboard', icon: DashboardIcon },
         { path: '/cashier', label: 'Cashier', icon: CashierIcon },

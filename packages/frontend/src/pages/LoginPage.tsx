@@ -66,6 +66,9 @@ const LoginPage: React.FC = () => {
         navigate(kitchenPath);
       } else if (user.role === 'waiter') {
         navigate('/waiter');
+      } else if (user.role === 'cashier') {
+        console.log('[LOGIN] Cashier user, redirecting to /cashier');
+        navigate('/cashier');
       } else {
         navigate('/dashboard');
       }

@@ -149,7 +149,7 @@ const AppContent: React.FC = () => {
             <Route
               path="/cashier"
               element={
-                <ProtectedRoute roles={['admin', 'finance']}>
+                <ProtectedRoute roles={['admin', 'finance', 'cashier']}>
                   <CashierPage />
                 </ProtectedRoute>
               }
@@ -206,6 +206,8 @@ const AppContent: React.FC = () => {
                   <Navigate to="/waiter" replace />
                 ) : user?.role === 'kitchen' ? (
                   <Navigate to={user?.assignedKitchen === 'kitchen2' ? '/kitchen2' : '/kitchen'} replace />
+                ) : user?.role === 'cashier' ? (
+                  <Navigate to="/cashier" replace />
                 ) : (
                   <Navigate to="/dashboard" replace />
                 )
