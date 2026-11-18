@@ -114,7 +114,7 @@ const AccountPage: React.FC = () => {
       password: '',
       verifyPassword: '',
       role: 'waiter',
-      assignedKitchen: 'kitchen1',
+      assignedKitchen: undefined,
     });
     setFormErrors({});
     setShowPassword(false);
@@ -131,7 +131,7 @@ const AccountPage: React.FC = () => {
       password: '', // Leave empty - user can change if needed
       verifyPassword: '',
       role: selectedUser.role,
-      assignedKitchen: selectedUser.assignedKitchen || 'kitchen1',
+      assignedKitchen: selectedUser.assignedKitchen,
     });
     setFormErrors({});
     setShowPassword(false);
