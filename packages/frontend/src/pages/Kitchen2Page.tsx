@@ -22,9 +22,18 @@ const Kitchen2Page: React.FC = () => {
   const [waiterNames, setWaiterNames] = useState<Record<string, string>>({});
   const [tableNumbers, setTableNumbers] = useState<Record<string, string>>({});
   
-  // New Order Banner State
-  const [dismissedOrderIds, setDismissedOrderIds] = useState<Set<string>>(new Set());
+  // New Order Banner State - Use localStorage for persistence
+  const [dismissedOrderIds, setDismissedOrderIds] = useState<Set<string>>(() => {
+    // Load dismissed orders from localStorage on mount
+    const stored = localStorage.getItem('kitchen2_dismissed_orders');
+    return stored ? new Set(JSON.parse(stored)) : new Set();
+  });
   const [newOrders, setNewOrders] = useState<any[]>([]);
+
+  // Save dismissed orders to localStorage whenever they change
+  React.useEffect(() => {
+    localStorage.setItem('kitchen2_dismissed_orders', JSON.stringify([...dismissedOrderIds]));
+  }, [dismissedOrderIds]);
 
   // Fetch waiter names and table numbers when component mounts or orders change
   React.useEffect(() => {
@@ -86,9 +95,15 @@ const Kitchen2Page: React.FC = () => {
 
   // Detect new orders and show banner (only for pending status, not dismissed)
   React.useEffect(() => {
-    const pendingOrders = kitchenOrders.filter(
-      order => order && order.id && order.status === 'pending' && !dismissedOrderIds.has(order.id)
-    );
+    // Get unique pending orders by ID (prevent duplicates)
+    const uniqueOrdersMap = new Map<string, any>();
+    kitchenOrders
+      .filter(order => order && order.id && order.status === 'pending' && !dismissedOrderIds.has(order.id))
+      .forEach(order => {
+        uniqueOrdersMap.set(order.id, order);
+      });
+    
+    const pendingOrders = Array.from(uniqueOrdersMap.values());
     
     const ordersForBanner = pendingOrders.map(order => ({
       id: order.id,
@@ -102,9 +117,12 @@ const Kitchen2Page: React.FC = () => {
     setNewOrders(ordersForBanner);
   }, [kitchenOrders, dismissedOrderIds, waiterNames, tableNumbers]);
 
-  // Dismiss a new order banner
+  // Dismiss a new order banner and persist to localStorage
   const handleDismissOrder = (orderId: string) => {
-    setDismissedOrderIds(prev => new Set([...prev, orderId]));
+    setDismissedOrderIds(prev => {
+      const newSet = new Set([...prev, orderId]);
+      return newSet;
+    });
   };
 
   // Get waiter name from order's createdBy field

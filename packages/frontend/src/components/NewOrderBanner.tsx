@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import clsx from 'clsx';
 
 interface NewOrder {
@@ -16,11 +16,37 @@ interface NewOrderBannerProps {
 }
 
 export const NewOrderBanner: React.FC<NewOrderBannerProps> = ({ orders, onDismiss }) => {
+  const prevOrderCountRef = useRef(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Create notification sound effect
+  useEffect(() => {
+    // Create audio element for notification sound (kitchen bell)
+    audioRef.current = new Audio();
+    // Using a simple beep sound via data URI (kitchen bell sound)
+    audioRef.current.src = 'data:audio/wav;base64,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';
+    audioRef.current.volume = 0.5;
+  }, []);
+
+  // Play sound when new orders arrive
+  useEffect(() => {
+    if (orders.length > prevOrderCountRef.current && prevOrderCountRef.current > 0) {
+      // New order detected, play sound
+      if (audioRef.current) {
+        audioRef.current.play().catch(err => console.log('Audio play failed:', err));
+      }
+    }
+    prevOrderCountRef.current = orders.length;
+  }, [orders.length]);
+
   if (orders.length === 0) return null;
+
+  // Show max 3 banners at once
+  const displayedOrders = orders.slice(0, 3);
 
   return (
     <div className="fixed top-0 left-0 right-0 z-50 p-4 space-y-2">
-      {orders.map((order) => (
+      {displayedOrders.map((order) => (
         <div
           key={order.id}
           className="bg-gradient-to-r from-orange-500 to-orange-600 text-white px-6 py-4 rounded-lg shadow-2xl animate-pulse-subtle flex items-center justify-between max-w-4xl mx-auto border-2 border-orange-300"
@@ -76,6 +102,11 @@ export const NewOrderBanner: React.FC<NewOrderBannerProps> = ({ orders, onDismis
           </button>
         </div>
       ))}
+      {orders.length > 3 && (
+        <div className="text-center text-sm text-gray-600 bg-white/90 rounded-lg py-2 max-w-4xl mx-auto">
+          +{orders.length - 3} more order{orders.length - 3 !== 1 ? 's' : ''} pending
+        </div>
+      )}
     </div>
   );
 };
