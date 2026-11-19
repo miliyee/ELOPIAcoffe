@@ -7,6 +7,7 @@ import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import clsx from 'clsx';
 import { playNotificationSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
+import LogoutButton from '../components/LogoutButton';
 
 const WaiterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -1004,6 +1005,7 @@ const WaiterPage: React.FC = () => {
 
               {/* Icon & Notifications - Right */}
               <div className="flex items-center gap-3 lg:gap-4 flex-shrink-0">
+                <LogoutButton size="medium" />
                 {user && (
                   <div className="text-right">
                     <p className="text-xs text-gray-500 uppercase tracking-wider">Waiter</p>

@@ -6,6 +6,7 @@ import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import { formatEthiopianDate } from '../utils/ethiopianCalendar';
 import * as XLSX from 'xlsx';
+import { LogoutButton } from '../components/LogoutButton';
 
 const FinancePage: React.FC = () => {
   const { transactions, getTotalIncome, getTotalExpense, getTotalVAT, getIncomeWithoutVAT, clearAllTransactions } = useFinanceContext();
@@ -89,9 +90,10 @@ const FinancePage: React.FC = () => {
         <div className="mb-4 lg:mb-6">
           <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-3">
-              {/* ELOPIA Logo - Left */}
-              <div className="flex-shrink-0">
+              {/* Left Section: Logo + Logout */}
+              <div className="flex items-center gap-3 flex-shrink-0">
                 <ElopiaLogo size="md" showGlow />
+                <LogoutButton size="medium" />
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">

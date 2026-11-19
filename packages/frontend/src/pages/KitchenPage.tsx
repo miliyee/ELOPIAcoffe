@@ -5,6 +5,7 @@ import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import { NewOrderBanner } from '../components/NewOrderBanner';
 import { playNotificationSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
+import LogoutButton from '../components/LogoutButton';
 
 interface KitchenTicket {
   id: string;
@@ -233,12 +234,15 @@ const KitchenPage: React.FC = () => {
                 </h1>
                 <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Order Preparation</p>
               </div>
-              {/* Icon - Right */}
-              <div className="p-2.5 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
-                <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
-                  <path fillRule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2H3a1 1 0 00-1 1v10a1 1 0 001 1h14a1 1 0 001-1V6a1 1 0 00-1-1h-3a1 1 0 000-2 2 2 0 00-2-2H6a2 2 0 00-2 2zm9 6a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
-                </svg>
+              {/* Logout & Icon - Right */}
+              <div className="flex items-center gap-3 flex-shrink-0">
+                <LogoutButton size="medium" />
+                <div className="p-2.5 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl lg:p-3 shadow-lg">
+                  <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                    <path fillRule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2H3a1 1 0 00-1 1v10a1 1 0 001 1h14a1 1 0 001-1V6a1 1 0 00-1-1h-3a1 1 0 000-2 2 2 0 00-2-2H6a2 2 0 00-2 2zm9 6a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
+                  </svg>
+                </div>
               </div>
             </div>
           </div>
