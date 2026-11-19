@@ -7,6 +7,8 @@ import http from 'http';
 import { errorHandler, asyncHandler } from './middleware/errorHandler';
 import { authMiddleware } from './middleware/auth';
 import waiterCallsRoutes from './routes/waiterCallsRoutes';
+import attendanceRoutes from './routes/attendanceRoutes';
+import settingsRoutes from './routes/settingsRoutes';
 
 // Load environment variables
 if (typeof process.env.NODE_ENV === 'undefined') {
@@ -78,6 +80,8 @@ app.get('/health', (req: Request, res: Response) => {
 
 // API Routes
 app.use('/api/waiter-calls', waiterCallsRoutes);
+app.use('/api/attendance', attendanceRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // API Routes (will connect when database is ready)
 app.use('/api/auth', (req: Request, res: Response) => {
