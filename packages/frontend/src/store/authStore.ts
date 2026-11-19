@@ -146,18 +146,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: () => {
     const state = get();
     
-    // Record exit time before logging out
+    // 🎯 Record exit time before logging out
+    // ✅ ONLY RECORD FOR: waiter, cashier, kitchen1, kitchen2, finance
+    // ❌ DO NOT RECORD FOR: admin
     if (state.user) {
-      try {
-        // Dynamic import to avoid circular dependency
-        import('../services/attendanceService').then(({ recordExitTime }) => {
-          const userName = state.user!.firstName 
-            ? `${state.user!.firstName} ${state.user!.lastName || ''}`.trim()
-            : state.user!.username;
-          recordExitTime(state.user!.id, userName);
-        });
-      } catch (error) {
-        console.error('[LOGOUT] Failed to record exit time:', error);
+      const allowedRoles = ['waiter', 'cashier', 'kitchen', 'finance'];
+      if (allowedRoles.includes(state.user.role)) {
+        try {
+          // Dynamic import to avoid circular dependency
+          import('../services/attendanceService').then(({ recordExitTime }) => {
+            const userName = state.user!.firstName 
+              ? `${state.user!.firstName} ${state.user!.lastName || ''}`.trim()
+              : state.user!.username;
+            console.log(`[ATTENDANCE] 🎯 Recording exit for ${state.user!.role}: ${userName}`);
+            recordExitTime(state.user!.id, userName);
+          });
+        } catch (error) {
+          console.error('[LOGOUT] Failed to record exit time:', error);
+        }
+      } else {
+        console.log(`[ATTENDANCE] ⏭️ Skipping exit record for ${state.user.role} (admin not tracked)`);
       }
     }
     

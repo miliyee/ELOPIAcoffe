@@ -57,10 +57,18 @@ const LoginPage: React.FC = () => {
       setTokens({ accessToken, refreshToken, expiresIn: 900 });
 
       // 🎯 AUTOMATIC ENTRANCE TIME RECORDING ON LOGIN
-      const userName = user.firstName 
-        ? `${user.firstName} ${user.lastName || ''}`.trim()
-        : user.username;
-      recordEntranceTime(user.id, userName);
+      // ✅ ONLY RECORD FOR: waiter, cashier, kitchen1, kitchen2, finance
+      // ❌ DO NOT RECORD FOR: admin
+      const allowedRoles = ['waiter', 'cashier', 'kitchen', 'finance'];
+      if (allowedRoles.includes(user.role)) {
+        const userName = user.firstName 
+          ? `${user.firstName} ${user.lastName || ''}`.trim()
+          : user.username;
+        console.log(`[ATTENDANCE] 🎯 Recording entrance for ${user.role}: ${userName}`);
+        recordEntranceTime(user.id, userName);
+      } else {
+        console.log(`[ATTENDANCE] ⏭️ Skipping entrance record for ${user.role} (admin not tracked)`);
+      }
 
       // Redirect based on role and assigned kitchen
       if (user.role === 'kitchen') {
