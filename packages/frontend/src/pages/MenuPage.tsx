@@ -250,12 +250,14 @@ const MenuPage: React.FC = () => {
     
     console.log('[MenuPage] 📍 FINAL Order table ID:', currentTableId, 'Number:', currentTableNumber);
     
-    // Get waiter ID and name from auth store
+    // Get waiter ID, name, and user info from auth store
     let waiterId = '';
     let waiterName = 'Unknown Waiter';
+    let user = null; // Declare user outside try block so it's accessible later
+    
     try {
       const authState = useAuthStore.getState();
-      const user = authState.user;
+      user = authState.user; // Assign to outer scope variable
       if (user) {
         // CRITICAL: Use _id for assignments, fall back to id, NEVER use username/name string
         waiterId = user._id || user.id || '';
