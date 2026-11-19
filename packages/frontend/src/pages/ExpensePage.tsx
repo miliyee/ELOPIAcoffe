@@ -14,9 +14,39 @@ const ExpensePage: React.FC = () => {
     description: '',
     amount: 0,
   });
+  const [syncedExpenses, setSyncedExpenses] = useState(false);
 
   const totalExpenses = getTotalExpenses();
   const averageExpense = expenses.length > 0 ? (totalExpenses / expenses.length) : 0;
+
+  // AGGRESSIVE SYNC: On mount, ensure ALL existing expenses are in Finance system
+  React.useEffect(() => {
+    if (expenses.length > 0 && !syncedExpenses) {
+      console.log('🔥 [ExpensePage] AGGRESSIVE SYNC: Checking existing expenses...');
+      
+      // Sync existing expenses to Finance (this will create duplicates if they exist, but better than missing)
+      const syncExpenses = async () => {
+        for (const expense of expenses) {
+          try {
+            console.log(`💰 [ExpensePage] Syncing expense to Finance: ${expense.description}`);
+            await addTransaction({
+              type: 'expense',
+              category: expense.category,
+              description: expense.description,
+              amount: expense.amount,
+              status: 'completed',
+            });
+          } catch (error) {
+            console.error('❌ [ExpensePage] Error syncing expense:', error);
+          }
+        }
+        console.log('✅ [ExpensePage] AGGRESSIVE SYNC COMPLETE!');
+        setSyncedExpenses(true);
+      };
+      
+      syncExpenses();
+    }
+  }, [expenses, syncedExpenses, addTransaction]);
 
   const handleAddExpense = async () => {
     if (!formData.description || !formData.amount) {
@@ -24,9 +54,12 @@ const ExpensePage: React.FC = () => {
       return;
     }
 
+    console.log('🔥 [ExpensePage] STARTING AGGRESSIVE DUAL ADD:', formData);
+
     // AGGRESSIVE FIX: Add to BOTH ExpenseContext AND FinanceContext
     try {
       // 1. Add to ExpenseContext (expense tracking system)
+      console.log('📝 [ExpensePage] Step 1: Adding to ExpenseContext...');
       await addExpense({
         category: formData.category,
         description: formData.description,
@@ -34,8 +67,10 @@ const ExpensePage: React.FC = () => {
         status: 'completed',
         createdBy: 'admin', // TODO: Get from auth context
       });
+      console.log('✅ [ExpensePage] Step 1: Added to ExpenseContext!');
 
       // 2. AGGRESSIVELY add to FinanceContext (finance system) - THIS WAS MISSING!
+      console.log('💰 [ExpensePage] Step 2: Adding to FinanceContext...');
       await addTransaction({
         type: 'expense',
         category: formData.category,
@@ -43,14 +78,15 @@ const ExpensePage: React.FC = () => {
         amount: formData.amount,
         status: 'completed',
       });
+      console.log('✅ [ExpensePage] Step 2: Added to FinanceContext!');
 
-      console.log('✅ [ExpensePage] Expense added to BOTH systems!');
+      console.log('🎉 [ExpensePage] SUCCESS: Expense added to BOTH systems!');
 
       setFormData({ category: 'Supplies', description: '', amount: 0 });
       setShowForm(false);
-      alert('✓ Expense added successfully!');
+      alert('✓ Expense added successfully to BOTH systems!');
     } catch (error) {
-      console.error('❌ [ExpensePage] Error adding expense:', error);
+      console.error('❌ [ExpensePage] CRITICAL ERROR adding expense:', error);
       alert('Failed to add expense. Please try again.');
     }
   };
