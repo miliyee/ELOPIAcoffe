@@ -898,7 +898,7 @@ const FinancePage: React.FC = () => {
               </div>
 
               {/* Content */}
-              <div className="p-6 space-y-5">
+              <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto">
                 {/* Transaction Info Card */}
                 <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-5 border border-gray-200">
                   <div className="flex items-start justify-between mb-4">
@@ -927,39 +927,48 @@ const FinancePage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Payment Method */}
-                <div className="bg-white rounded-xl p-4 border-2 border-gray-200">
-                  <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">Payment Method</p>
-                  <div className="flex items-center gap-3">
-                    <div className={clsx(
-                      'p-3 rounded-xl',
-                      transactionModal.transaction.bankName?.toLowerCase() === 'cash' ? 'bg-orange-100 text-orange-700' :
-                      transactionModal.transaction.bankName?.toLowerCase().includes('telebirr') || transactionModal.transaction.bankName?.toLowerCase().includes('pesa') ? 'bg-orange-100 text-orange-700' :
-                      'bg-orange-100 text-orange-700'
-                    )}>
-                      {getBankIcon(transactionModal.transaction.bankName)}
-                    </div>
-                    <div>
-                      <p className="text-lg font-bold text-gray-900">{transactionModal.transaction.bankName || 'Unknown'}</p>
-                      <p className="text-sm text-gray-500">Payment Provider</p>
+                {/* Payment Method - PROFESSIONAL DESIGN */}
+                <div className="bg-gradient-to-br from-blue-50 to-blue-50 rounded-xl p-5 border-2 border-blue-200 shadow-sm">
+                  <div className="flex items-center gap-2 mb-3">
+                    <svg className="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
+                    </svg>
+                    <p className="text-sm font-bold text-blue-700 uppercase tracking-wide">Payment Method</p>
+                  </div>
+                  <div className="bg-white rounded-lg p-4 border border-blue-300">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-md flex-shrink-0">
+                        {getBankIcon(transactionModal.transaction.bankName)}
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-lg font-black text-gray-900">{transactionModal.transaction.bankName || 'Unknown'}</p>
+                        <p className="text-sm text-blue-600 font-semibold">Payment Provider</p>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Served By - Waiter Info */}
-                <div className="bg-white rounded-xl p-4 border-2 border-gray-200">
-                  <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">Served By</p>
-                  <div className="flex items-center gap-3">
-                    <div className="p-3 rounded-xl bg-orange-100 text-orange-700">
-                      <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-lg font-bold text-gray-900">
-                        {transactionModal.transaction.waiterName || 'N/A'}
-                      </p>
-                      <p className="text-sm text-gray-500">Order Creator</p>
+                {/* Served By - Waiter Info - PROFESSIONAL DESIGN */}
+                <div className="bg-gradient-to-br from-orange-50 to-orange-50 rounded-xl p-5 border-2 border-orange-200 shadow-sm">
+                  <div className="flex items-center gap-2 mb-3">
+                    <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                    </svg>
+                    <p className="text-sm font-bold text-orange-700 uppercase tracking-wide">Served By</p>
+                  </div>
+                  <div className="bg-white rounded-lg p-4 border border-orange-300">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-md flex-shrink-0">
+                        <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-lg font-black text-gray-900">
+                          {transactionModal.transaction.waiterName || 'Not Available'}
+                        </p>
+                        <p className="text-sm text-orange-600 font-semibold">Order Creator</p>
+                      </div>
                     </div>
                   </div>
                 </div>

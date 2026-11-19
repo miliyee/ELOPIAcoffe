@@ -382,9 +382,15 @@ const CashierPage: React.FC = () => {
                     {order.status !== 'paid' && (
                       <button
                         onClick={() => {
-                          // Find waiter name from createdBy field
-                          const waiter = users.find(u => u.id === order.createdBy);
-                          const waiterName = waiter ? waiter.name : 'Unknown';
+                          // AGGRESSIVE FIX: Use getWaiterName helper function
+                          const waiterName = getWaiterName(order.createdBy);
+                          
+                          console.log('🔍 [Cashier] Setting payment data:', {
+                            orderId: order.id || order._id,
+                            createdBy: order.createdBy,
+                            waiterName: waiterName,
+                            usersLoaded: users.length
+                          });
                           
                           setPaymentData({
                             orderId: order.id || order._id || '',  // ← FIX: Fallback to _id if id is undefined
@@ -493,9 +499,15 @@ const CashierPage: React.FC = () => {
                           {order.status !== 'paid' && (
                             <button
                               onClick={() => {
-                                // Find waiter name from createdBy field
-                                const waiter = users.find(u => u.id === order.createdBy);
-                                const waiterName = waiter ? waiter.name : 'Unknown';
+                                // AGGRESSIVE FIX: Use getWaiterName helper function
+                                const waiterName = getWaiterName(order.createdBy);
+                                
+                                console.log('🔍 [Cashier Desktop] Setting payment data:', {
+                                  orderId: order.id || order._id,
+                                  createdBy: order.createdBy,
+                                  waiterName: waiterName,
+                                  usersLoaded: users.length
+                                });
                                 
                                 setPaymentData({
                                   orderId: order.id || order._id || '',  // ← FIX: Fallback to _id if id is undefined
