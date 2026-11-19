@@ -60,8 +60,8 @@ const AppContent: React.FC = () => {
     };
   }, [isAuthenticated]);
 
-  // Apply inactivity timeout for waiter users (1 minute)
-  useInactivityTimeout(60000);
+  // Apply inactivity timeout for waiter users (3 hours = 3 * 60 * 60 * 1000 = 10,800,000 ms)
+  useInactivityTimeout(10800000);
 
   // Check if current route should hide bottom navigation
   const hideNavRoutes = ['/table-link', '/login', '/browse-menu', '/access-expired', '/l/', '/m/'];

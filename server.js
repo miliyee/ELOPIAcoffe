@@ -188,12 +188,14 @@ const FinanceTransaction = mongoose.model('FinanceTransaction', financeTransacti
 // Attendance Schema
 const attendanceSchema = new mongoose.Schema({
   id: { type: String, unique: true, sparse: true },
-  employeeId: String,
-  employeeName: String,
-  date: { type: Date, default: Date.now },
-  checkIn: String,
-  checkOut: String,
+  employeeId: { type: String, required: true },
+  employeeName: { type: String, required: true },
+  date: String, // YYYY-MM-DD format
+  checkIn: String, // ISO timestamp
+  checkOut: String, // ISO timestamp
   status: { type: String, enum: ['present', 'absent', 'late', 'half-day'], default: 'present' },
+  workHours: { type: Number, default: 0 },
+  overtimeHours: { type: Number, default: 0 },
   notes: String,
   createdAt: { type: Date, default: Date.now }
 });
@@ -3158,6 +3160,127 @@ const server = http.createServer(async (req, res) => {
     });
     return;
   }
+
+  // ===== ATTENDANCE API ENDPOINTS =====
+  
+  // Get all attendance records
+  if (pathname === '/api/attendance' && req.method === 'GET') {
+    try {
+      const attendance = await Attendance.find().sort({ date: -1 });
+      console.log('[ATTENDANCE] Retrieved', attendance.length, 'records');
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: attendance }));
+    } catch (err) {
+      console.error('[ATTENDANCE] Error fetching records:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // Create attendance record (entrance time)
+  if (pathname === '/api/attendance' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const data = JSON.parse(body);
+        console.log('[ATTENDANCE] Creating record:', data);
+        
+        const attendance = new Attendance({
+          id: `attendance-${Date.now()}`,
+          employeeId: data.employeeId,
+          employeeName: data.employeeName,
+          date: data.date,
+          checkIn: data.checkIn,
+          checkOut: data.checkOut,
+          status: data.status || 'present',
+          workHours: data.workHours || 0,
+          overtimeHours: data.overtimeHours || 0,
+          notes: data.notes || ''
+        });
+        
+        await attendance.save();
+        console.log('[ATTENDANCE] ✓ Record created:', attendance.id);
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: attendance }));
+      } catch (err) {
+        console.error('[ATTENDANCE] Error creating record:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Update attendance record (exit time)
+  if (pathname.startsWith('/api/attendance/') && req.method === 'PUT') {
+    const recordId = pathname.split('/')[3];
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const updates = JSON.parse(body);
+        console.log('[ATTENDANCE] Updating record:', recordId, updates);
+        
+        // Try both _id and custom id field
+        let attendance = await Attendance.findById(recordId).catch(() => null);
+        if (!attendance) {
+          attendance = await Attendance.findOne({ id: recordId });
+        }
+        
+        if (!attendance) {
+          res.writeHead(404);
+          res.end(JSON.stringify({ success: false, error: 'Attendance record not found' }));
+          return;
+        }
+        
+        // Update fields
+        if (updates.checkOut) attendance.checkOut = updates.checkOut;
+        if (updates.workHours !== undefined) attendance.workHours = updates.workHours;
+        if (updates.overtimeHours !== undefined) attendance.overtimeHours = updates.overtimeHours;
+        if (updates.status) attendance.status = updates.status;
+        if (updates.notes) attendance.notes = updates.notes;
+        
+        await attendance.save();
+        console.log('[ATTENDANCE] ✓ Record updated:', recordId);
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: attendance }));
+      } catch (err) {
+        console.error('[ATTENDANCE] Error updating record:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // Delete attendance record
+  if (pathname.startsWith('/api/attendance/') && req.method === 'DELETE') {
+    const recordId = pathname.split('/')[3];
+    try {
+      // Try both _id and custom id field
+      let attendance = await Attendance.findByIdAndDelete(recordId).catch(() => null);
+      if (!attendance) {
+        attendance = await Attendance.findOneAndDelete({ id: recordId });
+      }
+      
+      if (attendance) {
+        console.log('[ATTENDANCE] ✓ Record deleted:', recordId);
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, message: 'Attendance record deleted' }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Attendance record not found' }));
+      }
+    } catch (err) {
+      console.error('[ATTENDANCE] Error deleting record:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
 
   // ===== 404 NOT FOUND =====
   // If we reach here and it's an API request, return 404 JSON
