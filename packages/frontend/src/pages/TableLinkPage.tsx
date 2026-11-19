@@ -1,7 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useTableStore } from '../store/tableStore';
 import { ElopiaLogo } from '../components/ElopiaLogo';
+import { 
+  storeAccessToken, 
+  validateAccessToken, 
+  getRemainingTime, 
+  showExpirationWarning,
+  showRefreshReminder,
+  clearAccessToken
+} from '../services/secureAccessService';
 
 interface Table {
   id: string;
@@ -13,11 +21,75 @@ interface Table {
 
 const TableLinkPage: React.FC = () => {
   const { tableData } = useParams<{ tableData: string }>();
+  const navigate = useNavigate();
   const [selectedTable, setSelectedTable] = useState<Table | null>(null);
   const [showCallConfirmation, setShowCallConfirmation] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [debugInfo, setDebugInfo] = useState<string>('');
   const [processedCallId, setProcessedCallId] = useState<string | null>(null);
+  const [accessExpired, setAccessExpired] = useState(false);
+  const [timeRemaining, setTimeRemaining] = useState<number>(0);
+
+  // API URL helper - uses relative paths (no base URL exposure)
+  const getApiUrl = (path: string) => {
+    return `/api${path}`;
+  };
+
+  // Token validation and expiration monitoring
+  useEffect(() => {
+    // Create new token when component mounts
+    if (tableData) {
+      const token = storeAccessToken('table', tableData);
+      console.log('[TABLE LINK] Access token created');
+    }
+
+    // Monitor token expiration
+    const expirationInterval = setInterval(() => {
+      if (!validateAccessToken('table')) {
+        setAccessExpired(true);
+        showExpirationWarning();
+        clearInterval(expirationInterval);
+        
+        // Redirect to expired page after 3 seconds
+        setTimeout(() => {
+          clearAccessToken();
+          window.location.href = '/access-expired';
+        }, 3000);
+        return;
+      }
+
+      const remaining = getRemainingTime();
+      setTimeRemaining(remaining);
+
+      // Show reminder at 30 seconds remaining
+      if (remaining > 0 && remaining <= 30000 && remaining > 27000) {
+        showRefreshReminder(Math.floor(remaining / 1000));
+      }
+    }, 1000);
+
+    return () => clearInterval(expirationInterval);
+  }, [tableData]);
+
+  // Prevent access if token expired
+  if (accessExpired) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-50 to-white flex items-center justify-center">
+        <div className="text-center p-8">
+          <div className="text-8xl mb-6">⏱️</div>
+          <h1 className="text-3xl font-bold text-red-600 mb-4">Access Expired</h1>
+          <p className="text-gray-600 mb-6">
+            This link has expired after 3 minutes for security reasons.
+          </p>
+          <p className="text-lg font-semibold text-gray-800 mb-8">
+            Please scan the QR code again or copy the link from the system.
+          </p>
+          <div className="inline-block px-6 py-3 bg-red-100 text-red-800 rounded-lg border-2 border-red-300">
+            Security measure to protect menu content
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Auto-reset to "available" 5 seconds after waiter accepts
   useEffect(() => {
@@ -28,14 +100,9 @@ const TableLinkPage: React.FC = () => {
         try {
           console.log('[AUTO-RESET] 🔄 Starting auto-reset after 5 seconds');
           
-          // Determine API URLs
-          const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-          const callsApiUrl = isLocalhost
-            ? 'http://localhost:3001/api/waiter-calls'
-            : 'https://elopiacoffe.onrender.com/api/waiter-calls';
-          const tableApiUrl = isLocalhost
-            ? `http://localhost:3001/api/tables/${selectedTable.id}`
-            : `https://elopiacoffe.onrender.com/api/tables/${selectedTable.id}`;
+          // Determine API URLs - use relative paths
+          const callsApiUrl = getApiUrl('/waiter-calls');
+          const tableApiUrl = getApiUrl(`/tables/${selectedTable.id}`);
           
           // Delete all calls for this table
           const response = await fetch(callsApiUrl);
@@ -47,9 +114,7 @@ const TableLinkPage: React.FC = () => {
             for (const call of callsForThisTable) {
               // Use _id from MongoDB, not id
               const callId = call._id || call.id;
-              const deleteUrl = isLocalhost
-                ? `http://localhost:3001/api/waiter-calls/${callId}`
-                : `https://elopiacoffe.onrender.com/api/waiter-calls/${callId}`;
+            const deleteUrl = getApiUrl(`/waiter-calls/${callId}`);
               await fetch(deleteUrl, {
                 method: 'DELETE',
               });
@@ -135,11 +200,8 @@ const TableLinkPage: React.FC = () => {
 
     const interval = setInterval(async () => {
       try {
-        // Determine API URLs - use localhost if testing locally, otherwise use production
-        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-        const callsApiUrl = isLocalhost
-          ? 'http://localhost:3001/api/waiter-calls'
-          : 'https://elopiacoffe.onrender.com/api/waiter-calls';
+        // Determine API URLs - use relative paths
+        const callsApiUrl = getApiUrl('/waiter-calls');
         
         // REMOVED: Table API polling (tables use localStorage only, no backend endpoint)
         
@@ -233,14 +295,10 @@ const TableLinkPage: React.FC = () => {
       
       console.log('[CALL] 📤 Sending call to API:', newCall);
       
-      // Determine API URL - use localhost if testing locally, otherwise use production
-      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const apiUrl = isLocalhost 
-        ? 'http://localhost:3001/api/waiter-calls'
-        : 'https://elopiacoffe.onrender.com/api/waiter-calls'; // Production (no port)
+      // Determine API URL - use relative path
+      const apiUrl = getApiUrl('/waiter-calls');
       
-      console.log('[CALL] 🌐 API URL:', apiUrl);
-      console.log('[CALL] 🏠 Is localhost?', isLocalhost);
+      console.log('[CALL] 📤 Sending call to API');
 
       // Add table to frontend store FIRST
       const store = useTableStore.getState();
@@ -279,9 +337,7 @@ const TableLinkPage: React.FC = () => {
         setSelectedTable(updatedTable);
 
         // Update on API
-        const tableApiUrl = isLocalhost
-          ? `http://localhost:3001/api/tables/${selectedTable.id}`
-          : `https://elopiacoffe.onrender.com/api/tables/${selectedTable.id}`;
+        const tableApiUrl = getApiUrl(`/tables/${selectedTable.id}`);
         
         console.log('[CALL] 🔄 Updating table status at:', tableApiUrl);
         
@@ -527,14 +583,9 @@ const TableLinkPage: React.FC = () => {
                     try {
                       console.log('[MANUAL-RESET] 🔄 User triggered reset');
                       
-                      // Determine API URLs
-                      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-                      const callsApiUrl = isLocalhost
-                        ? 'http://localhost:3001/api/waiter-calls'
-                        : 'https://elopiacoffe.onrender.com/api/waiter-calls';
-                      const tableApiUrl = isLocalhost
-                        ? `http://localhost:3001/api/tables/${selectedTable.id}`
-                        : `https://elopiacoffe.onrender.com/api/tables/${selectedTable.id}`;
+                      // Determine API URLs - use relative paths
+                      const callsApiUrl = getApiUrl('/waiter-calls');
+                      const tableApiUrl = getApiUrl(`/tables/${selectedTable.id}`);
                       
                       // Delete all calls for this table
                       const response = await fetch(callsApiUrl);
@@ -545,9 +596,7 @@ const TableLinkPage: React.FC = () => {
                         
                         for (const call of callsForThisTable) {
                           const callId = call._id || call.id;
-                          const deleteUrl = isLocalhost
-                            ? `http://localhost:3001/api/waiter-calls/${callId}`
-                            : `https://elopiacoffe.onrender.com/api/waiter-calls/${callId}`;
+                          const deleteUrl = getApiUrl(`/waiter-calls/${callId}`);
                           await fetch(deleteUrl, {
                             method: 'DELETE',
                           });

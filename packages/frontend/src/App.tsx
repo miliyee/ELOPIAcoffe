@@ -30,6 +30,7 @@ import AccountPage from './pages/AccountPage';
 import AttendancePage from './pages/AttendancePage';
 import RobotPage from './pages/RobotPage';
 import TableLinkPage from './pages/TableLinkPage';
+import AccessExpiredPage from './pages/AccessExpiredPage';
 import DebugPage from './pages/DebugPage';
 import TestOrderChangePage from './pages/TestOrderChangePage';
 import { TestReadyOrdersPage } from './pages/TestReadyOrders';
@@ -62,7 +63,7 @@ const AppContent: React.FC = () => {
   useInactivityTimeout(60000);
 
   // Check if current route should hide bottom navigation
-  const hideNavRoutes = ['/table-link', '/login', '/browse-menu'];
+  const hideNavRoutes = ['/table-link', '/login', '/browse-menu', '/access-expired'];
   const shouldHideNav = hideNavRoutes.some(route => location.pathname.startsWith(route));
 
   return (
@@ -121,6 +122,10 @@ const AppContent: React.FC = () => {
             <Route
               path="/browse-menu"
               element={<CustomerMenuPage />}
+            />
+            <Route
+              path="/access-expired"
+              element={<AccessExpiredPage />}
             />
             <Route
               path="/orders"
