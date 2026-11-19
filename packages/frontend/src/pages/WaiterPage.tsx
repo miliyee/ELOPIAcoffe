@@ -432,17 +432,21 @@ const WaiterPage: React.FC = () => {
     return shouldShow;
   });
   
-  // Filter ready orders - show ONLY orders created by THIS waiter AND not paid
-  const allReadyOrders = orders.filter((o) => o.status === 'ready' || o.status === 'completed');
+  // ULTRA AGGRESSIVE FIX: Filter ready orders - EXPLICITLY EXCLUDE PAID ORDERS
+  const allReadyOrders = orders.filter((o) => 
+    (o.status === 'ready' || o.status === 'completed') && o.status !== 'paid'
+  );
   
   // CRITICAL FIX: Show only ready/completed orders created by current waiter (EXCLUDE PAID)
   // Use createdBy field to filter (most accurate)
   const myReadyOrders = allReadyOrders.filter(o => o.createdBy === waiterId);
   
-  console.log('[WAITER] 📊 Ready orders:', {
+  console.log('[WAITER] 📊 Ready orders (EXCLUDING PAID):', {
     total: allReadyOrders.length,
     shownToMe: myReadyOrders.length,
     myWaiterId: waiterId,
+    allOrdersInSystem: orders.length,
+    paidOrders: orders.filter(o => o.status === 'paid').length,
     orders: myReadyOrders.map(o => ({ id: o.id, table: o.tableNumber, status: o.status, createdBy: o.createdBy }))
   });
   
@@ -480,10 +484,10 @@ const WaiterPage: React.FC = () => {
     }
   }, [visibleReadyOrders.length, showReadyBanner]);
 
-  const pendingOrders = orders.filter((o) => o.status === 'pending').length;
-  const startedOrders = orders.filter((o) => o.status === 'preparing').length;
+  const pendingOrders = orders.filter((o) => o.status === 'pending' && o.status !== 'paid').length;
+  const startedOrders = orders.filter((o) => o.status === 'preparing' && o.status !== 'paid').length;
   const readyOrders = visibleReadyOrders.length;
-  const totalOrders = orders.length;
+  const totalOrders = orders.filter((o) => o.status !== 'paid').length; // Exclude paid from total
 
   // Notification system for new calls
   React.useEffect(() => {
