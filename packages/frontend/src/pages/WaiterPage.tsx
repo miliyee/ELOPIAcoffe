@@ -433,21 +433,45 @@ const WaiterPage: React.FC = () => {
   });
   
   // ULTRA AGGRESSIVE FIX: Filter ready orders - EXPLICITLY EXCLUDE PAID ORDERS
-  const allReadyOrders = orders.filter((o) => 
-    (o.status === 'ready' || o.status === 'completed') && o.status !== 'paid'
-  );
+  // Filter out ANY order with 'paid' status - these should NEVER appear
+  const allReadyOrders = orders.filter((o) => {
+    const isPaid = o.status === 'paid';
+    const isReadyOrCompleted = o.status === 'ready' || o.status === 'completed';
+    
+    // AGGRESSIVE LOGGING
+    if (isPaid) {
+      console.log('🚫 [WAITER] BLOCKING PAID ORDER from display:', {
+        id: o.id,
+        orderNumber: o.orderNumber,
+        status: o.status,
+        table: o.tableNumber
+      });
+    }
+    
+    // ONLY show ready/completed, NEVER show paid
+    return isReadyOrCompleted && !isPaid;
+  });
   
   // CRITICAL FIX: Show only ready/completed orders created by current waiter (EXCLUDE PAID)
   // Use createdBy field to filter (most accurate)
-  const myReadyOrders = allReadyOrders.filter(o => o.createdBy === waiterId);
+  const myReadyOrders = allReadyOrders.filter(o => {
+    const isMyOrder = o.createdBy === waiterId;
+    return isMyOrder;
+  });
   
-  console.log('[WAITER] 📊 Ready orders (EXCLUDING PAID):', {
-    total: allReadyOrders.length,
+  console.log('[WAITER] 📊 Ready orders (ULTRA AGGRESSIVE PAID EXCLUSION):', {
+    totalOrdersInSystem: orders.length,
+    paidOrdersInSystem: orders.filter(o => o.status === 'paid').length,
+    readyOrCompleted: allReadyOrders.length,
     shownToMe: myReadyOrders.length,
     myWaiterId: waiterId,
-    allOrdersInSystem: orders.length,
-    paidOrders: orders.filter(o => o.status === 'paid').length,
-    orders: myReadyOrders.map(o => ({ id: o.id, table: o.tableNumber, status: o.status, createdBy: o.createdBy }))
+    visibleOrders: myReadyOrders.map(o => ({ 
+      id: o.id, 
+      orderNumber: o.orderNumber,
+      table: o.tableNumber, 
+      status: o.status, 
+      createdBy: o.createdBy 
+    }))
   });
   
   // Clean up dismissed IDs ONLY when orders are truly gone
@@ -488,6 +512,19 @@ const WaiterPage: React.FC = () => {
   const startedOrders = orders.filter((o) => o.status === 'preparing' && o.status !== 'paid').length;
   const readyOrders = visibleReadyOrders.length;
   const totalOrders = orders.filter((o) => o.status !== 'paid').length; // Exclude paid from total
+  
+  // ULTRA AGGRESSIVE FIX: Create filtered orders list WITHOUT paid orders for display
+  const displayOrders = orders.filter((o) => {
+    const isPaid = o.status === 'paid';
+    if (isPaid) {
+      console.log('🚫 [WAITER] HIDING PAID ORDER from All Orders list:', {
+        id: o.id,
+        orderNumber: o.orderNumber,
+        status: o.status
+      });
+    }
+    return !isPaid; // NEVER show paid orders
+  });
 
   // Notification system for new calls
   React.useEffect(() => {
@@ -1308,13 +1345,13 @@ const WaiterPage: React.FC = () => {
             </div>
 
             {/* Orders List - Professional Design */}
-            {orders.length > 0 ? (
+            {displayOrders.length > 0 ? (
               <div className="bg-white rounded-xl border-2 border-gray-200 shadow-lg overflow-hidden lg:rounded-2xl">
                 <div className="bg-gradient-to-r from-gray-100 to-gray-200 px-4 py-3 border-b-2 border-gray-300 lg:px-6 lg:py-4">
-                  <h3 className="text-sm font-bold text-gray-900 lg:text-lg">All Orders</h3>
+                  <h3 className="text-sm font-bold text-gray-900 lg:text-lg">All Orders (Excluding Paid)</h3>
                 </div>
                 <div className="divide-y-2 divide-gray-100">
-                  {orders.map((order, idx) => (
+                  {displayOrders.map((order, idx) => (
                     <div
                       key={order.id}
                       className="p-4 hover:bg-orange-50 transition-all cursor-pointer lg:p-5 hover:shadow-inner"
