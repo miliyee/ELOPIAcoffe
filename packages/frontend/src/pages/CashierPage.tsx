@@ -381,7 +381,7 @@ const CashierPage: React.FC = () => {
                       <button
                         onClick={() => {
                           setPaymentData({
-                            orderId: order.id,
+                            orderId: order.id || order._id || '',  // ← FIX: Fallback to _id if id is undefined
                             amount: order.totalAmount,
                             selectedBank: '',
                             transactionId: '',
@@ -486,7 +486,7 @@ const CashierPage: React.FC = () => {
                             <button
                               onClick={() => {
                                 setPaymentData({
-                                  orderId: order.id,
+                                  orderId: order.id || order._id || '',  // ← FIX: Fallback to _id if id is undefined
                                   amount: order.totalAmount,
                                   selectedBank: '',
                                   transactionId: '',
