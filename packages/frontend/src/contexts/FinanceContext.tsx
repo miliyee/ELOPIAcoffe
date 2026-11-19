@@ -16,6 +16,8 @@ export interface FinanceTransaction {
   vatRate?: number;
   vatAmount?: number;
   amountBeforeVat?: number;
+  waiterName?: string;
+  waiterId?: string;
 }
 
 interface FinanceContextType {

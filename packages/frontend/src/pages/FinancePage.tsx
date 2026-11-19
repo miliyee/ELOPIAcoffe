@@ -946,6 +946,24 @@ const FinancePage: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Served By - Waiter Info */}
+                <div className="bg-white rounded-xl p-4 border-2 border-gray-200">
+                  <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-3">Served By</p>
+                  <div className="flex items-center gap-3">
+                    <div className="p-3 rounded-xl bg-orange-100 text-orange-700">
+                      <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-lg font-bold text-gray-900">
+                        {transactionModal.transaction.waiterName || 'N/A'}
+                      </p>
+                      <p className="text-sm text-gray-500">Order Creator</p>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Transaction ID - Highlighted */}
                 <div className="bg-gradient-to-br from-orange-50 to-orange-50 rounded-xl p-5 border-2 border-orange-200">
                   <div className="flex items-center gap-2 mb-3">

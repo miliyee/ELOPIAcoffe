@@ -12,6 +12,8 @@ interface PaymentData {
   transactionId: string;
   paymentReason: string;
   vatRate: number; // VAT percentage (default 15%)
+  waiterName?: string;
+  waiterId?: string;
 }
 
 const BANK_CATEGORIES = {
@@ -380,6 +382,10 @@ const CashierPage: React.FC = () => {
                     {order.status !== 'paid' && (
                       <button
                         onClick={() => {
+                          // Find waiter name from createdBy field
+                          const waiter = users.find(u => u.id === order.createdBy);
+                          const waiterName = waiter ? waiter.name : 'Unknown';
+                          
                           setPaymentData({
                             orderId: order.id || order._id || '',  // ← FIX: Fallback to _id if id is undefined
                             amount: order.totalAmount,
@@ -387,7 +393,9 @@ const CashierPage: React.FC = () => {
                             transactionId: '',
                             paymentReason: '',
                             vatRate: 15,
-                          });
+                            waiterName: waiterName,
+                            waiterId: order.createdBy,
+                          } as any);
                           setShowBankDropdown(false);
                           setPaymentModal(true);
                         }}
@@ -485,6 +493,10 @@ const CashierPage: React.FC = () => {
                           {order.status !== 'paid' && (
                             <button
                               onClick={() => {
+                                // Find waiter name from createdBy field
+                                const waiter = users.find(u => u.id === order.createdBy);
+                                const waiterName = waiter ? waiter.name : 'Unknown';
+                                
                                 setPaymentData({
                                   orderId: order.id || order._id || '',  // ← FIX: Fallback to _id if id is undefined
                                   amount: order.totalAmount,
@@ -492,7 +504,9 @@ const CashierPage: React.FC = () => {
                                   transactionId: '',
                                   paymentReason: '',
                                   vatRate: 15,
-                                });
+                                  waiterName: waiterName,
+                                  waiterId: order.createdBy,
+                                } as any);
                                 setShowBankDropdown(false);
                                 setPaymentModal(true);
                               }}
@@ -739,6 +753,8 @@ const CashierPage: React.FC = () => {
                       orderId: paymentData.orderId,
                       bankName: selectedBankInfo?.name || 'Cash',
                       transactionRef: paymentData.transactionId,
+                      waiterName: paymentData.waiterName,
+                      waiterId: paymentData.waiterId,
                     });
 
                     setPaymentModal(false);
