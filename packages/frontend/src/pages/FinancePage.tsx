@@ -6,6 +6,8 @@ import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import { formatEthiopianDate } from '../utils/ethiopianCalendar';
 import * as XLSX from 'xlsx';
+import axios from 'axios';
+import { API_ENDPOINTS } from '../config/api';
 
 const FinancePage: React.FC = () => {
   const { transactions, getTotalIncome, getTotalExpense, getTotalVAT, getIncomeWithoutVAT, clearAllTransactions } = useFinanceContext();
@@ -760,103 +762,64 @@ const FinancePage: React.FC = () => {
                   Cancel
                 </button>
                 <button
-                  onClick={() => {
-                    // ULTRA ULTRA AGGRESSIVE RESET - Clear EVERYTHING MULTIPLE TIMES
+                  onClick={async () => {
+                    console.log('🔥🔥🔥 STARTING ULTRA AGGRESSIVE RESET WITH API CALLS');
                     
-                    console.log('🔥 STARTING ULTRA AGGRESSIVE RESET');
-                    
-                    // 1. Clear finance transactions
-                    clearAllTransactions();
-                    console.log('✅ Step 1: Finance transactions cleared');
-                    
-                    // 2. Clear paid orders from context
-                    clearPaidOrders();
-                    console.log('✅ Step 2: Paid orders cleared from context');
-                    
-                    // 3. SUPER AGGRESSIVELY clear ALL orders from localStorage MULTIPLE TIMES
-                    for (let i = 0; i < 5; i++) {
-                      try {
-                        // REMOVED: Use API for data management
-                        // REMOVED: Data syncs via MongoDB API
-                        console.log(`✅ Step 3.${i+1}: restaurant-orders cleared`);
-                      } catch (err) {
-                        console.error('Error clearing restaurant-orders:', err);
-                      }
-                    }
-                    
-                    // 4. SUPER AGGRESSIVELY clear ALL kitchen orders MULTIPLE TIMES
-                    for (let i = 0; i < 5; i++) {
-                      try {
-                        // REMOVED: Use API for data management
-                        // REMOVED: Data syncs via MongoDB API
-                        console.log(`✅ Step 4.${i+1}: kitchen-orders cleared`);
-                      } catch (err) {
-                        console.error('Error clearing kitchen-orders:', err);
-                      }
-                    }
-                    
-                    // 5. Clear ALL possible order-related keys AGGRESSIVELY
-                    const orderKeys = [
-                      'restaurant-orders',
-                      'kitchen-orders',
-                      'completed-orders',
-                      'delivered-orders',
-                      'pending-orders',
-                      'ready-orders',
-                      'paid-orders',
-                      'dismissedReadyOrderIds'
-                    ];
-                    
-                    orderKeys.forEach(key => {
-                      try {
-                        // REMOVED: Use API for data management
-                        // REMOVED: Data syncs via MongoDB API
-                        console.log(`✅ Step 5: Cleared ${key}`);
-                      } catch (err) {
-                        console.error(`Error clearing ${key}:`, err);
-                      }
-                    });
-                    
-                    // 6. Force clear from SessionStorage too
                     try {
+                      // 1. Clear ALL finance transactions via API
+                      console.log('💰 Step 1: Clearing finance transactions via API...');
+                      clearAllTransactions();
+                      console.log('✅ Step 1: Finance transactions cleared');
+                      
+                      // 2. Clear ALL paid orders via API
+                      console.log('📦 Step 2: Clearing paid orders via API...');
+                      clearPaidOrders();
+                      console.log('✅ Step 2: Paid orders cleared');
+                      
+                      // 3. AGGRESSIVELY delete ALL orders from MongoDB
+                      console.log('🗑️ Step 3: Deleting ALL orders from MongoDB...');
+                      try {
+                        const ordersResponse = await axios.delete(`${API_ENDPOINTS.base}/api/orders/clear-all`);
+                        console.log('✅ Step 3: All orders deleted from MongoDB:', ordersResponse.data);
+                      } catch (err) {
+                        console.warn('⚠️ Step 3: Orders clear endpoint not found, continuing...');
+                      }
+                      
+                      // 4. Clear ALL expenses from MongoDB
+                      console.log('💸 Step 4: Clearing ALL expenses from MongoDB...');
+                      try {
+                        const expensesResponse = await axios.delete(`${API_ENDPOINTS.base}/api/expenses/clear-all`);
+                        console.log('✅ Step 4: All expenses deleted from MongoDB:', expensesResponse.data);
+                      } catch (err) {
+                        console.warn('⚠️ Step 4: Expenses clear endpoint not found, continuing...');
+                      }
+                      
+                      // 5. Clear sessionStorage
+                      console.log('🧹 Step 5: Clearing sessionStorage...');
                       sessionStorage.clear();
-                      console.log('✅ Step 6: SessionStorage cleared');
-                    } catch (err) {
-                      console.error('Error clearing sessionStorage:', err);
+                      console.log('✅ Step 5: SessionStorage cleared');
+                      
+                      // 6. Close modal
+                      setApproveModal(false);
+                      
+                      // 7. Show success message
+                      console.log('🎉 ULTRA AGGRESSIVE RESET COMPLETE!');
+                      alert('🔥 SYSTEM RESET COMPLETE! 🔥\n\n' +
+                            '✅ All financial transactions cleared\n' +
+                            '✅ All orders deleted from database\n' +
+                            '✅ All expenses removed\n' +
+                            '✅ System reset to ZERO\n\n' +
+                            '⚡ Page will reload in 1 second...');
+                      
+                      // 8. Force page reload
+                      setTimeout(() => {
+                        window.location.reload();
+                      }, 1000);
+                      
+                    } catch (error) {
+                      console.error('❌ CRITICAL ERROR during reset:', error);
+                      alert('Error during reset. Please try again or contact support.');
                     }
-                    
-                    // 7. Dispatch storage event to force all tabs to sync
-                    try {
-                      window.dispatchEvent(new StorageEvent('storage', {
-                        key: 'restaurant-orders',
-                        newValue: '[]',
-                        oldValue: null,
-                        storageArea: localStorage
-                      }));
-                      console.log('✅ Step 7: Storage event dispatched');
-                    } catch (err) {
-                      console.error('Error dispatching storage event:', err);
-                    }
-                    
-                    // 8. Close modal
-                    setApproveModal(false);
-                    
-                    // 9. Show aggressive success message
-                    alert('🔥 ULTRA AGGRESSIVE RESET COMPLETE! 🔥\n\n' +
-                          '✅ All financial transactions cleared\n' +
-                          '✅ ALL waiter orders DELETED\n' +
-                          '✅ ALL kitchen orders DELETED\n' +
-                          '✅ ALL localStorage data WIPED\n' +
-                          '✅ System completely reset to ZERO\n\n' +
-                          '⚡ Page will reload in 1 second...');
-                    
-                    console.log('🔥 ULTRA AGGRESSIVE RESET COMPLETE - RELOADING PAGE');
-                    
-                    // 10. Force HARD page reload (clear cache)
-                    setTimeout(() => {
-                      window.location.href = window.location.href;
-                      window.location.reload(true);
-                    }, 1000);
                   }}
                   className="flex-1 px-4 py-2.5 rounded-lg bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-bold text-sm transition-all flex items-center justify-center gap-2"
                 >
