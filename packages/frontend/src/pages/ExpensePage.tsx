@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useExpenseContext } from '../contexts/ExpenseContext';
+import { useFinanceContext } from '../contexts/FinanceContext';
 import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 
 const ExpensePage: React.FC = () => {
   const { expenses, addExpense, deleteExpense, getExpensesByCategory, getTotalExpenses } = useExpenseContext();
+  const { addTransaction } = useFinanceContext();
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
     category: 'Supplies' as const,
@@ -22,17 +24,35 @@ const ExpensePage: React.FC = () => {
       return;
     }
 
-    await addExpense({
-      category: formData.category,
-      description: formData.description,
-      amount: formData.amount,
-      status: 'completed',
-      createdBy: 'admin', // TODO: Get from auth context
-    });
+    // AGGRESSIVE FIX: Add to BOTH ExpenseContext AND FinanceContext
+    try {
+      // 1. Add to ExpenseContext (expense tracking system)
+      await addExpense({
+        category: formData.category,
+        description: formData.description,
+        amount: formData.amount,
+        status: 'completed',
+        createdBy: 'admin', // TODO: Get from auth context
+      });
 
-    setFormData({ category: 'Supplies', description: '', amount: 0 });
-    setShowForm(false);
-    alert('✓ Expense added successfully!');
+      // 2. AGGRESSIVELY add to FinanceContext (finance system) - THIS WAS MISSING!
+      await addTransaction({
+        type: 'expense',
+        category: formData.category,
+        description: formData.description,
+        amount: formData.amount,
+        status: 'completed',
+      });
+
+      console.log('✅ [ExpensePage] Expense added to BOTH systems!');
+
+      setFormData({ category: 'Supplies', description: '', amount: 0 });
+      setShowForm(false);
+      alert('✓ Expense added successfully!');
+    } catch (error) {
+      console.error('❌ [ExpensePage] Error adding expense:', error);
+      alert('Failed to add expense. Please try again.');
+    }
   };
 
   const handleDeleteExpense = async (id: string) => {
