@@ -7,7 +7,6 @@ import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import clsx from 'clsx';
 import { playNotificationSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
-import LogoutButton from '../components/LogoutButton';
 
 const WaiterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -1421,11 +1420,6 @@ const WaiterPage: React.FC = () => {
           animation: pulse-opaque 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
       `}</style>
-
-      {/* Fixed Bottom-Right Logout Button */}
-      <div className="fixed bottom-6 right-6 z-50 lg:bottom-8 lg:right-8">
-        <LogoutButton size="large" />
-      </div>
     </div>
   );
 };

@@ -5,7 +5,6 @@ import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import { NewOrderBanner } from '../components/NewOrderBanner';
 import { playNotificationSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
-import { LogoutButton } from '../components/LogoutButton';
 
 interface KitchenTicket {
   id: string;
@@ -684,11 +683,6 @@ const Kitchen2Page: React.FC = () => {
             )
           )}
         </div>
-      </div>
-
-      {/* Fixed Bottom-Right Logout Button */}
-      <div className="fixed bottom-6 right-6 z-50 lg:bottom-8 lg:right-8">
-        <LogoutButton size="large" />
       </div>
     </div>
   );
