@@ -3,7 +3,7 @@ import { useMenuContext, MenuItem } from '../contexts/MenuContext';
 import { useOrderContext } from '../contexts/OrderContext';
 import { useTableStore } from '../store/tableStore';
 import { useAuthStore } from '../store/authStore';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 
@@ -13,8 +13,16 @@ interface MenuItemWithDetails extends MenuItem {
   calories?: number;
 }
 
+interface LocationState {
+  tableId?: string;
+  tableNumber?: string;
+  callId?: string;
+}
+
 const MenuPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state as LocationState;
   const menuContextItems = useMenuContext().items;
   const { addOrder } = useOrderContext();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -25,6 +33,17 @@ const MenuPage: React.FC = () => {
   const [cartItems, setCartItems] = useState<MenuItemWithDetails[]>([]);
   const [showCart, setShowCart] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MenuItemWithDetails | null>(null);
+  
+  // Store table info from navigation state
+  const [tableInfo, setTableInfo] = useState<{ tableId: string; tableNumber: string }>({
+    tableId: locationState?.tableId || '',
+    tableNumber: locationState?.tableNumber || ''
+  });
+
+  useEffect(() => {
+    console.log('[MenuPage] 📍 Navigation state:', locationState);
+    console.log('[MenuPage] 📍 Table info from state:', tableInfo);
+  }, [locationState, tableInfo]);
 
   // Custom categories - 4 categories with professional SVG icons
   const customCategories = [
@@ -193,76 +212,39 @@ const MenuPage: React.FC = () => {
       return;
     }
 
-    console.log('[MenuPage] 🟡 Getting store data...');
-    // AGGRESSIVE: Complete the current waiter call and update table status
-    const waiterCalls = useTableStore.getState().waiterCalls;
-    const tables = useTableStore.getState().tables;
-    const updateTable = useTableStore.getState().updateTable;
-    const acceptedCalls = waiterCalls.filter((c) => c.status === 'accepted');
+    console.log('[MenuPage] 🟡 Getting table info from navigation state...');
+    console.log('[MenuPage] 🟢 Table ID from state:', tableInfo.tableId);
+    console.log('[MenuPage] 🟢 Table Number from state:', tableInfo.tableNumber);
     
-    console.log('[MenuPage] 🟢 ALL WAITER CALLS:', waiterCalls);
-    console.log('[MenuPage] 🟢 ACCEPTED CALLS:', acceptedCalls);
-    console.log('[MenuPage] 🟢 Found', acceptedCalls.length, 'accepted calls to complete');
-    console.log('[MenuPage] 🟢 Total waiter calls:', waiterCalls.length);
-    console.log('[MenuPage] 🟢 Total tables:', tables.length);
+    // PRIORITY 1: Use table info from navigation state (passed when waiter accepted call)
+    let currentTableId = tableInfo.tableId;
+    let currentTableNumber = tableInfo.tableNumber;
     
-    acceptedCalls.forEach((call) => {
-      console.log('[MenuPage] ✅ COMPLETING CALL:', call.id);
+    // PRIORITY 2: If no table info from state, try to get from store (fallback)
+    if (!currentTableId || !currentTableNumber) {
+      console.log('[MenuPage] 🟡 No table info from state, checking store...');
+      const waiterCalls = useTableStore.getState().waiterCalls;
+      const tables = useTableStore.getState().tables;
+      const acceptedCalls = waiterCalls.filter((c) => c.status === 'accepted');
       
-      // Remove from local store only
-      useTableStore.getState().completeCall(call.id);
+      console.log('[MenuPage] 🟢 ALL WAITER CALLS:', waiterCalls);
+      console.log('[MenuPage] 🟢 ACCEPTED CALLS:', acceptedCalls);
+      console.log('[MenuPage] 🟢 Found', acceptedCalls.length, 'accepted calls to complete');
       
-      // AGGRESSIVE: Update table status to "occupied"
-      const table = tables.find(t => t.id === call.tableId);
-      if (table) {
-        console.log('[MenuPage] ✅ Updating table', call.tableId, 'to occupied');
-        updateTable(call.tableId, { status: 'occupied' });
-        
-        // Also update via API
-        fetch(`http://localhost:3001/api/tables/${call.tableId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: 'occupied' }),
-        }).catch(err => {
-          // Silently ignore
-        });
+      if (acceptedCalls.length > 0) {
+        currentTableId = acceptedCalls[0].tableId;
+        currentTableNumber = acceptedCalls[0].tableNumber;
+        console.log('[MenuPage] 📍 Got table from accepted calls');
       }
-    });
-
-    // Get current table ID and number from accepted call or tables
-    let currentTableId = acceptedCalls.length > 0 ? acceptedCalls[0].tableId : '';
-    let currentTableNumber = acceptedCalls.length > 0 ? acceptedCalls[0].tableNumber : '';
+    }
     
-    // AGGRESSIVE FIX: Check URL parameters for table info (from QR code scan)
+    // PRIORITY 3: Check URL parameters for table info (from QR code scan)
     if (!currentTableNumber) {
       const urlParams = new URLSearchParams(window.location.search);
       const tableParam = urlParams.get('table');
       if (tableParam) {
         currentTableNumber = tableParam;
         console.log('[MenuPage] 📍 Got table from URL param:', tableParam);
-      }
-    }
-    
-    // Fallback: find table by ID or by occupied status
-    if (!currentTableNumber || currentTableNumber === 'Unknown') {
-      const table = tables.find(t => 
-        (currentTableId && (t.id === currentTableId || t._id === currentTableId)) || 
-        t.status === 'occupied'
-      );
-      if (table) {
-        currentTableId = table.id || table._id;
-        currentTableNumber = String(table.number);
-        console.log('[MenuPage] 📍 Found table from store:', table.number);
-      }
-    }
-    
-    // LAST RESORT: Use table ID as number if we still don't have a number
-    if ((!currentTableNumber || currentTableNumber === 'Unknown') && currentTableId) {
-      // Extract number from table ID if it has a pattern like "table-5"
-      const match = currentTableId.match(/table-?(\d+)/i);
-      if (match) {
-        currentTableNumber = match[1];
-        console.log('[MenuPage] 📍 Extracted table number from ID:', currentTableNumber);
       }
     }
     

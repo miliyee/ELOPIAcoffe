@@ -674,8 +674,14 @@ const WaiterPage: React.FC = () => {
       // Clear active call modal
       setActiveCall(null);
 
-      // Navigate to menu
-      navigate('/menu');
+      // Navigate to menu WITH table information
+      navigate('/menu', { 
+        state: { 
+          tableId: call.tableId,
+          tableNumber: call.tableNumber,
+          callId: callId
+        } 
+      });
     } catch (err) {
       console.error('Error accepting call:', err);
     }
