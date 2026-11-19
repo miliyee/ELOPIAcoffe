@@ -407,6 +407,10 @@ const initializeDefaultData = async () => {
         { key: 'kitchen.displayDuration', value: 30, category: 'kitchen', dataType: 'number', description: 'Order display duration in minutes', isPublic: false },
         { key: 'notification.orderReadySound', value: true, category: 'notification', dataType: 'boolean', description: 'Play sound when order is ready', isPublic: false },
         { key: 'system.sessionTimeout', value: 480, category: 'system', dataType: 'number', description: 'Session timeout in minutes', isPublic: false },
+        // Attendance work schedule settings
+        { key: 'attendance.entranceTime', value: '08:00', category: 'attendance', dataType: 'string', description: 'Work entrance time (HH:MM)', isPublic: false },
+        { key: 'attendance.exitTime', value: '17:00', category: 'attendance', dataType: 'string', description: 'Work exit time (HH:MM)', isPublic: false },
+        { key: 'attendance.lateThreshold', value: '15', category: 'attendance', dataType: 'string', description: 'Late threshold in minutes', isPublic: false },
       ];
       
       await Settings.insertMany(defaultSettings);

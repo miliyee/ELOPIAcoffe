@@ -146,15 +146,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: () => {
     const state = get();
     
-    // Record checkout before logging out
+    // Record exit time before logging out
     if (state.user) {
       try {
         // Dynamic import to avoid circular dependency
-        import('../services/autoAttendance').then(({ recordCheckoutOnLogout }) => {
-          recordCheckoutOnLogout(state.user!.id, state.user!.username);
+        import('../services/attendanceService').then(({ recordExitTime }) => {
+          const userName = state.user!.firstName 
+            ? `${state.user!.firstName} ${state.user!.lastName || ''}`.trim()
+            : state.user!.username;
+          recordExitTime(state.user!.id, userName);
         });
       } catch (error) {
-        console.error('[LOGOUT] Failed to record checkout:', error);
+        console.error('[LOGOUT] Failed to record exit time:', error);
       }
     }
     

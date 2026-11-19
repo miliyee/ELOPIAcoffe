@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { authAPI } from '../services/api';
-import { recordAttendanceOnLogin } from '../services/autoAttendance';
+import { recordEntranceTime } from '../services/attendanceService';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 
 const LoginPage: React.FC = () => {
@@ -56,8 +56,11 @@ const LoginPage: React.FC = () => {
       setUser(user);
       setTokens({ accessToken, refreshToken, expiresIn: 900 });
 
-      // 🎯 AUTOMATIC ATTENDANCE RECORDING ON LOGIN
-      recordAttendanceOnLogin(user.id, user.username);
+      // 🎯 AUTOMATIC ENTRANCE TIME RECORDING ON LOGIN
+      const userName = user.firstName 
+        ? `${user.firstName} ${user.lastName || ''}`.trim()
+        : user.username;
+      recordEntranceTime(user.id, userName);
 
       // Redirect based on role and assigned kitchen
       if (user.role === 'kitchen') {
