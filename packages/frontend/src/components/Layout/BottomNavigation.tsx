@@ -103,77 +103,90 @@ const BottomNavigation: React.FC = () => {
 
   return (
     <>
-      {/* Bottom Navigation - Ultra Compact Mobile Design with Brown Theme */}
+      {/* Bottom Navigation - Responsive Flexible Design with Brown Theme */}
       <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-orange-200 shadow-lg z-40">
-        <div className="flex items-center justify-between h-16 sm:h-14 max-w-full overflow-x-auto overflow-y-hidden">
-          {/* Menu Items - Left/Center Section */}
-          <div className="flex items-center justify-start flex-1 overflow-x-auto">
-            {menuItems.map((item) => {
-              const IconComponent = item.icon;
-              const isActive = location.pathname.startsWith(item.path);
-              
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className="flex-shrink-0 min-w-[60px] h-full flex flex-col items-center justify-center gap-1 transition-all duration-200 relative active:scale-95 px-1"
-                >
-                  {/* Active indicator */}
-                  {isActive && (
+        <div className="flex items-center h-16 sm:h-14 max-w-full">
+          {/* Menu Items - Flexible Section */}
+          <div className="flex items-center flex-1 overflow-x-auto scrollbar-hide">
+            <div className="flex items-center justify-around w-full min-w-fit">
+              {menuItems.map((item) => {
+                const IconComponent = item.icon;
+                const isActive = location.pathname.startsWith(item.path);
+                
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className="flex flex-col items-center justify-center gap-1 flex-1 min-w-[70px] max-w-[120px] h-full transition-all duration-200 relative active:scale-95 px-2"
+                  >
+                    {/* Active indicator */}
+                    {isActive && (
+                      <div className={clsx(
+                        'absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 rounded-b',
+                        brownTheme.active.indicator
+                      )} />
+                    )}
+                    
+                    {/* Icon Container */}
                     <div className={clsx(
-                      'absolute top-0 left-1/2 -translate-x-1/2 w-10 h-1 rounded-b',
-                      brownTheme.active.indicator
-                    )} />
-                  )}
-                  
-                  {/* Icon Container */}
-                  <div className={clsx(
-                    'p-1.5 rounded-lg transition-all duration-200',
-                    isActive
-                      ? brownTheme.active.bg
-                      : clsx(brownTheme.inactive.bg, brownTheme.inactive.hoverBg)
-                  )}>
-                    <IconComponent 
-                      size={16}
-                      className={isActive ? brownTheme.active.text : brownTheme.inactive.text}
-                    />
-                  </div>
-                  
-                  {/* Label */}
-                  <span className={clsx(
-                    'text-[9px] sm:text-[10px] font-medium truncate max-w-full leading-tight',
-                    isActive ? brownTheme.inactive.text : 'text-gray-500'
-                  )}>
-                    {item.label}
-                  </span>
-                </Link>
-              );
-            })}
+                      'p-2 rounded-lg transition-all duration-200',
+                      isActive
+                        ? brownTheme.active.bg
+                        : clsx(brownTheme.inactive.bg, brownTheme.inactive.hoverBg)
+                    )}>
+                      <IconComponent 
+                        size={18}
+                        className={isActive ? brownTheme.active.text : brownTheme.inactive.text}
+                      />
+                    </div>
+                    
+                    {/* Label */}
+                    <span className={clsx(
+                      'text-[10px] sm:text-[11px] font-medium truncate w-full text-center leading-tight',
+                      isActive ? brownTheme.inactive.text : 'text-gray-500'
+                    )}>
+                      {item.label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
 
           {/* Logout Button - Right End (Only for non-admin users) */}
           {showLogoutButton && (
             <button
               onClick={handleLogout}
-              className="flex-shrink-0 h-full px-3 flex flex-col items-center justify-center gap-1 transition-all duration-200 active:scale-95 hover:bg-red-50 border-l border-orange-100"
+              className="flex-shrink-0 h-full px-4 flex flex-col items-center justify-center gap-1 transition-all duration-200 active:scale-95 hover:bg-red-50 border-l-2 border-orange-200"
               title="Logout"
             >
-              {/* Minimized Icon Container */}
-              <div className="p-1 rounded-md bg-red-50 hover:bg-red-100 transition-all duration-200">
+              {/* Icon Container */}
+              <div className="p-1.5 rounded-md bg-red-50 hover:bg-red-100 transition-all duration-200">
                 <LogoutIcon 
-                  size={14}
+                  size={16}
                   className="text-red-600"
                 />
               </div>
               
-              {/* Minimized Label */}
-              <span className="text-[8px] font-medium text-red-600 leading-tight">
+              {/* Label */}
+              <span className="text-[9px] sm:text-[10px] font-medium text-red-600 leading-tight whitespace-nowrap">
                 Exit
               </span>
             </button>
           )}
         </div>
       </nav>
+      
+      {/* Hide scrollbar globally for navigation */}
+      <style>{`
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
     </>
   );
 };
