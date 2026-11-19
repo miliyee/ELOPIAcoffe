@@ -432,10 +432,10 @@ const WaiterPage: React.FC = () => {
     return shouldShow;
   });
   
-  // Filter ready orders - show ONLY orders created by THIS waiter
-  const allReadyOrders = orders.filter((o) => o.status === 'ready');
+  // Filter ready orders - show ONLY orders created by THIS waiter AND not paid
+  const allReadyOrders = orders.filter((o) => o.status === 'ready' || o.status === 'completed');
   
-  // CRITICAL FIX: Show only ready orders created by current waiter
+  // CRITICAL FIX: Show only ready/completed orders created by current waiter (EXCLUDE PAID)
   // Use createdBy field to filter (most accurate)
   const myReadyOrders = allReadyOrders.filter(o => o.createdBy === waiterId);
   

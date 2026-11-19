@@ -62,7 +62,7 @@ const getBankIcon = (bankType: string) => {
 };
 
 const CashierPage: React.FC = () => {
-  const { getCashierOrders, updateOrderStatus } = useOrderContext();
+  const { getCashierOrders, updateOrderStatus, deleteOrder } = useOrderContext();
   const { addTransaction } = useFinanceContext();
   const cashierOrders = getCashierOrders() || [];
   const [filterTab, setFilterTab] = useState<'all' | 'pending' | 'completed'>('all');
@@ -749,35 +749,53 @@ const CashierPage: React.FC = () => {
                   Cancel
                 </button>
                 <button
-                  onClick={() => {
-                    updateOrderStatus(paymentData.orderId, 'paid');
-                    
-                    // Add transaction to Finance with VAT information
-                    addTransaction({
-                      type: 'income',
-                      category: 'Food Sales',
-                      description: `Order #${paymentData.orderId.slice(0, 8).toUpperCase()} - Table Payment`,
-                      amount: totalWithVat,
-                      amountBeforeVat: paymentData.amount,
-                      vatRate: paymentData.vatRate,
-                      vatAmount: vatAmount,
-                      status: 'completed',
-                      orderId: paymentData.orderId,
-                      bankName: selectedBankInfo?.name || 'Cash',
-                      transactionRef: paymentData.transactionId,
-                      waiterName: paymentData.waiterName,
-                      waiterId: paymentData.waiterId,
-                    });
+                  onClick={async () => {
+                    try {
+                      console.log('🔥🔥🔥 [Cashier] Processing payment and removing order');
+                      
+                      // 1. Update order status to 'paid'
+                      await updateOrderStatus(paymentData.orderId, 'paid');
+                      console.log('✅ [Cashier] Order marked as paid');
+                      
+                      // 2. Add transaction to Finance with VAT information
+                      await addTransaction({
+                        type: 'income',
+                        category: 'Food Sales',
+                        description: `Order #${paymentData.orderId.slice(0, 8).toUpperCase()} - Table Payment`,
+                        amount: totalWithVat,
+                        amountBeforeVat: paymentData.amount,
+                        vatRate: paymentData.vatRate,
+                        vatAmount: vatAmount,
+                        status: 'completed',
+                        orderId: paymentData.orderId,
+                        bankName: selectedBankInfo?.name || 'Cash',
+                        transactionRef: paymentData.transactionId,
+                        waiterName: paymentData.waiterName,
+                        waiterId: paymentData.waiterId,
+                      });
+                      console.log('✅ [Cashier] Transaction added to Finance');
+                      
+                      // 3. ULTRA AGGRESSIVE: Delete the paid order from database
+                      console.log('🗑️ [Cashier] AGGRESSIVELY deleting paid order from database...');
+                      await deleteOrder(paymentData.orderId);
+                      console.log('✅ [Cashier] Paid order deleted - removed from waiter view!');
 
-                    setPaymentModal(false);
-                    setPaymentData({
-                      orderId: '',
-                      amount: 0,
-                      selectedBank: '',
-                      transactionId: '',
-                      paymentReason: '',
-                      vatRate: 15,
-                    });
+                      // 4. Close modal and reset
+                      setPaymentModal(false);
+                      setPaymentData({
+                        orderId: '',
+                        amount: 0,
+                        selectedBank: '',
+                        transactionId: '',
+                        paymentReason: '',
+                        vatRate: 15,
+                      });
+                      
+                      alert('✅ Payment processed successfully!\nOrder removed from system.');
+                    } catch (error) {
+                      console.error('❌ [Cashier] Error processing payment:', error);
+                      alert('Error processing payment. Please try again.');
+                    }
                   }}
                   disabled={!paymentData.transactionId || !paymentData.selectedBank}
                   className={clsx(
