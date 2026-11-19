@@ -314,6 +314,39 @@ settingsSchema.index({ category: 1 });
 
 const Settings = mongoose.model('Settings', settingsSchema);
 
+// Short Links Schema (URL Obfuscation)
+const shortLinkSchema = new mongoose.Schema({
+  shortCode: { type: String, required: true, unique: true, index: true },
+  originalUrl: { type: String, required: true },
+  type: { type: String, enum: ['table', 'menu'], required: true },
+  tableId: String,
+  expiresAt: { type: Date, required: true },
+  accessCount: { type: Number, default: 0 },
+  lastAccessed: Date,
+  createdAt: { type: Date, default: Date.now }
+});
+shortLinkSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+shortLinkSchema.index({ shortCode: 1, expiresAt: 1 });
+
+const ShortLink = mongoose.model('ShortLink', shortLinkSchema);
+
+// Link Redirects Schema (Numeric Links)
+const linkRedirectSchema = new mongoose.Schema({
+  linkId: { type: String, required: true, unique: true, index: true },
+  targetUrl: { type: String, required: true },
+  type: { type: String, enum: ['table', 'menu'], required: true },
+  tableId: String,
+  tableNumber: String,
+  accessCount: { type: Number, default: 0 },
+  lastAccessed: Date,
+  expiresAt: { type: Date, default: () => new Date(Date.now() + 24 * 60 * 60 * 1000) },
+  createdAt: { type: Date, default: Date.now }
+});
+linkRedirectSchema.index({ linkId: 1 });
+linkRedirectSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+const LinkRedirect = mongoose.model('LinkRedirect', linkRedirectSchema);
+
 // General Notification Schema (enhanced version)
 const notificationSchema = new mongoose.Schema({
   id: { type: String, unique: true, sparse: true },
@@ -2592,6 +2625,108 @@ const server = http.createServer(async (req, res) => {
       }));
     } catch (err) {
       console.error('❌ [FEEDBACK] Error fetching stats:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // ===== SHORT LINKS ENDPOINTS (URL OBFUSCATION) =====
+  
+  // Create short link
+  if (pathname === '/api/short-links' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const linkData = JSON.parse(body);
+        console.log('[SHORT LINK] Creating:', linkData.shortCode);
+        
+        const shortLink = new ShortLink(linkData);
+        await shortLink.save();
+        
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: shortLink }));
+      } catch (err) {
+        console.error('[SHORT LINK] Error:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+  
+  // Resolve short link
+  if (pathname.startsWith('/api/short-links/') && req.method === 'GET') {
+    const shortCode = pathname.split('/')[3];
+    try {
+      const shortLink = await ShortLink.findOne({ shortCode, expiresAt: { $gt: new Date() } });
+      
+      if (shortLink) {
+        // Update access count
+        shortLink.accessCount += 1;
+        shortLink.lastAccessed = new Date();
+        await shortLink.save();
+        
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: shortLink }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Link not found or expired' }));
+      }
+    } catch (err) {
+      console.error('[SHORT LINK] Error:', err);
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+  
+  // ===== LINK REDIRECTS ENDPOINTS (NUMERIC LINKS) =====
+  
+  // Create link redirect
+  if (pathname === '/api/link-redirects' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const redirectData = JSON.parse(body);
+        console.log('[LINK REDIRECT] Creating:', redirectData.linkId);
+        
+        const linkRedirect = new LinkRedirect(redirectData);
+        await linkRedirect.save();
+        
+        res.writeHead(201);
+        res.end(JSON.stringify({ success: true, data: linkRedirect }));
+      } catch (err) {
+        console.error('[LINK REDIRECT] Error:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+  
+  // Resolve link redirect
+  if (pathname.startsWith('/api/link-redirects/') && req.method === 'GET') {
+    const linkId = pathname.split('/')[3];
+    try {
+      const linkRedirect = await LinkRedirect.findOne({ linkId, expiresAt: { $gt: new Date() } });
+      
+      if (linkRedirect) {
+        // Update access count
+        linkRedirect.accessCount += 1;
+        linkRedirect.lastAccessed = new Date();
+        await linkRedirect.save();
+        
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: linkRedirect }));
+      } else {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Link not found or expired' }));
+      }
+    } catch (err) {
+      console.error('[LINK REDIRECT] Error:', err);
       res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }

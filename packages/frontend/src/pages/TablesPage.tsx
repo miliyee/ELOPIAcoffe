@@ -28,6 +28,7 @@ const TablesPage: React.FC = () => {
   const [copiedTableId, setCopiedTableId] = useState<string | null>(null);
   const [showQRModal, setShowQRModal] = useState(false);
   const [qrTable, setQRTable] = useState<Table | null>(null);
+  const [qrTableUrl, setQrTableUrl] = useState<string>(''); // Store URL for QR modal
   const [selectedWaiter, setSelectedWaiter] = useState<{ id: string; name: string } | null>(null);
   const [showWaiterModal, setShowWaiterModal] = useState(false);
   
@@ -286,34 +287,67 @@ const TablesPage: React.FC = () => {
   };
 
   // Generate the canonical public URL for a table — used by both Link and QR code
-  const getTableUrl = (table: Table): string => {
+  const getTableUrl = async (table: Table): Promise<string> => {
+    // Use numeric link obfuscation to hide domain
+    try {
+      const numericId = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+      const tableData = btoa(JSON.stringify({ id: table.id, number: table.number }));
+      
+      // Store in backend
+      const apiUrl = window.location.hostname === 'localhost'
+        ? 'http://localhost:3001/api'
+        : '/api';
+      
+      const response = await fetch(`${apiUrl}/link-redirects`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          linkId: numericId,
+          targetUrl: `/table-link/${tableData}`,
+          type: 'table',
+          tableId: table.id,
+          tableNumber: table.number,
+        }),
+      });
+      
+      if (response.ok) {
+        // Return obfuscated short link
+        return `${window.location.origin}/l/${numericId}`;
+      }
+    } catch (error) {
+      console.error('[TABLE URL] Error creating short link:', error);
+    }
+    
+    // Fallback to regular link
     const tableData = btoa(JSON.stringify({ id: table.id, number: table.number }));
     return `${window.location.origin}/table-link/${tableData}`;
   };
 
   // Copy table link to clipboard
-  const handleCopyTableLink = (table: Table) => {
-    const link = getTableUrl(table);
+  const handleCopyTableLink = async (table: Table) => {
+    const link = await getTableUrl(table);
     navigator.clipboard.writeText(link);
     setCopiedTableId(table.id);
     setTimeout(() => setCopiedTableId(null), 2000);
   };
 
   // Open QR code modal
-  const handleOpenQRModal = (table: Table) => {
+  const handleOpenQRModal = async (table: Table) => {
     setQRTable(table);
+    const url = await getTableUrl(table);
+    setQrTableUrl(url);
     setShowQRModal(true);
   };
 
   // Download QR code as LUXURY PROFESSIONAL PDF with FULL ORANGE and simplified design
-  const handleDownloadQR = (table: Table) => {
+  const handleDownloadQR = async (table: Table) => {
     const qrElement = document.getElementById(`qr-${table.id}`);
     if (!qrElement) return;
     
     const svg = qrElement.querySelector('svg');
     if (!svg) return;
 
-    const tableUrl = getTableUrl(table);
+    const tableUrl = await getTableUrl(table);
 
     // Create PDF (A4 size: 210mm x 297mm)
     const pdf = new jsPDF('p', 'mm', 'a4');
@@ -1461,7 +1495,7 @@ const TablesPage: React.FC = () => {
                 <div className="bg-white rounded-lg p-3 flex justify-center border-2 border-orange-100">
                   <div id={`qr-${qrTable.id}`}>
                     <QRCodeSVG
-                      value={getTableUrl(qrTable)}
+                      value={qrTableUrl}
                       size={200}
                       level="H"
                       includeMargin={true}
@@ -1472,7 +1506,7 @@ const TablesPage: React.FC = () => {
                 </div>
                 {/* Show the URL under the QR so it's verifiable */}
                 <p className="text-center text-[10px] text-gray-400 mt-2 break-all px-2 font-mono">
-                  {getTableUrl(qrTable)}
+                  {qrTableUrl}
                 </p>
               </div>
 
@@ -1498,8 +1532,7 @@ const TablesPage: React.FC = () => {
 
                 <button
                   onClick={() => {
-                    const link = getTableUrl(qrTable);
-                    navigator.clipboard.writeText(link);
+                    navigator.clipboard.writeText(qrTableUrl);
                     alert('✓ Link copied!');
                   }}
                   className="w-full px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-lg transition-all flex items-center justify-center gap-2"

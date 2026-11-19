@@ -31,6 +31,7 @@ import AttendancePage from './pages/AttendancePage';
 import RobotPage from './pages/RobotPage';
 import TableLinkPage from './pages/TableLinkPage';
 import AccessExpiredPage from './pages/AccessExpiredPage';
+import LinkRedirectPage from './pages/LinkRedirectPage';
 import DebugPage from './pages/DebugPage';
 import TestOrderChangePage from './pages/TestOrderChangePage';
 import { TestReadyOrdersPage } from './pages/TestReadyOrders';
@@ -63,7 +64,7 @@ const AppContent: React.FC = () => {
   useInactivityTimeout(60000);
 
   // Check if current route should hide bottom navigation
-  const hideNavRoutes = ['/table-link', '/login', '/browse-menu', '/access-expired'];
+  const hideNavRoutes = ['/table-link', '/login', '/browse-menu', '/access-expired', '/l/', '/m/'];
   const shouldHideNav = hideNavRoutes.some(route => location.pathname.startsWith(route));
 
   return (
@@ -74,6 +75,11 @@ const AppContent: React.FC = () => {
         <Routes>
             {/* Public Routes */}
             <Route path="/login" element={<LoginPage />} />
+            
+            {/* Short link redirects - hide domain from address bar */}
+            <Route path="/l/:linkId" element={<LinkRedirectPage />} />
+            <Route path="/m/:shortCode" element={<LinkRedirectPage />} />
+            
             <Route path="/table/:tableId" element={<CustomersPage />} />
             <Route path="/table-link/:tableData" element={<TableLinkPage />} />
             <Route path="/table-link/:tableId" element={<TableLinkPage />} />
