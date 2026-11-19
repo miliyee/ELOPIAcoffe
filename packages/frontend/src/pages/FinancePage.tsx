@@ -90,10 +90,9 @@ const FinancePage: React.FC = () => {
         <div className="mb-4 lg:mb-6">
           <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100 lg:p-5 lg:rounded-2xl">
             <div className="flex items-center justify-between gap-3">
-              {/* Left Section: Logo + Logout */}
+              {/* Left Section: Logo Only */}
               <div className="flex items-center gap-3 flex-shrink-0">
                 <ElopiaLogo size="md" showGlow />
-                <LogoutButton size="medium" />
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
@@ -1019,6 +1018,11 @@ const FinancePage: React.FC = () => {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Fixed Bottom-Right Logout Button */}
+      <div className="fixed bottom-6 right-6 z-50 lg:bottom-8 lg:right-8">
+        <LogoutButton size="large" />
       </div>
     </div>
   );

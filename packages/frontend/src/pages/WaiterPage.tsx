@@ -1005,7 +1005,6 @@ const WaiterPage: React.FC = () => {
 
               {/* Icon & Notifications - Right */}
               <div className="flex items-center gap-3 lg:gap-4 flex-shrink-0">
-                <LogoutButton size="medium" />
                 {user && (
                   <div className="text-right">
                     <p className="text-xs text-gray-500 uppercase tracking-wider">Waiter</p>
@@ -1422,6 +1421,11 @@ const WaiterPage: React.FC = () => {
           animation: pulse-opaque 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
       `}</style>
+
+      {/* Fixed Bottom-Right Logout Button */}
+      <div className="fixed bottom-6 right-6 z-50 lg:bottom-8 lg:right-8">
+        <LogoutButton size="large" />
+      </div>
     </div>
   );
 };

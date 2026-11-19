@@ -234,9 +234,8 @@ const KitchenPage: React.FC = () => {
                 </h1>
                 <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Order Preparation</p>
               </div>
-              {/* Logout & Icon - Right */}
+              {/* Icon - Right */}
               <div className="flex items-center gap-3 flex-shrink-0">
-                <LogoutButton size="medium" />
                 <div className="p-2.5 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl lg:p-3 shadow-lg">
                   <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
@@ -687,6 +686,11 @@ const KitchenPage: React.FC = () => {
             )
           )}
         </div>
+      </div>
+
+      {/* Fixed Bottom-Right Logout Button */}
+      <div className="fixed bottom-6 right-6 z-50 lg:bottom-8 lg:right-8">
+        <LogoutButton size="large" />
       </div>
     </div>
   );
