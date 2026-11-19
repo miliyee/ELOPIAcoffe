@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useFinanceContext } from '../contexts/FinanceContext';
 import { useOrderContext } from '../contexts/OrderContext';
+import { useExpenseContext } from '../contexts/ExpenseContext';
 import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
@@ -12,6 +13,7 @@ import { API_ENDPOINTS } from '../config/api';
 const FinancePage: React.FC = () => {
   const { transactions, getTotalIncome, getTotalExpense, getTotalVAT, getIncomeWithoutVAT, clearAllTransactions } = useFinanceContext();
   const { clearPaidOrders } = useOrderContext();
+  const { clearAllExpenses } = useExpenseContext();
   const [filterType, setFilterType] = useState<'all' | 'income' | 'expense' | 'vat'>('all');
   const [transactionModal, setTransactionModal] = useState<{ isOpen: boolean; transaction: any | null }>({
     isOpen: false,
@@ -766,14 +768,14 @@ const FinancePage: React.FC = () => {
                     console.log('🔥🔥🔥 STARTING ULTRA AGGRESSIVE RESET WITH API CALLS');
                     
                     try {
-                      // 1. Clear ALL finance transactions via API
-                      console.log('💰 Step 1: Clearing finance transactions via API...');
-                      clearAllTransactions();
+                      // 1. Clear ALL finance transactions via API (delete each individually)
+                      console.log('💰 Step 1: Clearing ALL finance transactions via API...');
+                      await clearAllTransactions();
                       console.log('✅ Step 1: Finance transactions cleared');
                       
                       // 2. Clear ALL paid orders via API
                       console.log('📦 Step 2: Clearing paid orders via API...');
-                      clearPaidOrders();
+                      await clearPaidOrders();
                       console.log('✅ Step 2: Paid orders cleared');
                       
                       // 3. AGGRESSIVELY delete ALL orders from MongoDB
@@ -785,13 +787,13 @@ const FinancePage: React.FC = () => {
                         console.warn('⚠️ Step 3: Orders clear endpoint not found, continuing...');
                       }
                       
-                      // 4. Clear ALL expenses from MongoDB
+                      // 4. ULTRA AGGRESSIVELY Clear ALL expenses from MongoDB (delete each individually)
                       console.log('💸 Step 4: Clearing ALL expenses from MongoDB...');
                       try {
-                        const expensesResponse = await axios.delete(`${API_ENDPOINTS.base}/api/expenses/clear-all`);
-                        console.log('✅ Step 4: All expenses deleted from MongoDB:', expensesResponse.data);
+                        await clearAllExpenses();
+                        console.log('✅ Step 4: All expenses deleted from MongoDB');
                       } catch (err) {
-                        console.warn('⚠️ Step 4: Expenses clear endpoint not found, continuing...');
+                        console.warn('⚠️ Step 4: Error clearing expenses:', err);
                       }
                       
                       // 5. Clear sessionStorage
@@ -818,7 +820,7 @@ const FinancePage: React.FC = () => {
                       
                     } catch (error) {
                       console.error('❌ CRITICAL ERROR during reset:', error);
-                      alert('Error during reset. Please try again or contact support.');
+                      alert('Error during reset: ' + (error as any).message + '\nCheck console for details.');
                     }
                   }}
                   className="flex-1 px-4 py-2.5 rounded-lg bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-bold text-sm transition-all flex items-center justify-center gap-2"

@@ -128,9 +128,47 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const clearAllTransactions = () => {
-    console.log('[FinanceContext] clearAllTransactions not implemented for API');
-    alert('Clear all is not supported. Delete transactions individually.');
+  const clearAllTransactions = async () => {
+    try {
+      console.log('🔥🔥🔥 [FinanceContext] ULTRA AGGRESSIVE CLEAR ALL - Deleting ALL transactions individually');
+      console.log(`📊 [FinanceContext] Total transactions to delete: ${transactions.length}`);
+      
+      // Delete each transaction individually via API
+      let successCount = 0;
+      let failCount = 0;
+      
+      for (const transaction of transactions) {
+        try {
+          const id = transaction.id || (transaction as any)._id;
+          console.log(`🗑️ [FinanceContext] Deleting transaction ${successCount + 1}/${transactions.length}: ${id}`);
+          
+          const response = await axios.delete(`${API_ENDPOINTS.financeTransactions}/${id}`);
+          
+          if (response.data.success) {
+            successCount++;
+            console.log(`✅ [FinanceContext] Transaction ${id} deleted (${successCount}/${transactions.length})`);
+          } else {
+            failCount++;
+            console.error(`❌ [FinanceContext] Failed to delete ${id}`);
+          }
+        } catch (err) {
+          failCount++;
+          console.error(`❌ [FinanceContext] Error deleting transaction:`, err);
+        }
+      }
+      
+      console.log(`🎉 [FinanceContext] ULTRA AGGRESSIVE CLEAR COMPLETE!`);
+      console.log(`✅ Successfully deleted: ${successCount}`);
+      console.log(`❌ Failed: ${failCount}`);
+      
+      // Refresh to show empty list
+      await fetchTransactions();
+      
+      return { successCount, failCount, total: transactions.length };
+    } catch (error) {
+      console.error('❌ [FinanceContext] CRITICAL ERROR in clearAllTransactions:', error);
+      throw error;
+    }
   };
 
   const getTransactionsByType = (type: 'income' | 'expense') => {

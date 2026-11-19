@@ -25,6 +25,7 @@ interface ExpenseContextType {
   approveExpense: (id: string, approvedBy: string) => Promise<void>;
   rejectExpense: (id: string) => Promise<void>;
   deleteExpense: (id: string) => Promise<void>;
+  clearAllExpenses: () => Promise<void>;
   getExpensesByCategory: (category: string) => Expense[];
   getExpensesByStatus: (status: string) => Expense[];
   getTotalExpenses: () => number;
@@ -172,6 +173,41 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
+  const clearAllExpenses = async () => {
+    try {
+      console.log('🔥🔥🔥 [ExpenseContext] ULTRA AGGRESSIVE CLEAR ALL - Deleting ALL expenses individually');
+      console.log(`📊 [ExpenseContext] Total expenses to delete: ${expenses.length}`);
+      
+      let successCount = 0;
+      let failCount = 0;
+      
+      for (const expense of expenses) {
+        try {
+          const id = expense.id || (expense as any)._id;
+          console.log(`🗑️ [ExpenseContext] Deleting expense ${successCount + 1}/${expenses.length}: ${id}`);
+          
+          const response = await axios.delete(API_ENDPOINTS.expenseById(id));
+          
+          if (response.data.success) {
+            successCount++;
+            console.log(`✅ [ExpenseContext] Expense ${id} deleted (${successCount}/${expenses.length})`);
+          } else {
+            failCount++;
+          }
+        } catch (err) {
+          failCount++;
+          console.error(`❌ [ExpenseContext] Error deleting expense:`, err);
+        }
+      }
+      
+      console.log(`🎉 [ExpenseContext] CLEAR COMPLETE! Success: ${successCount}, Failed: ${failCount}`);
+      await fetchExpenses();
+    } catch (error) {
+      console.error('❌ [ExpenseContext] CRITICAL ERROR in clearAllExpenses:', error);
+      throw error;
+    }
+  };
+
   const getExpensesByCategory = (category: string) => {
     return expenses.filter((e) => e.category === category);
   };
@@ -200,6 +236,7 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
     approveExpense,
     rejectExpense,
     deleteExpense,
+    clearAllExpenses,
     getExpensesByCategory,
     getExpensesByStatus,
     getTotalExpenses,
