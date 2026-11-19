@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { authAPI } from '../services/api';
 import { recordEntranceTime } from '../services/attendanceService';
+import { recordAttendanceOnLogin } from '../services/autoAttendance';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 
 const LoginPage: React.FC = () => {
@@ -65,7 +66,10 @@ const LoginPage: React.FC = () => {
           ? `${user.firstName} ${user.lastName || ''}`.trim()
           : user.username;
         console.log(`[ATTENDANCE] 🎯 Recording entrance for ${user.role}: ${userName}`);
-        recordEntranceTime(user.id, userName);
+        // Call async attendance recording (don't await to avoid blocking login)
+        recordAttendanceOnLogin(user.id, userName).catch(err => 
+          console.error('[ATTENDANCE] Failed to record:', err)
+        );
       } else {
         console.log(`[ATTENDANCE] ⏭️ Skipping entrance record for ${user.role} (admin not tracked)`);
       }

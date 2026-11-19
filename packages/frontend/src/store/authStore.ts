@@ -161,6 +161,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             console.log(`[ATTENDANCE] 🎯 Recording exit for ${state.user!.role}: ${userName}`);
             recordExitTime(state.user!.id, userName);
           });
+          
+          // Also record in autoAttendance for checkout time
+          import('../services/autoAttendance').then(({ recordCheckoutOnLogout }) => {
+            const userName = state.user!.firstName 
+              ? `${state.user!.firstName} ${state.user!.lastName || ''}`.trim()
+              : state.user!.username;
+            recordCheckoutOnLogout(state.user!.id, userName).catch(err =>
+              console.error('[ATTENDANCE] Failed to record checkout:', err)
+            );
+          });
         } catch (error) {
           console.error('[LOGOUT] Failed to record exit time:', error);
         }

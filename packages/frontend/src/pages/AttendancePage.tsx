@@ -34,24 +34,69 @@ const AttendancePage: React.FC = () => {
   const [showSettings, setShowSettings] = useState(false);
 
   // Work schedule settings (editable)
-  const [workStartTime, setWorkStartTime] = useState<string>(() => {
-    return null /* REMOVED: Use API only */ || '08:00';
-  });
-  const [workEndTime, setWorkEndTime] = useState<string>(() => {
-    return null /* REMOVED: Use API only */ || '17:00';
-  });
-  const [lateThresholdMinutes, setLateThresholdMinutes] = useState<number>(() => {
-    return parseInt(null /* REMOVED: Use API only */ || '15');
-  });
+  const [workStartTime, setWorkStartTime] = useState<string>('08:00');
+  const [workEndTime, setWorkEndTime] = useState<string>('17:00');
+  const [lateThresholdMinutes, setLateThresholdMinutes] = useState<number>(15);
 
-  // Save settings to localStorage
-  const saveSettings = () => {
-    // REMOVED: Data syncs via MongoDB API
-    // REMOVED: Data syncs via MongoDB API
-    // REMOVED: Data syncs via MongoDB API);
-    setShowSettings(false);
-    // Reload to recalculate statuses
-    loadAttendanceRecords();
+  // Load settings from API on mount
+  useEffect(() => {
+    loadSettingsFromAPI();
+  }, []);
+
+  const loadSettingsFromAPI = async () => {
+    try {
+      const API_BASE = window.location.hostname === 'localhost' 
+        ? 'http://localhost:3001/api'
+        : 'https://elopiacoffe.onrender.com/api';
+      
+      const response = await fetch(`${API_BASE}/settings?category=attendance`);
+      const data = await response.json();
+      
+      if (data.success && data.data.length > 0) {
+        const settings = data.data.reduce((acc: any, setting: any) => {
+          acc[setting.key] = setting.value;
+          return acc;
+        }, {});
+        
+        setWorkStartTime(settings['attendance.entranceTime'] || '08:00');
+        setWorkEndTime(settings['attendance.exitTime'] || '17:00');
+        setLateThresholdMinutes(parseInt(settings['attendance.lateThreshold']) || 15);
+        
+        console.log('[ATTENDANCE PAGE] ✓ Loaded settings from API:', settings);
+      }
+    } catch (error) {
+      console.error('[ATTENDANCE PAGE] Error loading settings:', error);
+    }
+  };
+
+  // Save settings to API
+  const saveSettings = async () => {
+    try {
+      const API_BASE = window.location.hostname === 'localhost' 
+        ? 'http://localhost:3001/api'
+        : 'https://elopiacoffe.onrender.com/api';
+      
+      // Update each setting via API
+      const settingsToUpdate = [
+        { key: 'attendance.entranceTime', value: workStartTime },
+        { key: 'attendance.exitTime', value: workEndTime },
+        { key: 'attendance.lateThreshold', value: lateThresholdMinutes.toString() },
+      ];
+      
+      for (const setting of settingsToUpdate) {
+        await fetch(`${API_BASE}/settings/${setting.key}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ value: setting.value }),
+        });
+      }
+      
+      console.log('[ATTENDANCE PAGE] ✓ Settings saved to API');
+      setShowSettings(false);
+      loadAttendanceRecords();
+    } catch (error) {
+      console.error('[ATTENDANCE PAGE] Error saving settings:', error);
+    }
   };
 
   useEffect(() => {
@@ -79,20 +124,21 @@ const AttendancePage: React.FC = () => {
     }
   };
 
-  const loadAttendanceRecords = () => {
-    const storedRecords = getAllAttendanceRecords();
-    const recordsMap = new Map<string, AttendanceRecord[]>();
-    
-    Object.entries(storedRecords).forEach(([userId, records]) => {
-      const typedRecords = (records as any[]).map(r => ({
-        ...r,
-        checkIn: new Date(r.checkIn),
-        checkOut: r.checkOut ? new Date(r.checkOut) : null,
-      }));
-      recordsMap.set(userId, typedRecords);
-    });
-    
-    setAttendanceRecords(recordsMap);
+  const loadAttendanceRecords = async () => {
+    try {
+      console.log('[ATTENDANCE PAGE] 🔄 Loading attendance records from API...');
+      const storedRecords = await getAllAttendanceRecords();
+      const recordsMap = new Map<string, AttendanceRecord[]>();
+      
+      Object.entries(storedRecords).forEach(([userId, records]) => {
+        recordsMap.set(userId, records);
+      });
+      
+      setAttendanceRecords(recordsMap);
+      console.log('[ATTENDANCE PAGE] ✓ Loaded', recordsMap.size, 'user records from API');
+    } catch (error) {
+      console.error('[ATTENDANCE PAGE] Error loading records:', error);
+    }
   };
 
   const getTodayRecord = (userId: string) => {
