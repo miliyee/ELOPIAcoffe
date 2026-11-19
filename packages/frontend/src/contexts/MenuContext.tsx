@@ -36,7 +36,7 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // 🔥 AGGRESSIVE FIX: Fetch items from MongoDB API ONLY
   const fetchItems = async () => {
     try {
-      console.log('🔥 [MenuContext] Fetching items from API:', API_ENDPOINTS.menuItems);
+      console.log('🔥 [MenuContext] Fetching items from API');
       const response = await axios.get(API_ENDPOINTS.menuItems);
       
       if (response.data.success) {

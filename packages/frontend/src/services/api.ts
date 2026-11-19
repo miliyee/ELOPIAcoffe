@@ -5,7 +5,10 @@ import { API_BASE_URL } from '../config/api';
 // Use configured API base URL from config
 const API_URL = API_BASE_URL;
 
-console.log('[API CONFIG] API Base URL:', API_URL);
+// SECURITY: No console logs in production
+if (import.meta.env.DEV) {
+  console.log('[API CONFIG] Development mode');
+}
 
 let api: AxiosInstance | null = null;
 
