@@ -6,6 +6,7 @@ import { useOrderContext } from '../contexts/OrderContext';
 import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import clsx from 'clsx';
+import { playNotificationSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
 
 const WaiterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -27,6 +28,12 @@ const WaiterPage: React.FC = () => {
     timestamp: Date;
     type: 'call' | 'order-ready';
   }>>([]);
+  
+  // Initialize sound system on mount
+  React.useEffect(() => {
+    initSoundSystem();
+    console.log('[WAITER] Sound notification system initialized');
+  }, []);
   
   // Real-time sync: Poll API every 3 seconds with exponential backoff on errors
   const [waiterCalls, setWaiterCalls] = React.useState<WaiterCall[]>([]);
@@ -509,22 +516,8 @@ const WaiterPage: React.FC = () => {
         if (!activeCall) {
           setActiveCall(call);
           
-          // Speak table number
-          const speakTableNumber = () => {
-            try {
-              const utterance = new SpeechSynthesisUtterance(`Table ${call.tableNumber}`);
-              utterance.rate = 1.0;
-              utterance.pitch = 1.0;
-              utterance.volume = 1.0;
-              window.speechSynthesis.speak(utterance);
-            } catch (e) {
-              // Silent fail
-            }
-          };
-          
-          speakTableNumber();
-          const speechInterval = setInterval(speakTableNumber, 3000);
-          (window as any).callSpeechInterval = speechInterval;
+          // Play notification sound (repeats every 3 seconds)
+          playNotificationSound('table-call', 3000);
         }
       });
     }
@@ -548,31 +541,13 @@ const WaiterPage: React.FC = () => {
       
       setShowReadyBanner(true);
       
-      // Play ready order sound
-      const speakReadyOrder = () => {
-        try {
-          const utterance = new SpeechSynthesisUtterance('Order ready for pickup');
-          utterance.rate = 1.0;
-          utterance.pitch = 1.0;
-          utterance.volume = 1.0;
-          window.speechSynthesis.speak(utterance);
-        } catch (e) {
-          // Silent fail
-        }
-      };
-      
-      speakReadyOrder();
-      const speechInterval = setInterval(speakReadyOrder, 4000);
-      (window as any).readyOrderSpeechInterval = speechInterval;
+      // Play ready order notification sound (repeats every 4 seconds)
+      playNotificationSound('order-ready', 4000);
     }
     
     // Stop sound if no ready orders
     if (currentReadyCount === 0) {
-      if ((window as any).readyOrderSpeechInterval) {
-        clearInterval((window as any).readyOrderSpeechInterval);
-        (window as any).readyOrderSpeechInterval = null;
-      }
-      window.speechSynthesis.cancel();
+      stopNotificationSound('order-ready');
     }
     
     setPreviousReadyCount(currentReadyCount);
@@ -666,12 +641,8 @@ const WaiterPage: React.FC = () => {
     const call = waiterCalls.find(c => c.id === callId);
     if (!call) return;
 
-    // Stop call sound
-    if ((window as any).callSpeechInterval) {
-      clearInterval((window as any).callSpeechInterval);
-      (window as any).callSpeechInterval = null;
-    }
-    window.speechSynthesis.cancel();
+    // Stop call notification sound
+    stopNotificationSound('table-call');
 
     try {
       // Store table number in localStorage for menu page

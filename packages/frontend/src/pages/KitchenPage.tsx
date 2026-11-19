@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import { NewOrderBanner } from '../components/NewOrderBanner';
+import { playNotificationSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
 
 interface KitchenTicket {
   id: string;
@@ -29,6 +30,13 @@ const KitchenPage: React.FC = () => {
     return stored ? new Set(JSON.parse(stored)) : new Set();
   });
   const [newOrders, setNewOrders] = useState<any[]>([]);
+  const [previousOrderCount, setPreviousOrderCount] = useState(0);
+
+  // Initialize sound system on mount
+  React.useEffect(() => {
+    initSoundSystem();
+    console.log('[KITCHEN1] Sound notification system initialized');
+  }, []);
 
   // Save dismissed orders to localStorage whenever they change
   React.useEffect(() => {
@@ -115,7 +123,21 @@ const KitchenPage: React.FC = () => {
     }));
     
     setNewOrders(ordersForBanner);
-  }, [kitchenOrders, dismissedOrderIds, waiterNames, tableNumbers]);
+    
+    // Play sound for NEW orders (not on initial load)
+    const currentOrderCount = ordersForBanner.length;
+    if (currentOrderCount > previousOrderCount && previousOrderCount > 0) {
+      console.log('[KITCHEN1] New order detected! Playing sound...');
+      playNotificationSound('kitchen-new-order', 5000); // Repeat every 5 seconds
+    }
+    
+    // Stop sound if no new orders
+    if (currentOrderCount === 0) {
+      stopNotificationSound('kitchen-new-order');
+    }
+    
+    setPreviousOrderCount(currentOrderCount);
+  }, [kitchenOrders, dismissedOrderIds, waiterNames, tableNumbers, previousOrderCount]);
 
   // Dismiss a new order banner and persist to localStorage
   const handleDismissOrder = (orderId: string) => {
