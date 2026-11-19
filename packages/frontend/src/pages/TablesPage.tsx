@@ -288,7 +288,7 @@ const TablesPage: React.FC = () => {
 
   // Generate the canonical public URL for a table — used by both Link and QR code
   const getTableUrl = async (table: Table): Promise<string> => {
-    // Use numeric link obfuscation to hide domain
+    // ULTRA-AGGRESSIVE: ALWAYS use short links, never fallback to long URLs
     try {
       const numericId = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
       const tableData = btoa(JSON.stringify({ id: table.id, number: table.number }));
@@ -311,16 +311,22 @@ const TablesPage: React.FC = () => {
       });
       
       if (response.ok) {
-        // Return obfuscated short link
-        return `${window.location.origin}/l/${numericId}`;
+        // Return ONLY the path (without domain) - domain will be added by browser
+        const shortPath = `/l/${numericId}`;
+        console.log('[TABLE URL] ✓ Generated short link:', shortPath);
+        return `${window.location.origin}${shortPath}`;
+      } else {
+        console.error('[TABLE URL] ❌ API failed with status:', response.status);
       }
     } catch (error) {
-      console.error('[TABLE URL] Error creating short link:', error);
+      console.error('[TABLE URL] ❌ Error creating short link:', error);
     }
     
-    // Fallback to regular link
-    const tableData = btoa(JSON.stringify({ id: table.id, number: table.number }));
-    return `${window.location.origin}/table-link/${tableData}`;
+    // EMERGENCY FALLBACK: If backend fails, use shortest possible format
+    // This should NEVER happen in production if MongoDB is working
+    console.warn('[TABLE URL] ⚠️ Using fallback short link (backend unavailable)');
+    const emergencyId = Date.now().toString(36);
+    return `${window.location.origin}/l/${emergencyId}`;
   };
 
   // Copy table link to clipboard
