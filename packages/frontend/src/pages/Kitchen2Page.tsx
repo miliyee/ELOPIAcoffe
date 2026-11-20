@@ -228,13 +228,13 @@ const Kitchen2Page: React.FC = () => {
               </div>
               {/* Title - Center */}
               <div className="flex-1 text-center">
-                <h1 className="text-xl font-black bg-gradient-to-r from-purple-600 to-purple-600 bg-clip-text text-transparent lg:text-3xl">
+                <h1 className="text-xl font-black bg-gradient-to-r from-orange-600 to-orange-600 bg-clip-text text-transparent lg:text-3xl">
                   2nd Kitchen Dashboard
                 </h1>
                 <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Order Preparation</p>
               </div>
               {/* Icon - Right */}
-              <div className="p-2.5 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
+              <div className="p-2.5 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
                 <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
                   <path fillRule="evenodd" d="M4 5a2 2 0 012-2 1 1 0 000 2H3a1 1 0 00-1 1v10a1 1 0 001 1h14a1 1 0 001-1V6a1 1 0 00-1-1h-3a1 1 0 000-2 2 2 0 00-2-2H6a2 2 0 00-2 2zm9 6a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
@@ -251,8 +251,8 @@ const Kitchen2Page: React.FC = () => {
             className={clsx(
               'flex-1 px-4 py-3 lg:px-6 lg:py-4 text-sm lg:text-lg font-bold transition-all rounded-xl flex items-center justify-center gap-2 lg:gap-3 shadow-sm',
               activeTab === 'active'
-                ? 'text-white bg-gradient-to-r from-purple-600 to-purple-600 shadow-lg'
-                : 'text-gray-600 bg-white border-2 border-gray-200 hover:border-purple-400 hover:text-purple-600'
+                ? 'text-white bg-gradient-to-r from-orange-600 to-orange-600 shadow-lg'
+                : 'text-gray-600 bg-white border-2 border-gray-200 hover:border-orange-400 hover:text-orange-600'
             )}
           >
             <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -264,7 +264,7 @@ const Kitchen2Page: React.FC = () => {
               'ml-1 lg:ml-2 rounded-full px-2.5 py-1 lg:px-3 lg:py-1.5 text-xs lg:text-sm font-bold',
               activeTab === 'active'
                 ? 'bg-white/20 text-white'
-                : 'bg-purple-100 text-purple-700'
+                : 'bg-orange-100 text-orange-700'
             )}>
               {activeOrders.length}
             </span>
@@ -275,8 +275,8 @@ const Kitchen2Page: React.FC = () => {
             className={clsx(
               'flex-1 px-4 py-3 lg:px-6 lg:py-4 text-sm lg:text-lg font-bold transition-all rounded-xl flex items-center justify-center gap-2 lg:gap-3 shadow-sm',
               activeTab === 'delivered'
-                ? 'text-white bg-gradient-to-r from-purple-600 to-purple-600 shadow-lg'
-                : 'text-gray-600 bg-white border-2 border-gray-200 hover:border-purple-400 hover:text-purple-600'
+                ? 'text-white bg-gradient-to-r from-orange-600 to-orange-600 shadow-lg'
+                : 'text-gray-600 bg-white border-2 border-gray-200 hover:border-orange-400 hover:text-orange-600'
             )}
           >
             <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -287,7 +287,7 @@ const Kitchen2Page: React.FC = () => {
               'ml-1 lg:ml-2 rounded-full px-2.5 py-1 lg:px-3 lg:py-1.5 text-xs lg:text-sm font-bold',
               activeTab === 'delivered'
                 ? 'bg-white/20 text-white'
-                : 'bg-purple-100 text-purple-700'
+                : 'bg-orange-100 text-orange-700'
             )}>
               {completedTickets}
             </span>
@@ -300,7 +300,7 @@ const Kitchen2Page: React.FC = () => {
             {/* Pending */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
                   </svg>
@@ -315,7 +315,7 @@ const Kitchen2Page: React.FC = () => {
             {/* Preparing */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M3 12v3c0 1.657 3.134 3 7 3s7-1.343 7-3v-3c0 1.657-3.134 3-7 3s-7-1.343-7-3z" />
                     <path d="M3 7v3c0 1.657 3.134 3 7 3s7-1.343 7-3V7c0 1.657-3.134 3-7 3S3 8.657 3 7z" />
@@ -332,7 +332,7 @@ const Kitchen2Page: React.FC = () => {
             {/* Ready */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
@@ -347,7 +347,7 @@ const Kitchen2Page: React.FC = () => {
             {/* Total */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
                     <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
@@ -365,7 +365,7 @@ const Kitchen2Page: React.FC = () => {
             {/* Completed */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
@@ -380,7 +380,7 @@ const Kitchen2Page: React.FC = () => {
             {/* Total */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
                     <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
@@ -396,7 +396,7 @@ const Kitchen2Page: React.FC = () => {
             {/* Success Rate */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
                   </svg>
@@ -456,11 +456,11 @@ const Kitchen2Page: React.FC = () => {
                       </div>
                       
                       {/* Table Badge */}
-                      <div className="flex items-center gap-2 bg-white px-5 py-3 rounded-xl shadow-md border-2 border-purple-400">
-                        <svg className="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                      <div className="flex items-center gap-2 bg-white px-5 py-3 rounded-xl shadow-md border-2 border-orange-400">
+                        <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                         </svg>
-                        <span className="text-xl font-black text-purple-900">
+                        <span className="text-xl font-black text-orange-900">
                           Table {getTableNumberForOrder(order)}
                         </span>
                       </div>
@@ -523,7 +523,7 @@ const Kitchen2Page: React.FC = () => {
                                 alert('ERROR: ' + err.message);
                               }
                             }}
-                            className="px-10 py-5 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
+                            className="px-10 py-5 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
                           >
                             Start
                           </button>
@@ -542,7 +542,7 @@ const Kitchen2Page: React.FC = () => {
                                 alert('ERROR: ' + err.message);
                               }
                             }}
-                            className="px-10 py-5 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
+                            className="px-10 py-5 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
                           >
                             Ready
                           </button>
@@ -626,7 +626,7 @@ const Kitchen2Page: React.FC = () => {
                           <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                           </svg>
-                          <span className="text-xl font-black text-purple-900">
+                          <span className="text-xl font-black text-orange-900">
                             Table {getTableNumberForOrder(order)}
                           </span>
                         </div>
