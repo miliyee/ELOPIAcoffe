@@ -62,7 +62,7 @@ const getBankIcon = (bankType: string) => {
 };
 
 const CashierPage: React.FC = () => {
-  const { getCashierOrders, updateOrderStatus, deleteOrder } = useOrderContext();
+  const { getCashierOrders, updateOrderStatus, deleteOrder, clearPaidOrders } = useOrderContext();
   const { addTransaction } = useFinanceContext();
   const cashierOrders = getCashierOrders() || [];
   const [filterTab, setFilterTab] = useState<'all' | 'pending' | 'completed'>('all');
@@ -169,11 +169,38 @@ const CashierPage: React.FC = () => {
                 <p className="text-xs text-gray-600 font-medium lg:text-sm">ELOPIA Coffee - Payment Processing</p>
               </div>
               {/* Icon - Right */}
-              <div className="p-2.5 bg-gradient-to-br from-orange-600 to-orange-700 rounded-xl lg:p-3 shadow-lg flex-shrink-0">
-                <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
-                  <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
-                </svg>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                {/* Clear Paid Orders Button */}
+                {completedOrders.length > 0 && (
+                  <button
+                    onClick={async () => {
+                      if (window.confirm(`🗑️ Delete ${completedOrders.length} paid orders?\n\nThis will permanently remove all paid orders from the database.`)) {
+                        try {
+                          console.log('🔥 [CASHIER] Clearing all paid orders...');
+                          await clearPaidOrders();
+                          alert('✅ All paid orders deleted successfully!');
+                          window.location.reload();
+                        } catch (error) {
+                          console.error('❌ Error clearing paid orders:', error);
+                          alert('Error: ' + (error as any).message);
+                        }
+                      }
+                    }}
+                    className="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold text-xs transition-all shadow-md hover:shadow-lg flex items-center gap-1"
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    <span className="hidden sm:inline">Clear Paid ({completedOrders.length})</span>
+                    <span className="sm:hidden">Clear</span>
+                  </button>
+                )}
+                <div className="p-2.5 bg-gradient-to-br from-orange-600 to-orange-700 rounded-xl lg:p-3 shadow-lg">
+                  <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
+                    <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
+                  </svg>
+                </div>
               </div>
             </div>
           </div>
