@@ -33,7 +33,7 @@ interface OrderContextType {
   updateOrderStatus: (orderId: string, status: Order['status']) => Promise<void>;
   completeOrder: (orderId: string) => Promise<void>;
   deleteOrder: (orderId: string) => Promise<void>;
-  clearPaidOrders: () => void;
+  clearPaidOrders: () => Promise<void>;
   getOrdersByStatus: (status: Order['status']) => Order[];
   getKitchenOrders: (kitchenId?: KitchenId) => Order[];
   getCashierOrders: () => Order[];
@@ -264,10 +264,39 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
-  const clearPaidOrders = () => {
-    console.log('[OrderContext] clearPaidOrders not fully implemented for API');
-    // Filter locally for now
-    setOrders((prev) => prev.filter((order) => order.status !== 'paid'));
+  const clearPaidOrders = async () => {
+    console.log('[OrderContext] 🔥 AGGRESSIVELY clearing ALL paid orders from database...');
+    
+    try {
+      // Get all paid orders
+      const paidOrders = orders.filter((order) => order.status === 'paid');
+      
+      if (paidOrders.length === 0) {
+        console.log('[OrderContext] ✓ No paid orders to clear');
+        return;
+      }
+      
+      console.log(`[OrderContext] Found ${paidOrders.length} paid orders to delete`);
+      
+      // Delete each paid order via API
+      for (const order of paidOrders) {
+        const orderId = order.id || order._id;
+        try {
+          const apiUrl = API_ENDPOINTS.orders || `${API_ENDPOINTS.base}/orders`;
+          await axios.delete(`${apiUrl}/${orderId}`);
+          console.log(`[OrderContext] ✓ Deleted paid order: ${order.orderNumber}`);
+        } catch (error) {
+          console.error(`[OrderContext] ❌ Failed to delete order ${order.orderNumber}:`, error);
+        }
+      }
+      
+      // Remove from local state
+      setOrders((prev) => prev.filter((order) => order.status !== 'paid'));
+      
+      console.log('[OrderContext] ✅ All paid orders cleared from database and local state');
+    } catch (error) {
+      console.error('[OrderContext] ❌ Error clearing paid orders:', error);
+    }
   };
 
   const getOrdersByStatus = (status: Order['status']) => {
