@@ -5,6 +5,7 @@ import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import { NewOrderBanner } from '../components/NewOrderBanner';
 import { playNotificationSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
+import { playVoiceNotification, stopVoiceNotification, initVoiceSystem } from '../services/voiceNotification';
 
 interface KitchenTicket {
   id: string;
@@ -56,7 +57,8 @@ const Kitchen2Page: React.FC = () => {
   // Initialize sound system on mount
   React.useEffect(() => {
     initSoundSystem();
-    console.log('[KITCHEN2] Sound notification system initialized');
+    initVoiceSystem(); // 🔥 Initialize voice notifications
+    console.log('[KITCHEN2] Sound and voice notification systems initialized');
   }, []);
 
   // Save dismissed orders to localStorage whenever they change
@@ -186,13 +188,22 @@ const Kitchen2Page: React.FC = () => {
     // Play sound for NEW orders (not on initial load)
     const currentOrderCount = ordersForBanner.length;
     if (currentOrderCount > previousOrderCount && previousOrderCount > 0) {
-      console.log('[KITCHEN2] New order detected! Playing sound...');
+      console.log('[KITCHEN2] New order detected! Playing sound and voice...');
       playNotificationSound('kitchen2-new-order', 5000); // Repeat every 5 seconds
+      
+      // 🔥 AGGRESSIVE VOICE NOTIFICATION
+      const orderNumbers = ordersForBanner.map(o => o.orderNumber).join(', ');
+      playVoiceNotification(
+        'kitchen2-new-order',
+        `Attention! New order received for second kitchen. Order number ${orderNumbers}. Please prepare immediately.`,
+        6000 // Repeat every 6 seconds
+      );
     }
     
-    // Stop sound if no new orders
+    // Stop sound AND voice if no new orders
     if (currentOrderCount === 0) {
       stopNotificationSound('kitchen2-new-order');
+      stopVoiceNotification('kitchen2-new-order'); // 🔥 Stop voice
     }
     
     setPreviousOrderCount(currentOrderCount);

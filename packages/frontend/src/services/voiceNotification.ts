@@ -1,0 +1,328 @@
+/**
+ * 🔊 ULTRA AGGRESSIVE VOICE NOTIFICATION SERVICE
+ * Forces human voice alerts even with browser restrictions
+ * Uses multiple fallback strategies for maximum reliability
+ */
+
+interface VoiceNotificationManager {
+  utterance: SpeechSynthesisUtterance | null;
+  audio: HTMLAudioElement | null;
+  interval: NodeJS.Timeout | null;
+  isPlaying: boolean;
+  retryCount: number;
+}
+
+const managers: Map<string, VoiceNotificationManager> = new Map();
+let audioContext: AudioContext | null = null;
+let isAudioUnlocked = false;
+
+/**
+ * 🔥 FORCE UNLOCK audio context (bypasses browser autoplay restrictions)
+ */
+const forceUnlockAudio = (): void => {
+  if (isAudioUnlocked) return;
+  
+  try {
+    // Create AudioContext if not exists
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    }
+    
+    // Resume if suspended
+    if (audioContext.state === 'suspended') {
+      audioContext.resume().then(() => {
+        console.log('[VOICE] 🔓 AudioContext UNLOCKED');
+        isAudioUnlocked = true;
+      });
+    } else {
+      isAudioUnlocked = true;
+    }
+    
+    // Play silent sound to unlock
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    gainNode.gain.value = 0; // Silent
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    oscillator.start(0);
+    oscillator.stop(0.001);
+    
+  } catch (err) {
+    console.error('[VOICE] Failed to unlock audio:', err);
+  }
+};
+
+/**
+ * 🔥 AGGRESSIVE: Generate emergency beep sound
+ */
+const createEmergencyBeep = (): HTMLAudioElement => {
+  if (!audioContext) {
+    audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+  }
+  
+  // Create beep tone (800Hz for 0.3s)
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+  
+  oscillator.frequency.value = 800;
+  oscillator.type = 'sine';
+  
+  gainNode.gain.setValueAtTime(1, audioContext.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+  
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+  
+  oscillator.start(audioContext.currentTime);
+  oscillator.stop(audioContext.currentTime + 0.3);
+  
+  // Return dummy audio element for compatibility
+  return new Audio();
+};
+
+/**
+ * 🔥 FORCE play voice with multiple retry strategies
+ */
+const forcePlayVoice = (text: string, manager: VoiceNotificationManager): void => {
+  if (!manager.isPlaying) return;
+  
+  console.log('[VOICE] 🔊 FORCING voice notification:', text);
+  
+  // Strategy 1: Web Speech API (human voice)
+  try {
+    if ('speechSynthesis' in window) {
+      // Cancel any existing speech
+      window.speechSynthesis.cancel();
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.volume = 1.0; // Maximum volume
+      utterance.rate = 1.0; // Normal speed
+      utterance.pitch = 1.0; // Normal pitch
+      utterance.lang = 'en-US';
+      
+      // Error handling
+      utterance.onerror = (event) => {
+        console.error('[VOICE] Speech synthesis error:', event.error);
+        
+        // Fallback to beep on error
+        if (manager.retryCount < 3) {
+          manager.retryCount++;
+          setTimeout(() => forcePlayVoice(text, manager), 1000);
+        } else {
+          // Emergency beep fallback
+          try {
+            createEmergencyBeep();
+          } catch (err) {
+            console.error('[VOICE] Emergency beep failed:', err);
+          }
+        }
+      };
+      
+      utterance.onstart = () => {
+        console.log('[VOICE] ✅ Voice started playing');
+        manager.retryCount = 0; // Reset retry count on success
+      };
+      
+      utterance.onend = () => {
+        console.log('[VOICE] Voice finished playing');
+      };
+      
+      manager.utterance = utterance;
+      
+      // FORCE play (multiple attempts)
+      window.speechSynthesis.speak(utterance);
+      
+      // Retry if suspended (browser restriction workaround)
+      setTimeout(() => {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+        if (!window.speechSynthesis.speaking && manager.isPlaying) {
+          console.log('[VOICE] ⚠️ Speech not playing, retrying...');
+          window.speechSynthesis.speak(utterance);
+        }
+      }, 500);
+    }
+  } catch (err) {
+    console.error('[VOICE] Web Speech API failed:', err);
+  }
+  
+  // Strategy 2: Aggressive beep fallback
+  try {
+    if (manager.retryCount >= 2) {
+      createEmergencyBeep();
+    }
+  } catch (err) {
+    console.error('[VOICE] All strategies failed:', err);
+  }
+};
+
+/**
+ * 🔥 PLAY voice notification with aggressive retry
+ * @param id - Unique notification ID
+ * @param text - Text to speak (human voice)
+ * @param intervalMs - Repeat interval (default: 5000ms)
+ */
+export const playVoiceNotification = (id: string, text: string, intervalMs: number = 5000): void => {
+  console.log('[VOICE] 🔥 Starting AGGRESSIVE voice notification:', id, text);
+  
+  // Force unlock audio
+  forceUnlockAudio();
+  
+  // Stop existing notification
+  stopVoiceNotification(id);
+  
+  const manager: VoiceNotificationManager = {
+    utterance: null,
+    audio: null,
+    interval: null,
+    isPlaying: true,
+    retryCount: 0,
+  };
+  
+  // Play immediately
+  forcePlayVoice(text, manager);
+  
+  // Set up repeat interval
+  manager.interval = setInterval(() => {
+    if (manager.isPlaying) {
+      forcePlayVoice(text, manager);
+    }
+  }, intervalMs);
+  
+  managers.set(id, manager);
+  
+  console.log('[VOICE] ✅ Voice notification started:', id);
+};
+
+/**
+ * Stop voice notification
+ */
+export const stopVoiceNotification = (id: string): void => {
+  const manager = managers.get(id);
+  
+  if (manager) {
+    console.log('[VOICE] 🛑 Stopping voice notification:', id);
+    
+    manager.isPlaying = false;
+    
+    // Clear interval
+    if (manager.interval) {
+      clearInterval(manager.interval);
+      manager.interval = null;
+    }
+    
+    // Stop speech
+    if (manager.utterance && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+    
+    managers.delete(id);
+  }
+};
+
+/**
+ * Stop ALL voice notifications
+ */
+export const stopAllVoiceNotifications = (): void => {
+  console.log('[VOICE] 🛑 Stopping ALL voice notifications');
+  
+  managers.forEach((_, id) => {
+    stopVoiceNotification(id);
+  });
+  
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+  
+  managers.clear();
+};
+
+/**
+ * 🔥 FORCE initialize voice system (call on page load)
+ */
+export const initVoiceSystem = (): void => {
+  console.log('[VOICE] 🔥 Initializing AGGRESSIVE voice system...');
+  
+  // Unlock audio on ANY user interaction
+  const unlockEvents = ['click', 'touchstart', 'touchend', 'keydown', 'mousedown'];
+  
+  const unlockHandler = () => {
+    forceUnlockAudio();
+    
+    // Test speech synthesis
+    if ('speechSynthesis' in window) {
+      const test = new SpeechSynthesisUtterance('');
+      test.volume = 0;
+      window.speechSynthesis.speak(test);
+      console.log('[VOICE] ✅ Speech synthesis tested');
+    }
+    
+    // Remove listeners after first unlock
+    unlockEvents.forEach(event => {
+      document.removeEventListener(event, unlockHandler);
+    });
+  };
+  
+  // Attach to ALL interaction events
+  unlockEvents.forEach(event => {
+    document.addEventListener(event, unlockHandler, { once: true, capture: true });
+  });
+  
+  // Force unlock immediately if document is already interactive
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    setTimeout(unlockHandler, 100);
+  }
+  
+  // Auto-unlock on visibility change (when user returns to tab)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      forceUnlockAudio();
+    }
+  });
+  
+  console.log('[VOICE] ✅ Voice system initialized');
+};
+
+/**
+ * Check if voice is playing
+ */
+export const isVoicePlaying = (id: string): boolean => {
+  const manager = managers.get(id);
+  return manager?.isPlaying ?? false;
+};
+
+/**
+ * 🔥 EMERGENCY: Play immediate voice alert (single play, no repeat)
+ */
+export const playEmergencyVoice = (text: string): void => {
+  console.log('[VOICE] 🚨 EMERGENCY voice alert:', text);
+  
+  forceUnlockAudio();
+  
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.volume = 1.0;
+    utterance.rate = 1.1; // Slightly faster for urgency
+    utterance.pitch = 1.1; // Slightly higher pitch
+    utterance.lang = 'en-US';
+    
+    window.speechSynthesis.speak(utterance);
+    
+    // Force retry
+    setTimeout(() => {
+      if (!window.speechSynthesis.speaking) {
+        window.speechSynthesis.speak(utterance);
+      }
+    }, 500);
+  } else {
+    // Fallback to beep
+    createEmergencyBeep();
+  }
+};
+
+// Auto-initialize on module load
+if (typeof window !== 'undefined') {
+  initVoiceSystem();
+}

@@ -7,6 +7,7 @@ import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import clsx from 'clsx';
 import { playNotificationSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
+import { playVoiceNotification, stopVoiceNotification, initVoiceSystem } from '../services/voiceNotification';
 
 const WaiterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -32,7 +33,8 @@ const WaiterPage: React.FC = () => {
   // Initialize sound system on mount
   React.useEffect(() => {
     initSoundSystem();
-    console.log('[WAITER] Sound notification system initialized');
+    initVoiceSystem(); // 🔥 Initialize voice notifications
+    console.log('[WAITER] Sound and voice notification systems initialized');
   }, []);
   
   // Real-time sync: Poll API every 3 seconds with exponential backoff on errors
@@ -609,13 +611,23 @@ const WaiterPage: React.FC = () => {
       
       setShowReadyBanner(true);
       
-      // Play ready order notification sound (repeats every 4 seconds)
+      // 🔥 AGGRESSIVE: Play ready order notification sound AND voice (repeats)
       playNotificationSound('order-ready', 4000);
+      
+      // 🔥 ULTRA AGGRESSIVE VOICE NOTIFICATION
+      const orderNumbers = visibleReadyOrders.map(o => o.orderNumber).join(', ');
+      const orderCount = currentReadyCount;
+      const voiceMessage = orderCount === 1
+        ? `Attention! Order ${orderNumbers} is ready for pickup. Please collect from kitchen immediately.`
+        : `Attention! ${orderCount} orders are ready for pickup. Order numbers: ${orderNumbers}. Please collect from kitchen immediately.`;
+      
+      playVoiceNotification('waiter-order-ready', voiceMessage, 7000); // Repeat every 7 seconds
     }
     
-    // Stop sound if no ready orders
+    // Stop sound AND voice if no ready orders
     if (currentReadyCount === 0) {
       stopNotificationSound('order-ready');
+      stopVoiceNotification('waiter-order-ready'); // 🔥 Stop voice
     }
     
     setPreviousReadyCount(currentReadyCount);
