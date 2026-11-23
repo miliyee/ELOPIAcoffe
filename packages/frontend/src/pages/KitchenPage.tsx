@@ -101,6 +101,24 @@ const KitchenPage: React.FC = () => {
     fetchData();
   }, [kitchenOrders.length]); // Re-fetch when order count changes
 
+  // AUTO-DISMISS completed orders from banner (AGGRESSIVE FIX)
+  React.useEffect(() => {
+    // Find all completed order IDs
+    const completedOrderIds = kitchenOrders
+      .filter(order => order && order.id && order.status === 'completed')
+      .map(order => order.id);
+    
+    // Auto-dismiss all completed orders
+    if (completedOrderIds.length > 0) {
+      setDismissedOrderIds(prev => {
+        const newSet = new Set(prev);
+        completedOrderIds.forEach(id => newSet.add(id));
+        return newSet;
+      });
+      console.log('[KITCHEN1] 🔥 AUTO-DISMISSED completed orders:', completedOrderIds);
+    }
+  }, [kitchenOrders]);
+
   // Detect new orders and show banner (only for pending status, not dismissed)
   React.useEffect(() => {
     // Get unique pending orders by ID (prevent duplicates)
