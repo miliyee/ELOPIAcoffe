@@ -59,6 +59,22 @@ const WaiterPage: React.FC = () => {
   const [dismissedReadyOrderIds, setDismissedReadyOrderIds] = React.useState<Set<string>>(new Set());
   const lastAlertedNotificationIds = React.useRef<Set<string>>(new Set());
   
+  // 🔥🔥🔥 ULTRA AGGRESSIVE FIX: Auto-dismiss completed/paid orders from banner
+  React.useEffect(() => {
+    const completedOrPaidIds = orders
+      .filter(o => o.status === 'completed' || o.status === 'paid')
+      .map(o => o.id);
+    
+    if (completedOrPaidIds.length > 0) {
+      setDismissedReadyOrderIds(prev => {
+        const newSet = new Set(prev);
+        completedOrPaidIds.forEach(id => newSet.add(id));
+        return newSet;
+      });
+      console.log('[WAITER] 🔥🔥 AUTO-DISMISSED completed/paid orders from banner:', completedOrPaidIds);
+    }
+  }, [orders]);
+  
   // Real-time sync: Poll API with exponential backoff on errors
   React.useEffect(() => {
     const fetchCalls = async () => {
@@ -434,13 +450,16 @@ const WaiterPage: React.FC = () => {
   
   // ULTRA AGGRESSIVE FIX: Filter ready orders - EXPLICITLY EXCLUDE PAID ORDERS
   // Filter out ANY order with 'paid' status - these should NEVER appear
+  // 🔥 AGGRESSIVE FIX: Only show 'ready' orders in banner, NOT completed ones!
+  // When kitchen clicks Complete, order goes to 'completed' and should DISAPPEAR from waiter banner
   const allReadyOrders = orders.filter((o) => {
     const isPaid = o.status === 'paid';
-    const isReadyOrCompleted = o.status === 'ready' || o.status === 'completed';
+    const isCompleted = o.status === 'completed';
+    const isReady = o.status === 'ready';
     
     // AGGRESSIVE LOGGING
     if (isPaid) {
-      console.log('🚫 [WAITER] BLOCKING PAID ORDER from display:', {
+      console.log('🚫 [WAITER] BLOCKING PAID ORDER from banner:', {
         id: o.id,
         orderNumber: o.orderNumber,
         status: o.status,
@@ -448,8 +467,16 @@ const WaiterPage: React.FC = () => {
       });
     }
     
-    // ONLY show ready/completed, NEVER show paid
-    return isReadyOrCompleted && !isPaid;
+    if (isCompleted) {
+      console.log('✅ [WAITER] BLOCKING COMPLETED ORDER from banner (kitchen finished it):', {
+        id: o.id,
+        orderNumber: o.orderNumber,
+        status: o.status
+      });
+    }
+    
+    // 🔥🔥🔥 ONLY show 'ready' status - NEVER show 'completed' or 'paid'
+    return isReady && !isPaid && !isCompleted;
   });
   
   // CRITICAL FIX: Show only ready/completed orders created by current waiter (EXCLUDE PAID)

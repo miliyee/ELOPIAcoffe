@@ -25,9 +25,30 @@ const Kitchen2Page: React.FC = () => {
   
   // New Order Banner State - Use localStorage for persistence
   const [dismissedOrderIds, setDismissedOrderIds] = useState<Set<string>>(() => {
-    // Load dismissed orders from localStorage on mount
-    const stored = localStorage.getItem('kitchen2_dismissed_orders');
-    return stored ? new Set(JSON.parse(stored)) : new Set();
+    // 🔥 AGGRESSIVE FIX: Clear old dismissed orders on mount (older than 1 hour)
+    try {
+      const stored = localStorage.getItem('kitchen2_dismissed_orders');
+      const storedTimestamp = localStorage.getItem('kitchen2_dismissed_orders_timestamp');
+      
+      if (stored && storedTimestamp) {
+        const timestamp = parseInt(storedTimestamp, 10);
+        const oneHourAgo = Date.now() - (60 * 60 * 1000);
+        
+        // If data is older than 1 hour, clear it
+        if (timestamp < oneHourAgo) {
+          console.log('[KITCHEN2] 🔥 Clearing old dismissed orders (older than 1 hour)');
+          localStorage.removeItem('kitchen2_dismissed_orders');
+          localStorage.removeItem('kitchen2_dismissed_orders_timestamp');
+          return new Set();
+        }
+        
+        return new Set(JSON.parse(stored));
+      }
+    } catch (err) {
+      console.error('[KITCHEN2] Error loading dismissed orders:', err);
+    }
+    
+    return new Set();
   });
   const [newOrders, setNewOrders] = useState<any[]>([]);
   const [previousOrderCount, setPreviousOrderCount] = useState(0);
@@ -41,6 +62,7 @@ const Kitchen2Page: React.FC = () => {
   // Save dismissed orders to localStorage whenever they change
   React.useEffect(() => {
     localStorage.setItem('kitchen2_dismissed_orders', JSON.stringify([...dismissedOrderIds]));
+    localStorage.setItem('kitchen2_dismissed_orders_timestamp', Date.now().toString());
   }, [dismissedOrderIds]);
 
   // Fetch waiter names and table numbers when component mounts or orders change
@@ -108,6 +130,11 @@ const Kitchen2Page: React.FC = () => {
       .filter(order => order && order.id && order.status === 'completed')
       .map(order => order.id);
     
+    // Also check for 'ready' status orders that might be stuck (force dismiss after 30s)
+    const readyOrderIds = kitchenOrders
+      .filter(order => order && order.id && order.status === 'ready')
+      .map(order => order.id);
+    
     // Auto-dismiss all completed orders
     if (completedOrderIds.length > 0) {
       setDismissedOrderIds(prev => {
@@ -116,6 +143,20 @@ const Kitchen2Page: React.FC = () => {
         return newSet;
       });
       console.log('[KITCHEN2] 🔥 AUTO-DISMISSED completed orders:', completedOrderIds);
+    }
+    
+    // 🔥 ULTRA AGGRESSIVE: Also dismiss non-pending orders from banner
+    const nonPendingIds = kitchenOrders
+      .filter(order => order && order.id && order.status !== 'pending')
+      .map(order => order.id);
+    
+    if (nonPendingIds.length > 0) {
+      setDismissedOrderIds(prev => {
+        const newSet = new Set(prev);
+        nonPendingIds.forEach(id => newSet.add(id));
+        return newSet;
+      });
+      console.log('[KITCHEN2] 🔥🔥 FORCE DISMISSED all non-pending orders:', nonPendingIds);
     }
   }, [kitchenOrders]);
 
@@ -571,8 +612,14 @@ const Kitchen2Page: React.FC = () => {
                               console.log('🔥🔥🔥 [KITCHEN2] COMPLETE BUTTON CLICKED!');
                               console.log('Order:', order);
                               console.log('Using ID:', order.id || order._id);
+                              
+                              // 🔥 AGGRESSIVE FIX: Dismiss banner IMMEDIATELY before API call
+                              const orderId = order.id || order._id;
+                              handleDismissOrder(orderId);
+                              console.log('🔥 [KITCHEN2] FORCE DISMISSED order from banner:', orderId);
+                              
                               try {
-                                updateOrderStatus(order.id || order._id, 'completed');
+                                updateOrderStatus(orderId, 'completed');
                                 console.log('✅ updateOrderStatus called successfully');
                               } catch (err) {
                                 console.error('❌ ERROR calling updateOrderStatus:', err);
