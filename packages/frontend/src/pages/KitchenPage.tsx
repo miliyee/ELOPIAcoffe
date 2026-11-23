@@ -185,29 +185,37 @@ const KitchenPage: React.FC = () => {
     
     setNewOrders(ordersForBanner);
     
-    // Play sound for NEW orders (not on initial load)
+    // 🔥🔥🔥 ULTRA AGGRESSIVE: Play sound/voice for ANY pending orders
     const currentOrderCount = ordersForBanner.length;
-    if (currentOrderCount > previousOrderCount && previousOrderCount > 0) {
-      console.log('[KITCHEN1] New order detected! Playing sound and voice...');
+    
+    console.log('[KITCHEN1] 🔥 Order count check:', {
+      current: currentOrderCount,
+      previous: previousOrderCount,
+      hasOrders: currentOrderCount > 0
+    });
+    
+    // FORCE PLAY if there are ANY pending orders (not just new ones)
+    if (currentOrderCount > 0) {
+      console.log('[KITCHEN1] 🔥🔥🔥 FORCING sound and voice! Orders:', ordersForBanner.map(o => o.orderNumber));
+      
       playNotificationSound('kitchen-new-order', 5000); // Repeat every 5 seconds
       
       // 🔥 AGGRESSIVE VOICE NOTIFICATION
       const orderNumbers = ordersForBanner.map(o => o.orderNumber).join(', ');
       playVoiceNotification(
         'kitchen1-new-order',
-        `Attention! New order received. Order number ${orderNumbers}. Please prepare immediately.`,
+        `Attention kitchen one! New order received. Order number ${orderNumbers}. Please prepare immediately.`,
         6000 // Repeat every 6 seconds
       );
-    }
-    
-    // Stop sound AND voice if no new orders
-    if (currentOrderCount === 0) {
+    } else {
+      // Stop sound AND voice if no pending orders
+      console.log('[KITCHEN1] No pending orders, stopping notifications');
       stopNotificationSound('kitchen-new-order');
-      stopVoiceNotification('kitchen1-new-order'); // 🔥 Stop voice
+      stopVoiceNotification('kitchen1-new-order');
     }
     
     setPreviousOrderCount(currentOrderCount);
-  }, [kitchenOrders, dismissedOrderIds, waiterNames, tableNumbers, previousOrderCount]);
+  }, [kitchenOrders, dismissedOrderIds, waiterNames, tableNumbers]);
 
   // Dismiss a new order banner and persist to localStorage
   const handleDismissOrder = (orderId: string) => {
