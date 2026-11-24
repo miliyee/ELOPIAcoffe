@@ -891,10 +891,8 @@ const CashierPage: React.FC = () => {
                       });
                       console.log('✅ [Cashier] Transaction added to Finance');
                       
-                      // 3. ULTRA AGGRESSIVE: Delete the paid order from database
-                      console.log('🗑️ [Cashier] AGGRESSIVELY deleting paid order from database...');
-                      await deleteOrder(paymentData.orderId);
-                      console.log('✅ [Cashier] Paid order deleted - removed from waiter view!');
+                      // 3. 🔥 KEEP PAID ORDER IN CASHIER - only remove when Finance clicks "Approve & Reset"
+                      console.log('✅ [Cashier] Order marked as PAID - will stay in Cashier until Finance approval');
 
                       // 4. Close modal and reset
                       setPaymentModal(false);
