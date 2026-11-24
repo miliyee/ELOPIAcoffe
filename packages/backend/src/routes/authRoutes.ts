@@ -99,6 +99,56 @@ router.post(
       throw new AppError('INVALID_REQUEST', 400, 'Current and new password are required');
     }
 
+    await AuthService.changePassword(req.user!.id, currentPassword, newPassword);
+
+    // Log audit
+    await AuditService.logAction(req.user!.id, AuditAction.UPDATE, 'users', req.user!.id, {
+      action: 'password_change',
+    });
+
+    res.json({
+      success: true,
+      message: 'Password changed successfully',
+      timestamp: new Date(),
+    });
+  })
+);
+
+// 🔥 VERIFY PASSWORD - For admin delete confirmation
+router.post(
+  '/verify-password',
+  asyncHandler(async (req: Request, res: Response) => {
+    const { username, password } = req.body;
+
+    if (!username || !password) {
+      throw new AppError('INVALID_REQUEST', 400, 'Username and password are required');
+    }
+
+    console.log('[AUTH] 🔒 Verifying password for user:', username);
+
+    try {
+      // Use existing login logic to verify credentials
+      const { user } = await AuthService.login(username, password);
+      
+      console.log('[AUTH] ✅ Password verified for user:', user.username);
+      
+      res.json({
+        success: true,
+        message: 'Password verified',
+        data: {
+          userId: user.id,
+          username: user.username,
+          role: user.role,
+        },
+        timestamp: new Date(),
+      });
+    } catch (error) {
+      console.error('[AUTH] ❌ Password verification failed:', error);
+      throw new AppError('UNAUTHORIZED', 401, 'Invalid credentials');
+    }
+  })
+);
+
     await AuthService.changePassword(req.user!.userId, currentPassword, newPassword);
 
     // Log audit

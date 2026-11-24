@@ -71,6 +71,8 @@ const CashierPage: React.FC = () => {
   const [filterTab, setFilterTab] = useState<'all' | 'pending' | 'completed'>('all');
   const [paymentModal, setPaymentModal] = useState(false);
   const [showBankDropdown, setShowBankDropdown] = useState(false);
+  const [deleteConfirmModal, setDeleteConfirmModal] = useState<{ isOpen: boolean; order: any | null }>({ isOpen: false, order: null }); // 🔥 Delete confirmation modal
+  const [adminPassword, setAdminPassword] = useState(''); // 🔥 Admin password input
   const [paymentData, setPaymentData] = useState<PaymentData>({
     orderId: '',
     amount: 0,
@@ -530,18 +532,10 @@ const CashierPage: React.FC = () => {
                             {/* 🔥 ADMIN ONLY: Delete Button */}
                             {isAdmin && (
                               <button
-                                onClick={async () => {
-                                  if (window.confirm(`Are you sure you want to DELETE order #${order.orderNumber}? This cannot be undone!`)) {
-                                    console.log('[CASHIER] 🔥 ADMIN DELETING ORDER:', order.id || order._id);
-                                    try {
-                                      await deleteOrder(order.id || order._id);
-                                      console.log('[CASHIER] ✅ Order deleted successfully');
-                                      alert('✅ Order deleted successfully!');
-                                    } catch (err) {
-                                      console.error('[CASHIER] ❌ Delete failed:', err);
-                                      alert('❌ Failed to delete order: ' + err.message);
-                                    }
-                                  }
+                                onClick={() => {
+                                  console.log('[CASHIER] 🔥 Admin initiated delete for order:', order.id || order._id);
+                                  setDeleteConfirmModal({ isOpen: true, order });
+                                  setAdminPassword(''); // Reset password input
                                 }}
                                 className="px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg flex items-center gap-2"
                                 title="Admin Only: Delete Order"
@@ -865,6 +859,173 @@ const CashierPage: React.FC = () => {
                   )}
                 >
                   Process Payment
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {/* 🔥 ADMIN PASSWORD CONFIRMATION MODAL FOR DELETE */}
+        {deleteConfirmModal.isOpen && deleteConfirmModal.order && (
+          <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-red-600 to-red-700 px-8 py-6 flex items-center gap-4">
+                <div className="p-3 bg-white/20 rounded-xl">
+                  <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <h2 className="text-2xl font-bold text-white">Admin Authentication Required</h2>
+                  <p className="text-red-100 text-sm">Verify your password to delete order</p>
+                </div>
+                <button
+                  onClick={() => {
+                    setDeleteConfirmModal({ isOpen: false, order: null });
+                    setAdminPassword('');
+                  }}
+                  className="text-white hover:bg-white/20 rounded-lg p-2 transition-all"
+                >
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Content */}
+              <div className="p-8 space-y-6">
+                {/* Warning */}
+                <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4">
+                  <div className="flex items-start gap-3">
+                    <svg className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    <div className="flex-1">
+                      <p className="text-red-900 font-bold text-base mb-1">⚠️ Permanent Deletion</p>
+                      <p className="text-red-700 text-sm">
+                        You are about to permanently delete Order <span className="font-bold">#{deleteConfirmModal.order.orderNumber}</span>
+                      </p>
+                      <p className="text-red-600 text-xs mt-2">
+                        This order will be removed from Cashier, Finance, and all records. This action cannot be undone.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Order Details */}
+                <div className="bg-gray-50 rounded-xl p-4 space-y-2">
+                  <p className="text-sm font-bold text-gray-700 uppercase">Order Details:</p>
+                  <div className="space-y-1 text-sm text-gray-600">
+                    <p><span className="font-semibold">Order Number:</span> #{deleteConfirmModal.order.orderNumber}</p>
+                    <p><span className="font-semibold">Table:</span> {getTableNumber(deleteConfirmModal.order.tableId)}</p>
+                    <p><span className="font-semibold">Amount:</span> {deleteConfirmModal.order.totalAmount.toFixed(0)} ብር</p>
+                    <p><span className="font-semibold">Items:</span> {deleteConfirmModal.order.items.length} items</p>
+                  </div>
+                </div>
+
+                {/* Password Input */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">
+                    Enter Your Admin Password
+                  </label>
+                  <input
+                    type="password"
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && adminPassword.trim()) {
+                        // Trigger delete on Enter key
+                        document.getElementById('confirm-delete-btn')?.click();
+                      }
+                    }}
+                    placeholder="Enter admin password..."
+                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-red-500 focus:outline-none text-base font-medium"
+                    autoFocus
+                  />
+                  <p className="text-xs text-gray-500 mt-2">
+                    Enter your current admin account password to confirm deletion
+                  </p>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="bg-gray-50 px-8 py-5 flex gap-3 border-t border-gray-200">
+                <button
+                  onClick={() => {
+                    setDeleteConfirmModal({ isOpen: false, order: null });
+                    setAdminPassword('');
+                  }}
+                  className="flex-1 px-4 py-3 rounded-xl border-2 border-gray-300 text-gray-700 font-bold text-base hover:bg-gray-100 transition-all"
+                >
+                  Cancel
+                </button>
+                <button
+                  id="confirm-delete-btn"
+                  onClick={async () => {
+                    if (!adminPassword.trim()) {
+                      alert('⚠️ Please enter your admin password!');
+                      return;
+                    }
+
+                    console.log('[CASHIER] 🔒 Verifying admin password...');
+                    
+                    try {
+                      // 🔥 VERIFY PASSWORD VIA API
+                      const apiUrl = window.location.hostname === 'localhost' 
+                        ? 'http://localhost:3001'
+                        : 'https://elopiacoffe.onrender.com';
+                      
+                      const verifyResponse = await fetch(`${apiUrl}/api/auth/verify-password`, {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                          username: user?.username,
+                          password: adminPassword,
+                        }),
+                      });
+
+                      const verifyData = await verifyResponse.json();
+
+                      if (!verifyResponse.ok || !verifyData.success) {
+                        console.error('[CASHIER] ❌ Password verification failed');
+                        alert('❌ Incorrect password! Access denied.');
+                        setAdminPassword('');
+                        return;
+                      }
+
+                      console.log('[CASHIER] ✅ Password verified! Proceeding with deletion...');
+                      
+                      // Password verified - proceed with deletion
+                      const orderId = deleteConfirmModal.order.id || deleteConfirmModal.order._id;
+                      await deleteOrder(orderId);
+                      
+                      console.log('[CASHIER] ✅ Order deleted successfully');
+                      alert('✅ Order deleted successfully!');
+                      
+                      // Close modal
+                      setDeleteConfirmModal({ isOpen: false, order: null });
+                      setAdminPassword('');
+                      
+                    } catch (err: any) {
+                      console.error('[CASHIER] ❌ Delete failed:', err);
+                      alert('❌ Failed to delete order: ' + (err.message || 'Unknown error'));
+                      setAdminPassword('');
+                    }
+                  }}
+                  disabled={!adminPassword.trim()}
+                  className={clsx(
+                    'flex-1 px-4 py-3 rounded-xl font-bold text-base transition-all shadow-md flex items-center justify-center gap-2',
+                    adminPassword.trim()
+                      ? 'bg-red-600 hover:bg-red-700 text-white hover:shadow-lg'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  )}
+                >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                  Confirm Delete
                 </button>
               </div>
             </div>
