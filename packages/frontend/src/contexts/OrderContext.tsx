@@ -252,15 +252,24 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const deleteOrder = async (orderId: string) => {
     try {
       console.log('🔥 [OrderContext] Deleting order via API:', orderId);
-      const response = await axios.delete(`${API_ENDPOINTS.base}/orders/${orderId}`);
+      console.log('🔥 [OrderContext] DELETE URL:', `${API_ENDPOINTS.base}/api/orders/${orderId}`);
+      
+      const response = await axios.delete(`${API_ENDPOINTS.base}/api/orders/${orderId}`);
+      
+      console.log('🔥 [OrderContext] DELETE Response:', response.status, response.data);
       
       if (response.data.success) {
         console.log('✅ [OrderContext] Order deleted, refreshing...');
         await fetchOrders();
+      } else {
+        console.error('❌ [OrderContext] Delete failed - success=false:', response.data);
+        alert('Failed to delete order: ' + (response.data.error || 'Unknown error'));
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ [OrderContext] Error deleting order:', error);
-      alert('Failed to delete order. Please check your connection.');
+      console.error('❌ [OrderContext] Error response:', error.response?.data);
+      console.error('❌ [OrderContext] Error status:', error.response?.status);
+      alert('Failed to delete order: ' + (error.response?.data?.error || error.message || 'Connection error'));
     }
   };
 

@@ -1675,25 +1675,32 @@ const server = http.createServer(async (req, res) => {
   if (pathname.startsWith('/api/orders/') && req.method === 'DELETE') {
     const orderId = pathname.split('/')[3];
     try {
-      console.log('🔥 [ORDERS] Deleting order:', orderId);
+      console.log('🔥 [ORDERS] DELETE request received for order:', orderId);
+      console.log('🔥 [ORDERS] Full pathname:', pathname);
       
       let order = await Order.findOne({ id: orderId });
+      console.log('🔥 [ORDERS] findOne({ id }) result:', order ? 'FOUND' : 'NOT FOUND');
+      
       if (!order) {
         order = await Order.findById(orderId).catch(() => null);
+        console.log('🔥 [ORDERS] findById() result:', order ? 'FOUND' : 'NOT FOUND');
       }
       
       if (order) {
-        await Order.deleteOne({ _id: order._id });
-        console.log('✅ [ORDERS] Order deleted from MongoDB');
-        res.writeHead(200);
+        console.log('🔥 [ORDERS] Deleting order with _id:', order._id);
+        const deleteResult = await Order.deleteOne({ _id: order._id });
+        console.log('✅ [ORDERS] Delete result:', deleteResult);
+        console.log('✅ [ORDERS] Order deleted from MongoDB successfully');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: true, message: 'Order deleted' }));
       } else {
-        res.writeHead(404);
+        console.error('❌ [ORDERS] Order not found in database:', orderId);
+        res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, error: 'Order not found' }));
       }
     } catch (err) {
       console.error('❌ [ORDERS] Error deleting order:', err);
-      res.writeHead(400);
+      res.writeHead(400, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
     return;
