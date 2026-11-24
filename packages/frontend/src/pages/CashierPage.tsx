@@ -64,7 +64,7 @@ const getBankIcon = (bankType: string) => {
 
 const CashierPage: React.FC = () => {
   const { getCashierOrders, updateOrderStatus, deleteOrder, clearPaidOrders } = useOrderContext();
-  const { addTransaction } = useFinanceContext();
+  const { addTransaction, deleteTransaction, transactions } = useFinanceContext();
   const { user } = useAuthStore(); // 🔥 Get current user for role check
   const isAdmin = user?.role === 'admin'; // 🔥 Check if user is admin
   const cashierOrders = getCashierOrders() || [];
@@ -1088,10 +1088,24 @@ const CashierPage: React.FC = () => {
                       console.log('[CASHIER] ✅ Password verified! Proceeding with deletion...');
                       
                       const orderId = deleteConfirmModal.order.id || deleteConfirmModal.order._id;
+                      
+                      // 🔥 AGGRESSIVE: Delete associated transaction from Finance first
+                      console.log('[CASHIER] 🔥 Finding and deleting associated transaction...');
+                      const associatedTransaction = transactions.find(t => t.orderId === orderId);
+                      
+                      if (associatedTransaction) {
+                        console.log('[CASHIER] 🔥 Found transaction:', associatedTransaction.id);
+                        await deleteTransaction(associatedTransaction.id);
+                        console.log('[CASHIER] ✅ Transaction deleted from Finance');
+                      } else {
+                        console.log('[CASHIER] ⚠️ No associated transaction found for order:', orderId);
+                      }
+                      
+                      // Now delete the order
                       await deleteOrder(orderId);
                       
                       console.log('[CASHIER] ✅ Order deleted successfully');
-                      alert('✅ Order deleted successfully!');
+                      alert('✅ Order and associated transaction deleted successfully!');
                       
                       setDeleteConfirmModal({ isOpen: false, order: null });
                       setAdminPassword('');
