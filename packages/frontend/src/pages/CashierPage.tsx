@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useOrderContext } from '../contexts/OrderContext';
 import { useFinanceContext } from '../contexts/FinanceContext';
+import { useAuthStore } from '../store/authStore'; // 🔥 Import auth store for role check
 import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
@@ -64,6 +65,8 @@ const getBankIcon = (bankType: string) => {
 const CashierPage: React.FC = () => {
   const { getCashierOrders, updateOrderStatus, deleteOrder, clearPaidOrders } = useOrderContext();
   const { addTransaction } = useFinanceContext();
+  const { user } = useAuthStore(); // 🔥 Get current user for role check
+  const isAdmin = user?.role === 'admin'; // 🔥 Check if user is admin
   const cashierOrders = getCashierOrders() || [];
   const [filterTab, setFilterTab] = useState<'all' | 'pending' | 'completed'>('all');
   const [paymentModal, setPaymentModal] = useState(false);
@@ -523,37 +526,66 @@ const CashierPage: React.FC = () => {
                           </span>
                         </td>
                         <td className="px-6 py-6 text-right">
-                          {order.status !== 'paid' && (
-                            <button
-                              onClick={() => {
-                                // AGGRESSIVE FIX: Use getWaiterName helper function
-                                const waiterName = getWaiterName(order.createdBy);
-                                
-                                console.log('🔍 [Cashier Desktop] Setting payment data:', {
-                                  orderId: order.id || order._id,
-                                  createdBy: order.createdBy,
-                                  waiterName: waiterName,
-                                  usersLoaded: users.length
-                                });
-                                
-                                setPaymentData({
-                                  orderId: order.id || order._id || '',  // ← FIX: Fallback to _id if id is undefined
-                                  amount: order.totalAmount,
-                                  selectedBank: '',
-                                  transactionId: '',
-                                  paymentReason: '',
-                                  vatRate: 15,
-                                  waiterName: waiterName,
-                                  waiterId: order.createdBy,
-                                } as any);
-                                setShowBankDropdown(false);
-                                setPaymentModal(true);
-                              }}
-                              className="px-5 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg"
-                            >
-                              Mark Paid
-                            </button>
-                          )}
+                          <div className="flex items-center justify-end gap-3">
+                            {/* 🔥 ADMIN ONLY: Delete Button */}
+                            {isAdmin && (
+                              <button
+                                onClick={async () => {
+                                  if (window.confirm(`Are you sure you want to DELETE order #${order.orderNumber}? This cannot be undone!`)) {
+                                    console.log('[CASHIER] 🔥 ADMIN DELETING ORDER:', order.id || order._id);
+                                    try {
+                                      await deleteOrder(order.id || order._id);
+                                      console.log('[CASHIER] ✅ Order deleted successfully');
+                                      alert('✅ Order deleted successfully!');
+                                    } catch (err) {
+                                      console.error('[CASHIER] ❌ Delete failed:', err);
+                                      alert('❌ Failed to delete order: ' + err.message);
+                                    }
+                                  }
+                                }}
+                                className="px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg flex items-center gap-2"
+                                title="Admin Only: Delete Order"
+                              >
+                                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                  <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                                </svg>
+                                Delete
+                              </button>
+                            )}
+                            
+                            {/* Mark Paid Button */}
+                            {order.status !== 'paid' && (
+                              <button
+                                onClick={() => {
+                                  // AGGRESSIVE FIX: Use getWaiterName helper function
+                                  const waiterName = getWaiterName(order.createdBy);
+                                  
+                                  console.log('🔍 [Cashier Desktop] Setting payment data:', {
+                                    orderId: order.id || order._id,
+                                    createdBy: order.createdBy,
+                                    waiterName: waiterName,
+                                    usersLoaded: users.length
+                                  });
+                                  
+                                  setPaymentData({
+                                    orderId: order.id || order._id || '',  // ← FIX: Fallback to _id if id is undefined
+                                    amount: order.totalAmount,
+                                    selectedBank: '',
+                                    transactionId: '',
+                                    paymentReason: '',
+                                    vatRate: 15,
+                                    waiterName: waiterName,
+                                    waiterId: order.createdBy,
+                                  } as any);
+                                  setShowBankDropdown(false);
+                                  setPaymentModal(true);
+                                }}
+                                className="px-5 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg"
+                              >
+                                Mark Paid
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}
