@@ -149,25 +149,6 @@ router.post(
   })
 );
 
-    await AuthService.changePassword(req.user!.userId, currentPassword, newPassword);
-
-    // Log audit
-    await AuditService.logAction(
-      req.user!.userId,
-      AuditAction.UPDATE,
-      'users',
-      req.user!.userId,
-      { action: 'password_changed' }
-    );
-
-    res.json({
-      success: true,
-      data: { message: 'Password changed successfully' },
-      timestamp: new Date(),
-    });
-  })
-);
-
 // Logout
 router.post(
   '/logout',

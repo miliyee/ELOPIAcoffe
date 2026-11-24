@@ -79,14 +79,11 @@ app.get('/health', (req: Request, res: Response) => {
 });
 
 // API Routes
+import authRoutes from './routes/authRoutes';
+app.use('/api/auth', authRoutes); // 🔥 Use real auth routes
 app.use('/api/waiter-calls', waiterCallsRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/settings', settingsRoutes);
-
-// API Routes (will connect when database is ready)
-app.use('/api/auth', (req: Request, res: Response) => {
-  res.status(503).json({ error: 'Database not configured. Please see SETUP.md' });
-});
 
 // Socket.IO connection handling (when configured)
 if (io) {
