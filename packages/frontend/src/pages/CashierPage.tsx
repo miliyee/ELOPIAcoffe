@@ -594,59 +594,59 @@ const CashierPage: React.FC = () => {
           </>
         )}
 
-        {/* SIMPLE PAYMENT MODAL */}
+        {/* 🔥 PROFESSIONAL COMPACT PAYMENT MODAL */}
         {paymentModal && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-              {/* Header */}
-              <div className="bg-gradient-to-r from-orange-600 to-orange-700 px-8 py-6 flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-white">Complete Payment</h2>
+              {/* Minimal Header */}
+              <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-4 flex items-center justify-between">
+                <h2 className="text-xl font-bold text-white">Complete Payment</h2>
                 <button
                   onClick={() => {
                     setPaymentModal(false);
-                    setBillType('with-bill'); // 🔥 Reset bill type
+                    setBillType('with-bill');
                   }}
-                  className="text-white hover:bg-white/20 rounded-lg p-2 transition-all"
+                  className="text-white/80 hover:text-white hover:bg-white/20 rounded-full p-1.5 transition-all"
                 >
-                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
                   </svg>
                 </button>
               </div>
 
-              {/* Content */}
-              <div className="p-8 space-y-6">
-                {/* Amount */}
-                <div className="bg-orange-50 rounded-xl p-6 border border-orange-200">
-                  <p className="text-orange-600 text-sm font-bold uppercase tracking-wide">Amount Due</p>
-                  <p className="text-5xl font-bold text-orange-700 mt-2">
-                    {paymentData.amount.toFixed(0)} <span className="text-2xl">ብር</span>
+              {/* Compact Content */}
+              <div className="p-6 space-y-5">
+                {/* Compact Amount Display */}
+                <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl px-5 py-3.5 border-2 border-orange-200">
+                  <p className="text-orange-600 text-xs font-bold uppercase tracking-wide mb-1">Amount Due</p>
+                  <p className="text-3xl font-black text-orange-600">
+                    {paymentData.amount.toFixed(0)} <span className="text-lg font-bold">ብር</span>
                   </p>
                 </div>
 
-                {/* Bank Selection */}
+                {/* Payment Method */}
                 <div>
-                  <label className="block text-sm font-bold text-gray-900 mb-2">Payment Method</label>
+                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Payment Method</label>
                   <div className="relative">
                     <button
                       onClick={() => setShowBankDropdown(!showBankDropdown)}
                       className={clsx(
-                        'w-full px-4 py-3 rounded-lg border-2 text-left font-semibold transition-all flex items-center justify-between',
+                        'w-full px-4 py-2.5 rounded-lg border-2 text-left font-semibold transition-all flex items-center justify-between text-sm',
                         paymentData.selectedBank
-                          ? 'border-orange-500 bg-orange-50'
-                          : 'border-gray-300 bg-white hover:border-orange-400'
+                          ? 'border-orange-300 bg-orange-50 text-orange-900'
+                          : 'border-gray-200 bg-white hover:border-orange-200'
                       )}
                     >
                       {selectedBankInfo ? (
                         <span className="flex items-center gap-2">
                           {getBankIcon(selectedBankInfo.type)}
-                          <span className="text-gray-900">{selectedBankInfo.name}</span>
+                          <span>{selectedBankInfo.name}</span>
                         </span>
                       ) : (
-                        <span className="text-gray-500">Select bank...</span>
+                        <span className="text-gray-400">Select payment method...</span>
                       )}
                       <svg
-                        className={clsx('w-5 h-5 text-gray-600 transition-transform', showBankDropdown && 'rotate-180')}
+                        className={clsx('w-4 h-4 text-gray-400 transition-transform', showBankDropdown && 'rotate-180')}
                         fill="currentColor"
                         viewBox="0 0 20 20"
                       >
@@ -656,10 +656,10 @@ const CashierPage: React.FC = () => {
 
                     {/* Dropdown */}
                     {showBankDropdown && (
-                      <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-orange-300 rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto">
+                      <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-gray-200 rounded-xl shadow-xl z-50 max-h-64 overflow-y-auto">
                         {/* Cash Payment */}
-                        <div className="p-3 border-b border-gray-200">
-                          <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-2 px-2">Cash Payment</p>
+                        <div className="p-3 border-b border-gray-100">
+                          <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2 px-2">Cash</p>
                           {BANK_CATEGORIES.cash.map((bank) => (
                             <button
                               key={bank.id}
@@ -668,23 +668,21 @@ const CashierPage: React.FC = () => {
                                 setShowBankDropdown(false);
                               }}
                               className={clsx(
-                                'w-full px-3 py-2 rounded text-left text-sm font-medium transition-all',
+                                'w-full px-3 py-2 rounded-lg text-left text-sm font-semibold transition-all flex items-center gap-2',
                                 paymentData.selectedBank === bank.id
                                   ? 'bg-orange-100 text-orange-700'
-                                  : 'hover:bg-gray-100 text-gray-700'
+                                  : 'hover:bg-gray-50 text-gray-700'
                               )}
                             >
-                              <span className="flex items-center gap-2">
-                                {getBankIcon(bank.type)}
-                                <span>{bank.name}</span>
-                              </span>
+                              {getBankIcon(bank.type)}
+                              <span>{bank.name}</span>
                             </button>
                           ))}
                         </div>
 
                         {/* Commercial Banks */}
-                        <div className="p-3 border-b border-gray-200">
-                          <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-2 px-2">Commercial Banks</p>
+                        <div className="p-3 border-b border-gray-100">
+                          <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2 px-2">Banks</p>
                           {BANK_CATEGORIES.commercial.map((bank) => (
                             <button
                               key={bank.id}
@@ -693,23 +691,21 @@ const CashierPage: React.FC = () => {
                                 setShowBankDropdown(false);
                               }}
                               className={clsx(
-                                'w-full px-3 py-2 rounded text-left text-sm font-medium transition-all',
+                                'w-full px-3 py-2 rounded-lg text-left text-sm font-semibold transition-all flex items-center gap-2',
                                 paymentData.selectedBank === bank.id
                                   ? 'bg-orange-100 text-orange-700'
-                                  : 'hover:bg-gray-100 text-gray-700'
+                                  : 'hover:bg-gray-50 text-gray-700'
                               )}
                             >
-                              <span className="flex items-center gap-2">
-                                {getBankIcon(bank.type)}
-                                <span>{bank.name}</span>
-                              </span>
+                              {getBankIcon(bank.type)}
+                              <span>{bank.name}</span>
                             </button>
                           ))}
                         </div>
 
                         {/* Mobile Wallets */}
                         <div className="p-3">
-                          <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-2 px-2">Mobile Wallets</p>
+                          <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2 px-2">Mobile</p>
                           {BANK_CATEGORIES.mobile.map((bank) => (
                             <button
                               key={bank.id}
@@ -718,16 +714,14 @@ const CashierPage: React.FC = () => {
                                 setShowBankDropdown(false);
                               }}
                               className={clsx(
-                                'w-full px-3 py-2 rounded text-left text-sm font-medium transition-all',
+                                'w-full px-3 py-2 rounded-lg text-left text-sm font-semibold transition-all flex items-center gap-2',
                                 paymentData.selectedBank === bank.id
                                   ? 'bg-orange-100 text-orange-700'
-                                  : 'hover:bg-gray-100 text-gray-700'
+                                  : 'hover:bg-gray-50 text-gray-700'
                               )}
                             >
-                              <span className="flex items-center gap-2">
-                                {getBankIcon(bank.type)}
-                                <span>{bank.name}</span>
-                              </span>
+                              {getBankIcon(bank.type)}
+                              <span>{bank.name}</span>
                             </button>
                           ))}
                         </div>
@@ -736,62 +730,71 @@ const CashierPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 🔥 BILL TYPE SELECTION - Professional Buttons */}
+                {/* 🔥 MINIMALIST BILL TYPE - Compact Toggle */}
                 <div>
-                  <label className="block text-sm font-bold text-gray-900 mb-3">Bill Type</label>
-                  <div className="grid grid-cols-2 gap-3">
-                    {/* With Bill Button */}
+                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Bill Type</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {/* With Bill */}
                     <button
                       type="button"
                       onClick={() => setBillType('with-bill')}
                       className={clsx(
-                        'relative px-6 py-4 rounded-xl font-bold text-base transition-all border-2 flex flex-col items-center justify-center gap-2',
+                        'relative px-4 py-2.5 rounded-lg font-bold text-sm transition-all border-2 flex items-center justify-center gap-2',
                         billType === 'with-bill'
-                          ? 'bg-orange-600 border-orange-600 text-white shadow-lg scale-105'
-                          : 'bg-white border-gray-300 text-gray-700 hover:border-orange-400 hover:bg-orange-50'
+                          ? 'bg-orange-500 border-orange-500 text-white shadow-md'
+                          : 'bg-white border-gray-200 text-gray-600 hover:border-orange-300'
                       )}
                     >
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clipRule="evenodd" />
+                      </svg>
+                      <div className="text-left">
+                        <div className="leading-none">With Bill</div>
+                        <div className={clsx('text-xs leading-none mt-0.5', billType === 'with-bill' ? 'text-white/80' : 'text-gray-400')}>
+                          VAT {paymentData.vatRate}%
+                        </div>
+                      </div>
                       {billType === 'with-bill' && (
-                        <svg className="absolute top-2 right-2 w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <svg className="absolute -top-1 -right-1 w-4 h-4 text-orange-600 bg-white rounded-full" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                         </svg>
                       )}
-                      <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
-                      </svg>
-                      <span>With Bill</span>
-                      <span className="text-xs opacity-80">VAT {paymentData.vatRate}%</span>
                     </button>
 
-                    {/* Without Bill Button */}
+                    {/* Without Bill */}
                     <button
                       type="button"
                       onClick={() => setBillType('without-bill')}
                       className={clsx(
-                        'relative px-6 py-4 rounded-xl font-bold text-base transition-all border-2 flex flex-col items-center justify-center gap-2',
+                        'relative px-4 py-2.5 rounded-lg font-bold text-sm transition-all border-2 flex items-center justify-center gap-2',
                         billType === 'without-bill'
-                          ? 'bg-green-600 border-green-600 text-white shadow-lg scale-105'
-                          : 'bg-white border-gray-300 text-gray-700 hover:border-green-400 hover:bg-green-50'
+                          ? 'bg-green-500 border-green-500 text-white shadow-md'
+                          : 'bg-white border-gray-200 text-gray-600 hover:border-green-300'
                       )}
                     >
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"/>
+                        <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9z" clipRule="evenodd" />
+                      </svg>
+                      <div className="text-left">
+                        <div className="leading-none">Without Bill</div>
+                        <div className={clsx('text-xs leading-none mt-0.5', billType === 'without-bill' ? 'text-white/80' : 'text-gray-400')}>
+                          VAT 0%
+                        </div>
+                      </div>
                       {billType === 'without-bill' && (
-                        <svg className="absolute top-2 right-2 w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <svg className="absolute -top-1 -right-1 w-4 h-4 text-green-600 bg-white rounded-full" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                         </svg>
                       )}
-                      <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z" clipRule="evenodd" />
-                      </svg>
-                      <span>Without Bill</span>
-                      <span className="text-xs opacity-80">VAT 0%</span>
                     </button>
                   </div>
                 </div>
 
-                {/* VAT Rate - Only show when WITH BILL */}
+                {/* VAT Rate - Compact, only with bill */}
                 {billType === 'with-bill' && (
-                  <div>
-                    <label className="block text-sm font-bold text-gray-900 mb-2">VAT Rate (%)</label>
+                  <div className="bg-orange-50 rounded-lg px-4 py-3 border border-orange-100">
+                    <label className="block text-xs font-bold text-orange-700 uppercase tracking-wide mb-2">VAT Rate</label>
                     <div className="flex gap-2">
                       <input
                         type="number"
@@ -800,74 +803,79 @@ const CashierPage: React.FC = () => {
                         step="0.1"
                         value={paymentData.vatRate}
                         onChange={(e) => setPaymentData({ ...paymentData, vatRate: parseFloat(e.target.value) })}
-                        className="flex-1 px-4 py-3 rounded-lg border-2 border-gray-300 bg-white font-medium transition-all focus:outline-none focus:border-orange-500"
+                        className="flex-1 px-3 py-2 rounded-lg border-2 border-orange-200 bg-white font-semibold text-gray-900 text-sm transition-all focus:outline-none focus:border-orange-400"
                       />
                       <button
                         type="button"
                         onClick={() => setPaymentData({ ...paymentData, vatRate: 15 })}
-                        className="px-4 py-3 bg-orange-100 hover:bg-orange-200 text-orange-700 rounded-lg font-bold text-sm transition-all"
-                        title="Set to standard 15%"
+                        className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-bold text-sm transition-all shadow-sm"
                       >
-                        15% (Standard)
+                        15%
                       </button>
                     </div>
                   </div>
                 )}
 
-                {/* Simple Summary - Clean Design */}
-                <div className="bg-white rounded-lg border-2 border-gray-200 p-6 space-y-4">
-                  {/* Before VAT (Subtotal) */}
-                  <div className="flex justify-between items-center pb-3 border-b border-gray-200">
-                    <span className="text-sm font-semibold text-gray-600 uppercase tracking-wide">Before VAT</span>
-                    <span className="text-xl font-bold text-gray-900">{displaySubtotal.toFixed(2)} ብር</span>
-                  </div>
-                  
-                  {/* VAT */}
-                  <div className="flex justify-between items-center pb-3 border-b border-gray-200">
-                    <span className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
-                      VAT Amount {billType === 'with-bill' ? `(${paymentData.vatRate}%)` : ''}
-                    </span>
-                    <span className={clsx(
-                      'text-xl font-bold',
-                      billType === 'without-bill' ? 'text-gray-400 line-through' : 'text-orange-600'
-                    )}>
-                      {vatAmount.toFixed(2)} ብር
-                    </span>
-                  </div>
-                  
-                  {/* Total */}
-                  <div className="flex justify-between items-center pt-2">
-                    <span className="text-base font-bold text-gray-900 uppercase tracking-wide">Total</span>
-                    <span className="text-3xl font-black text-orange-600">{totalWithVat.toFixed(2)} ብር</span>
+                {/* Compact Summary */}
+                <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl px-5 py-4 border-2 border-gray-200">
+                  <div className="space-y-2.5">
+                    {/* Before VAT */}
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Before VAT</span>
+                      <span className="text-xl font-bold text-gray-900">{displaySubtotal.toFixed(2)} <span className="text-sm">ብር</span></span>
+                    </div>
+                    
+                    <div className="border-t border-dashed border-gray-300"></div>
+                    
+                    {/* VAT Amount */}
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                        VAT {billType === 'with-bill' ? `(${paymentData.vatRate}%)` : ''}
+                      </span>
+                      <span className={clsx(
+                        'text-xl font-bold',
+                        billType === 'without-bill' ? 'text-gray-400 line-through' : 'text-orange-600'
+                      )}>
+                        {vatAmount.toFixed(2)} <span className="text-sm">ብር</span>
+                      </span>
+                    </div>
+                    
+                    <div className="border-t-2 border-gray-300"></div>
+                    
+                    {/* Total */}
+                    <div className="flex justify-between items-center pt-1">
+                      <span className="text-sm font-bold text-gray-700 uppercase tracking-wide">Total</span>
+                      <span className="text-3xl font-black text-orange-600">{totalWithVat.toFixed(2)} <span className="text-lg">ብር</span></span>
+                    </div>
                   </div>
 
-                  {/* Bill Type Indicator */}
+                  {/* Bill Status Badge */}
                   <div className={clsx(
-                    'mt-4 px-4 py-2 rounded-lg text-center text-sm font-bold',
+                    'mt-3 px-3 py-1.5 rounded-lg text-center text-xs font-bold border',
                     billType === 'with-bill' 
-                      ? 'bg-orange-100 text-orange-700' 
-                      : 'bg-green-100 text-green-700'
+                      ? 'bg-orange-50 text-orange-700 border-orange-200' 
+                      : 'bg-green-50 text-green-700 border-green-200'
                   )}>
-                    {billType === 'with-bill' ? '📄 With Bill - VAT Included' : '✨ Without Bill - No VAT'}
+                    {billType === 'with-bill' ? '📄 Official Bill - VAT Applied' : '✨ No Bill - VAT Exempted'}
                   </div>
                 </div>
               </div>
 
-              {/* Buttons */}
-              <div className="bg-gray-50 px-8 py-4 flex gap-3 border-t border-gray-200">
+              {/* Compact Footer Buttons */}
+              <div className="bg-gray-50 px-6 py-4 flex gap-3 border-t border-gray-200">
                 <button
                   onClick={() => {
                     setPaymentModal(false);
-                    setBillType('with-bill'); // 🔥 Reset bill type
+                    setBillType('with-bill');
                   }}
-                  className="flex-1 px-4 py-3 rounded-lg border border-gray-300 text-gray-900 font-bold text-sm hover:bg-gray-100 transition-all"
+                  className="flex-1 px-5 py-3 rounded-xl border-2 border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-100 hover:border-gray-400 transition-all"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={async () => {
                     try {
-                      console.log('🔥🔥🔥 [Cashier] Processing payment and removing order');
+                      console.log('🔥🔥🔥 [Cashier] Processing payment');
                       
                       // 1. Update order status to 'paid'
                       await updateOrderStatus(paymentData.orderId, 'paid');
@@ -896,7 +904,7 @@ const CashierPage: React.FC = () => {
 
                       // 4. Close modal and reset
                       setPaymentModal(false);
-                      setBillType('with-bill'); // 🔥 Reset bill type
+                      setBillType('with-bill');
                       setPaymentData({
                         orderId: '',
                         amount: 0,
@@ -906,7 +914,7 @@ const CashierPage: React.FC = () => {
                         vatRate: 15,
                       });
                       
-                      alert('✅ Payment processed successfully!\nOrder removed from system.');
+                      alert('✅ Payment processed successfully!\nOrder moved to paid status.');
                     } catch (error) {
                       console.error('❌ [Cashier] Error processing payment:', error);
                       alert('Error processing payment. Please try again.');
@@ -914,12 +922,15 @@ const CashierPage: React.FC = () => {
                   }}
                   disabled={!paymentData.selectedBank}
                   className={clsx(
-                    'flex-1 px-4 py-3 rounded-lg font-bold text-sm transition-all',
+                    'flex-1 px-5 py-3 rounded-xl font-bold text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2',
                     paymentData.selectedBank
-                      ? 'bg-orange-600 hover:bg-orange-700 text-white'
+                      ? 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   )}
                 >
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
                   Process Payment
                 </button>
               </div>
