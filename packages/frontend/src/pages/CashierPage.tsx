@@ -881,15 +881,22 @@ const CashierPage: React.FC = () => {
                       await updateOrderStatus(paymentData.orderId, 'paid');
                       console.log('✅ [Cashier] Order marked as paid');
                       
-                      // 2. Add transaction to Finance with VAT information - 🔥 AGGRESSIVE: Without bill = NO VAT
+                      // 2. 🔥 AGGRESSIVE: Add transaction with correct amounts
+                      // WITHOUT BILL: Total amount is pure income, no VAT breakdown
+                      // WITH BILL: Normal VAT calculation and breakdown
+                      console.log('🔥 [Cashier] Bill Type:', billType);
+                      console.log('🔥 [Cashier] Original Amount:', paymentData.amount);
+                      console.log('🔥 [Cashier] Total With VAT:', totalWithVat);
+                      console.log('🔥 [Cashier] Amount for Finance:', billType === 'without-bill' ? totalWithVat : paymentData.amount);
+                      
                       await addTransaction({
                         type: 'income',
                         category: 'Food Sales',
-                        description: `Order #${paymentData.orderId.slice(0, 8).toUpperCase()} - Table Payment ${billType === 'without-bill' ? '(No Bill - No VAT)' : ''}`,
-                        amount: totalWithVat,
-                        amountBeforeVat: displaySubtotal,
+                        description: `Order #${paymentData.orderId.slice(0, 8).toUpperCase()} - Table Payment ${billType === 'without-bill' ? '(No Bill - Full Amount)' : ''}`,
+                        amount: totalWithVat, // 🔥 Total received
+                        amountBeforeVat: billType === 'without-bill' ? totalWithVat : paymentData.amount, // 🔥 WITHOUT BILL: show full amount, WITH BILL: show base
                         vatRate: billType === 'without-bill' ? 0 : paymentData.vatRate,
-                        vatAmount: vatAmount,
+                        vatAmount: billType === 'without-bill' ? 0 : vatAmount, // 🔥 No VAT breakdown for without bill
                         status: 'completed',
                         orderId: paymentData.orderId,
                         bankName: selectedBankInfo?.name || 'Cash',
