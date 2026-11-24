@@ -621,13 +621,13 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const { username, password } = JSON.parse(body);
-        console.log('ðŸ" [LOGIN] Attempt:', username);
+        console.log('🔐 [LOGIN] Attempt:', username);
         
         // Find user by username
         const user = await User.findOne({ username });
         
         if (!user) {
-          console.error('âŒ [LOGIN] User not found:', username);
+          console.error('❌ [LOGIN] User not found:', username);
           res.writeHead(401);
           res.end(JSON.stringify({ success: false, error: 'Invalid username or password' }));
           return;
@@ -635,7 +635,7 @@ const server = http.createServer(async (req, res) => {
         
         // Check if user is suspended before password check
         if (user.status === 'suspended') {
-          console.warn('âš ï¸ [LOGIN] Suspended account:', username);
+          console.warn('⚠️ [LOGIN] Suspended account:', username);
           res.writeHead(403);
           res.end(JSON.stringify({ success: false, error: 'Account is suspended. Please contact administrator.' }));
           return;
@@ -643,9 +643,9 @@ const server = http.createServer(async (req, res) => {
         
         // Verify password - support both hashed and plain text (for migration)
         let passwordValid = false;
-        console.log('?? [LOGIN] Password check for:', username);
-        console.log('?? [LOGIN] Stored password starts with:', user.password.substring(0, 10));
-        console.log('?? [LOGIN] Is hashed:', user.password.startsWith('$2b$') || user.password.startsWith('$2a$'));
+        console.log('🔍 [LOGIN] Password check for:', username);
+        console.log('🔍 [LOGIN] Stored password starts with:', user.password.substring(0, 10));
+        console.log('🔍 [LOGIN] Is hashed:', user.password.startsWith('$2b$') || user.password.startsWith('$2a$'));
         
         if (user.password.startsWith('$2b$') || user.password.startsWith('$2a$')) {
           // Bcrypt hashed password
@@ -706,6 +706,70 @@ const server = http.createServer(async (req, res) => {
         }));
       } catch (err) {
         console.error('âŒ [LOGIN] Error:', err);
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
+    return;
+  }
+
+  // 🔥 VERIFY PASSWORD - For admin delete confirmation
+  if (pathname === '/api/auth/verify-password' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const { username, password } = JSON.parse(body);
+        console.log('🔒 [VERIFY-PASSWORD] Verifying for user:', username);
+        
+        // Find user by username
+        const user = await User.findOne({ username });
+        
+        if (!user) {
+          console.error('❌ [VERIFY-PASSWORD] User not found:', username);
+          res.writeHead(401);
+          res.end(JSON.stringify({ success: false, error: 'Invalid credentials' }));
+          return;
+        }
+        
+        // Check if suspended
+        if (user.status === 'suspended') {
+          console.warn('⚠️ [VERIFY-PASSWORD] Account suspended:', username);
+          res.writeHead(403);
+          res.end(JSON.stringify({ success: false, error: 'Account is suspended' }));
+          return;
+        }
+        
+        // Verify password
+        let passwordValid = false;
+        
+        if (user.password.startsWith('$2b$') || user.password.startsWith('$2a$')) {
+          passwordValid = await bcrypt.compare(password, user.password);
+        } else {
+          passwordValid = password === user.password;
+        }
+        
+        if (!passwordValid) {
+          console.error('❌ [VERIFY-PASSWORD] Invalid password for:', username);
+          res.writeHead(401);
+          res.end(JSON.stringify({ success: false, error: 'Invalid credentials' }));
+          return;
+        }
+        
+        console.log('✅ [VERIFY-PASSWORD] Password verified for:', username);
+        
+        res.writeHead(200);
+        res.end(JSON.stringify({
+          success: true,
+          message: 'Password verified',
+          data: {
+            userId: user._id.toString(),
+            username: user.username,
+            role: user.role
+          }
+        }));
+      } catch (err) {
+        console.error('❌ [VERIFY-PASSWORD] Error:', err);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
