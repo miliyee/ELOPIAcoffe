@@ -71,6 +71,7 @@ const CashierPage: React.FC = () => {
   const [filterTab, setFilterTab] = useState<'all' | 'pending' | 'completed'>('all');
   const [paymentModal, setPaymentModal] = useState(false);
   const [showBankDropdown, setShowBankDropdown] = useState(false);
+  const [billType, setBillType] = useState<'with-bill' | 'without-bill'>('with-bill'); // 🔥 Bill type selection
   const [deleteConfirmModal, setDeleteConfirmModal] = useState<{ isOpen: boolean; order: any | null }>({ isOpen: false, order: null }); // 🔥 Delete confirmation modal
   const [adminPassword, setAdminPassword] = useState(''); // 🔥 Admin password input
   const [paymentData, setPaymentData] = useState<PaymentData>({
@@ -136,9 +137,10 @@ const CashierPage: React.FC = () => {
   const allBanks = [...BANK_CATEGORIES.cash, ...BANK_CATEGORIES.commercial, ...BANK_CATEGORIES.mobile];
   const selectedBankInfo = allBanks.find(b => b.id === paymentData.selectedBank);
 
-  // VAT calculations
-  const vatAmount = paymentData.amount && paymentData.vatRate ? (paymentData.amount * paymentData.vatRate) / 100 : 0;
-  const totalWithVat = (paymentData.amount || 0) + vatAmount;
+  // VAT calculations - 🔥 AGGRESSIVE: Without bill = NO VAT, add VAT to subtotal
+  const vatAmount = billType === 'without-bill' ? 0 : (paymentData.amount && paymentData.vatRate ? (paymentData.amount * paymentData.vatRate) / 100 : 0);
+  const displaySubtotal = billType === 'without-bill' ? (paymentData.amount || 0) + ((paymentData.amount || 0) * (paymentData.vatRate || 15) / 100) : (paymentData.amount || 0);
+  const totalWithVat = displaySubtotal + vatAmount;
 
   // Calculate statistics
   const pendingOrders = cashierOrders.filter(o => o.status === 'pending' || o.status === 'ready');
@@ -435,6 +437,7 @@ const CashierPage: React.FC = () => {
                             waiterId: order.createdBy,
                           } as any);
                           setShowBankDropdown(false);
+                          setBillType('with-bill'); // 🔥 Reset to default
                           setPaymentModal(true);
                         }}
                         className="w-full px-4 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
@@ -572,6 +575,7 @@ const CashierPage: React.FC = () => {
                                     waiterId: order.createdBy,
                                   } as any);
                                   setShowBankDropdown(false);
+                                  setBillType('with-bill'); // 🔥 Reset to default
                                   setPaymentModal(true);
                                 }}
                                 className="px-5 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg"
@@ -598,7 +602,10 @@ const CashierPage: React.FC = () => {
               <div className="bg-gradient-to-r from-orange-600 to-orange-700 px-8 py-6 flex items-center justify-between">
                 <h2 className="text-2xl font-bold text-white">Complete Payment</h2>
                 <button
-                  onClick={() => setPaymentModal(false)}
+                  onClick={() => {
+                    setPaymentModal(false);
+                    setBillType('with-bill'); // 🔥 Reset bill type
+                  }}
                   className="text-white hover:bg-white/20 rounded-lg p-2 transition-all"
                 >
                   <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -729,60 +736,103 @@ const CashierPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Transaction ID */}
+                {/* 🔥 BILL TYPE SELECTION - Professional Buttons */}
                 <div>
-                  <label className="block text-sm font-bold text-gray-900 mb-2">
-                    Transaction ID <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={paymentData.transactionId}
-                    onChange={(e) => setPaymentData({ ...paymentData, transactionId: e.target.value })}
-                    placeholder="Enter reference number"
-                    className={clsx(
-                      'w-full px-4 py-3 rounded-lg border-2 font-medium transition-all focus:outline-none',
-                      paymentData.transactionId
-                        ? 'border-orange-500 bg-orange-50'
-                        : 'border-gray-300 bg-white'
-                    )}
-                  />
-                </div>
-
-                {/* VAT Rate */}
-                <div>
-                  <label className="block text-sm font-bold text-gray-900 mb-2">VAT Rate (%)</label>
-                  <div className="flex gap-2">
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="0.1"
-                      value={paymentData.vatRate}
-                      onChange={(e) => setPaymentData({ ...paymentData, vatRate: parseFloat(e.target.value) })}
-                      className="flex-1 px-4 py-3 rounded-lg border-2 border-gray-300 bg-white font-medium transition-all focus:outline-none focus:border-orange-500"
-                    />
+                  <label className="block text-sm font-bold text-gray-900 mb-3">Bill Type</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    {/* With Bill Button */}
                     <button
-                      onClick={() => setPaymentData({ ...paymentData, vatRate: 15 })}
-                      className="px-4 py-3 bg-orange-100 hover:bg-orange-200 text-orange-700 rounded-lg font-bold text-sm transition-all"
-                      title="Set to standard 15%"
+                      type="button"
+                      onClick={() => setBillType('with-bill')}
+                      className={clsx(
+                        'relative px-6 py-4 rounded-xl font-bold text-base transition-all border-2 flex flex-col items-center justify-center gap-2',
+                        billType === 'with-bill'
+                          ? 'bg-orange-600 border-orange-600 text-white shadow-lg scale-105'
+                          : 'bg-white border-gray-300 text-gray-700 hover:border-orange-400 hover:bg-orange-50'
+                      )}
                     >
-                      15% (Standard)
+                      {billType === 'with-bill' && (
+                        <svg className="absolute top-2 right-2 w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                      )}
+                      <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
+                      </svg>
+                      <span>With Bill</span>
+                      <span className="text-xs opacity-80">VAT {paymentData.vatRate}%</span>
+                    </button>
+
+                    {/* Without Bill Button */}
+                    <button
+                      type="button"
+                      onClick={() => setBillType('without-bill')}
+                      className={clsx(
+                        'relative px-6 py-4 rounded-xl font-bold text-base transition-all border-2 flex flex-col items-center justify-center gap-2',
+                        billType === 'without-bill'
+                          ? 'bg-green-600 border-green-600 text-white shadow-lg scale-105'
+                          : 'bg-white border-gray-300 text-gray-700 hover:border-green-400 hover:bg-green-50'
+                      )}
+                    >
+                      {billType === 'without-bill' && (
+                        <svg className="absolute top-2 right-2 w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                      )}
+                      <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z" clipRule="evenodd" />
+                      </svg>
+                      <span>Without Bill</span>
+                      <span className="text-xs opacity-80">VAT 0%</span>
                     </button>
                   </div>
                 </div>
 
+                {/* VAT Rate - Only show when WITH BILL */}
+                {billType === 'with-bill' && (
+                  <div>
+                    <label className="block text-sm font-bold text-gray-900 mb-2">VAT Rate (%)</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        value={paymentData.vatRate}
+                        onChange={(e) => setPaymentData({ ...paymentData, vatRate: parseFloat(e.target.value) })}
+                        className="flex-1 px-4 py-3 rounded-lg border-2 border-gray-300 bg-white font-medium transition-all focus:outline-none focus:border-orange-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setPaymentData({ ...paymentData, vatRate: 15 })}
+                        className="px-4 py-3 bg-orange-100 hover:bg-orange-200 text-orange-700 rounded-lg font-bold text-sm transition-all"
+                        title="Set to standard 15%"
+                      >
+                        15% (Standard)
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {/* Simple Summary - Clean Design */}
                 <div className="bg-white rounded-lg border-2 border-gray-200 p-6 space-y-4">
-                  {/* Subtotal */}
+                  {/* Before VAT (Subtotal) */}
                   <div className="flex justify-between items-center pb-3 border-b border-gray-200">
-                    <span className="text-sm font-semibold text-gray-600 uppercase tracking-wide">Subtotal</span>
-                    <span className="text-xl font-bold text-gray-900">{paymentData.amount.toFixed(0)} ብር</span>
+                    <span className="text-sm font-semibold text-gray-600 uppercase tracking-wide">Before VAT</span>
+                    <span className="text-xl font-bold text-gray-900">{displaySubtotal.toFixed(2)} ብር</span>
                   </div>
                   
                   {/* VAT */}
                   <div className="flex justify-between items-center pb-3 border-b border-gray-200">
-                    <span className="text-sm font-semibold text-gray-600 uppercase tracking-wide">VAT ({paymentData.vatRate}%)</span>
-                    <span className="text-xl font-bold text-orange-600">{vatAmount.toFixed(2)} ብር</span>
+                    <span className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
+                      VAT Amount {billType === 'with-bill' ? `(${paymentData.vatRate}%)` : ''}
+                    </span>
+                    <span className={clsx(
+                      'text-xl font-bold',
+                      billType === 'without-bill' ? 'text-gray-400 line-through' : 'text-orange-600'
+                    )}>
+                      {vatAmount.toFixed(2)} ብር
+                    </span>
                   </div>
                   
                   {/* Total */}
@@ -790,13 +840,26 @@ const CashierPage: React.FC = () => {
                     <span className="text-base font-bold text-gray-900 uppercase tracking-wide">Total</span>
                     <span className="text-3xl font-black text-orange-600">{totalWithVat.toFixed(2)} ብር</span>
                   </div>
+
+                  {/* Bill Type Indicator */}
+                  <div className={clsx(
+                    'mt-4 px-4 py-2 rounded-lg text-center text-sm font-bold',
+                    billType === 'with-bill' 
+                      ? 'bg-orange-100 text-orange-700' 
+                      : 'bg-green-100 text-green-700'
+                  )}>
+                    {billType === 'with-bill' ? '📄 With Bill - VAT Included' : '✨ Without Bill - No VAT'}
+                  </div>
                 </div>
               </div>
 
               {/* Buttons */}
               <div className="bg-gray-50 px-8 py-4 flex gap-3 border-t border-gray-200">
                 <button
-                  onClick={() => setPaymentModal(false)}
+                  onClick={() => {
+                    setPaymentModal(false);
+                    setBillType('with-bill'); // 🔥 Reset bill type
+                  }}
                   className="flex-1 px-4 py-3 rounded-lg border border-gray-300 text-gray-900 font-bold text-sm hover:bg-gray-100 transition-all"
                 >
                   Cancel
@@ -810,19 +873,19 @@ const CashierPage: React.FC = () => {
                       await updateOrderStatus(paymentData.orderId, 'paid');
                       console.log('✅ [Cashier] Order marked as paid');
                       
-                      // 2. Add transaction to Finance with VAT information
+                      // 2. Add transaction to Finance with VAT information - 🔥 AGGRESSIVE: Without bill = NO VAT
                       await addTransaction({
                         type: 'income',
                         category: 'Food Sales',
-                        description: `Order #${paymentData.orderId.slice(0, 8).toUpperCase()} - Table Payment`,
+                        description: `Order #${paymentData.orderId.slice(0, 8).toUpperCase()} - Table Payment ${billType === 'without-bill' ? '(No Bill - No VAT)' : ''}`,
                         amount: totalWithVat,
-                        amountBeforeVat: paymentData.amount,
-                        vatRate: paymentData.vatRate,
+                        amountBeforeVat: displaySubtotal,
+                        vatRate: billType === 'without-bill' ? 0 : paymentData.vatRate,
                         vatAmount: vatAmount,
                         status: 'completed',
                         orderId: paymentData.orderId,
                         bankName: selectedBankInfo?.name || 'Cash',
-                        transactionRef: paymentData.transactionId,
+                        transactionRef: billType === 'without-bill' ? 'NO-BILL' : (paymentData.transactionId || 'CASH'),
                         waiterName: paymentData.waiterName,
                         waiterId: paymentData.waiterId,
                       });
@@ -835,6 +898,7 @@ const CashierPage: React.FC = () => {
 
                       // 4. Close modal and reset
                       setPaymentModal(false);
+                      setBillType('with-bill'); // 🔥 Reset bill type
                       setPaymentData({
                         orderId: '',
                         amount: 0,
@@ -850,10 +914,10 @@ const CashierPage: React.FC = () => {
                       alert('Error processing payment. Please try again.');
                     }
                   }}
-                  disabled={!paymentData.transactionId || !paymentData.selectedBank}
+                  disabled={!paymentData.selectedBank}
                   className={clsx(
                     'flex-1 px-4 py-3 rounded-lg font-bold text-sm transition-all',
-                    paymentData.transactionId && paymentData.selectedBank
+                    paymentData.selectedBank
                       ? 'bg-orange-600 hover:bg-orange-700 text-white'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   )}
