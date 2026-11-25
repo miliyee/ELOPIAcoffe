@@ -37,6 +37,49 @@ const WaiterPage: React.FC = () => {
     console.log('[WAITER] Sound and voice notification systems initialized');
   }, []);
   
+  // 🔥 AGGRESSIVE: Load waiter table assignments from both kitchens
+  React.useEffect(() => {
+    const loadAssignments = async () => {
+      if (!waiterId) return;
+      
+      try {
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const apiUrl = isLocalhost ? 'http://localhost:3001' : 'https://elopiacoffe.onrender.com';
+        
+        console.log('[WAITER] 🔥 Loading table assignments for waiter:', waiterId);
+        
+        // Load Kitchen 1 assignments
+        const response1 = await fetch(`${apiUrl}/api/waiter-assignments?kitchenId=kitchen1`);
+        if (response1.ok) {
+          const data1 = await response1.json();
+          const myTables1 = data1.data?.find((a: any) => a.waiterId === waiterId)?.tableIds || [];
+          setKitchen1Tables(myTables1);
+          console.log('[WAITER] ✅ Kitchen 1 tables loaded:', myTables1.length);
+        }
+        
+        // Load Kitchen 2 assignments
+        const response2 = await fetch(`${apiUrl}/api/waiter-assignments?kitchenId=kitchen2`);
+        if (response2.ok) {
+          const data2 = await response2.json();
+          const myTables2 = data2.data?.find((a: any) => a.waiterId === waiterId)?.tableIds || [];
+          setKitchen2Tables(myTables2);
+          console.log('[WAITER] ✅ Kitchen 2 tables loaded:', myTables2.length);
+        }
+        
+        setAssignmentsLoaded(true);
+        console.log('[WAITER] 🎯 Total assignments loaded:', 
+          (kitchen1Tables.length || 0) + (kitchen2Tables.length || 0));
+      } catch (error) {
+        console.error('[WAITER] ❌ Error loading assignments:', error);
+      }
+    };
+    
+    loadAssignments();
+    // Refresh assignments every 30 seconds
+    const interval = setInterval(loadAssignments, 30000);
+    return () => clearInterval(interval);
+  }, [waiterId]);
+  
   // Real-time sync: Poll API every 3 seconds with exponential backoff on errors
   const [waiterCalls, setWaiterCalls] = React.useState<WaiterCall[]>([]);
   const [previousCallCount, setPreviousCallCount] = React.useState(0);
@@ -45,6 +88,12 @@ const WaiterPage: React.FC = () => {
   const [forceUpdate, setForceUpdate] = React.useState(0);
   const [showReadyBanner, setShowReadyBanner] = React.useState(false); // Start hidden, will show only for new orders
   const [pollingInterval, setPollingInterval] = React.useState(5000); // Start with 5 seconds (reduced server load)
+  
+  // 🔥 AGGRESSIVE: Waiter assignments state
+  const [kitchen1Tables, setKitchen1Tables] = React.useState<string[]>([]);
+  const [kitchen2Tables, setKitchen2Tables] = React.useState<string[]>([]);
+  const [assignmentsLoaded, setAssignmentsLoaded] = React.useState(false);
+  
   const [readyNotifications, setReadyNotifications] = React.useState<Array<{
     id: string;
     orderId: string;
@@ -1158,6 +1207,90 @@ const WaiterPage: React.FC = () => {
             )}
           </button>
         </div>
+
+        {/* 🔥 PROFESSIONAL: My Assigned Tables Section */}
+        {assignmentsLoaded && (kitchen1Tables.length > 0 || kitchen2Tables.length > 0) && (
+          <div className="mb-6 bg-gradient-to-br from-orange-50 to-white rounded-2xl p-5 border-2 border-orange-200 shadow-lg">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 bg-orange-600 rounded-xl flex items-center justify-center shadow-md">
+                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+                </svg>
+              </div>
+              <div className="flex-1">
+                <h3 className="text-lg font-bold text-gray-900">My Assigned Tables</h3>
+                <p className="text-xs text-gray-600">Your service areas across kitchens</p>
+              </div>
+              <div className="px-3 py-1.5 bg-orange-600 text-white rounded-lg text-sm font-bold shadow-sm">
+                {kitchen1Tables.length + kitchen2Tables.length} Total
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Kitchen 1 Tables */}
+              <div className="bg-white rounded-xl p-4 border-2 border-orange-300 shadow-sm">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
+                    <span className="text-orange-600 font-bold text-sm">K1</span>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-orange-700">1st Kitchen</p>
+                    <p className="text-xs text-gray-500">{kitchen1Tables.length} tables assigned</p>
+                  </div>
+                </div>
+                {kitchen1Tables.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {kitchen1Tables.map((tableId) => {
+                      const table = tables.find(t => t.id === tableId);
+                      return table ? (
+                        <div key={tableId} className="px-3 py-2 bg-orange-100 text-orange-700 rounded-lg text-sm font-bold shadow-sm border border-orange-300 flex items-center gap-2">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clipRule="evenodd"/>
+                            <path d="M2 13.692V16a2 2 0 002 2h12a2 2 0 002-2v-2.308A24.974 24.974 0 0110 15c-2.796 0-5.487-.46-8-1.308z"/>
+                          </svg>
+                          Table {table.number}
+                        </div>
+                      ) : null;
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-xs text-gray-400 italic">No tables assigned from 1st Kitchen</p>
+                )}
+              </div>
+
+              {/* Kitchen 2 Tables */}
+              <div className="bg-white rounded-xl p-4 border-2 border-blue-300 shadow-sm">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <span className="text-blue-600 font-bold text-sm">K2</span>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-blue-700">2nd Kitchen</p>
+                    <p className="text-xs text-gray-500">{kitchen2Tables.length} tables assigned</p>
+                  </div>
+                </div>
+                {kitchen2Tables.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {kitchen2Tables.map((tableId) => {
+                      const table = tables.find(t => t.id === tableId);
+                      return table ? (
+                        <div key={tableId} className="px-3 py-2 bg-blue-100 text-blue-700 rounded-lg text-sm font-bold shadow-sm border border-blue-300 flex items-center gap-2">
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clipRule="evenodd"/>
+                            <path d="M2 13.692V16a2 2 0 002 2h12a2 2 0 002-2v-2.308A24.974 24.974 0 0110 15c-2.796 0-5.487-.46-8-1.308z"/>
+                          </svg>
+                          Table {table.number}
+                        </div>
+                      ) : null;
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-xs text-gray-400 italic">No tables assigned from 2nd Kitchen</p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Calls Section */}
         {activeTab === 'calls' && (
