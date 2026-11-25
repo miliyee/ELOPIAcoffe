@@ -1242,14 +1242,29 @@ const WaiterPage: React.FC = () => {
                   <div>
                     <p className="text-xs font-semibold text-gray-600 mb-1">Tables:</p>
                     <div className="text-base font-bold text-orange-700 leading-relaxed">
-                      {kitchen1Tables.map((tableId) => {
-                        const table = tables.find(t => t.id === tableId);
-                        return table ? `Table ${table.number}` : null;
-                      }).filter(n => n !== null).sort((a: any, b: any) => {
-                        const numA = parseInt(a.replace('Table ', ''));
-                        const numB = parseInt(b.replace('Table ', ''));
-                        return numA - numB;
-                      }).join(', ')}
+                      {(() => {
+                        console.log('[WAITER] 🔥 K1 - Table IDs:', kitchen1Tables);
+                        console.log('[WAITER] 🔥 K1 - All tables from store:', tables);
+                        
+                        const tableTexts = kitchen1Tables.map((tableId) => {
+                          const table = tables.find(t => t.id === tableId);
+                          console.log('[WAITER] 🔍 K1 - Matching tableId:', tableId, '-> Found:', table);
+                          return table ? `Table ${table.number}` : null;
+                        }).filter(n => n !== null);
+                        
+                        console.log('[WAITER] 🔥 K1 - After filter:', tableTexts);
+                        
+                        const sorted = tableTexts.sort((a: any, b: any) => {
+                          const numA = parseInt(a.replace('Table ', ''));
+                          const numB = parseInt(b.replace('Table ', ''));
+                          return numA - numB;
+                        });
+                        
+                        const result = sorted.join(', ');
+                        console.log('[WAITER] 🎯 K1 - FINAL DISPLAY TEXT:', result);
+                        
+                        return result || `[Debug: ${kitchen1Tables.length} table IDs loaded but not found in tables array]`;
+                      })()}
                     </div>
                   </div>
                 ) : (
@@ -1272,14 +1287,29 @@ const WaiterPage: React.FC = () => {
                   <div>
                     <p className="text-xs font-semibold text-gray-600 mb-1">Tables:</p>
                     <div className="text-base font-bold text-blue-700 leading-relaxed">
-                      {kitchen2Tables.map((tableId) => {
-                        const table = tables.find(t => t.id === tableId);
-                        return table ? `Table ${table.number}` : null;
-                      }).filter(n => n !== null).sort((a: any, b: any) => {
-                        const numA = parseInt(a.replace('Table ', ''));
-                        const numB = parseInt(b.replace('Table ', ''));
-                        return numA - numB;
-                      }).join(', ')}
+                      {(() => {
+                        console.log('[WAITER] 🔥 K2 - Table IDs:', kitchen2Tables);
+                        console.log('[WAITER] 🔥 K2 - All tables from store:', tables);
+                        
+                        const tableTexts = kitchen2Tables.map((tableId) => {
+                          const table = tables.find(t => t.id === tableId);
+                          console.log('[WAITER] 🔍 K2 - Matching tableId:', tableId, '-> Found:', table);
+                          return table ? `Table ${table.number}` : null;
+                        }).filter(n => n !== null);
+                        
+                        console.log('[WAITER] 🔥 K2 - After filter:', tableTexts);
+                        
+                        const sorted = tableTexts.sort((a: any, b: any) => {
+                          const numA = parseInt(a.replace('Table ', ''));
+                          const numB = parseInt(b.replace('Table ', ''));
+                          return numA - numB;
+                        });
+                        
+                        const result = sorted.join(', ');
+                        console.log('[WAITER] 🎯 K2 - FINAL DISPLAY TEXT:', result);
+                        
+                        return result || `[Debug: ${kitchen2Tables.length} table IDs loaded but not found in tables array]`;
+                      })()}
                     </div>
                   </div>
                 ) : (
