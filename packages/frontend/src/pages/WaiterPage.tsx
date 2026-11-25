@@ -1437,110 +1437,78 @@ const WaiterPage: React.FC = () => {
               <p className="text-sm text-gray-600 lg:text-base">Kitchen to table</p>
             </div>
 
-            {/* Stats - Professional Modern Design with SVG Icons */}
-            <div className="grid grid-cols-2 gap-3 mb-5 lg:grid-cols-4 lg:gap-5 lg:mb-8">
-              {/* PENDING Card - Professional Design */}
-              <div className="group bg-gradient-to-br from-blue-50 via-blue-50 to-blue-100 rounded-2xl p-4 border-2 border-blue-200 shadow-lg lg:p-6 lg:rounded-3xl hover:shadow-2xl hover:scale-105 transition-all duration-300 cursor-pointer relative overflow-hidden">
-                {/* Subtle background pattern */}
-                <div className="absolute inset-0 opacity-5">
-                  <div className="absolute inset-0" style={{backgroundImage: 'radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0)', backgroundSize: '24px 24px'}}></div>
-                </div>
-                <div className="relative">
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-xs font-bold text-blue-700 uppercase tracking-wider lg:text-sm">Pending</p>
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg lg:w-12 lg:h-12 group-hover:scale-110 transition-transform">
-                      {/* Clock/Timer Icon */}
-                      <svg className="w-5 h-5 lg:w-6 lg:h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                  </div>
-                  <p className="text-4xl font-black text-blue-600 mb-2 lg:text-6xl tracking-tight">{pendingOrders}</p>
-                  <div className="flex items-center gap-2">
-                    <div className="h-1 flex-1 bg-blue-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full" style={{width: `${Math.min((pendingOrders / Math.max(totalOrders, 1)) * 100, 100)}%`}}></div>
-                    </div>
-                    <p className="text-xs text-blue-600/80 font-bold lg:text-sm">In queue</p>
+            {/* Stats - Minimized Compact Design */}
+            <div className="grid grid-cols-4 gap-2 mb-4">
+              {/* PENDING Card - Minimized */}
+              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border-2 border-blue-200 shadow-sm">
+                <div className="flex items-center justify-between mb-1.5">
+                  <p className="text-[10px] font-bold text-blue-700 uppercase tracking-wide">Pending</p>
+                  <div className="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center">
+                    <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                    </svg>
                   </div>
                 </div>
+                <p className="text-3xl font-black text-blue-600 mb-1">{pendingOrders}</p>
+                <div className="h-0.5 bg-blue-200 rounded-full overflow-hidden">
+                  <div className="h-full bg-blue-600 rounded-full" style={{width: `${Math.min((pendingOrders / Math.max(totalOrders, 1)) * 100, 100)}%`}}></div>
+                </div>
+                <p className="text-[9px] text-blue-600/70 font-semibold mt-1">In queue</p>
               </div>
 
-              {/* PREPARING Card - Professional Design */}
-              <div className="group bg-gradient-to-br from-amber-50 via-amber-50 to-amber-100 rounded-2xl p-4 border-2 border-amber-200 shadow-lg lg:p-6 lg:rounded-3xl hover:shadow-2xl hover:scale-105 transition-all duration-300 cursor-pointer relative overflow-hidden">
-                <div className="absolute inset-0 opacity-5">
-                  <div className="absolute inset-0" style={{backgroundImage: 'radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0)', backgroundSize: '24px 24px'}}></div>
-                </div>
-                <div className="relative">
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-xs font-bold text-amber-700 uppercase tracking-wider lg:text-sm">Preparing</p>
-                    <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center shadow-lg lg:w-12 lg:h-12 group-hover:scale-110 group-hover:rotate-12 transition-all">
-                      {/* Chef/Cooking Icon */}
-                      <svg className="w-5 h-5 lg:w-6 lg:h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                      </svg>
-                    </div>
-                  </div>
-                  <p className="text-4xl font-black text-amber-600 mb-2 lg:text-6xl tracking-tight">{startedOrders}</p>
-                  <div className="flex items-center gap-2">
-                    <div className="h-1 flex-1 bg-amber-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-amber-500 to-amber-600 rounded-full animate-pulse" style={{width: `${Math.min((startedOrders / Math.max(totalOrders, 1)) * 100, 100)}%`}}></div>
-                    </div>
-                    <p className="text-xs text-amber-600/80 font-bold lg:text-sm">Cooking</p>
+
+              {/* PREPARING Card - Minimized */}
+              <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl p-3 border-2 border-amber-200 shadow-sm">
+                <div className="flex items-center justify-between mb-1.5">
+                  <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wide">Preparing</p>
+                  <div className="w-7 h-7 bg-amber-600 rounded-lg flex items-center justify-center">
+                    <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 4H6.28l-.31-1.243A1 1 0 005 2H3a1 1 0 100 2z" />
+                    </svg>
                   </div>
                 </div>
+                <p className="text-3xl font-black text-amber-600 mb-1">{startedOrders}</p>
+                <div className="h-0.5 bg-amber-200 rounded-full overflow-hidden">
+                  <div className="h-full bg-amber-600 rounded-full animate-pulse" style={{width: `${Math.min((startedOrders / Math.max(totalOrders, 1)) * 100, 100)}%`}}></div>
+                </div>
+                <p className="text-[9px] text-amber-600/70 font-semibold mt-1">Cooking</p>
               </div>
 
-              {/* READY Card - Professional Design with Pulse */}
-              <div className="group bg-gradient-to-br from-green-50 via-emerald-50 to-green-100 rounded-2xl p-4 border-2 border-green-300 shadow-lg lg:p-6 lg:rounded-3xl hover:shadow-2xl hover:scale-105 transition-all duration-300 cursor-pointer relative overflow-hidden">
-                <div className="absolute inset-0 opacity-5">
-                  <div className="absolute inset-0" style={{backgroundImage: 'radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0)', backgroundSize: '24px 24px'}}></div>
-                </div>
+              {/* READY Card - Minimized */}
+              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border-2 border-green-300 shadow-sm relative">
                 {readyOrders > 0 && (
-                  <div className="absolute top-2 right-2 w-3 h-3 bg-green-500 rounded-full animate-ping lg:w-4 lg:h-4"></div>
+                  <div className="absolute top-1.5 right-1.5 w-2 h-2 bg-green-500 rounded-full animate-ping"></div>
                 )}
-                <div className="relative">
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-xs font-bold text-green-700 uppercase tracking-wider lg:text-sm">Ready</p>
-                    <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg lg:w-12 lg:h-12 group-hover:scale-110 transition-transform">
-                      {/* Checkmark/Success Icon */}
-                      <svg className="w-5 h-5 lg:w-6 lg:h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                  </div>
-                  <p className="text-4xl font-black text-green-600 mb-2 lg:text-6xl tracking-tight">{readyOrders}</p>
-                  <div className="flex items-center gap-2">
-                    <div className="h-1 flex-1 bg-green-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-green-500 to-emerald-600 rounded-full" style={{width: `${Math.min((readyOrders / Math.max(totalOrders, 1)) * 100, 100)}%`}}></div>
-                    </div>
-                    <p className="text-xs text-green-600/80 font-bold lg:text-sm">Serve now</p>
+                <div className="flex items-center justify-between mb-1.5">
+                  <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide">Ready</p>
+                  <div className="w-7 h-7 bg-green-600 rounded-lg flex items-center justify-center">
+                    <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                    </svg>
                   </div>
                 </div>
+                <p className="text-3xl font-black text-green-600 mb-1">{readyOrders}</p>
+                <div className="h-0.5 bg-green-200 rounded-full overflow-hidden">
+                  <div className="h-full bg-green-600 rounded-full" style={{width: `${Math.min((readyOrders / Math.max(totalOrders, 1)) * 100, 100)}%`}}></div>
+                </div>
+                <p className="text-[9px] text-green-600/70 font-semibold mt-1">Serve now</p>
               </div>
 
-              {/* TOTAL Card - Professional Design */}
-              <div className="group bg-gradient-to-br from-orange-50 via-orange-50 to-orange-100 rounded-2xl p-4 border-2 border-orange-200 shadow-lg lg:p-6 lg:rounded-3xl hover:shadow-2xl hover:scale-105 transition-all duration-300 cursor-pointer relative overflow-hidden">
-                <div className="absolute inset-0 opacity-5">
-                  <div className="absolute inset-0" style={{backgroundImage: 'radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0)', backgroundSize: '24px 24px'}}></div>
-                </div>
-                <div className="relative">
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="text-xs font-bold text-orange-700 uppercase tracking-wider lg:text-sm">Total</p>
-                    <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg lg:w-12 lg:h-12 group-hover:scale-110 transition-transform">
-                      {/* Chart/Analytics Icon */}
-                      <svg className="w-5 h-5 lg:w-6 lg:h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                      </svg>
-                    </div>
-                  </div>
-                  <p className="text-4xl font-black text-orange-600 mb-2 lg:text-6xl tracking-tight">{totalOrders}</p>
-                  <div className="flex items-center gap-2">
-                    <div className="h-1 flex-1 bg-orange-200 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-orange-500 to-orange-600 rounded-full" style={{width: '100%'}}></div>
-                    </div>
-                    <p className="text-xs text-orange-600/80 font-bold lg:text-sm">All orders</p>
+              {/* TOTAL Card - Minimized */}
+              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border-2 border-orange-200 shadow-sm">
+                <div className="flex items-center justify-between mb-1.5">
+                  <p className="text-[10px] font-bold text-orange-700 uppercase tracking-wide">Total</p>
+                  <div className="w-7 h-7 bg-orange-600 rounded-lg flex items-center justify-center">
+                    <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                    </svg>
                   </div>
                 </div>
+                <p className="text-3xl font-black text-orange-600 mb-1">{totalOrders}</p>
+                <div className="h-0.5 bg-orange-200 rounded-full overflow-hidden">
+                  <div className="h-full bg-orange-600 rounded-full" style={{width: '100%'}}></div>
+                </div>
+                <p className="text-[9px] text-orange-600/70 font-semibold mt-1">All orders</p>
               </div>
             </div>
 
