@@ -1594,6 +1594,90 @@ const TablesPage: React.FC = () => {
 
             {/* Modal Body */}
             <div className="p-6 max-h-96 overflow-y-auto">
+              {/* 🔥 CURRENT ASSIGNMENTS DISPLAY - Professional & Aggressive */}
+              <div className="mb-6 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-5 border-2 border-gray-200">
+                <div className="flex items-center gap-2 mb-4">
+                  <svg className="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
+                    <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd"/>
+                  </svg>
+                  <h3 className="text-base font-bold text-gray-900">Current Assignments</h3>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  {/* Kitchen 1 Assignments */}
+                  <div className="bg-white rounded-lg p-4 border-2 border-orange-200">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
+                        <span className="text-orange-600 font-bold text-sm">K1</span>
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-orange-700">1st Kitchen</p>
+                        <p className="text-xs text-gray-500">
+                          {kitchen1Assignments[selectedWaiter.id]?.length || 0} tables
+                        </p>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      {kitchen1Assignments[selectedWaiter.id]?.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {kitchen1Assignments[selectedWaiter.id].map((tableId: string) => {
+                            const table = tables.find(t => t.id === tableId);
+                            return table ? (
+                              <span key={tableId} className="px-2 py-1 bg-orange-100 text-orange-700 rounded-md text-xs font-semibold">
+                                T{table.number}
+                              </span>
+                            ) : null;
+                          })}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-gray-400 italic">No tables assigned</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Kitchen 2 Assignments */}
+                  <div className="bg-white rounded-lg p-4 border-2 border-blue-200">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <span className="text-blue-600 font-bold text-sm">K2</span>
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-blue-700">2nd Kitchen</p>
+                        <p className="text-xs text-gray-500">
+                          {kitchen2Assignments[selectedWaiter.id]?.length || 0} tables
+                        </p>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      {kitchen2Assignments[selectedWaiter.id]?.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {kitchen2Assignments[selectedWaiter.id].map((tableId: string) => {
+                            const table = tables.find(t => t.id === tableId);
+                            return table ? (
+                              <span key={tableId} className="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-xs font-semibold">
+                                T{table.number}
+                              </span>
+                            ) : null;
+                          })}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-gray-400 italic">No tables assigned</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Total Summary */}
+                <div className="mt-4 pt-3 border-t border-gray-300 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-gray-600">Total Tables Assigned:</span>
+                  <span className="text-sm font-bold text-gray-900">
+                    {(kitchen1Assignments[selectedWaiter.id]?.length || 0) + 
+                     (kitchen2Assignments[selectedWaiter.id]?.length || 0)} tables
+                  </span>
+                </div>
+              </div>
+
               <div className="mb-6">
                 <h3 className="text-lg font-bold text-gray-900 mb-4">Available Tables</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
