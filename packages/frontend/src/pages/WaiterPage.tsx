@@ -1240,13 +1240,17 @@ const WaiterPage: React.FC = () => {
                 </div>
                 {kitchen1Tables.length > 0 ? (
                   <div>
-                    <p className="text-xs font-semibold text-gray-600 mb-2">Tables:</p>
-                    <p className="text-sm font-bold text-orange-700">
+                    <p className="text-xs font-semibold text-gray-600 mb-1">Tables:</p>
+                    <div className="text-base font-bold text-orange-700 leading-relaxed">
                       {kitchen1Tables.map((tableId) => {
                         const table = tables.find(t => t.id === tableId);
-                        return table ? table.number : null;
-                      }).filter(n => n !== null).sort((a, b) => a - b).join(', ')}
-                    </p>
+                        return table ? `Table ${table.number}` : null;
+                      }).filter(n => n !== null).sort((a: any, b: any) => {
+                        const numA = parseInt(a.replace('Table ', ''));
+                        const numB = parseInt(b.replace('Table ', ''));
+                        return numA - numB;
+                      }).join(', ')}
+                    </div>
                   </div>
                 ) : (
                   <p className="text-xs text-gray-400 italic">No tables assigned from 1st Kitchen</p>
@@ -1266,13 +1270,17 @@ const WaiterPage: React.FC = () => {
                 </div>
                 {kitchen2Tables.length > 0 ? (
                   <div>
-                    <p className="text-xs font-semibold text-gray-600 mb-2">Tables:</p>
-                    <p className="text-sm font-bold text-blue-700">
+                    <p className="text-xs font-semibold text-gray-600 mb-1">Tables:</p>
+                    <div className="text-base font-bold text-blue-700 leading-relaxed">
                       {kitchen2Tables.map((tableId) => {
                         const table = tables.find(t => t.id === tableId);
-                        return table ? table.number : null;
-                      }).filter(n => n !== null).sort((a, b) => a - b).join(', ')}
-                    </p>
+                        return table ? `Table ${table.number}` : null;
+                      }).filter(n => n !== null).sort((a: any, b: any) => {
+                        const numA = parseInt(a.replace('Table ', ''));
+                        const numB = parseInt(b.replace('Table ', ''));
+                        return numA - numB;
+                      }).join(', ')}
+                    </div>
                   </div>
                 ) : (
                   <p className="text-xs text-gray-400 italic">No tables assigned from 2nd Kitchen</p>
