@@ -288,7 +288,31 @@ const MenuPage: React.FC = () => {
       console.error('[MenuPage] Error getting auth:', e);
     }
 
-    // Create order with table ID, table number, and waiter ID for proper kitchen routing
+    // ⭐ CATEGORY-BASED KITCHEN ROUTING
+    // Kitchen 2: handles ONLY 'food' and 'traditional' categories
+    // Kitchen 1: handles ALL other categories (hot-drink, ice-drink, juice, soft-drink, extra, coffee-powder)
+    const determineKitchen = (): string => {
+      const kitchen2Categories = ['food', 'traditional'];
+      
+      // Check if ANY item in cart belongs to Kitchen 2 categories
+      const hasKitchen2Items = cartItems.some((item: MenuItemWithDetails) => {
+        const categoryId = (item as any).categoryId || '';
+        return kitchen2Categories.includes(categoryId);
+      });
+      
+      // If cart has ANY food/traditional items, route to Kitchen 2
+      // Otherwise route to Kitchen 1
+      const assignedKitchen = hasKitchen2Items ? 'kitchen2' : 'kitchen1';
+      
+      console.log('[MenuPage] 🍳 Kitchen Routing by Category:');
+      console.log('[MenuPage] 🍳 - Cart categories:', cartItems.map((item: any) => item.categoryId || 'unknown'));
+      console.log('[MenuPage] 🍳 - Has food/traditional items:', hasKitchen2Items);
+      console.log('[MenuPage] 🍳 - Assigned Kitchen:', assignedKitchen);
+      
+      return assignedKitchen;
+    };
+
+    // Create order with table ID, table number, and category-based kitchen routing
     const order = {
       id: `order-${Date.now()}`,
       orderNumber: `#${String(Date.now()).slice(-4)}`,
@@ -305,14 +329,14 @@ const MenuPage: React.FC = () => {
       priority: 'medium' as const,
       createdAt: new Date(),
       createdBy: waiterId || 'system',    // ← FIXED: Never use name string, default to 'system'
-      assignedKitchen: user?.assignedKitchen || 'kitchen1',  // ← NEW: Use waiter's assigned kitchen
+      assignedKitchen: determineKitchen(),  // ⭐ CHANGED: Category-based routing instead of waiter-based
     };
 
     console.log('[MenuPage] 🟠 Submitting order with kitchen routing info:');
     console.log('[MenuPage] 🟠 - Table ID:', currentTableId);
     console.log('[MenuPage] 🟠 - Table Number:', currentTableNumber);
     console.log('[MenuPage] 🟠 - Created by:', waiterId || waiterName);
-    console.log('[MenuPage] 🟠 - Assigned Kitchen:', user?.assignedKitchen || 'kitchen1');
+    console.log('[MenuPage] 🟠 - Assigned Kitchen (category-based):', order.assignedKitchen);
     console.log('[MenuPage] 🟠 Full order:', order);
     addOrder(order);
 
