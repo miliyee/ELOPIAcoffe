@@ -1414,66 +1414,41 @@ const server = http.createServer(async (req, res) => {
 
   // ===== ORDER ENDPOINTS =====
   
-  // Helper function to get waiter's kitchen assignment
-  async function getWaiterKitchenAssignment(waiterId, tableNumber, tableId) {
-    console.log(`[KITCHEN-LOOKUP] Starting lookup for waiter: "${waiterId}", table: ${tableNumber || tableId}`);
+  // Helper function to determine kitchen based on order item categories
+  async function determineKitchenByCategories(orderItems) {
+    console.log(`[KITCHEN-ROUTING] Starting category-based routing for ${orderItems.length} items`);
+    
+    const kitchen1Categories = ['hot-drink', 'ice-drink', 'juice', 'soft-drink', 'extra', 'coffee-powder'];
+    const kitchen2Categories = ['food', 'traditional'];
     
     try {
-      // ULTRA AGGRESSIVE: Try ALL possible ID formats for waiter
-      const waiterLookupQueries = [];
-      
-      // Try as MongoDB ObjectId string (24 hex chars)
-      if (waiterId && waiterId.length === 24 && /^[a-f0-9]+$/i.test(waiterId)) {
-        waiterLookupQueries.push({ waiterId: waiterId });
-        // Also try as ObjectId type
-        try {
-          const mongoose = require('mongoose');
-          waiterLookupQueries.push({ waiterId: new mongoose.Types.ObjectId(waiterId) });
-        } catch (e) {
-          // Ignore if conversion fails
+      for (const item of orderItems) {
+        console.log(`[KITCHEN-ROUTING] Checking item: ${item.name} (id: ${item.id})`);
+        
+        // Look up the menu item to get its category
+        const menuItem = await MenuItem.findOne({ _id: item.id });
+        
+        if (!menuItem) {
+          console.log(`[KITCHEN-ROUTING] ⚠️ MenuItem not found for id: ${item.id}, skipping`);
+          continue;
+        }
+        
+        console.log(`[KITCHEN-ROUTING] MenuItem found: ${menuItem.name}, categoryId: ${menuItem.categoryId}`);
+        
+        // If ANY item belongs to kitchen2 categories (food or traditional), route to kitchen2
+        if (kitchen2Categories.includes(menuItem.categoryId)) {
+          console.log(`[KITCHEN-ROUTING] ✅ Found kitchen2 category: ${menuItem.categoryId} → routing to kitchen2`);
+          return 'kitchen2';
         }
       }
       
-      // Try as-is (string)
-      waiterLookupQueries.push({ waiterId: waiterId });
-      waiterLookupQueries.push({ waiterId: String(waiterId) });
-      
-      console.log(`[KITCHEN-LOOKUP] Trying ${waiterLookupQueries.length} waiter ID formats`);
-      
-      let assignments = [];
-      for (const query of waiterLookupQueries) {
-        const found = await WaiterAssignment.find({ 
-          ...query,
-          status: 'active' 
-        });
-        if (found && found.length > 0) {
-          assignments = found;
-          console.log(`[KITCHEN-LOOKUP] Found ${found.length} assignments with query:`, JSON.stringify(query));
-          break;
-        } else {
-          console.log(`[KITCHEN-LOOKUP] No assignments found with query:`, JSON.stringify(query));
-        }
-      }
-      
-      if (!assignments || assignments.length === 0) {
-        console.log(`[KITCHEN-LOOKUP] NO ACTIVE ASSIGNMENTS found for waiter "${waiterId}" after trying all formats`);
-        console.log(`[KITCHEN-LOOKUP] This order will DEFAULT TO kitchen1`);
-        return null;
-      }
-      
-      console.log(`[KITCHEN-LOOKUP] Found ${assignments.length} total assignments for waiter`);
-      assignments.forEach((a, i) => {
-        console.log(`  Assignment ${i+1}: Kitchen=${a.kitchenId}, Tables=${a.tableIds?.length || 0}`);
-      });
-      
-      // SIMPLIFIED ROUTING: Just use the waiter's kitchen assignment
-      // Table matching is too complex and failing - waiters are assigned to ONE kitchen
-      const assignedKitchen = assignments[0].kitchenId;
-      console.log(`[KITCHEN-LOOKUP] ✅ SIMPLE ROUTING: Waiter "${waiterId}" → ${assignedKitchen}`);
-      return assignedKitchen;
+      // If no kitchen2 items found, default to kitchen1
+      console.log(`[KITCHEN-ROUTING] ✅ No kitchen2 categories found → routing to kitchen1`);
+      return 'kitchen1';
     } catch (err) {
-      console.error('[KITCHEN-LOOKUP] Error fetching waiter assignment:', err);
-      return null;
+      console.error('[KITCHEN-ROUTING] Error determining kitchen by categories:', err);
+      // Default to kitchen1 on error
+      return 'kitchen1';
     }
   }
       
@@ -1510,42 +1485,22 @@ const server = http.createServer(async (req, res) => {
         const orderData = JSON.parse(body);
         console.log('🔥 [ORDERS] Creating new order:', orderData);
         
-        // Automatically assign kitchen based on waiter's assignment AND table
-        console.log('[ORDER-ROUTING] createdBy:', orderData.createdBy, 'tableNumber:', orderData.tableNumber, 'tableId:', orderData.tableId);
-        if (orderData.createdBy && (orderData.tableNumber || orderData.tableId)) {
-          const kitchenId = await getWaiterKitchenAssignment(
-            orderData.createdBy, 
-            orderData.tableNumber, 
-            orderData.tableId
-          );
-          if (kitchenId) {
-            orderData.assignedKitchen = kitchenId;
-            console.log(`🔥 [ORDER] Auto-assigned to ${kitchenId} based on waiter + table`);
-          } else {
-            // Default to kitchen1 if no assignment found
-            orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
-            console.log(`🔥 [ORDER] No waiter assignment found for table ${orderData.tableNumber || orderData.tableId}, defaulting to ${orderData.assignedKitchen}`);
-          }
-        } else if (orderData.createdBy) {
-          // Fallback: try without table
-          const kitchenId = await getWaiterKitchenAssignment(orderData.createdBy, null, null);
-          if (kitchenId) {
-            orderData.assignedKitchen = kitchenId;
-            console.log(`🔥 [ORDER] Auto-assigned to ${kitchenId} based on waiter + table`);
-          } else {
-            orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
-            console.log(`🔥 [ORDER] No waiter assignment found, defaulting to ${orderData.assignedKitchen}`);
-          }
+        // Automatically assign kitchen based on MENU ITEM CATEGORIES
+        console.log('[ORDER-ROUTING] Using category-based routing for order items');
+        if (orderData.items && orderData.items.length > 0) {
+          const kitchenId = await determineKitchenByCategories(orderData.items);
+          orderData.assignedKitchen = kitchenId;
+          console.log(`🔥 [ORDER] Auto-assigned to ${kitchenId} based on menu categories`);
         } else {
-          // Default to kitchen1 if no createdBy field
-          orderData.assignedKitchen = orderData.assignedKitchen || 'kitchen1';
-          console.log(`🔥 [ORDER] No createdBy field, defaulting to ${orderData.assignedKitchen}`);
+          // Default to kitchen1 if no items
+          orderData.assignedKitchen = 'kitchen1';
+          console.log(`🔥 [ORDER] No items in order, defaulting to kitchen1`);
         }
         
         // ENFORCE: Always ensure assignedKitchen has a value
         if (!orderData.assignedKitchen) {
           orderData.assignedKitchen = 'kitchen1';
-          console.log(`?? [ORDER] FALLBACK ENFORCEMENT: Set to kitchen1`);
+          console.log(`⚠️ [ORDER] FALLBACK ENFORCEMENT: Set to kitchen1`);
         }
         
         const order = new Order(orderData);
