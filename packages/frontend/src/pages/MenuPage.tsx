@@ -288,26 +288,56 @@ const MenuPage: React.FC = () => {
       console.error('[MenuPage] Error getting auth:', e);
     }
 
-    // ⭐ CATEGORY-BASED KITCHEN ROUTING
-    // Kitchen 2: handles ONLY 'food' and 'traditional' categories
-    // Kitchen 1: handles ALL other categories (hot-drink, ice-drink, juice, soft-drink, extra, coffee-powder)
+    // ⭐ AGGRESSIVE CATEGORY-BASED KITCHEN ROUTING
+    // Kitchen 1: ONLY handles hot-drink, ice-drink, juice, soft-drink, extra, coffee-powder
+    // Kitchen 2: ONLY handles food, traditional
     const determineKitchen = (): string => {
+      // Define explicit kitchen assignments
+      const kitchen1Categories = ['hot-drink', 'ice-drink', 'juice', 'soft-drink', 'extra', 'coffee-powder'];
       const kitchen2Categories = ['food', 'traditional'];
       
-      // Check if ANY item in cart belongs to Kitchen 2 categories
-      const hasKitchen2Items = cartItems.some((item: MenuItemWithDetails) => {
-        const categoryId = (item as any).categoryId || '';
-        return kitchen2Categories.includes(categoryId);
+      console.log('[MenuPage] 🍳🍳🍳 === KITCHEN ROUTING DEBUG START ===');
+      console.log('[MenuPage] 🍳 Total cart items:', cartItems.length);
+      console.log('[MenuPage] 🍳 Cart items full data:', cartItems);
+      
+      // Check each item in cart
+      let hasKitchen1Items = false;
+      let hasKitchen2Items = false;
+      
+      cartItems.forEach((item: any, index: number) => {
+        const categoryId = item.categoryId || item.category || '';
+        console.log(`[MenuPage] 🍳 Item ${index + 1}: "${item.name}"`);
+        console.log(`[MenuPage] 🍳   - categoryId: "${categoryId}"`);
+        console.log(`[MenuPage] 🍳   - Is Kitchen 1 category: ${kitchen1Categories.includes(categoryId)}`);
+        console.log(`[MenuPage] 🍳   - Is Kitchen 2 category: ${kitchen2Categories.includes(categoryId)}`);
+        
+        if (kitchen1Categories.includes(categoryId)) {
+          hasKitchen1Items = true;
+        }
+        if (kitchen2Categories.includes(categoryId)) {
+          hasKitchen2Items = true;
+        }
       });
       
-      // If cart has ANY food/traditional items, route to Kitchen 2
-      // Otherwise route to Kitchen 1
-      const assignedKitchen = hasKitchen2Items ? 'kitchen2' : 'kitchen1';
+      // AGGRESSIVE ROUTING: If ANY Kitchen 2 item exists, send to Kitchen 2
+      // Otherwise, send to Kitchen 1
+      let assignedKitchen: string;
       
-      console.log('[MenuPage] 🍳 Kitchen Routing by Category:');
-      console.log('[MenuPage] 🍳 - Cart categories:', cartItems.map((item: any) => item.categoryId || 'unknown'));
-      console.log('[MenuPage] 🍳 - Has food/traditional items:', hasKitchen2Items);
-      console.log('[MenuPage] 🍳 - Assigned Kitchen:', assignedKitchen);
+      if (hasKitchen2Items) {
+        assignedKitchen = 'kitchen2';
+        console.log('[MenuPage] 🍳 ✅ DECISION: Kitchen 2 (has food/traditional items)');
+      } else if (hasKitchen1Items) {
+        assignedKitchen = 'kitchen1';
+        console.log('[MenuPage] 🍳 ✅ DECISION: Kitchen 1 (has drink/other items)');
+      } else {
+        // Fallback: if no categories match, default to Kitchen 1
+        assignedKitchen = 'kitchen1';
+        console.log('[MenuPage] 🍳 ⚠️ WARNING: No matching categories! Defaulting to Kitchen 1');
+        console.log('[MenuPage] 🍳 ⚠️ Cart item categories:', cartItems.map((item: any) => item.categoryId || item.category || 'NO_CATEGORY'));
+      }
+      
+      console.log('[MenuPage] 🍳 FINAL ASSIGNMENT:', assignedKitchen);
+      console.log('[MenuPage] 🍳🍳🍳 === KITCHEN ROUTING DEBUG END ===');
       
       return assignedKitchen;
     };
@@ -323,6 +353,7 @@ const MenuPage: React.FC = () => {
         name: item.name,
         price: item.price,
         quantity: 1,
+        categoryId: (item as any).categoryId || (item as any).category || '',  // ⭐ PRESERVE category for routing
       })),
       totalAmount: cartTotal,
       status: 'pending' as const,
