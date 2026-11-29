@@ -1524,34 +1524,122 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const orderData = JSON.parse(body);
-        console.log('🔥 [ORDERS] Creating new order:', orderData);
+        console.log('🔥🔥🔥 [ORDER-SPLIT] ULTRA AGGRESSIVE ORDER SPLITTING START 🔥🔥🔥');
+        console.log('🔥 [ORDER-SPLIT] Received order with', orderData.items?.length || 0, 'items');
         
-        // Automatically assign kitchen based on MENU ITEM CATEGORIES
-        console.log('[ORDER-ROUTING] Using category-based routing for order items');
+        // ⭐⭐⭐ CRITICAL: SPLIT ORDER BY CATEGORY ⭐⭐⭐
+        // Kitchen 1 items: hot-drink, ice-drink, juice, soft-drink, extra, coffee-powder
+        // Kitchen 2 items: food, traditional
+        
+        const KITCHEN_1_CATEGORIES = ['hot-drink', 'ice-drink', 'juice', 'soft-drink', 'extra', 'coffee-powder'];
+        const KITCHEN_2_CATEGORIES = ['food', 'traditional'];
+        
+        const kitchen1Items = [];
+        const kitchen2Items = [];
+        
+        // Categorize each item
         if (orderData.items && orderData.items.length > 0) {
-          const kitchenId = await determineKitchenByCategories(orderData.items);
-          orderData.assignedKitchen = kitchenId;
-          console.log(`🔥 [ORDER] Auto-assigned to ${kitchenId} based on menu categories`);
-        } else {
-          // Default to kitchen1 if no items
-          orderData.assignedKitchen = 'kitchen1';
-          console.log(`🔥 [ORDER] No items in order, defaulting to kitchen1`);
+          for (const item of orderData.items) {
+            console.log(`🔍 [ORDER-SPLIT] Processing item: "${item.name}" (id: ${item.id})`);
+            
+            // Look up menu item to get category
+            let menuItem = await MenuItem.findOne({ id: item.id });
+            if (!menuItem) {
+              try {
+                menuItem = await MenuItem.findById(item.id);
+              } catch (err) {
+                console.log(`⚠️ [ORDER-SPLIT] MenuItem not found: ${item.id}`);
+              }
+            }
+            
+            if (menuItem) {
+              const categoryId = menuItem.categoryId || '';
+              console.log(`📋 [ORDER-SPLIT] Item "${item.name}" has category: "${categoryId}"`);
+              
+              if (KITCHEN_2_CATEGORIES.includes(categoryId)) {
+                kitchen2Items.push(item);
+                console.log(`🍴 [ORDER-SPLIT] ➡️ KITCHEN 2 (food/traditional)`);
+              } else if (KITCHEN_1_CATEGORIES.includes(categoryId)) {
+                kitchen1Items.push(item);
+                console.log(`☕ [ORDER-SPLIT] ➡️ KITCHEN 1 (drinks/other)`);
+              } else {
+                // Unknown category - default to Kitchen 1
+                kitchen1Items.push(item);
+                console.log(`⚠️ [ORDER-SPLIT] ➡️ KITCHEN 1 (unknown category, defaulting)`);
+              }
+            } else {
+              // Item not found in menu - default to Kitchen 1
+              kitchen1Items.push(item);
+              console.log(`❌ [ORDER-SPLIT] ➡️ KITCHEN 1 (menu item not found, defaulting)`);
+            }
+          }
         }
         
-        // ENFORCE: Always ensure assignedKitchen has a value
-        if (!orderData.assignedKitchen) {
-          orderData.assignedKitchen = 'kitchen1';
-          console.log(`⚠️ [ORDER] FALLBACK ENFORCEMENT: Set to kitchen1`);
+        console.log(`\n🔥 [ORDER-SPLIT] SPLIT RESULTS:`);
+        console.log(`☕ Kitchen 1 items: ${kitchen1Items.length}`);
+        console.log(`🍴 Kitchen 2 items: ${kitchen2Items.length}`);
+        
+        const createdOrders = [];
+        
+        // ⭐ CREATE KITCHEN 1 ORDER (if has items)
+        if (kitchen1Items.length > 0) {
+          const kitchen1Order = {
+            ...orderData,
+            items: kitchen1Items,
+            totalAmount: kitchen1Items.reduce((sum, item) => sum + (item.price || 0), 0),
+            assignedKitchen: 'kitchen1',
+            id: `order-${Date.now()}-k1`,
+            orderNumber: `#${String(Date.now()).slice(-4)}K1`
+          };
+          
+          console.log(`\n☕☕☕ [ORDER-SPLIT] Creating KITCHEN 1 order with ${kitchen1Items.length} items`);
+          console.log(`☕ Order ID: ${kitchen1Order.id}`);
+          console.log(`☕ Items:`, kitchen1Items.map(i => i.name).join(', '));
+          
+          const order1 = new Order(kitchen1Order);
+          await order1.save();
+          createdOrders.push(order1);
+          
+          console.log(`✅ [ORDER-SPLIT] Kitchen 1 order created: ${order1._id}`);
         }
         
-        const order = new Order(orderData);
-        await order.save();
+        // ⭐ CREATE KITCHEN 2 ORDER (if has items)
+        if (kitchen2Items.length > 0) {
+          const kitchen2Order = {
+            ...orderData,
+            items: kitchen2Items,
+            totalAmount: kitchen2Items.reduce((sum, item) => sum + (item.price || 0), 0),
+            assignedKitchen: 'kitchen2',
+            id: `order-${Date.now()}-k2`,
+            orderNumber: `#${String(Date.now()).slice(-4)}K2`
+          };
+          
+          console.log(`\n🍴🍴🍴 [ORDER-SPLIT] Creating KITCHEN 2 order with ${kitchen2Items.length} items`);
+          console.log(`🍴 Order ID: ${kitchen2Order.id}`);
+          console.log(`🍴 Items:`, kitchen2Items.map(i => i.name).join(', '));
+          
+          const order2 = new Order(kitchen2Order);
+          await order2.save();
+          createdOrders.push(order2);
+          
+          console.log(`✅ [ORDER-SPLIT] Kitchen 2 order created: ${order2._id}`);
+        }
         
-        console.log('✅ [ORDERS] Order created in MongoDB:', order._id, 'Kitchen:', order.assignedKitchen);
+        console.log(`\n🎉🎉🎉 [ORDER-SPLIT] SPLIT COMPLETE: ${createdOrders.length} orders created`);
+        console.log(`🔥🔥🔥 [ORDER-SPLIT] ULTRA AGGRESSIVE ORDER SPLITTING END 🔥🔥🔥\n`);
+        
+        // Return all created orders
         res.writeHead(201);
-        res.end(JSON.stringify({ success: true, data: order }));
+        res.end(JSON.stringify({ 
+          success: true, 
+          data: createdOrders,
+          split: createdOrders.length > 1,
+          kitchen1Items: kitchen1Items.length,
+          kitchen2Items: kitchen2Items.length
+        }));
       } catch (err) {
-        console.error('❌ [ORDERS] Error creating order:', err);
+        console.error('❌❌❌ [ORDER-SPLIT] CRITICAL ERROR:', err);
+        console.error('Stack:', err.stack);
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
