@@ -412,52 +412,6 @@ const TablesPage: React.FC = () => {
     
     qrImg.src = url;
   };
-          pdf.rect(qrX - 12, qrY - 12, qrDisplaySize + 24, qrDisplaySize + 24, 'F');
-          
-          // Orange borders - multi-layer luxury
-          // Outer border - Dark orange
-          pdf.setDrawColor(234, 88, 12);
-          pdf.setLineWidth(3);
-          pdf.rect(qrX - 12, qrY - 12, qrDisplaySize + 24, qrDisplaySize + 24, 'S');
-          
-          // Middle border - Primary orange
-          pdf.setDrawColor(249, 115, 22);
-          pdf.setLineWidth(2);
-          pdf.rect(qrX - 9, qrY - 9, qrDisplaySize + 18, qrDisplaySize + 18, 'S');
-          
-          // Add QR code
-          pdf.addImage(qrImageData, 'PNG', qrX, qrY, qrDisplaySize, qrDisplaySize, undefined, 'FAST');
-
-          // ========================
-          // 3. TABLE NUMBER - HUGE and BOLD with "Table" prefix
-          // ========================
-          
-          const tableY = qrY + qrDisplaySize + 30;
-          
-          // "Table" label - smaller, elegant
-          pdf.setTextColor(100, 100, 100); // Gray
-          pdf.setFontSize(28);
-          pdf.setFont('helvetica', 'normal');
-          pdf.text('Table', 105, tableY, { align: 'center' });
-          
-          // HUGE table number - vibrant orange
-          pdf.setTextColor(249, 115, 22); // Full orange
-          pdf.setFontSize(72); // Large but balanced
-          pdf.setFont('helvetica', 'bold');
-          pdf.text(table.number, 105, tableY + 22, { align: 'center' });
-
-          // ========================
-          // 4. FOOTER - FULL ORANGE with instruction
-          // ========================
-          
-          const footerY = 265;
-          
-          // FULL VIBRANT ORANGE footer background (no gradient)
-          pdf.setFillColor(249, 115, 22); // FULL orange
-          pdf.rect(0, footerY, pageWidth, 32, 'F');
-          
-          // "Scan for Menu & Calling Waiter" - BOLD and LARGE
-          pdf.setTextColor(255, 255, 255); // White on orange
 
   // Open table modal
   const handleTableClick = (table: Table) => {
