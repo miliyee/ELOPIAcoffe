@@ -159,11 +159,8 @@ const TablesPage: React.FC = () => {
     setFormData({ number: '' });
     setFormErrors({});
 
-    // Auto-open the new table modal after a short delay
-    setTimeout(() => {
-      setSelectedTable(newTable);
-      setShowTableModal(true);
-    }, 300);
+    // ✅ Table created successfully - NO redirect, stay on tables list
+    console.log('[TablesPage] ✅ Table created successfully:', newTable.number);
   };
 
   // Delete table
