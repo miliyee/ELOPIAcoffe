@@ -1415,39 +1415,80 @@ const server = http.createServer(async (req, res) => {
   // ===== ORDER ENDPOINTS =====
   
   // Helper function to determine kitchen based on order item categories
+  // ⭐⭐⭐ ULTRA AGGRESSIVE CATEGORY-BASED ROUTING ⭐⭐⭐
   async function determineKitchenByCategories(orderItems) {
-    console.log(`[KITCHEN-ROUTING] Starting category-based routing for ${orderItems.length} items`);
+    console.log(`[KITCHEN-ROUTING] 🔥🔥🔥 ULTRA AGGRESSIVE ROUTING START 🔥🔥🔥`);
+    console.log(`[KITCHEN-ROUTING] Processing ${orderItems.length} items`);
     
-    const kitchen1Categories = ['hot-drink', 'ice-drink', 'juice', 'soft-drink', 'extra', 'coffee-powder'];
-    const kitchen2Categories = ['food', 'traditional'];
+    // CRITICAL: Kitchen 2 handles ONLY food and traditional
+    const KITCHEN_2_CATEGORIES = ['food', 'traditional'];
+    
+    // CRITICAL: Kitchen 1 handles ALL other categories
+    const KITCHEN_1_CATEGORIES = ['hot-drink', 'ice-drink', 'juice', 'soft-drink', 'extra', 'coffee-powder'];
+    
+    let hasKitchen2Items = false;
+    let hasKitchen1Items = false;
     
     try {
       for (const item of orderItems) {
-        console.log(`[KITCHEN-ROUTING] Checking item: ${item.name} (id: ${item.id})`);
+        console.log(`[KITCHEN-ROUTING] 🔍 Checking item: "${item.name}" (id: ${item.id})`);
         
-        // Look up the menu item to get its category
-        const menuItem = await MenuItem.findOne({ _id: item.id });
+        // Try to find menu item by custom id field FIRST, then by MongoDB _id
+        let menuItem = await MenuItem.findOne({ id: item.id });
         
         if (!menuItem) {
-          console.log(`[KITCHEN-ROUTING] ⚠️ MenuItem not found for id: ${item.id}, skipping`);
+          console.log(`[KITCHEN-ROUTING] ⚠️ Not found by custom id, trying MongoDB _id...`);
+          try {
+            menuItem = await MenuItem.findById(item.id);
+          } catch (err) {
+            console.log(`[KITCHEN-ROUTING] ⚠️ Not found by _id either: ${err.message}`);
+          }
+        }
+        
+        if (!menuItem) {
+          console.log(`[KITCHEN-ROUTING] ❌ MenuItem NOT FOUND for id: ${item.id}, skipping this item`);
           continue;
         }
         
-        console.log(`[KITCHEN-ROUTING] MenuItem found: ${menuItem.name}, categoryId: ${menuItem.categoryId}`);
+        const categoryId = menuItem.categoryId || '';
+        console.log(`[KITCHEN-ROUTING] ✅ MenuItem found: "${menuItem.name}"`);
+        console.log(`[KITCHEN-ROUTING] 📋 CategoryId: "${categoryId}"`);
         
-        // If ANY item belongs to kitchen2 categories (food or traditional), route to kitchen2
-        if (kitchen2Categories.includes(menuItem.categoryId)) {
-          console.log(`[KITCHEN-ROUTING] ✅ Found kitchen2 category: ${menuItem.categoryId} → routing to kitchen2`);
-          return 'kitchen2';
+        // CRITICAL CHECK: Is this a Kitchen 2 item (food or traditional)?
+        if (KITCHEN_2_CATEGORIES.includes(categoryId)) {
+          hasKitchen2Items = true;
+          console.log(`[KITCHEN-ROUTING] 🍴🍴🍴 FOOD/TRADITIONAL DETECTED! 🍴🍴🍴`);
+          console.log(`[KITCHEN-ROUTING] 🍴 Category "${categoryId}" belongs to KITCHEN 2`);
+          console.log(`[KITCHEN-ROUTING] 🍴 IMMEDIATE DECISION: Route to kitchen2`);
+          return 'kitchen2';  // IMMEDIATE RETURN - Food takes priority!
+        }
+        
+        // Check if it's a Kitchen 1 item
+        if (KITCHEN_1_CATEGORIES.includes(categoryId)) {
+          hasKitchen1Items = true;
+          console.log(`[KITCHEN-ROUTING] ☕ Category "${categoryId}" belongs to KITCHEN 1`);
+        } else {
+          console.log(`[KITCHEN-ROUTING] ⚠️ Unknown category: "${categoryId}" - will default to Kitchen 1`);
         }
       }
       
-      // If no kitchen2 items found, default to kitchen1
-      console.log(`[KITCHEN-ROUTING] ✅ No kitchen2 categories found → routing to kitchen1`);
-      return 'kitchen1';
+      // If we get here, NO food/traditional items were found
+      console.log(`[KITCHEN-ROUTING] 🔥 FINAL DECISION LOGIC:`);
+      console.log(`[KITCHEN-ROUTING]   - Has Kitchen 2 items (food/traditional): ${hasKitchen2Items}`);
+      console.log(`[KITCHEN-ROUTING]   - Has Kitchen 1 items (drinks/other): ${hasKitchen1Items}`);
+      
+      if (hasKitchen2Items) {
+        console.log(`[KITCHEN-ROUTING] ✅✅✅ ROUTING TO: kitchen2 (FOOD/TRADITIONAL)`);
+        return 'kitchen2';
+      } else {
+        console.log(`[KITCHEN-ROUTING] ✅✅✅ ROUTING TO: kitchen1 (DRINKS/OTHER)`);
+        return 'kitchen1';
+      }
     } catch (err) {
-      console.error('[KITCHEN-ROUTING] Error determining kitchen by categories:', err);
+      console.error('[KITCHEN-ROUTING] ❌❌❌ CRITICAL ERROR:', err);
+      console.error('[KITCHEN-ROUTING] Stack:', err.stack);
       // Default to kitchen1 on error
+      console.log('[KITCHEN-ROUTING] ⚠️ Error occurred, defaulting to kitchen1');
       return 'kitchen1';
     }
   }
