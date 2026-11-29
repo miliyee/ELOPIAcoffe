@@ -1139,6 +1139,141 @@ const TablesPage: React.FC = () => {
             </div>
           </div>
         )}
+
+        {/* 🔥 WAITER LIST SECTION - Professional & Ultra Aggressive */}
+        <div className="mt-8 lg:mt-12">
+          {/* Section Header with Kitchen Toggle */}
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-lg lg:text-2xl font-black text-gray-900 uppercase tracking-wide">Waiters</h2>
+              <p className="text-xs lg:text-sm text-gray-600 font-medium mt-1">Click a waiter to assign tables</p>
+            </div>
+            
+            {/* Kitchen Toggle */}
+            <div className="flex gap-2">
+              <button
+                onClick={() => setSelectedKitchen('kitchen1')}
+                className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${
+                  selectedKitchen === 'kitchen1'
+                    ? 'bg-orange-600 text-white shadow-lg'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                }`}
+              >
+                1st Kitchen
+              </button>
+              <button
+                onClick={() => setSelectedKitchen('kitchen2')}
+                className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${
+                  selectedKitchen === 'kitchen2'
+                    ? 'bg-blue-600 text-white shadow-lg'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                }`}
+              >
+                2nd Kitchen
+              </button>
+            </div>
+          </div>
+
+          {/* Waiters Grid */}
+          {loadingWaiters ? (
+            <div className="bg-white rounded-xl p-12 text-center border-2 border-gray-200">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-orange-600 mx-auto mb-4"></div>
+              <p className="text-gray-600 font-semibold">Loading waiters...</p>
+            </div>
+          ) : waiters.length === 0 ? (
+            <div className="bg-white rounded-xl p-12 text-center border-2 border-dashed border-gray-300">
+              <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <p className="text-gray-600 font-bold mb-2">No waiters found</p>
+              <p className="text-gray-500 text-sm">Create waiter accounts in User Management</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {waiters.map((waiter) => {
+                const currentAssignments = getCurrentKitchenAssignments();
+                const assignedTables = currentAssignments[waiter.id] || [];
+                const assignedTableNumbers = assignedTables.map((tableId: string) => {
+                  const table = tables.find(t => t.id === tableId);
+                  return table?.number || '?';
+                }).join(', ');
+
+                return (
+                  <button
+                    key={waiter.id}
+                    onClick={() => handleWaiterClick(waiter)}
+                    className={`bg-white rounded-xl p-5 border-2 transition-all shadow-sm hover:shadow-lg ${
+                      selectedKitchen === 'kitchen1'
+                        ? 'border-orange-200 hover:border-orange-400'
+                        : 'border-blue-200 hover:border-blue-400'
+                    } text-left group`}
+                  >
+                    <div className="flex items-start gap-4">
+                      {/* Avatar */}
+                      <div className={`w-14 h-14 rounded-full flex items-center justify-center font-black text-xl flex-shrink-0 ${
+                        selectedKitchen === 'kitchen1'
+                          ? 'bg-orange-100 text-orange-700'
+                          : 'bg-blue-100 text-blue-700'
+                      }`}>
+                        {waiter.name.charAt(0).toUpperCase()}
+                      </div>
+
+                      {/* Info */}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-lg font-bold text-gray-900 truncate">{waiter.name}</h3>
+                        <p className="text-xs text-gray-500 font-medium mb-2">@{waiter.username}</p>
+                        
+                        {/* Kitchen Badge */}
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className={`px-2 py-1 rounded-md text-xs font-bold ${
+                            selectedKitchen === 'kitchen1'
+                              ? 'bg-orange-100 text-orange-700'
+                              : 'bg-blue-100 text-blue-700'
+                          }`}>
+                            {selectedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen'}
+                          </span>
+                          <span className={`w-2 h-2 rounded-full ${waiter.status === 'active' ? 'bg-green-500' : 'bg-gray-400'}`}></span>
+                        </div>
+
+                        {/* Assigned Tables */}
+                        <div className={`flex items-center gap-2 mt-3 p-2 rounded-lg ${
+                          selectedKitchen === 'kitchen1'
+                            ? 'bg-orange-50'
+                            : 'bg-blue-50'
+                        }`}>
+                          <svg className={`w-4 h-4 ${
+                            selectedKitchen === 'kitchen1' ? 'text-orange-600' : 'text-blue-600'
+                          }`} fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+                          </svg>
+                          <div className="flex-1 min-w-0">
+                            <p className={`text-xs font-bold ${
+                              selectedKitchen === 'kitchen1' ? 'text-orange-700' : 'text-blue-700'
+                            }`}>
+                              {assignedTables.length} {assignedTables.length === 1 ? 'Table' : 'Tables'}
+                            </p>
+                            {assignedTables.length > 0 && (
+                              <p className="text-xs text-gray-600 truncate">{assignedTableNumbers}</p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Arrow Icon */}
+                      <div className={`flex-shrink-0 ${
+                        selectedKitchen === 'kitchen1' ? 'text-orange-400' : 'text-blue-400'
+                      } group-hover:translate-x-1 transition-transform`}>
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Table Details Modal */}
