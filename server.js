@@ -1822,14 +1822,17 @@ const server = http.createServer(async (req, res) => {
     try {
       const urlParams = new URL(req.url, `http://${req.headers.host}`);
       const kitchenId = urlParams.searchParams.get('kitchenId');
+      const waiterId = urlParams.searchParams.get('waiterId');
+      const status = urlParams.searchParams.get('status');
       
-      const query = { status: 'active' };
-      if (kitchenId) {
-        query.kitchenId = kitchenId;
-      }
+      const query = {};
+      if (kitchenId) query.kitchenId = kitchenId;
+      if (waiterId) query.waiterId = waiterId;
+      if (status) query.status = status;
+      else query.status = 'active'; // Default to active if not specified
       
       const assignments = await WaiterAssignment.find(query);
-      console.log(`? [ASSIGNMENT] Fetched ${assignments.length} active assignments from MongoDB${kitchenId ? ` (filtered by ${kitchenId})` : ''}`);
+      console.log(`? [ASSIGNMENT] Fetched ${assignments.length} assignments from MongoDB (filters: ${JSON.stringify(query)})`);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: assignments }));
     } catch (err) {
@@ -2523,107 +2526,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // ===== WAITER ASSIGNMENT ENDPOINTS =====
-  
-  // Get all waiter assignments
-  if (pathname === '/api/waiter-assignments' && req.method === 'GET') {
-    try {
-      const { waiterId, status, kitchenId } = parsedUrl.query;
-      const filter = {};
-      
-      if (waiterId) filter.waiterId = waiterId;
-      if (status) filter.status = status;
-      if (kitchenId) filter.kitchenId = kitchenId;
-      
-      const assignments = await WaiterAssignment.find(filter);
-      console.log(`✅ [ASSIGNMENTS] Fetched ${assignments.length} assignments from MongoDB`);
-      res.writeHead(200);
-      res.end(JSON.stringify({ success: true, data: assignments }));
-    } catch (err) {
-      console.error('❌ [ASSIGNMENTS] Error fetching assignments:', err);
-      res.writeHead(500);
-      res.end(JSON.stringify({ success: false, error: err.message }));
-    }
-    return;
-  }
 
-  // Get assignment for specific waiter
-  if (pathname.match(/^\/api\/waiter-assignments\/[^\/]+$/) && req.method === 'GET') {
-    const waiterId = pathname.split('/')[3];
-    try {
-      const assignment = await WaiterAssignment.findOne({ waiterId, status: 'active' });
-      console.log(`✅ [ASSIGNMENTS] Fetched assignment for waiter ${waiterId}`);
-      res.writeHead(200);
-      res.end(JSON.stringify({ success: true, data: assignment }));
-    } catch (err) {
-      console.error('❌ [ASSIGNMENTS] Error fetching assignment:', err);
-      res.writeHead(500);
-      res.end(JSON.stringify({ success: false, error: err.message }));
-    }
-    return;
-  }
-
-  // Create or update waiter assignment
-  if (pathname === '/api/waiter-assignments' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => body += chunk);
-    req.on('end', async () => {
-      try {
-        const assignmentData = JSON.parse(body);
-        console.log('🔥 [ASSIGNMENTS] Creating/updating assignment:', assignmentData);
-        
-        // Find existing assignment for this waiter AND kitchen (separate assignments per kitchen)
-        let assignment = await WaiterAssignment.findOne({ 
-          waiterId: assignmentData.waiterId,
-          kitchenId: assignmentData.kitchenId 
-        });
-        
-        if (assignment) {
-          // Update existing
-          Object.assign(assignment, assignmentData);
-          assignment.updatedAt = new Date();
-        } else {
-          // Create new
-          assignment = new WaiterAssignment(assignmentData);
-        }
-        
-        await assignment.save();
-        
-        console.log('✅ [ASSIGNMENTS] Assignment saved in MongoDB:', assignment._id);
-        res.writeHead(200);
-        res.end(JSON.stringify({ success: true, data: assignment }));
-      } catch (err) {
-        console.error('❌ [ASSIGNMENTS] Error saving assignment:', err);
-        res.writeHead(400);
-        res.end(JSON.stringify({ success: false, error: err.message }));
-      }
-    });
-    return;
-  }
-
-  // Delete waiter assignment
-  if (pathname.match(/^\/api\/waiter-assignments\/[^\/]+$/) && req.method === 'DELETE') {
-    const waiterId = pathname.split('/')[3];
-    try {
-      console.log('🔥 [ASSIGNMENTS] Deleting assignment for waiter:', waiterId);
-      
-      const assignment = await WaiterAssignment.findOneAndDelete({ waiterId });
-      
-      if (assignment) {
-        console.log('✅ [ASSIGNMENTS] Assignment deleted from MongoDB');
-        res.writeHead(200);
-        res.end(JSON.stringify({ success: true, message: 'Assignment deleted' }));
-      } else {
-        res.writeHead(404);
-        res.end(JSON.stringify({ success: false, error: 'Assignment not found' }));
-      }
-    } catch (err) {
-      console.error('❌ [ASSIGNMENTS] Error deleting assignment:', err);
-      res.writeHead(400);
-      res.end(JSON.stringify({ success: false, error: err.message }));
-    }
-    return;
-  }
 
   // ===== CUSTOMER FEEDBACK ENDPOINTS =====
   

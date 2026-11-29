@@ -39,6 +39,8 @@ const TablesPage: React.FC = () => {
   const [selectedWaiterForCall, setSelectedWaiterForCall] = useState<typeof waiters[0] | null>(null);
   const [showCallSelectModal, setShowCallSelectModal] = useState(false);
   const [selectedKitchen, setSelectedKitchen] = useState<'kitchen1' | 'kitchen2'>('kitchen1');
+  const [isSavingAssignment, setIsSavingAssignment] = useState(false);
+  const [assignmentError, setAssignmentError] = useState<string | null>(null);
 
   // Get current kitchen's assignments based on selected kitchen
   const getCurrentKitchenAssignments = () => {
@@ -677,8 +679,12 @@ const TablesPage: React.FC = () => {
     console.log('[ASSIGN] 📋 New assignments for', waiter.id, ':', newTables);
     console.log('[ASSIGN] 🗃️ Full assignments for', selectedKitchen, ':', newAssignments);
     
-    // Update the correct kitchen's assignments
-    setCurrentKitchenAssignments(newAssignments);
+    // BLOCKER-4 FIX: Save previous state for rollback
+    const previousAssignments = { ...currentAssignments };
+    
+    // Set loading and clear errors
+    setIsSavingAssignment(true);
+    setAssignmentError(null);
 
     // Save waiter assignment to MongoDB with kitchen information
     try {
@@ -699,18 +705,31 @@ const TablesPage: React.FC = () => {
 
       if (response.ok) {
         console.log('[ASSIGN] ✅ Saved waiter assignment to MongoDB with kitchen:', selectedKitchen);
-        // User-visible success feedback
-        alert(`✅ Assignment saved successfully!\n\nWaiter: ${waiter.name}\nKitchen: ${selectedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen'}\nTables: ${newTables.join(', ')}`);
+        
+        // BLOCKER-4 FIX: Update state AFTER successful API response
+        setCurrentKitchenAssignments(newAssignments);
+        setIsSavingAssignment(false);
+        
+        // Success notification - no alert, just console log
+        console.log(`✅ Assignment saved: ${waiter.name} -> ${selectedKitchen} -> Tables: ${newTables.join(', ')}`);
       } else {
         const errorData = await response.json().catch(() => ({}));
-        console.error('[ASSIGN] ❌ Failed to save waiter assignment');
-        // User-visible error feedback
-        alert(`❌ Failed to save assignment!\n\nPlease try again. If the problem persists, contact support.`);
+        console.error('[ASSIGN] ❌ Failed to save waiter assignment:', errorData);
+        
+        // BLOCKER-4 FIX: Rollback - don't update state
+        setIsSavingAssignment(false);
+        setAssignmentError('Failed to save assignment. Please try again.');
+        
+        console.error('[ASSIGN] 🔄 Did not update state - save failed');
       }
     } catch (error) {
       console.error('[ASSIGN] ❌ Error saving waiter assignment:', error);
-      // User-visible error feedback for network/system errors
-      alert(`❌ Error saving assignment!\n\nNetwork error or system unavailable. Please check your connection and try again.`);
+      
+      // BLOCKER-4 FIX: Rollback on network error - don't update state
+      setIsSavingAssignment(false);
+      setAssignmentError('Network error. Please check your connection and try again.');
+      
+      console.error('[ASSIGN] 🔄 Did not update state - network error');
     }
   };
 
@@ -843,45 +862,30 @@ const TablesPage: React.FC = () => {
                           <p className="text-xs text-gray-600 font-semibold uppercase tracking-wider mb-1">Table Number</p>
                           <p className="text-xl font-bold text-gray-900">Table {table.number}</p>
                           
-                          {/* Assigned Waiter Display - ULTRA AGGRESSIVE */}
+                          {/* Assigned Waiter Display - BLOCKER-3 FIX: Respect selectedKitchen context */}
                           {(() => {
-                            // Find which waiter is assigned to this table (check both kitchens)
+                            // BLOCKER-3 FIX: Only check the CURRENT kitchen's assignments
+                            const currentKitchenAssignments = getCurrentKitchenAssignments();
                             let assignedWaiterInfo = null;
-                            let assignedKitchen = null;
                             
-                            // Check Kitchen 1
-                            for (const [waiterId, tableIds] of Object.entries(kitchen1Assignments)) {
+                            // Find waiter assigned to this table in CURRENT kitchen only
+                            for (const [waiterId, tableIds] of Object.entries(currentKitchenAssignments)) {
                               if ((tableIds as string[]).includes(table.id)) {
                                 const waiter = waiters.find(w => w.id === waiterId);
                                 if (waiter) {
                                   assignedWaiterInfo = waiter;
-                                  assignedKitchen = 'kitchen1';
                                 }
                                 break;
-                              }
-                            }
-                            
-                            // Check Kitchen 2 if not found
-                            if (!assignedWaiterInfo) {
-                              for (const [waiterId, tableIds] of Object.entries(kitchen2Assignments)) {
-                                if ((tableIds as string[]).includes(table.id)) {
-                                  const waiter = waiters.find(w => w.id === waiterId);
-                                  if (waiter) {
-                                    assignedWaiterInfo = waiter;
-                                    assignedKitchen = 'kitchen2';
-                                  }
-                                  break;
-                                }
                               }
                             }
                             
                             if (assignedWaiterInfo) {
                               return (
                                 <p className={`text-xs font-semibold mt-1 ${
-                                  assignedKitchen === 'kitchen1' ? 'text-orange-600' : 'text-blue-600'
+                                  selectedKitchen === 'kitchen1' ? 'text-orange-600' : 'text-blue-600'
                                 }`}>
                                   <svg className="w-3 h-3 inline mr-1" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" /></svg>
-                                  {assignedWaiterInfo.name} ({assignedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen'})
+                                  {assignedWaiterInfo.name} ({selectedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen'})
                                 </p>
                               );
                             } else {
@@ -941,19 +945,50 @@ const TablesPage: React.FC = () => {
                         </button>
                       </div>
 
-                      {/* Right Section - Call Button */}
+                      {/* Right Section - Call Button - BLOCKER-2 FIX: Visual indicator for unassigned tables */}
                       <div className="flex-shrink-0 ml-3">
-                        {(table.status === 'available' || table.status === 'occupied' || table.status === 'ready-to-call') && (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCallWaiter(table.id);
-                            }}
-                            className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold rounded-lg text-sm shadow-md hover:shadow-lg transition-all whitespace-nowrap"
-                          >
-                            <svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg> Call
-                          </button>
-                        )}
+                        {(table.status === 'available' || table.status === 'occupied' || table.status === 'ready-to-call') && (() => {
+                          // Check if waiter is assigned to this table in current kitchen
+                          const currentKitchenAssignments = getCurrentKitchenAssignments();
+                          let hasWaiter = false;
+                          for (const [waiterId, tableIds] of Object.entries(currentKitchenAssignments)) {
+                            if ((tableIds as string[]).includes(table.id)) {
+                              hasWaiter = true;
+                              break;
+                            }
+                          }
+                          
+                          if (!hasWaiter) {
+                            // BLOCKER-2 FIX: Show warning indicator BEFORE clicking
+                            return (
+                              <div className="flex flex-col gap-1">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleCallWaiter(table.id);
+                                  }}
+                                  className="px-4 py-2 bg-gray-300 text-gray-600 cursor-not-allowed font-bold rounded-lg text-sm shadow-md"
+                                  title="No waiter assigned - assign a waiter first"
+                                >
+                                  <svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg> No Waiter
+                                </button>
+                                <span className="text-xs text-red-600 text-center font-semibold">Assign waiter below</span>
+                              </div>
+                            );
+                          }
+                          
+                          return (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCallWaiter(table.id);
+                              }}
+                              className="px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold rounded-lg text-sm shadow-md hover:shadow-lg transition-all whitespace-nowrap"
+                            >
+                              <svg className="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg> Call
+                            </button>
+                          );
+                        })()}
                         {table.status === 'call-pending' && (
                           <button
                             onClick={async (e) => {
@@ -1699,72 +1734,58 @@ const TablesPage: React.FC = () => {
               )}
             </div>
 
-            {/* Modal Footer */}
-            <div className="bg-gray-50 p-6 border-t border-gray-200 flex gap-3">
-              <button
-                onClick={() => setShowWaiterModal(false)}
-                className="flex-1 px-4 py-3 bg-gray-300 hover:bg-gray-400 text-gray-900 rounded-lg font-bold transition-all"
-              >
-                Close
-              </button>
-              <button
-                onClick={async () => {
-                  // Save all table assignments with kitchenId to API
-                  console.log('[Save Assignment] Saving assignments for waiter:', selectedWaiter.id, 'Kitchen:', selectedKitchen);
-                  
-                  const tablesToAssign = getWaiterAssignedTables(selectedWaiter.id);
-                  console.log('[Save Assignment] Tables:', tablesToAssign);
-                  
-                  // Send assignment to API with kitchenId
-                  try {
-                    const response = await fetch(API_ENDPOINTS.waiterAssignments, {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({
-                        waiterId: selectedWaiter.id,
-                        tableIds: tablesToAssign,
-                        kitchenId: selectedKitchen,
-                        status: 'active',
-                      }),
-                    });
-                    
-                    if (response.ok) {
-                      console.log('[Save Assignment] ✅ Saved to API with kitchenId:', selectedKitchen);
-                      
-                      // Reload assignments from API to ensure consistency
-                      const reloadResponse = await fetch(`${API_ENDPOINTS.base}/api/waiter-assignments?kitchenId=${selectedKitchen}`);
-                      if (reloadResponse.ok) {
-                        const reloadData = await reloadResponse.json();
-                        const reloadedAssignments: Record<string, string[]> = {};
-                        if (reloadData.data && Array.isArray(reloadData.data)) {
-                          reloadData.data.forEach((assignment: any) => {
-                            if (assignment.waiterId && assignment.tableIds) {
-                              reloadedAssignments[assignment.waiterId] = assignment.tableIds;
-                            }
-                          });
-                        }
-                        setCurrentKitchenAssignments(reloadedAssignments);
-                        console.log('[Save Assignment] ✅ Reloaded assignments from API');
-                      }
-                    } else {
-                      console.error('[Save Assignment] ❌ API error:', response.status);
-                    }
-                  } catch (error) {
-                    console.error('[Save Assignment] ❌ Error saving to API:', error);
-                  }
-                  
-                  console.log('[Save Assignment] ✅ Saved', tablesToAssign.length, 'tables for', selectedWaiter.id, 'in', selectedKitchen);
-                  
-                  setShowWaiterModal(false);
-                }}
-                className={`flex-1 px-4 py-3 rounded-lg font-bold transition-all shadow-lg ${
-                  selectedKitchen === 'kitchen1'
-                    ? 'bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800'
-                    : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800'
-                } text-white`}
-              >
-                ✓ Save Assignment
-              </button>
+            {/* Modal Footer - BLOCKER-4 FIX: Show error message and don't close on failure */}
+            <div className="bg-gray-50 p-6 border-t border-gray-200 space-y-3">
+              {/* BLOCKER-4 FIX: Error Message Display */}
+              {assignmentError && (
+                <div className="bg-red-50 border-2 border-red-300 rounded-lg p-3 flex items-start gap-2">
+                  <svg className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                  </svg>
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-red-800">{assignmentError}</p>
+                  </div>
+                  <button
+                    onClick={() => setAssignmentError(null)}
+                    className="text-red-600 hover:text-red-800 transition-colors"
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                  </button>
+                </div>
+              )}
+              
+              <div className="flex gap-3">
+                <button
+                  onClick={() => {
+                    setShowWaiterModal(false);
+                    setAssignmentError(null);
+                  }}
+                  className="flex-1 px-4 py-3 bg-gray-300 hover:bg-gray-400 text-gray-900 rounded-lg font-bold transition-all"
+                  disabled={isSavingAssignment}
+                >
+                  Close
+                </button>
+                <button
+                  onClick={() => {
+                    // Individual table clicks handle the actual saving via handleAssignTable
+                    // Just close the modal
+                    setShowWaiterModal(false);
+                    setAssignmentError(null);
+                  }}
+                  className={`flex-1 px-4 py-3 rounded-lg font-bold transition-all shadow-lg ${
+                    isSavingAssignment
+                      ? 'bg-gray-400 cursor-not-allowed'
+                      : selectedKitchen === 'kitchen1'
+                      ? 'bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800'
+                      : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800'
+                  } text-white`}
+                  disabled={isSavingAssignment}
+                >
+                  {isSavingAssignment ? 'Saving...' : '✓ Done'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
