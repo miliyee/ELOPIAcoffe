@@ -1208,117 +1208,31 @@ const WaiterPage: React.FC = () => {
           </button>
         </div>
 
-        {/* 🔥 PROFESSIONAL: My Assigned Tables Section */}
-        {assignmentsLoaded && (kitchen1Tables.length > 0 || kitchen2Tables.length > 0) && (
-          <div className="mb-6 bg-gradient-to-br from-orange-50 to-white rounded-2xl p-5 border-2 border-orange-200 shadow-lg">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-orange-600 rounded-xl flex items-center justify-center shadow-md">
-                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-                </svg>
-              </div>
-              <div className="flex-1">
-                <h3 className="text-lg font-bold text-gray-900">My Assigned Tables</h3>
-                <p className="text-xs text-gray-600">Your service areas across kitchens</p>
-              </div>
-              <div className="px-3 py-1.5 bg-orange-600 text-white rounded-lg text-sm font-bold shadow-sm">
-                {kitchen1Tables.length + kitchen2Tables.length} Total
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Kitchen 1 Tables */}
-              <div className="bg-white rounded-xl p-4 border-2 border-orange-300 shadow-sm">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
-                    <span className="text-orange-600 font-bold text-sm">K1</span>
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-bold text-orange-700">1st Kitchen</p>
-                    <p className="text-xs text-gray-500">{kitchen1Tables.length} tables assigned</p>
-                  </div>
+        {/* 🔥 PROFESSIONAL: Quick Action - Make Order Button */}
+        <div className="mb-6">
+          <button
+            onClick={() => navigate('/menu')}
+            className="w-full bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all transform hover:scale-[1.02] active:scale-[0.98] border-2 border-orange-500"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-4 flex-1">
+                <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                  <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                    <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.001a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.001a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+                  </svg>
                 </div>
-                {kitchen1Tables.length > 0 ? (
-                  <div>
-                    <p className="text-xs font-semibold text-gray-600 mb-1">Tables:</p>
-                    <div className="text-base font-bold text-orange-700 leading-relaxed">
-                      {(() => {
-                        console.log('[WAITER] 🔥 K1 - Table IDs:', kitchen1Tables);
-                        console.log('[WAITER] 🔥 K1 - All tables from store:', tables);
-                        
-                        const tableTexts = kitchen1Tables.map((tableId) => {
-                          const table = tables.find(t => t.id === tableId);
-                          console.log('[WAITER] 🔍 K1 - Matching tableId:', tableId, '-> Found:', table);
-                          return table ? `Table ${table.number}` : null;
-                        }).filter(n => n !== null);
-                        
-                        console.log('[WAITER] 🔥 K1 - After filter:', tableTexts);
-                        
-                        const sorted = tableTexts.sort((a: any, b: any) => {
-                          const numA = parseInt(a.replace('Table ', ''));
-                          const numB = parseInt(b.replace('Table ', ''));
-                          return numA - numB;
-                        });
-                        
-                        const result = sorted.join(', ');
-                        console.log('[WAITER] 🎯 K1 - FINAL DISPLAY TEXT:', result);
-                        
-                        return result || `[Debug: ${kitchen1Tables.length} table IDs loaded but not found in tables array]`;
-                      })()}
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-xs text-gray-400 italic">No tables assigned from 1st Kitchen</p>
-                )}
-              </div>
-
-              {/* Kitchen 2 Tables */}
-              <div className="bg-white rounded-xl p-4 border-2 border-blue-300 shadow-sm">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <span className="text-blue-600 font-bold text-sm">K2</span>
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-bold text-blue-700">2nd Kitchen</p>
-                    <p className="text-xs text-gray-500">{kitchen2Tables.length} tables assigned</p>
-                  </div>
+                <div className="text-left flex-1">
+                  <h3 className="text-xl font-black text-white mb-1">Make New Order</h3>
+                  <p className="text-sm text-orange-100 font-medium">Take customer orders directly</p>
                 </div>
-                {kitchen2Tables.length > 0 ? (
-                  <div>
-                    <p className="text-xs font-semibold text-gray-600 mb-1">Tables:</p>
-                    <div className="text-base font-bold text-blue-700 leading-relaxed">
-                      {(() => {
-                        console.log('[WAITER] 🔥 K2 - Table IDs:', kitchen2Tables);
-                        console.log('[WAITER] 🔥 K2 - All tables from store:', tables);
-                        
-                        const tableTexts = kitchen2Tables.map((tableId) => {
-                          const table = tables.find(t => t.id === tableId);
-                          console.log('[WAITER] 🔍 K2 - Matching tableId:', tableId, '-> Found:', table);
-                          return table ? `Table ${table.number}` : null;
-                        }).filter(n => n !== null);
-                        
-                        console.log('[WAITER] 🔥 K2 - After filter:', tableTexts);
-                        
-                        const sorted = tableTexts.sort((a: any, b: any) => {
-                          const numA = parseInt(a.replace('Table ', ''));
-                          const numB = parseInt(b.replace('Table ', ''));
-                          return numA - numB;
-                        });
-                        
-                        const result = sorted.join(', ');
-                        console.log('[WAITER] 🎯 K2 - FINAL DISPLAY TEXT:', result);
-                        
-                        return result || `[Debug: ${kitchen2Tables.length} table IDs loaded but not found in tables array]`;
-                      })()}
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-xs text-gray-400 italic">No tables assigned from 2nd Kitchen</p>
-                )}
               </div>
+              <svg className="w-7 h-7 text-white flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+              </svg>
             </div>
-          </div>
-        )}
+          </button>
+        </div>
 
         {/* Calls Section */}
         {activeTab === 'calls' && (
