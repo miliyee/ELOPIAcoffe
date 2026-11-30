@@ -28,7 +28,12 @@ const LinkRedirectPage: React.FC = () => {
         }
 
         // Redirect to the resolved target path
-        navigate(resolved.targetPath, { replace: true });
+        // Add source=menu param for menu links to enable timeout
+        if (resolved.targetPath === '/browse-menu') {
+          navigate(`${resolved.targetPath}?source=menu`, { replace: true });
+        } else {
+          navigate(resolved.targetPath, { replace: true });
+        }
       } catch (err) {
         console.error('Failed to resolve link:', err);
         setError('Failed to load link');

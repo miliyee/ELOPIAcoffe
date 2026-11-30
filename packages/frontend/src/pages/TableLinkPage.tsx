@@ -27,69 +27,14 @@ const TableLinkPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [debugInfo, setDebugInfo] = useState<string>('');
   const [processedCallId, setProcessedCallId] = useState<string | null>(null);
-  const [accessExpired, setAccessExpired] = useState(false);
-  const [timeRemaining, setTimeRemaining] = useState<number>(0);
 
   // API URL helper - uses relative paths (no base URL exposure)
   const getApiUrl = (path: string) => {
     return `/api${path}`;
   };
 
-  // Token validation and expiration monitoring
-  useEffect(() => {
-    // Create new token when component mounts
-    if (tableData) {
-      const token = storeAccessToken('table', tableData);
-      console.log('[TABLE LINK] Access token created');
-    }
-
-    // Monitor token expiration
-    const expirationInterval = setInterval(() => {
-      if (!validateAccessToken('table')) {
-        setAccessExpired(true);
-        showExpirationWarning();
-        clearInterval(expirationInterval);
-        
-        // Redirect to expired page after 3 seconds
-        setTimeout(() => {
-          clearAccessToken();
-          window.location.href = '/access-expired';
-        }, 3000);
-        return;
-      }
-
-      const remaining = getRemainingTime();
-      setTimeRemaining(remaining);
-
-      // Show reminder at 30 seconds remaining
-      if (remaining > 0 && remaining <= 30000 && remaining > 27000) {
-        showRefreshReminder(Math.floor(remaining / 1000));
-      }
-    }, 1000);
-
-    return () => clearInterval(expirationInterval);
-  }, [tableData]);
-
-  // Prevent access if token expired
-  if (accessExpired) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 to-white flex items-center justify-center">
-        <div className="text-center p-8">
-          <div className="text-8xl mb-6">⏱️</div>
-          <h1 className="text-3xl font-bold text-red-600 mb-4">Access Expired</h1>
-          <p className="text-gray-600 mb-6">
-            This link has expired after 3 minutes for security reasons.
-          </p>
-          <p className="text-lg font-semibold text-gray-800 mb-8">
-            Please scan the QR code again or copy the link from the system.
-          </p>
-          <div className="inline-block px-6 py-3 bg-red-100 text-red-800 rounded-lg border-2 border-red-300">
-            Security measure to protect menu content
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Token validation removed - no timeout for QR code/table links
+  // Customers can access table page indefinitely after scanning QR code
 
   // Auto-reset to "available" 5 seconds after waiter accepts
   useEffect(() => {
