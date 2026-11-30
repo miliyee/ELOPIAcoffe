@@ -2,14 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTableStore } from '../store/tableStore';
 import { ElopiaLogo } from '../components/ElopiaLogo';
-import { 
-  storeAccessToken, 
-  validateAccessToken, 
-  getRemainingTime, 
-  showExpirationWarning,
-  showRefreshReminder,
-  clearAccessToken
-} from '../services/secureAccessService';
 
 interface Table {
   id: string;

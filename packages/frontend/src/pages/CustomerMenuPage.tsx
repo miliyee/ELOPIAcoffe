@@ -22,70 +22,8 @@ const CustomerMenuPage: React.FC = () => {
   const { items: menuItems, loading } = useMenuContext();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [accessExpired, setAccessExpired] = useState(false);
-  const [timeRemaining, setTimeRemaining] = useState<number>(0);
 
-  // Check if accessed via menu link (URL param or referrer logic)
-  const isMenuLink = window.location.search.includes('source=menu');
-
-  // Token validation and expiration monitoring - ONLY for menu links
-  useEffect(() => {
-    if (!isMenuLink) {
-      console.log('[MENU] No timeout - accessed directly');
-      return; // No timeout for direct access or QR code access
-    }
-
-    // Create new token when component mounts via menu link
-    const token = storeAccessToken('menu');
-    console.log('[MENU] Access token created - 3 minute timeout active');
-
-    // Monitor token expiration
-    const expirationInterval = setInterval(() => {
-      if (!validateAccessToken('menu')) {
-        setAccessExpired(true);
-        showExpirationWarning();
-        clearInterval(expirationInterval);
-        
-        // Redirect to expired page after 3 seconds
-        setTimeout(() => {
-          clearAccessToken();
-          window.location.href = '/access-expired';
-        }, 3000);
-        return;
-      }
-
-      const remaining = getRemainingTime();
-      setTimeRemaining(remaining);
-
-      // Show reminder at 30 seconds remaining
-      if (remaining > 0 && remaining <= 30000 && remaining > 27000) {
-        showRefreshReminder(Math.floor(remaining / 1000));
-      }
-    }, 1000);
-
-    return () => clearInterval(expirationInterval);
-  }, [isMenuLink]);
-
-  // Prevent access if token expired (only applies to menu links)
-  if (isMenuLink && accessExpired) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 to-white flex items-center justify-center">
-        <div className="text-center p-8">
-          <div className="text-8xl mb-6">⏱️</div>
-          <h1 className="text-3xl font-bold text-red-600 mb-4">Access Expired</h1>
-          <p className="text-gray-600 mb-6">
-            Menu link has expired after 3 minutes for security reasons.
-          </p>
-          <p className="text-lg font-semibold text-gray-800 mb-8">
-            Please request a new menu link or scan the table QR code.
-          </p>
-          <div className="inline-block px-6 py-3 bg-red-100 text-red-800 rounded-lg border-2 border-red-300">
-            Security measure to protect menu content
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // All timeout logic removed - customers can browse indefinitely
 
   // Log when menu items change
   useEffect(() => {
