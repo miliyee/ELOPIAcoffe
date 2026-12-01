@@ -177,6 +177,37 @@ const CashierPage: React.FC = () => {
               </div>
               {/* Icon - Right */}
               <div className="flex items-center gap-2 flex-shrink-0">
+                {/* Delete All Pending Orders Button - Admin Only */}
+                {isAdmin && pendingOrders.length > 0 && (
+                  <button
+                    onClick={async () => {
+                      if (window.confirm(`⚠️ DELETE ALL PENDING ORDERS?\n\n${pendingOrders.length} pending orders will be permanently deleted.\n\nThis action CANNOT be undone!\n\n⚠️ ADMIN ONLY - Proceed with caution.`)) {
+                        try {
+                          console.log('🔥 [ADMIN] Deleting all pending orders...');
+                          
+                          // Delete each pending order
+                          for (const order of pendingOrders) {
+                            await deleteOrder(order.id);
+                          }
+                          
+                          alert(`✅ ${pendingOrders.length} pending orders deleted successfully!`);
+                          window.location.reload();
+                        } catch (error) {
+                          console.error('❌ Error deleting pending orders:', error);
+                          alert('Error: ' + (error as any).message);
+                        }
+                      }
+                    }}
+                    className="px-3 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white rounded-lg font-bold text-xs transition-all shadow-md hover:shadow-lg flex items-center gap-1.5 border-2 border-red-800"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span className="hidden sm:inline">Delete Pending ({pendingOrders.length})</span>
+                    <span className="sm:hidden">Del Pending</span>
+                  </button>
+                )}
+                
                 {/* Clear Paid Orders Button */}
                 {completedOrders.length > 0 && (
                   <button
