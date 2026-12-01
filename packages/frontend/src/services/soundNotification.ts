@@ -48,10 +48,72 @@ const releaseWakeLock = async (wakeLock: any | null): Promise<void> => {
 };
 
 /**
- * Generate Amharic speech using Google Translate TTS API
+ * Generate Amharic speech using Web Speech Synthesis API (browser native)
+ * Text: "አዲስ ትእዛዝ መጣል" (New order arrived)
+ * This works offline and has no CORS issues
+ */
+const speakAmharicText = (): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    try {
+      // Check if Speech Synthesis is supported
+      if (!('speechSynthesis' in window)) {
+        console.warn('[SOUND] Speech Synthesis not supported');
+        reject(new Error('Speech Synthesis not supported'));
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance('አዲስ ትእዛዝ መጣል');
+      
+      // Configure for Amharic (if available, fallback to default)
+      utterance.lang = 'am-ET'; // Amharic (Ethiopia)
+      utterance.volume = 1.0; // Maximum volume
+      utterance.rate = 0.9; // Slightly slower for clarity
+      utterance.pitch = 1.1; // Slightly higher pitch (more feminine)
+      
+      // Try to find Amharic voice or female voice
+      const voices = speechSynthesis.getVoices();
+      console.log('[SOUND] Available voices:', voices.length);
+      
+      // Prefer Amharic voice, then female voice, then default
+      const amharicVoice = voices.find(v => v.lang.startsWith('am'));
+      const femaleVoice = voices.find(v => v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('zira') || v.name.toLowerCase().includes('susan'));
+      
+      if (amharicVoice) {
+        utterance.voice = amharicVoice;
+        console.log('[SOUND] Using Amharic voice:', amharicVoice.name);
+      } else if (femaleVoice) {
+        utterance.voice = femaleVoice;
+        console.log('[SOUND] Using female voice:', femaleVoice.name);
+      } else {
+        console.log('[SOUND] Using default voice');
+      }
+      
+      utterance.onend = () => {
+        console.log('[SOUND] ✅ Amharic speech completed');
+        resolve();
+      };
+      
+      utterance.onerror = (err) => {
+        console.error('[SOUND] ❌ Speech error:', err);
+        reject(err);
+      };
+      
+      // Speak the text
+      window.speechSynthesis.speak(utterance);
+      console.log('[SOUND] 🗣️ Speaking Amharic: አዲስ ትእዛዝ መጣል');
+      
+    } catch (err) {
+      console.error('[SOUND] Speech synthesis error:', err);
+      reject(err);
+    }
+  });
+};
+
+/**
+ * FALLBACK: Generate Amharic speech using Google Translate TTS API (if Web Speech fails)
  * Text: "አዲስ ትእዛዝ መጣል" (New order arrived)
  */
-const generateAmharicSpeech = (): Promise<HTMLAudioElement> => {
+const generateAmharicSpeechFallback = (): Promise<HTMLAudioElement> => {
   return new Promise((resolve, reject) => {
     // Google Translate TTS URL for Amharic female voice
     // Text: አዲስ ትእዛዝ መጣል (Addis ti'izaz metal - New order arrived)
@@ -64,12 +126,12 @@ const generateAmharicSpeech = (): Promise<HTMLAudioElement> => {
     audio.preload = 'auto';
     
     audio.addEventListener('canplaythrough', () => {
-      console.log('[SOUND] Amharic TTS audio ready');
+      console.log('[SOUND] Amharic TTS audio ready (fallback)');
       resolve(audio);
     }, { once: true });
     
     audio.addEventListener('error', (err) => {
-      console.error('[SOUND] Amharic TTS failed:', err);
+      console.error('[SOUND] Amharic TTS failed (fallback):', err);
       reject(err);
     }, { once: true });
     
@@ -106,14 +168,6 @@ export const playKitchenOrderSound = async (): Promise<void> => {
     // Request wake lock to keep device active
     const wakeLock = await requestWakeLock();
     
-    // Generate Amharic speech
-    let speechAudio: HTMLAudioElement | null = null;
-    try {
-      speechAudio = await generateAmharicSpeech();
-    } catch (err) {
-      console.warn('[SOUND] Amharic TTS generation failed, will use bells only');
-    }
-    
     // Create bell audio
     const bellAudio = new Audio(BELL_SOUND);
     bellAudio.volume = 1.0;
@@ -131,14 +185,23 @@ export const playKitchenOrderSound = async (): Promise<void> => {
         // Wait 300ms
         await new Promise(resolve => setTimeout(resolve, 300));
         
-        // Play Amharic speech if available
-        if (speechAudio) {
-          console.log('[SOUND] 🗣️ Playing Amharic: አዲስ ትእዛዝ መጣል');
-          await speechAudio.play();
-          // Wait for speech to complete
-          await new Promise(resolve => {
-            speechAudio!.addEventListener('ended', () => resolve(null), { once: true });
-          });
+        // Try Web Speech API first (native, no CORS issues)
+        try {
+          console.log('[SOUND] 🗣️ Attempting Web Speech API for Amharic');
+          await speakAmharicText();
+        } catch (speechErr) {
+          console.warn('[SOUND] ⚠️ Web Speech failed, trying Google TTS fallback');
+          // Fallback to Google TTS if Web Speech fails
+          try {
+            const speechAudio = await generateAmharicSpeechFallback();
+            await speechAudio.play();
+            await new Promise(resolve => {
+              speechAudio.addEventListener('ended', () => resolve(null), { once: true });
+              setTimeout(() => resolve(null), 3000); // Fallback timeout
+            });
+          } catch (fallbackErr) {
+            console.error('[SOUND] ❌ Both speech methods failed:', fallbackErr);
+          }
         }
         
         // Wait 300ms
@@ -398,4 +461,41 @@ export const initSoundSystem = (): void => {
   // Enable on first user interaction
   document.addEventListener('click', enableAudio, { once: true });
   document.addEventListener('touchstart', enableAudio, { once: true });
+  
+  // 🔥 Initialize Web Speech API voices
+  if ('speechSynthesis' in window) {
+    // Load voices (some browsers need this)
+    const loadVoices = () => {
+      const voices = window.speechSynthesis.getVoices();
+      console.log('[SOUND] Loaded', voices.length, 'speech voices');
+      
+      // Log available Amharic or female voices
+      const amharicVoices = voices.filter(v => v.lang.startsWith('am'));
+      const femaleVoices = voices.filter(v => 
+        v.name.toLowerCase().includes('female') || 
+        v.name.toLowerCase().includes('zira') || 
+        v.name.toLowerCase().includes('susan')
+      );
+      
+      if (amharicVoices.length > 0) {
+        console.log('[SOUND] ✅ Amharic voices available:', amharicVoices.map(v => v.name));
+      } else {
+        console.warn('[SOUND] ⚠️ No Amharic voices found, will use default');
+      }
+      
+      if (femaleVoices.length > 0) {
+        console.log('[SOUND] ✅ Female voices available:', femaleVoices.map(v => v.name).slice(0, 3));
+      }
+    };
+    
+    // Some browsers need voiceschanged event
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    
+    // Try loading immediately
+    loadVoices();
+  } else {
+    console.warn('[SOUND] ⚠️ Speech Synthesis not supported in this browser');
+  }
 };
