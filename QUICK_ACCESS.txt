@@ -1,0 +1,89 @@
+═══════════════════════════════════════════════════════════════
+   ELOPIA COFFEE - QUICK ACCESS GUIDE
+═══════════════════════════════════════════════════════════════
+
+🌐 ACCESS URLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📱 This Computer:
+   http://localhost:3001
+
+📱 Other Devices (Same WiFi):
+   http://172.20.10.2:3001
+
+📱 Check Server Health:
+   http://localhost:3001/health
+
+
+🔐 DEFAULT LOGINS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+👤 Admin:
+   Username: admin
+   Password: admin
+
+👤 Waiter:
+   Username: waiter    (or waiter1, waiter2)
+   Password: waiter    (or waiter1, waiter2)
+
+👤 Kitchen:
+   Username: kitchen
+   Password: kitchen
+
+👤 Cashier:
+   Username: cashier
+   Password: cashier
+
+
+🚀 SERVER COMMANDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+▶ Start Server:
+   cd restaurant-management-system
+   node server.js
+
+▶ Build Frontend:
+   npm run build
+
+▶ Stop Server:
+   Ctrl + C  (in the terminal)
+
+
+📊 CURRENT STATUS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ Server Running: YES
+✅ Port: 3001
+✅ Database: MongoDB Atlas (Connected)
+✅ Process ID: 6560
+✅ Local IP: 172.20.10.2
+
+
+💡 TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❌ Can't access from phone/tablet?
+   → Ensure device is on same WiFi
+   → Try: http://172.20.10.2:3001
+
+❌ Server not responding?
+   → Check if node process is running
+   → Restart: Ctrl+C then node server.js
+
+❌ Database error?
+   → Check internet connection
+   → Verify .env file exists
+
+
+📞 QUICK TIPS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• Change default passwords after first login
+• Server must be running for access
+• Keep this window open while using system
+• Press Ctrl+C to stop server when done
+• Tablets work best for waiters & kitchen
+
+═══════════════════════════════════════════════════════════════
+
+For detailed information, see: DEPLOYMENT_INFO.md
