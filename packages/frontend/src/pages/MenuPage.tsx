@@ -342,32 +342,34 @@ const MenuPage: React.FC = () => {
       return assignedKitchen;
     };
 
-    // Create order with table ID, table number, and category-based kitchen routing
+    // 🔥 NEW FLOW: Create order that goes to CASHIER FIRST (not kitchen)
+    // After cashier marks as PAID, then it goes to kitchen based on category
     const order = {
       id: `order-${Date.now()}`,
       orderNumber: `#${String(Date.now()).slice(-4)}`,
-      tableId: currentTableId,              // ← CRITICAL: Include for kitchen routing
+      tableId: currentTableId,              
       tableNumber: currentTableNumber,
       items: cartItems.map((item) => ({
         id: item.id,
         name: item.name,
         price: item.price,
         quantity: 1,
-        categoryId: (item as any).categoryId || (item as any).category || '',  // ⭐ PRESERVE category for routing
+        categoryId: (item as any).categoryId || (item as any).category || '',  // ⭐ PRESERVE category for kitchen routing AFTER payment
       })),
       totalAmount: cartTotal,
-      status: 'pending' as const,
+      status: 'pending' as const,  // 🔥 NEW: Goes to CASHIER first with 'pending' status
       priority: 'medium' as const,
       createdAt: new Date(),
-      createdBy: waiterId || 'system',    // ← FIXED: Never use name string, default to 'system'
-      assignedKitchen: determineKitchen(),  // ⭐ CHANGED: Category-based routing instead of waiter-based
+      createdBy: waiterId || 'system',
+      assignedKitchen: determineKitchen(),  // ⭐ PRE-CALCULATE kitchen assignment (used after payment)
     };
 
-    console.log('[MenuPage] 🟠 Submitting order with kitchen routing info:');
+    console.log('[MenuPage] 🔥 NEW FLOW: Submitting order to CASHIER (not kitchen):');
     console.log('[MenuPage] 🟠 - Table ID:', currentTableId);
     console.log('[MenuPage] 🟠 - Table Number:', currentTableNumber);
     console.log('[MenuPage] 🟠 - Created by:', waiterId || waiterName);
-    console.log('[MenuPage] 🟠 - Assigned Kitchen (category-based):', order.assignedKitchen);
+    console.log('[MenuPage] 🟠 - Status: pending (CASHIER)');
+    console.log('[MenuPage] 🟠 - Pre-assigned Kitchen (after payment):', order.assignedKitchen);
     console.log('[MenuPage] 🟠 Full order:', order);
     addOrder(order);
 
@@ -377,7 +379,7 @@ const MenuPage: React.FC = () => {
     
     // AGGRESSIVE: Use React Router navigate (keeps auth session)
     console.log('[MenuPage] 🟠 Showing alert and navigating');
-    alert(`✅ Order #${order.orderNumber} sent to kitchen!\nTable: ${currentTableNumber}\nWaiter: ${waiterName}`);
+    alert(`✅ Order #${order.orderNumber} sent to CASHIER!\nTable: ${currentTableNumber}\nWaiter: ${waiterName}\n\n⏳ Waiting for payment...`);
     navigate('/waiter'); // Navigate without hard refresh
   };
 

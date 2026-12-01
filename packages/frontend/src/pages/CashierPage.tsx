@@ -942,28 +942,40 @@ const CashierPage: React.FC = () => {
                 <button
                   onClick={async () => {
                     try {
-                      console.log('🔥🔥🔥 [Cashier] Processing payment');
+                      console.log('🔥🔥🔥 [NEW FLOW] Processing payment - will send to kitchen after');
                       
-                      // 1. Update order status to 'paid'
+                      // Get the full order object to access assignedKitchen
+                      const orderToProcess = cashierOrders.find(o => (o.id || o._id) === paymentData.orderId);
+                      if (!orderToProcess) {
+                        alert('❌ Error: Order not found');
+                        return;
+                      }
+                      
+                      console.log('🔥 [NEW FLOW] Order details:', orderToProcess);
+                      console.log('🔥 [NEW FLOW] Assigned Kitchen:', orderToProcess.assignedKitchen);
+                      
+                      // 1. Update order status to 'paid' first
                       await updateOrderStatus(paymentData.orderId, 'paid');
-                      console.log('✅ [Cashier] Order marked as paid');
+                      console.log('✅ [NEW FLOW] Order marked as PAID');
                       
-                      // 2. 🔥 AGGRESSIVE: Add transaction with correct amounts
-                      // WITHOUT BILL: Total amount is pure income, no VAT breakdown
-                      // WITH BILL: Normal VAT calculation and breakdown
-                      console.log('🔥 [Cashier] Bill Type:', billType);
-                      console.log('🔥 [Cashier] Original Amount:', paymentData.amount);
-                      console.log('🔥 [Cashier] Total With VAT:', totalWithVat);
-                      console.log('🔥 [Cashier] Amount for Finance:', billType === 'without-bill' ? totalWithVat : paymentData.amount);
+                      // 2. 🔥 NEW FLOW: Send to kitchen based on assignedKitchen
+                      // Change status from 'paid' to 'preparing' to send to kitchen
+                      await updateOrderStatus(paymentData.orderId, 'preparing');
+                      console.log(`✅ [NEW FLOW] Order sent to ${orderToProcess.assignedKitchen} with status 'preparing'`);
+                      
+                      // 3. 🔥 Add transaction to Finance
+                      console.log('🔥 [NEW FLOW] Bill Type:', billType);
+                      console.log('🔥 [NEW FLOW] Original Amount:', paymentData.amount);
+                      console.log('🔥 [NEW FLOW] Total With VAT:', totalWithVat);
                       
                       await addTransaction({
                         type: 'income',
                         category: 'Food Sales',
                         description: `Order #${paymentData.orderId.slice(0, 8).toUpperCase()} - Table Payment ${billType === 'without-bill' ? '(No Bill - Full Amount)' : ''}`,
                         amount: totalWithVat, // 🔥 Total received
-                        amountBeforeVat: billType === 'without-bill' ? totalWithVat : paymentData.amount, // 🔥 WITHOUT BILL: show full amount, WITH BILL: show base
+                        amountBeforeVat: billType === 'without-bill' ? totalWithVat : paymentData.amount,
                         vatRate: billType === 'without-bill' ? 0 : paymentData.vatRate,
-                        vatAmount: billType === 'without-bill' ? 0 : vatAmount, // 🔥 No VAT breakdown for without bill
+                        vatAmount: billType === 'without-bill' ? 0 : vatAmount,
                         status: 'completed',
                         orderId: paymentData.orderId,
                         bankName: selectedBankInfo?.name || 'Cash',
@@ -971,10 +983,9 @@ const CashierPage: React.FC = () => {
                         waiterName: paymentData.waiterName,
                         waiterId: paymentData.waiterId,
                       });
-                      console.log('✅ [Cashier] Transaction added to Finance');
+                      console.log('✅ [NEW FLOW] Transaction added to Finance');
                       
-                      // 3. 🔥 KEEP PAID ORDER IN CASHIER - only remove when Finance clicks "Approve & Reset"
-                      console.log('✅ [Cashier] Order marked as PAID - will stay in Cashier until Finance approval');
+                      console.log('✅ [NEW FLOW] COMPLETE: Paid → Kitchen → Finance');
 
                       // 4. Close modal and reset
                       setPaymentModal(false);
@@ -988,9 +999,9 @@ const CashierPage: React.FC = () => {
                         vatRate: 15,
                       });
                       
-                      alert('✅ Payment processed successfully!\nOrder moved to paid status.');
+                      alert(`✅ Payment processed!\n\n✓ Order marked as PAID\n✓ Sent to ${orderToProcess.assignedKitchen?.toUpperCase()}\n✓ Transaction recorded in Finance`);
                     } catch (error) {
-                      console.error('❌ [Cashier] Error processing payment:', error);
+                      console.error('❌ [NEW FLOW] Error processing payment:', error);
                       alert('Error processing payment. Please try again.');
                     }
                   }}
