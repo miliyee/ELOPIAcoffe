@@ -165,17 +165,17 @@ const KitchenPage: React.FC = () => {
 
   // Detect new orders and show banner (only for preparing status - just came from cashier)
   React.useEffect(() => {
-    // 🔥 NEW FLOW: Get unique 'preparing' orders (just paid by cashier)
+    // 🔥🔥 AGGRESSIVE FIX: Get unique 'paid' orders (just paid by cashier, waiting to start)
     const uniqueOrdersMap = new Map<string, any>();
     kitchenOrders
-      .filter(order => order && order.id && order.status === 'preparing' && !dismissedOrderIds.has(order.id))
+      .filter(order => order && order.id && order.status === 'paid' && !dismissedOrderIds.has(order.id))
       .forEach(order => {
         uniqueOrdersMap.set(order.id, order);
       });
     
-    const preparingOrders = Array.from(uniqueOrdersMap.values());
+    const paidOrders = Array.from(uniqueOrdersMap.values());
     
-    const ordersForBanner = preparingOrders.map(order => ({
+    const ordersForBanner = paidOrders.map(order => ({
       id: order.id,
       orderNumber: order.orderNumber || (order.id ? order.id.slice(0, 8) : 'N/A'),
       tableNumber: getTableNumberForOrder(order),
@@ -250,7 +250,12 @@ const KitchenPage: React.FC = () => {
     return tableNumbers[tableId] || 'Unknown';
   };
 
-  // 🔥 NEW FLOW: Kitchen stats - 'preparing' = new orders from cashier (after payment)
+  // 🔥🔥 AGGRESSIVE FIX: Kitchen stats with new 'paid' status
+  // 'paid' = NEW orders from cashier (just paid, waiting to start cooking)
+  // 'preparing' = Kitchen is actively cooking
+  // 'ready' = Finished cooking, ready for delivery
+  // 'completed' = Delivered to customer
+  const paidTickets = kitchenOrders.filter(o => o.status === 'paid').length;
   const preparingTickets = kitchenOrders.filter(o => o.status === 'preparing').length;
   const readyTickets = kitchenOrders.filter(o => o.status === 'ready').length;
   const completedTickets = kitchenOrders.filter(o => o.status === 'completed').length;
@@ -519,7 +524,7 @@ const KitchenPage: React.FC = () => {
                   className={clsx(
                     'rounded-2xl shadow-lg hover:shadow-2xl overflow-hidden transition-all border-l-8',
                     {
-                      'bg-gradient-to-r from-yellow-50 to-yellow-50 border-yellow-500': order.status === 'pending',
+                      'bg-gradient-to-r from-yellow-50 to-yellow-50 border-yellow-500': order.status === 'paid',
                       'bg-gradient-to-r from-orange-50 to-orange-50 border-orange-500': order.status === 'preparing',
                       'bg-gradient-to-r from-blue-50 to-blue-50 border-blue-500': order.status === 'ready',
                     }
@@ -536,7 +541,7 @@ const KitchenPage: React.FC = () => {
                         <span className={clsx(
                           'px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider shadow-md',
                           {
-                            'bg-yellow-500 text-white': order.status === 'pending',
+                            'bg-yellow-500 text-white': order.status === 'paid',
                             'bg-orange-500 text-white': order.status === 'preparing',
                             'bg-blue-500 text-white': order.status === 'ready',
                           }
@@ -569,7 +574,7 @@ const KitchenPage: React.FC = () => {
                             <div className={clsx(
                               'w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 font-black text-white text-sm shadow-md',
                               {
-                                'bg-yellow-500': order.status === 'pending',
+                                'bg-yellow-500': order.status === 'paid',
                                 'bg-orange-500': order.status === 'preparing',
                                 'bg-blue-500': order.status === 'ready',
                               }
@@ -584,7 +589,7 @@ const KitchenPage: React.FC = () => {
                             <span className={clsx(
                               'px-4 py-2 rounded-xl text-base font-black shadow-sm',
                               {
-                                'bg-yellow-100 text-yellow-700': order.status === 'pending',
+                                'bg-yellow-100 text-yellow-700': order.status === 'paid',
                                 'bg-orange-100 text-orange-700': order.status === 'preparing',
                                 'bg-blue-100 text-blue-700': order.status === 'ready',
                               }
@@ -597,7 +602,7 @@ const KitchenPage: React.FC = () => {
 
                       {/* Action Button - Vertical */}
                       <div className="flex-shrink-0">
-                        {order.status === 'pending' && (
+                        {order.status === 'paid' && (
                           <button
                             onClick={() => {
                               console.log('🔥🔥🔥 [KITCHEN1] START BUTTON CLICKED!');

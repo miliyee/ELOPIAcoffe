@@ -167,14 +167,14 @@ const Kitchen2Page: React.FC = () => {
     // Get unique pending orders by ID (prevent duplicates)
     const uniqueOrdersMap = new Map<string, any>();
     kitchenOrders
-      .filter(order => order && order.id && order.status === 'preparing' && !dismissedOrderIds.has(order.id))
+      .filter(order => order && order.id && order.status === 'paid' && !dismissedOrderIds.has(order.id))
       .forEach(order => {
         uniqueOrdersMap.set(order.id, order);
       });
     
-    const preparingOrders = Array.from(uniqueOrdersMap.values());
+    const paidOrders = Array.from(uniqueOrdersMap.values());
     
-    const ordersForBanner = preparingOrders.map(order => ({
+    const ordersForBanner = paidOrders.map(order => ({
       id: order.id,
       orderNumber: order.orderNumber || (order.id ? order.id.slice(0, 8) : 'N/A'),
       tableNumber: getTableNumberForOrder(order),
@@ -250,6 +250,12 @@ const Kitchen2Page: React.FC = () => {
   };
 
   // 🔥 NEW FLOW: Kitchen stats - 'preparing' = new orders from cashier (after payment)
+  // 🔥🔥 AGGRESSIVE FIX: Kitchen stats with new 'paid' status
+  // 'paid' = NEW orders from cashier (just paid, waiting to start cooking)
+  // 'preparing' = Kitchen is actively cooking
+  // 'ready' = Finished cooking, ready for delivery
+  // 'completed' = Delivered to customer
+  const paidTickets = kitchenOrders.filter(o => o.status === 'paid').length;
   const preparingTickets = kitchenOrders.filter(o => o.status === 'preparing').length;
   const readyTickets = kitchenOrders.filter(o => o.status === 'ready').length;
   const completedTickets = kitchenOrders.filter(o => o.status === 'completed').length;
@@ -762,3 +768,4 @@ const Kitchen2Page: React.FC = () => {
 };
 
 export default Kitchen2Page;
+

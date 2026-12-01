@@ -975,16 +975,14 @@ const CashierPage: React.FC = () => {
                       console.log('🔥 [NEW FLOW] Order details:', orderToProcess);
                       console.log('🔥 [NEW FLOW] Assigned Kitchen:', orderToProcess.assignedKitchen);
                       
-                      // 1. Update order status to 'paid' first
+                      // 🔥🔥 AGGRESSIVE FIX: Keep order at 'paid' status after payment
+                      // This keeps the order visible in Cashier "Completed" section
+                      // Kitchen will pick up 'paid' orders and change them to 'preparing'
                       await updateOrderStatus(paymentData.orderId, 'paid');
-                      console.log('✅ [NEW FLOW] Order marked as PAID');
+                      console.log('✅ [NEW FLOW] Order marked as PAID - stays in Cashier Completed section');
+                      console.log(`🔥 [NEW FLOW] Kitchen ${orderToProcess.assignedKitchen} will see this 'paid' order`);
                       
-                      // 2. 🔥 NEW FLOW: Send to kitchen based on assignedKitchen
-                      // Change status from 'paid' to 'preparing' to send to kitchen
-                      await updateOrderStatus(paymentData.orderId, 'preparing');
-                      console.log(`✅ [NEW FLOW] Order sent to ${orderToProcess.assignedKitchen} with status 'preparing'`);
-                      
-                      // 3. 🔥 Add transaction to Finance
+                      // 🔥 Add transaction to Finance
                       console.log('🔥 [NEW FLOW] Bill Type:', billType);
                       console.log('🔥 [NEW FLOW] Original Amount:', paymentData.amount);
                       console.log('🔥 [NEW FLOW] Total With VAT:', totalWithVat);

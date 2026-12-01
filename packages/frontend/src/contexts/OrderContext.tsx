@@ -313,11 +313,12 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const getKitchenOrders = (kitchenId?: KitchenId) => {
-    // 🔥 NEW FLOW: Kitchen sees ONLY orders that are PAID and being prepared
-    // Status flow: pending (cashier) → paid (after payment) → preparing (kitchen starts) → ready → completed
-    // Kitchen should ONLY see: preparing, ready, completed (NOT pending or paid)
+    // 🔥🔥 AGGRESSIVE FIX: Kitchen sees orders that need cooking + completed
+    // Status flow: pending (cashier) → paid (after payment, NEW in kitchen) → preparing (kitchen working) → ready → completed
+    // Kitchen should see: 'paid' (new orders to start), 'preparing', 'ready', 'completed'
+    // Kitchen does NOT see: 'pending' (not yet paid by cashier)
     const kitchenOrdersList = orders.filter((order) =>
-      ['preparing', 'ready', 'completed'].includes(order.status) // 🔥 REMOVED 'pending' and 'paid'
+      ['paid', 'preparing', 'ready', 'completed'].includes(order.status) // 🔥 ADDED 'paid'
     );
     
     // If kitchenId is specified, filter by assignedKitchen (default to kitchen1 for backward compatibility)
