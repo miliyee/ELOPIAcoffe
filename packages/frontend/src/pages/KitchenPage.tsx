@@ -147,34 +147,35 @@ const KitchenPage: React.FC = () => {
       console.log('[KITCHEN1] 🔥 AUTO-DISMISSED completed orders:', completedOrderIds);
     }
     
-    // 🔥 ULTRA AGGRESSIVE: Also dismiss non-pending orders from banner
-    const nonPendingIds = kitchenOrders
-      .filter(order => order && order.id && order.status !== 'pending')
+    // 🔥 NEW FLOW: Dismiss non-preparing/ready/completed orders from banner
+    // Kitchen only sees: preparing (new from cashier), ready, completed
+    const nonKitchenIds = kitchenOrders
+      .filter(order => order && order.id && !['preparing', 'ready', 'completed'].includes(order.status))
       .map(order => order.id);
     
-    if (nonPendingIds.length > 0) {
+    if (nonKitchenIds.length > 0) {
       setDismissedOrderIds(prev => {
         const newSet = new Set(prev);
-        nonPendingIds.forEach(id => newSet.add(id));
+        nonKitchenIds.forEach(id => newSet.add(id));
         return newSet;
       });
-      console.log('[KITCHEN1] 🔥🔥 FORCE DISMISSED all non-pending orders:', nonPendingIds);
+      console.log('[KITCHEN1] 🔥🔥 DISMISSED non-kitchen orders (pending/paid):', nonKitchenIds);
     }
   }, [kitchenOrders]);
 
-  // Detect new orders and show banner (only for pending status, not dismissed)
+  // Detect new orders and show banner (only for preparing status - just came from cashier)
   React.useEffect(() => {
-    // Get unique pending orders by ID (prevent duplicates)
+    // 🔥 NEW FLOW: Get unique 'preparing' orders (just paid by cashier)
     const uniqueOrdersMap = new Map<string, any>();
     kitchenOrders
-      .filter(order => order && order.id && order.status === 'pending' && !dismissedOrderIds.has(order.id))
+      .filter(order => order && order.id && order.status === 'preparing' && !dismissedOrderIds.has(order.id))
       .forEach(order => {
         uniqueOrdersMap.set(order.id, order);
       });
     
-    const pendingOrders = Array.from(uniqueOrdersMap.values());
+    const preparingOrders = Array.from(uniqueOrdersMap.values());
     
-    const ordersForBanner = pendingOrders.map(order => ({
+    const ordersForBanner = preparingOrders.map(order => ({
       id: order.id,
       orderNumber: order.orderNumber || (order.id ? order.id.slice(0, 8) : 'N/A'),
       tableNumber: getTableNumberForOrder(order),
@@ -249,7 +250,7 @@ const KitchenPage: React.FC = () => {
     return tableNumbers[tableId] || 'Unknown';
   };
 
-  const pendingTickets = kitchenOrders.filter(o => o.status === 'pending').length;
+  // 🔥 NEW FLOW: Kitchen stats - 'preparing' = new orders from cashier (after payment)
   const preparingTickets = kitchenOrders.filter(o => o.status === 'preparing').length;
   const readyTickets = kitchenOrders.filter(o => o.status === 'ready').length;
   const completedTickets = kitchenOrders.filter(o => o.status === 'completed').length;
