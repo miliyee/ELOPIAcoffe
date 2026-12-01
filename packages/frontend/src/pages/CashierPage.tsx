@@ -74,16 +74,41 @@ const CashierPage: React.FC = () => {
   const [billType, setBillType] = useState<'with-bill' | 'without-bill'>('with-bill'); // 🔥 Bill type selection
   const [deleteConfirmModal, setDeleteConfirmModal] = useState<{ isOpen: boolean; order: any | null }>({ isOpen: false, order: null }); // 🔥 Delete confirmation modal
   const [adminPassword, setAdminPassword] = useState(''); // 🔥 Admin password input
+  
+  // 🔥🔥 AGGRESSIVE FIX: VAT rate from localStorage (default 0%, persists across sessions)
+  const [savedVatRate, setSavedVatRate] = useState<number>(() => {
+    try {
+      const stored = localStorage.getItem('cashier_vat_rate');
+      if (stored) {
+        const rate = parseFloat(stored);
+        console.log('🔥 [CASHIER] Loaded saved VAT rate from localStorage:', rate);
+        return rate;
+      }
+    } catch (err) {
+      console.error('[CASHIER] Error loading VAT rate:', err);
+    }
+    console.log('🔥 [CASHIER] No saved VAT rate, using default: 0%');
+    return 0; // 🔥 DEFAULT TO 0%
+  });
+  
   const [paymentData, setPaymentData] = useState<PaymentData>({
     orderId: '',
     amount: 0,
     selectedBank: '',
     transactionId: '',
     paymentReason: '',
-    vatRate: 15,
+    vatRate: savedVatRate, // 🔥 Use saved VAT rate
   });
   const [users, setUsers] = useState<any[]>([]);
   const [tables, setTables] = useState<any[]>([]);
+
+  // 🔥🔥 AGGRESSIVE FIX: Save VAT rate to localStorage whenever it changes
+  const updateVatRate = (newRate: number) => {
+    console.log('🔥🔥 [CASHIER] Saving VAT rate to localStorage:', newRate);
+    localStorage.setItem('cashier_vat_rate', newRate.toString());
+    setSavedVatRate(newRate);
+    setPaymentData({ ...paymentData, vatRate: newRate });
+  };
 
   // Fetch users and tables when component mounts or orders change
   React.useEffect(() => {
@@ -139,7 +164,7 @@ const CashierPage: React.FC = () => {
 
   // VAT calculations - 🔥 AGGRESSIVE: Without bill = NO VAT, add VAT to subtotal
   const vatAmount = billType === 'without-bill' ? 0 : (paymentData.amount && paymentData.vatRate ? (paymentData.amount * paymentData.vatRate) / 100 : 0);
-  const displaySubtotal = billType === 'without-bill' ? (paymentData.amount || 0) + ((paymentData.amount || 0) * (paymentData.vatRate || 15) / 100) : (paymentData.amount || 0);
+  const displaySubtotal = billType === 'without-bill' ? (paymentData.amount || 0) + ((paymentData.amount || 0) * (paymentData.vatRate || savedVatRate) / 100) : (paymentData.amount || 0);
   const totalWithVat = displaySubtotal + vatAmount;
 
   // Calculate statistics
@@ -520,7 +545,7 @@ const CashierPage: React.FC = () => {
                             selectedBank: '',
                             transactionId: '',
                             paymentReason: '',
-                            vatRate: 15,
+                            vatRate: savedVatRate, // 🔥 Use saved VAT rate
                             waiterName: waiterName,
                             waiterId: order.createdBy,
                           } as any);
@@ -658,7 +683,7 @@ const CashierPage: React.FC = () => {
                                     selectedBank: '',
                                     transactionId: '',
                                     paymentReason: '',
-                                    vatRate: 15,
+                                    vatRate: savedVatRate, // 🔥 Use saved VAT rate
                                     waiterName: waiterName,
                                     waiterId: order.createdBy,
                                   } as any);
@@ -890,15 +915,22 @@ const CashierPage: React.FC = () => {
                         max="100"
                         step="0.1"
                         value={paymentData.vatRate}
-                        onChange={(e) => setPaymentData({ ...paymentData, vatRate: parseFloat(e.target.value) })}
+                        onChange={(e) => updateVatRate(parseFloat(e.target.value) || 0)} // 🔥 Save to localStorage
                         className="flex-1 px-3 py-2 rounded-lg border-2 border-orange-200 bg-white font-semibold text-gray-900 text-sm transition-all focus:outline-none focus:border-orange-400"
                       />
                       <button
                         type="button"
-                        onClick={() => setPaymentData({ ...paymentData, vatRate: 15 })}
+                        onClick={() => updateVatRate(15)} // 🔥 Save 15% to localStorage
                         className="px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-bold text-sm transition-all shadow-sm"
                       >
                         15%
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateVatRate(0)} // 🔥 Save 0% to localStorage
+                        className="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-bold text-sm transition-all shadow-sm"
+                      >
+                        0%
                       </button>
                     </div>
                   </div>
@@ -1015,7 +1047,7 @@ const CashierPage: React.FC = () => {
                         selectedBank: '',
                         transactionId: '',
                         paymentReason: '',
-                        vatRate: 15,
+                        vatRate: savedVatRate, // 🔥 Keep saved VAT rate (don't reset to 15)
                       });
                       
                       // 🔥 REMOVED ALERT - Silent success
