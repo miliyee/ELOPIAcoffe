@@ -186,27 +186,30 @@ const KitchenPage: React.FC = () => {
     
     setNewOrders(ordersForBanner);
     
-    // 🔥🔥🔥 ULTRA AGGRESSIVE: Play sound/voice for ANY pending orders
+    // Track order count for detecting NEW orders
     const currentOrderCount = ordersForBanner.length;
     
     console.log('[KITCHEN1] 🔥 Order count check:', {
       current: currentOrderCount,
       previous: previousOrderCount,
-      hasOrders: currentOrderCount > 0
+      hasOrders: currentOrderCount > 0,
+      isNewOrder: currentOrderCount > previousOrderCount
     });
     
-    // FORCE PLAY if there are ANY pending orders (not just new ones)
-    if (currentOrderCount > 0) {
-      console.log('[KITCHEN1] 🔥🔥🔥 FORCING AGGRESSIVE AMHARIC SOUND! Orders:', ordersForBanner.map(o => o.orderNumber));
+    // 🔥 PLAY SOUND ONLY FOR NEW ORDERS (not repeating for existing ones)
+    if (currentOrderCount > previousOrderCount) {
+      console.log('[KITCHEN1] 🔥🔥🔥 NEW ORDER DETECTED! Playing Amharic sound. Orders:', ordersForBanner.map(o => o.orderNumber));
       
       // 🔥🔥🔥 PLAY AGGRESSIVE AMHARIC SOUND: "አዲስ ትእዛዝ መጣል" (New order arrived)
       playKitchenOrderSound(); // Single aggressive sequence with Amharic TTS
       
-    } else {
-      // Stop sound if no pending orders
-      console.log('[KITCHEN1] No pending orders, stopping notifications');
+    } else if (currentOrderCount === 0 && previousOrderCount > 0) {
+      // Orders cleared - stop any ongoing sounds
+      console.log('[KITCHEN1] All orders cleared, stopping notifications');
       stopNotificationSound('kitchen-new-order');
       stopVoiceNotification('kitchen1-new-order');
+    } else {
+      console.log('[KITCHEN1] No new orders (count unchanged), skipping sound');
     }
     
     setPreviousOrderCount(currentOrderCount);
