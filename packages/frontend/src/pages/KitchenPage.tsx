@@ -256,7 +256,16 @@ const KitchenPage: React.FC = () => {
   const completedTickets = kitchenOrders.filter(o => o.status === 'completed').length;
 
   const activeOrders = kitchenOrders.filter(o => o.status !== 'completed');
-  const completedOrders = kitchenOrders.filter(o => o.status === 'completed');
+  
+  // 🔥🔥 AGGRESSIVE FIX: Filter completed orders by assignedKitchen = 'kitchen1'
+  const completedOrders = kitchenOrders.filter(o => {
+    const isCompleted = o.status === 'completed';
+    const isKitchen1 = o.assignedKitchen === 'kitchen1';
+    console.log(`[KITCHEN1] Order ${o.orderNumber}: status=${o.status}, assignedKitchen=${o.assignedKitchen}, isCompleted=${isCompleted}, isKitchen1=${isKitchen1}`);
+    return isCompleted && isKitchen1;
+  });
+  
+  console.log(`[KITCHEN1] 🔥 Delivered section - Total completed: ${kitchenOrders.filter(o => o.status === 'completed').length}, Kitchen1 only: ${completedOrders.length}`);
 
   // Completion rate: completed orders / total orders (excludes paid orders)
   const totalOrdersForCompletion = kitchenOrders.length;
