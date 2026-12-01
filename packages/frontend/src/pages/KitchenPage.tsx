@@ -597,37 +597,25 @@ const KitchenPage: React.FC = () => {
                         ))}
                       </div>
 
-                      {/* Action Button - Vertical */}
+                      {/* Action Button - Vertical - 🔥 REMOVED START BUTTON */}
                       <div className="flex-shrink-0">
-                        {order.status === 'paid' && (
-                          <button
-                            onClick={() => {
-                              console.log('🔥🔥🔥 [KITCHEN1] START BUTTON CLICKED!');
-                              console.log('Order:', order);
-                              console.log('Order ID:', order.id);
-                              console.log('Order _id:', order._id);
-                              console.log('Using ID:', order.id || order._id);
-                              try {
-                                updateOrderStatus(order.id || order._id, 'preparing');
-                                console.log('✅ updateOrderStatus called successfully');
-                              } catch (err) {
-                                console.error('❌ ERROR calling updateOrderStatus:', err);
-                                alert('ERROR: ' + err.message);
-                              }
-                            }}
-                            className="px-10 py-5 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
-                          >
-                            Start
-                          </button>
-                        )}
-                        {order.status === 'preparing' && (
+                        {/* 🔥🔥 AGGRESSIVE: Auto-start 'paid' orders, show READY button for 'paid' OR 'preparing' */}
+                        {(order.status === 'paid' || order.status === 'preparing') && (
                           <button
                             onClick={() => {
                               console.log('🔥🔥🔥 [KITCHEN1] READY BUTTON CLICKED!');
                               console.log('Order:', order);
                               console.log('Using ID:', order.id || order._id);
                               try {
-                                updateOrderStatus(order.id || order._id, 'ready');
+                                // If still 'paid', move to 'preparing' then 'ready'
+                                const targetStatus = order.status === 'paid' ? 'preparing' : 'ready';
+                                updateOrderStatus(order.id || order._id, targetStatus);
+                                // If was 'paid', immediately move to 'ready'
+                                if (order.status === 'paid') {
+                                  setTimeout(() => {
+                                    updateOrderStatus(order.id || order._id, 'ready');
+                                  }, 100);
+                                }
                                 console.log('✅ updateOrderStatus called successfully');
                               } catch (err) {
                                 console.error('❌ ERROR calling updateOrderStatus:', err);
