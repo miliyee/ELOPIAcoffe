@@ -184,14 +184,33 @@ const CashierPage: React.FC = () => {
                       if (window.confirm(`⚠️ DELETE ALL PENDING ORDERS?\n\n${pendingOrders.length} pending orders will be permanently deleted.\n\nThis action CANNOT be undone!\n\n⚠️ ADMIN ONLY - Proceed with caution.`)) {
                         try {
                           console.log('🔥 [ADMIN] Deleting all pending orders...');
+                          console.log('🔥 [ADMIN] Pending orders to delete:', pendingOrders.map(o => ({ id: o.id, _id: o._id, orderId: o.orderId })));
+                          
+                          let deletedCount = 0;
+                          let errorCount = 0;
                           
                           // Delete each pending order
                           for (const order of pendingOrders) {
-                            await deleteOrder(order.id);
+                            try {
+                              // Try different ID formats - MongoDB uses _id, but API might need id
+                              const orderId = order._id || order.id || order.orderId;
+                              console.log(`🔥 [ADMIN] Attempting to delete order: ${orderId}`);
+                              
+                              await deleteOrder(orderId);
+                              deletedCount++;
+                              console.log(`✅ [ADMIN] Deleted order: ${orderId}`);
+                            } catch (err) {
+                              errorCount++;
+                              console.error(`❌ [ADMIN] Failed to delete order:`, order, err);
+                            }
                           }
                           
-                          alert(`✅ ${pendingOrders.length} pending orders deleted successfully!`);
-                          window.location.reload();
+                          if (deletedCount > 0) {
+                            alert(`✅ ${deletedCount} pending orders deleted successfully!${errorCount > 0 ? `\n\n⚠️ ${errorCount} orders failed to delete.` : ''}`);
+                            window.location.reload();
+                          } else {
+                            alert(`❌ Failed to delete any orders. Check console for details.`);
+                          }
                         } catch (error) {
                           console.error('❌ Error deleting pending orders:', error);
                           alert('Error: ' + (error as any).message);
