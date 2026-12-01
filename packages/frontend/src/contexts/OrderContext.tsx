@@ -178,7 +178,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       
       if (response.data.success) {
         console.log('✅ [OrderContext] Order status updated via API, refreshing...');
-        alert('✅ Order status updated to: ' + status);
+        // 🔥 REMOVED ALERT - Silent update
         
         // 🔔 CREATE WAITER NOTIFICATION WHEN ORDER BECOMES READY (after API confirms)
         if (status === 'ready' && targetOrder) {

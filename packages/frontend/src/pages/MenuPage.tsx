@@ -378,8 +378,8 @@ const MenuPage: React.FC = () => {
     // REMOVED: Use API for data management // Clean up after order
     
     // AGGRESSIVE: Use React Router navigate (keeps auth session)
-    console.log('[MenuPage] 🟠 Showing alert and navigating');
-    alert(`✅ Order #${order.orderNumber} sent to CASHIER!\nTable: ${currentTableNumber}\nWaiter: ${waiterName}\n\n⏳ Waiting for payment...`);
+    console.log('[MenuPage] 🟠 Showing success and navigating');
+    // 🔥 REMOVED ALERT - Silent order creation
     navigate('/waiter'); // Navigate without hard refresh
   };
 

@@ -1000,7 +1000,8 @@ const CashierPage: React.FC = () => {
                         vatRate: 15,
                       });
                       
-                      alert(`✅ Payment processed!\n\n✓ Order marked as PAID\n✓ Sent to ${orderToProcess.assignedKitchen?.toUpperCase()}\n✓ Transaction recorded in Finance`);
+                      // 🔥 REMOVED ALERT - Silent success
+                      console.log(`✅ Payment processed! Order: ${orderToProcess.assignedKitchen?.toUpperCase()}`);
                     } catch (error) {
                       console.error('❌ [NEW FLOW] Error processing payment:', error);
                       alert('Error processing payment. Please try again.');
