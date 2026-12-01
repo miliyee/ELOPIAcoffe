@@ -143,11 +143,28 @@ const CashierPage: React.FC = () => {
   const totalWithVat = displaySubtotal + vatAmount;
 
   // Calculate statistics
-  // 🔥 FIXED: Cashier section filtering
-  // PENDING = unpaid orders (status 'pending' or 'ready')
-  // COMPLETED = paid orders (status 'paid')
-  const pendingOrders = cashierOrders.filter(o => o.status === 'pending' || o.status === 'ready');
-  const completedOrders = cashierOrders.filter(o => o.status === 'paid');
+  // 🔥 ULTRA AGGRESSIVE: Cashier section filtering with real-time logging
+  // PENDING = unpaid orders (status 'pending' ONLY - not ready, not preparing)
+  // COMPLETED = paid orders (status 'paid' OR 'preparing' - after payment, before/during cooking)
+  
+  console.log('🔥 [CASHIER] All cashier orders:', cashierOrders.length);
+  console.log('🔥 [CASHIER] Order statuses:', cashierOrders.map(o => `${o.orderNumber}:${o.status}`).join(', '));
+  
+  const pendingOrders = cashierOrders.filter(o => {
+    const isPending = o.status === 'pending';
+    console.log(`🔥 [CASHIER] ${o.orderNumber} - status: ${o.status}, isPending: ${isPending}`);
+    return isPending;
+  });
+  
+  const completedOrders = cashierOrders.filter(o => {
+    const isCompleted = o.status === 'paid' || o.status === 'preparing';
+    console.log(`🔥 [CASHIER] ${o.orderNumber} - status: ${o.status}, isCompleted: ${isCompleted}`);
+    return isCompleted;
+  });
+  
+  console.log('🔥 [CASHIER] PENDING orders:', pendingOrders.length, pendingOrders.map(o => o.orderNumber));
+  console.log('🔥 [CASHIER] COMPLETED orders:', completedOrders.length, completedOrders.map(o => o.orderNumber));
+  
   const totalRevenue = completedOrders.reduce((sum, order) => sum + order.totalAmount, 0);
   const pendingRevenue = pendingOrders.reduce((sum, order) => sum + order.totalAmount, 0);
 

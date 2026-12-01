@@ -397,10 +397,18 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const getCashierOrders = () => {
-    // Cashier sees: pending (just created), ready (finished cooking), paid (completed)
-    return orders.filter((order) =>
-      ['pending', 'ready', 'completed', 'paid'].includes(order.status)
+    // 🔥 NEW FLOW: Cashier sees:
+    // - 'pending' = unpaid orders (waiting for payment)
+    // - 'ready' = kitchen finished (ready for pickup - shouldn't be here but just in case)
+    // - 'paid' = completed payments (before going to kitchen)
+    // - 'preparing' = orders sent to kitchen (after payment) - track these too
+    // DON'T include 'completed' (that's for order delivery, not cashier)
+    console.log('[OrderContext] 🔥 getCashierOrders - All orders:', orders.length);
+    const cashierOrders = orders.filter((order) =>
+      ['pending', 'ready', 'paid', 'preparing'].includes(order.status)
     );
+    console.log('[OrderContext] 🔥 Cashier orders:', cashierOrders.length, 'statuses:', cashierOrders.map(o => o.status));
+    return cashierOrders;
   };
 
   const value: OrderContextType = {
