@@ -177,20 +177,37 @@ const CashierPage: React.FC = () => {
               </div>
               {/* Icon - Right */}
               <div className="flex items-center gap-2 flex-shrink-0">
-                {/* Delete All Pending Orders Button - Admin Only */}
-                {isAdmin && pendingOrders.length > 0 && (
+                {/* Delete All Pending Orders Button - Admin Only - ALWAYS SHOW FOR DEBUG */}
+                {isAdmin && (
                   <button
                     onClick={async () => {
-                      if (window.confirm(`⚠️ DELETE ALL PENDING ORDERS?\n\n${pendingOrders.length} pending orders will be permanently deleted.\n\nThis action CANNOT be undone!\n\n⚠️ ADMIN ONLY - Proceed with caution.`)) {
+                      // Get ALL orders with pending or ready status
+                      const allPendingOrders = cashierOrders.filter(o => 
+                        o.status === 'pending' || 
+                        o.status === 'ready' ||
+                        o.status?.toLowerCase() === 'pending' ||
+                        o.status?.toLowerCase() === 'ready'
+                      );
+                      
+                      console.log('🔥 [DEBUG] All cashier orders:', cashierOrders);
+                      console.log('🔥 [DEBUG] Filtered pending orders:', allPendingOrders);
+                      console.log('🔥 [DEBUG] Order statuses:', cashierOrders.map(o => o.status));
+                      
+                      if (allPendingOrders.length === 0) {
+                        alert('❌ No pending orders found!\n\nCheck console (F12) for details.');
+                        return;
+                      }
+                      
+                      if (window.confirm(`⚠️ DELETE ALL PENDING ORDERS?\n\n${allPendingOrders.length} pending orders will be permanently deleted.\n\nThis action CANNOT be undone!\n\n⚠️ ADMIN ONLY - Proceed with caution.`)) {
                         try {
                           console.log('🔥 [ADMIN] Deleting all pending orders...');
-                          console.log('🔥 [ADMIN] Pending orders to delete:', pendingOrders.map(o => ({ id: o.id, _id: o._id, orderId: o.orderId })));
+                          console.log('🔥 [ADMIN] Pending orders to delete:', allPendingOrders.map(o => ({ id: o.id, _id: o._id, orderId: o.orderId, status: o.status })));
                           
                           let deletedCount = 0;
                           let errorCount = 0;
                           
                           // Delete each pending order
-                          for (const order of pendingOrders) {
+                          for (const order of allPendingOrders) {
                             try {
                               // Try different ID formats - MongoDB uses _id, but API might need id
                               const orderId = order._id || order.id || order.orderId;
