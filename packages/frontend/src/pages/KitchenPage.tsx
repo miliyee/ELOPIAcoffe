@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import { NewOrderBanner } from '../components/NewOrderBanner';
-import { playNotificationSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
+import { playKitchenOrderSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
 import { playVoiceNotification, stopVoiceNotification, initVoiceSystem } from '../services/voiceNotification';
 
 interface KitchenTicket {
@@ -197,19 +197,13 @@ const KitchenPage: React.FC = () => {
     
     // FORCE PLAY if there are ANY pending orders (not just new ones)
     if (currentOrderCount > 0) {
-      console.log('[KITCHEN1] 🔥🔥🔥 FORCING sound and voice! Orders:', ordersForBanner.map(o => o.orderNumber));
+      console.log('[KITCHEN1] 🔥🔥🔥 FORCING AGGRESSIVE AMHARIC SOUND! Orders:', ordersForBanner.map(o => o.orderNumber));
       
-      playNotificationSound('kitchen-new-order', 5000); // Repeat every 5 seconds
+      // 🔥🔥🔥 PLAY AGGRESSIVE AMHARIC SOUND: "አዲስ ትእዛዝ መጣል" (New order arrived)
+      playKitchenOrderSound(); // Single aggressive sequence with Amharic TTS
       
-      // 🔥 AGGRESSIVE VOICE NOTIFICATION
-      const orderNumbers = ordersForBanner.map(o => o.orderNumber).join(', ');
-      playVoiceNotification(
-        'kitchen1-new-order',
-        `Attention kitchen one! New order received. Order number ${orderNumbers}. Please prepare immediately.`,
-        6000 // Repeat every 6 seconds
-      );
     } else {
-      // Stop sound AND voice if no pending orders
+      // Stop sound if no pending orders
       console.log('[KITCHEN1] No pending orders, stopping notifications');
       stopNotificationSound('kitchen-new-order');
       stopVoiceNotification('kitchen1-new-order');
