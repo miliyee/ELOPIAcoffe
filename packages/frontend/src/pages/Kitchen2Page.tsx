@@ -529,7 +529,7 @@ const Kitchen2Page: React.FC = () => {
                   )}
                 >
                   <div className="p-6">
-                    {/* Header Row: Order# + Status + Table */}
+                    {/* Header Row: Status + Table (?? REMOVED ORDER NUMBER) */}
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-4">
                         {/* Order Number */}
@@ -581,7 +581,7 @@ const Kitchen2Page: React.FC = () => {
                             </div>
                             
                             {/* Item Name */}
-                            <p className="text-xl font-bold text-gray-900 flex-1">{item.name}</p>
+                            <p className="text-2xl font-black text-gray-900 flex-1">{item.name}</p>
                             
                             {/* Quantity */}
                             <span className={clsx(
@@ -680,7 +680,7 @@ const Kitchen2Page: React.FC = () => {
                   className="bg-gradient-to-r from-gray-50 to-slate-50 rounded-2xl shadow-lg hover:shadow-2xl overflow-hidden transition-all border-l-8 border-gray-600"
                 >
                   <div className="p-6">
-                    {/* Header Row: Checkmark + Order# + Table + Time */}
+                    {/* Header Row: Checkmark + Table + Time (?? REMOVED ORDER NUMBER) */}
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-4">
                         {/* Checkmark */}
@@ -735,7 +735,7 @@ const Kitchen2Page: React.FC = () => {
                           </div>
                           
                           {/* Item Name */}
-                          <p className="text-xl font-bold text-gray-900 flex-1">{item.name}</p>
+                          <p className="text-2xl font-black text-gray-900 flex-1">{item.name}</p>
                           
                           {/* Quantity */}
                           <span className="px-4 py-2 bg-gray-200 text-gray-800 rounded-xl text-base font-black shadow-sm">
