@@ -147,18 +147,19 @@ const Kitchen2Page: React.FC = () => {
       console.log('[KITCHEN2] 🔥 AUTO-DISMISSED completed orders:', completedOrderIds);
     }
     
-    // 🔥 ULTRA AGGRESSIVE: Also dismiss non-pending orders from banner
-    const nonPendingIds = kitchenOrders
-      .filter(order => order && order.id && order.status !== 'pending')
+    // 🔥 Kitchen should see: paid (new from cashier), preparing, ready, completed
+    // Only dismiss 'pending' orders (not yet paid by cashier)
+    const pendingIds = kitchenOrders
+      .filter(order => order && order.id && order.status === 'pending')
       .map(order => order.id);
     
-    if (nonPendingIds.length > 0) {
+    if (pendingIds.length > 0) {
       setDismissedOrderIds(prev => {
         const newSet = new Set(prev);
-        nonPendingIds.forEach(id => newSet.add(id));
+        pendingIds.forEach(id => newSet.add(id));
         return newSet;
       });
-      console.log('[KITCHEN2] 🔥🔥 FORCE DISMISSED all non-pending orders:', nonPendingIds);
+      console.log('[KITCHEN2] 🔥 AUTO-DISMISSED pending orders (not paid yet):', pendingIds);
     }
   }, [kitchenOrders]);
 

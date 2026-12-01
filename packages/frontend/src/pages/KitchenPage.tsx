@@ -147,10 +147,10 @@ const KitchenPage: React.FC = () => {
       console.log('[KITCHEN1] 🔥 AUTO-DISMISSED completed orders:', completedOrderIds);
     }
     
-    // 🔥 NEW FLOW: Dismiss non-preparing/ready/completed orders from banner
-    // Kitchen only sees: preparing (new from cashier), ready, completed
+    // 🔥 NEW FLOW: Kitchen should see: paid (new from cashier), preparing, ready, completed
+    // Auto-dismiss only 'pending' status orders (not yet paid by cashier)
     const nonKitchenIds = kitchenOrders
-      .filter(order => order && order.id && !['preparing', 'ready', 'completed'].includes(order.status))
+      .filter(order => order && order.id && order.status === 'pending')
       .map(order => order.id);
     
     if (nonKitchenIds.length > 0) {
@@ -159,7 +159,7 @@ const KitchenPage: React.FC = () => {
         nonKitchenIds.forEach(id => newSet.add(id));
         return newSet;
       });
-      console.log('[KITCHEN1] 🔥🔥 DISMISSED non-kitchen orders (pending/paid):', nonKitchenIds);
+      console.log('[KITCHEN1] 🔥 AUTO-DISMISSED pending orders (not paid yet):', nonKitchenIds);
     }
   }, [kitchenOrders]);
 
