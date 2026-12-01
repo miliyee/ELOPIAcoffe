@@ -384,8 +384,8 @@ const Kitchen2Page: React.FC = () => {
                   </svg>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-gray-500 font-semibold uppercase">Pending</p>
-                  <p className="text-2xl lg:text-3xl font-bold text-gray-900">{pendingTickets}</p>
+                  <p className="text-xs text-gray-500 font-semibold uppercase">New Orders (Paid)</p>
+                  <p className="text-2xl lg:text-3xl font-bold text-gray-900">{preparingTickets}</p>
                 </div>
               </div>
             </div>
