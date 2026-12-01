@@ -178,7 +178,15 @@ export const playKitchenOrderSound = async (): Promise<void> => {
         // Triple aggressive beep
         for (let i = 0; i < 3; i++) {
           bellAudio.currentTime = 0;
-          await bellAudio.play();
+          try {
+            await bellAudio.play();
+          } catch (playErr: any) {
+            if (playErr.name === 'NotAllowedError') {
+              console.error('[SOUND] ❌ User interaction required! Click anywhere on the page first.');
+              throw playErr; // Stop sequence if user interaction needed
+            }
+            throw playErr;
+          }
           await new Promise(resolve => setTimeout(resolve, 400)); // Fast interval
         }
         
@@ -216,8 +224,14 @@ export const playKitchenOrderSound = async (): Promise<void> => {
         
         console.log('[SOUND] ✅ Kitchen order alert sequence completed');
         
-      } catch (err) {
-        console.error('[SOUND] ❌ Sequence playback error:', err);
+      } catch (err: any) {
+        if (err.name === 'NotAllowedError') {
+          console.error('[SOUND] ❌ AUTOPLAY BLOCKED - User must click page first');
+          // Show visual alert if sound blocked
+          showAutoplayBlockedAlert();
+        } else {
+          console.error('[SOUND] ❌ Sequence playback error:', err);
+        }
       } finally {
         // Release wake lock after sequence
         if (wakeLock) {
@@ -232,6 +246,65 @@ export const playKitchenOrderSound = async (): Promise<void> => {
   } catch (err) {
     console.error('[SOUND] Kitchen order sound failed:', err);
   }
+};
+
+/**
+ * Show visual alert when autoplay is blocked
+ */
+const showAutoplayBlockedAlert = () => {
+  // Check if alert already shown
+  if (document.getElementById('autoplay-blocked-alert')) {
+    return;
+  }
+  
+  const alert = document.createElement('div');
+  alert.id = 'autoplay-blocked-alert';
+  alert.style.cssText = `
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+    color: white;
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    z-index: 999999;
+    text-align: center;
+    font-family: system-ui, -apple-system, sans-serif;
+    max-width: 90%;
+    animation: pulse 1s infinite;
+  `;
+  
+  alert.innerHTML = `
+    <div style="font-size: 48px; margin-bottom: 15px;">🔊</div>
+    <div style="font-size: 24px; font-weight: bold; margin-bottom: 10px;">Sound Blocked!</div>
+    <div style="font-size: 16px; margin-bottom: 20px;">Click anywhere to enable kitchen alerts</div>
+    <div style="font-size: 14px; opacity: 0.9;">አዲስ ትእዛዝ መጣል - New order arrived</div>
+  `;
+  
+  // Add pulse animation
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.05); }
+    }
+  `;
+  document.head.appendChild(style);
+  
+  document.body.appendChild(alert);
+  
+  // Remove alert and enable sound on click
+  const enableSound = () => {
+    alert.remove();
+    style.remove();
+    // Try playing sound again
+    playKitchenOrderSound();
+    document.removeEventListener('click', enableSound);
+  };
+  
+  document.addEventListener('click', enableSound, { once: true });
 };
 
 /**
@@ -445,22 +518,40 @@ export const isSoundPlaying = (type: string): boolean => {
  * Initialize sound system (enable audio on first user interaction)
  */
 export const initSoundSystem = (): void => {
-  const enableAudio = () => {
-    // Play silent audio to enable sound on iOS/Android
-    const silence = new Audio(BELL_SOUND);
-    silence.volume = 0;
-    silence.play().then(() => {
-      console.log('[SOUND] Audio system initialized');
+  let audioEnabled = false;
+  
+  const enableAudio = async () => {
+    if (audioEnabled) return;
+    
+    try {
+      // Play silent audio to enable sound on iOS/Android
+      const silence = new Audio(BELL_SOUND);
+      silence.volume = 0;
+      await silence.play();
+      audioEnabled = true;
+      console.log('[SOUND] ✅ Audio system initialized and enabled');
       document.removeEventListener('click', enableAudio);
       document.removeEventListener('touchstart', enableAudio);
-    }).catch(() => {
+      document.removeEventListener('keydown', enableAudio);
+    } catch (err) {
+      console.warn('[SOUND] Audio enable attempt failed:', err);
       // Will try again on next interaction
-    });
+    }
   };
   
-  // Enable on first user interaction
-  document.addEventListener('click', enableAudio, { once: true });
-  document.addEventListener('touchstart', enableAudio, { once: true });
+  // Enable on ANY user interaction
+  document.addEventListener('click', enableAudio);
+  document.addEventListener('touchstart', enableAudio);
+  document.addEventListener('keydown', enableAudio);
+  
+  // 🔥 AGGRESSIVE: Show click prompt on page load for kitchen pages
+  if (window.location.pathname.includes('/kitchen')) {
+    setTimeout(() => {
+      if (!audioEnabled) {
+        showClickToEnablePrompt();
+      }
+    }, 2000); // Show after 2 seconds if not clicked yet
+  }
   
   // 🔥 Initialize Web Speech API voices
   if ('speechSynthesis' in window) {
@@ -498,4 +589,70 @@ export const initSoundSystem = (): void => {
   } else {
     console.warn('[SOUND] ⚠️ Speech Synthesis not supported in this browser');
   }
+};
+
+/**
+ * Show prominent click-to-enable prompt for kitchen pages
+ */
+const showClickToEnablePrompt = () => {
+  // Check if prompt already shown or dismissed
+  if (document.getElementById('click-to-enable-prompt') || sessionStorage.getItem('audio-enabled')) {
+    return;
+  }
+  
+  const prompt = document.createElement('div');
+  prompt.id = 'click-to-enable-prompt';
+  prompt.style.cssText = `
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    z-index: 999998;
+    text-align: center;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    animation: slideDown 0.5s ease-out;
+  `;
+  
+  prompt.innerHTML = `
+    <div style="font-size: 32px; margin-bottom: 10px;">🔊 👆</div>
+    <div style="font-size: 18px; font-weight: bold; margin-bottom: 5px;">Click Here to Enable Sound</div>
+    <div style="font-size: 14px; opacity: 0.9;">Kitchen order alerts ready</div>
+  `;
+  
+  // Add animation
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+  `;
+  document.head.appendChild(style);
+  
+  document.body.appendChild(prompt);
+  
+  // Remove prompt on any interaction
+  const removePrompt = () => {
+    prompt.remove();
+    style.remove();
+    sessionStorage.setItem('audio-enabled', 'true');
+  };
+  
+  prompt.addEventListener('click', removePrompt);
+  document.addEventListener('click', removePrompt, { once: true });
+  
+  // Auto-remove after 10 seconds
+  setTimeout(removePrompt, 10000);
 };
