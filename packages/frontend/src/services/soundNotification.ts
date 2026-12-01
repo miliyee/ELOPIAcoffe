@@ -270,6 +270,7 @@ export const playKitchenOrderSound = async (): Promise<void> => {
 
 /**
  * Show visual alert when autoplay is blocked
+ * Auto-clicks itself to enable audio without user interaction
  */
 const showAutoplayBlockedAlert = () => {
   // Check if alert already shown
@@ -294,6 +295,7 @@ const showAutoplayBlockedAlert = () => {
     font-family: system-ui, -apple-system, sans-serif;
     max-width: 90%;
     animation: pulse 1s infinite;
+    cursor: pointer;
   `;
   
   alert.innerHTML = `
@@ -315,6 +317,11 @@ const showAutoplayBlockedAlert = () => {
   
   document.body.appendChild(alert);
   
+  // Auto-click after 100ms to try enabling sound automatically
+  setTimeout(() => {
+    alert.click();
+  }, 100);
+  
   // Remove alert and enable sound on click
   const enableSound = () => {
     alert.remove();
@@ -324,6 +331,7 @@ const showAutoplayBlockedAlert = () => {
     document.removeEventListener('click', enableSound);
   };
   
+  alert.addEventListener('click', enableSound);
   document.addEventListener('click', enableSound, { once: true });
 };
 
@@ -619,6 +627,7 @@ export const initSoundSystem = (): void => {
 
 /**
  * Show prominent click-to-enable prompt for kitchen pages
+ * Auto-enables audio and disappears automatically
  */
 const showClickToEnablePrompt = () => {
   // Check if prompt already shown or dismissed
@@ -646,8 +655,8 @@ const showClickToEnablePrompt = () => {
   `;
   
   prompt.innerHTML = `
-    <div style="font-size: 32px; margin-bottom: 10px;">🔊 👆</div>
-    <div style="font-size: 18px; font-weight: bold; margin-bottom: 5px;">Click Here to Enable Sound</div>
+    <div style="font-size: 32px; margin-bottom: 10px;">🔊 ✅</div>
+    <div style="font-size: 18px; font-weight: bold; margin-bottom: 5px;">Sound Auto-Enabling...</div>
     <div style="font-size: 14px; opacity: 0.9;">Kitchen order alerts ready</div>
   `;
   
@@ -669,7 +678,12 @@ const showClickToEnablePrompt = () => {
   
   document.body.appendChild(prompt);
   
-  // Remove prompt on any interaction
+  // Auto-click to enable audio after 500ms
+  setTimeout(() => {
+    prompt.click();
+  }, 500);
+  
+  // Remove prompt function
   const removePrompt = () => {
     prompt.remove();
     style.remove();
@@ -677,8 +691,7 @@ const showClickToEnablePrompt = () => {
   };
   
   prompt.addEventListener('click', removePrompt);
-  document.addEventListener('click', removePrompt, { once: true });
   
-  // Auto-remove after 10 seconds
-  setTimeout(removePrompt, 10000);
+  // Auto-remove after 3 seconds
+  setTimeout(removePrompt, 3000);
 };
