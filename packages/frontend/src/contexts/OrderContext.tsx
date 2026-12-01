@@ -397,17 +397,15 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const getCashierOrders = () => {
-    // 🔥 NEW FLOW: Cashier sees:
+    // 🔥🔥 NEW FLOW FIX: Cashier sees ONLY:
     // - 'pending' = unpaid orders (waiting for payment)
-    // - 'ready' = kitchen finished (ready for pickup - shouldn't be here but just in case)
-    // - 'paid' = completed payments (before going to kitchen)
-    // - 'preparing' = orders sent to kitchen (after payment) - track these too
-    // DON'T include 'completed' (that's for order delivery, not cashier)
+    // - 'paid' = just paid orders (payment complete, before going to kitchen)
+    // Orders with 'preparing', 'ready', 'completed' status are IN KITCHEN/DELIVERED - NOT for cashier!
     console.log('[OrderContext] 🔥 getCashierOrders - All orders:', orders.length);
     const cashierOrders = orders.filter((order) =>
-      ['pending', 'ready', 'paid', 'preparing'].includes(order.status)
+      ['pending', 'paid'].includes(order.status)
     );
-    console.log('[OrderContext] 🔥 Cashier orders:', cashierOrders.length, 'statuses:', cashierOrders.map(o => o.status));
+    console.log('[OrderContext] 🔥🔥 Cashier orders (pending + paid ONLY):', cashierOrders.length, 'statuses:', cashierOrders.map(o => o.status));
     return cashierOrders;
   };
 

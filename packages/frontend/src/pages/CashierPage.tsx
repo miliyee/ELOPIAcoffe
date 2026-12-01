@@ -143,9 +143,11 @@ const CashierPage: React.FC = () => {
   const totalWithVat = displaySubtotal + vatAmount;
 
   // Calculate statistics
-  // 🔥 ULTRA AGGRESSIVE: Cashier section filtering with real-time logging
-  // PENDING = unpaid orders (status 'pending' ONLY - not ready, not preparing)
-  // COMPLETED = paid orders (status 'paid' OR 'preparing' - after payment, before/during cooking)
+  // 🔥🔥 ULTRA AGGRESSIVE FIX: Cashier section filtering with real-time logging
+  // NEW FLOW: Waiter → CASHIER → Paid → KITCHEN (by category) + FINANCE
+  // PENDING = unpaid orders (status 'pending' ONLY - waiting for payment)
+  // COMPLETED = paid orders (status 'paid' ONLY - just paid, before going to kitchen)
+  // Orders with 'preparing' status are ALREADY IN KITCHEN - should NOT show in cashier!
   
   console.log('🔥 [CASHIER] All cashier orders:', cashierOrders.length);
   console.log('🔥 [CASHIER] Order statuses:', cashierOrders.map(o => `${o.orderNumber}:${o.status}`).join(', '));
@@ -156,14 +158,15 @@ const CashierPage: React.FC = () => {
     return isPending;
   });
   
+  // 🔥🔥 CRITICAL FIX: Completed = ONLY 'paid' (before kitchen), NOT 'preparing' (already in kitchen)!
   const completedOrders = cashierOrders.filter(o => {
-    const isCompleted = o.status === 'paid' || o.status === 'preparing';
+    const isCompleted = o.status === 'paid';
     console.log(`🔥 [CASHIER] ${o.orderNumber} - status: ${o.status}, isCompleted: ${isCompleted}`);
     return isCompleted;
   });
   
-  console.log('🔥 [CASHIER] PENDING orders:', pendingOrders.length, pendingOrders.map(o => o.orderNumber));
-  console.log('🔥 [CASHIER] COMPLETED orders:', completedOrders.length, completedOrders.map(o => o.orderNumber));
+  console.log('🔥🔥 [CASHIER] PENDING orders (unpaid):', pendingOrders.length, pendingOrders.map(o => o.orderNumber));
+  console.log('🔥🔥 [CASHIER] COMPLETED orders (just paid, before kitchen):', completedOrders.length, completedOrders.map(o => o.orderNumber));
   
   const totalRevenue = completedOrders.reduce((sum, order) => sum + order.totalAmount, 0);
   const pendingRevenue = pendingOrders.reduce((sum, order) => sum + order.totalAmount, 0);
