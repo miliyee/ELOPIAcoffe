@@ -1220,31 +1220,33 @@ const WaiterPage: React.FC = () => {
           </button>
         </div>
 
-        {/* 🔥 PROFESSIONAL: Quick Action - Make Order Button */}
-        <div className="mb-6">
-          <button
-            onClick={() => navigate('/menu')}
-            className="w-full bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all transform hover:scale-[1.02] active:scale-[0.98] border-2 border-orange-500"
-          >
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-4 flex-1">
-                <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-                  <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
-                    <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.001a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.001a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
-                  </svg>
+        {/* 🔥 PROFESSIONAL: Quick Action - Make Order Button - Only show in Calls tab */}
+        {activeTab === 'calls' && (
+          <div className="mb-6">
+            <button
+              onClick={() => navigate('/menu')}
+              className="w-full bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all transform hover:scale-[1.02] active:scale-[0.98] border-2 border-orange-500"
+            >
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-4 flex-1">
+                  <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                    <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                      <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.001a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.001a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div className="text-left flex-1">
+                    <h3 className="text-xl font-black text-white mb-1">Make New Order</h3>
+                    <p className="text-sm text-orange-100 font-medium">Take customer orders directly</p>
+                  </div>
                 </div>
-                <div className="text-left flex-1">
-                  <h3 className="text-xl font-black text-white mb-1">Make New Order</h3>
-                  <p className="text-sm text-orange-100 font-medium">Take customer orders directly</p>
-                </div>
+                <svg className="w-7 h-7 text-white flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                </svg>
               </div>
-              <svg className="w-7 h-7 text-white flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-              </svg>
-            </div>
-          </button>
-        </div>
+            </button>
+          </div>
+        )}
 
         {/* Calls Section */}
         {activeTab === 'calls' && (
@@ -1363,78 +1365,61 @@ const WaiterPage: React.FC = () => {
               <p className="text-sm text-gray-600 lg:text-base">Kitchen to table</p>
             </div>
 
-            {/* Stats - Minimized Compact Design */}
+            {/* Stats - Minimized Orange Compact Design */}
             <div className="grid grid-cols-4 gap-2 mb-4">
-              {/* PENDING Card - Minimized */}
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border-2 border-blue-200 shadow-sm">
-                <div className="flex items-center justify-between mb-1.5">
-                  <p className="text-[10px] font-bold text-blue-700 uppercase tracking-wide">Pending</p>
-                  <div className="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center">
-                    <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+              {/* PENDING Card - Orange Minimized */}
+              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-2 border border-orange-200 shadow-sm">
+                <div className="flex items-center justify-between mb-1">
+                  <p className="text-[9px] font-bold text-orange-700 uppercase tracking-wide">Pending</p>
+                  <div className="w-6 h-6 bg-orange-600 rounded-lg flex items-center justify-center">
+                    <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
                     </svg>
                   </div>
                 </div>
-                <p className="text-3xl font-black text-blue-600 mb-1">{pendingOrders}</p>
-                <div className="h-0.5 bg-blue-200 rounded-full overflow-hidden">
-                  <div className="h-full bg-blue-600 rounded-full" style={{width: `${Math.min((pendingOrders / Math.max(totalOrders, 1)) * 100, 100)}%`}}></div>
-                </div>
-                <p className="text-[9px] text-blue-600/70 font-semibold mt-1">In queue</p>
+                <p className="text-xl font-black text-orange-600">{pendingOrders}</p>
               </div>
 
-
-              {/* PREPARING Card - Minimized */}
-              <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl p-3 border-2 border-amber-200 shadow-sm">
-                <div className="flex items-center justify-between mb-1.5">
-                  <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wide">Preparing</p>
-                  <div className="w-7 h-7 bg-amber-600 rounded-lg flex items-center justify-center">
-                    <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+              {/* PREPARING Card - Orange Minimized */}
+              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-2 border border-orange-200 shadow-sm">
+                <div className="flex items-center justify-between mb-1">
+                  <p className="text-[9px] font-bold text-orange-700 uppercase tracking-wide">Preparing</p>
+                  <div className="w-6 h-6 bg-orange-600 rounded-lg flex items-center justify-center">
+                    <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 4H6.28l-.31-1.243A1 1 0 005 2H3a1 1 0 100 2z" />
                     </svg>
                   </div>
                 </div>
-                <p className="text-3xl font-black text-amber-600 mb-1">{startedOrders}</p>
-                <div className="h-0.5 bg-amber-200 rounded-full overflow-hidden">
-                  <div className="h-full bg-amber-600 rounded-full animate-pulse" style={{width: `${Math.min((startedOrders / Math.max(totalOrders, 1)) * 100, 100)}%`}}></div>
-                </div>
-                <p className="text-[9px] text-amber-600/70 font-semibold mt-1">Cooking</p>
+                <p className="text-xl font-black text-orange-600">{startedOrders}</p>
               </div>
 
-              {/* READY Card - Minimized */}
-              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 border-2 border-green-300 shadow-sm relative">
+              {/* READY Card - Orange Minimized */}
+              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-2 border border-orange-200 shadow-sm relative">
                 {readyOrders > 0 && (
-                  <div className="absolute top-1.5 right-1.5 w-2 h-2 bg-green-500 rounded-full animate-ping"></div>
+                  <div className="absolute top-1 right-1 w-2 h-2 bg-orange-500 rounded-full animate-ping"></div>
                 )}
-                <div className="flex items-center justify-between mb-1.5">
-                  <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide">Ready</p>
-                  <div className="w-7 h-7 bg-green-600 rounded-lg flex items-center justify-center">
-                    <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <div className="flex items-center justify-between mb-1">
+                  <p className="text-[9px] font-bold text-orange-700 uppercase tracking-wide">Ready</p>
+                  <div className="w-6 h-6 bg-orange-600 rounded-lg flex items-center justify-center">
+                    <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
                   </div>
                 </div>
-                <p className="text-3xl font-black text-green-600 mb-1">{readyOrders}</p>
-                <div className="h-0.5 bg-green-200 rounded-full overflow-hidden">
-                  <div className="h-full bg-green-600 rounded-full" style={{width: `${Math.min((readyOrders / Math.max(totalOrders, 1)) * 100, 100)}%`}}></div>
-                </div>
-                <p className="text-[9px] text-green-600/70 font-semibold mt-1">Serve now</p>
+                <p className="text-xl font-black text-orange-600">{readyOrders}</p>
               </div>
 
-              {/* TOTAL Card - Minimized */}
-              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-3 border-2 border-orange-200 shadow-sm">
-                <div className="flex items-center justify-between mb-1.5">
-                  <p className="text-[10px] font-bold text-orange-700 uppercase tracking-wide">Total</p>
-                  <div className="w-7 h-7 bg-orange-600 rounded-lg flex items-center justify-center">
-                    <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+              {/* TOTAL Card - Orange Minimized */}
+              <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-2 border border-orange-200 shadow-sm">
+                <div className="flex items-center justify-between mb-1">
+                  <p className="text-[9px] font-bold text-orange-700 uppercase tracking-wide">Total</p>
+                  <div className="w-6 h-6 bg-orange-600 rounded-lg flex items-center justify-center">
+                    <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
                     </svg>
                   </div>
                 </div>
-                <p className="text-3xl font-black text-orange-600 mb-1">{totalOrders}</p>
-                <div className="h-0.5 bg-orange-200 rounded-full overflow-hidden">
-                  <div className="h-full bg-orange-600 rounded-full" style={{width: '100%'}}></div>
-                </div>
-                <p className="text-[9px] text-orange-600/70 font-semibold mt-1">All orders</p>
+                <p className="text-xl font-black text-orange-600">{totalOrders}</p>
               </div>
             </div>
 
