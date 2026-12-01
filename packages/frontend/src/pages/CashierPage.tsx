@@ -143,11 +143,12 @@ const CashierPage: React.FC = () => {
   const totalWithVat = displaySubtotal + vatAmount;
 
   // Calculate statistics
+  // 🔥 FIXED: Cashier section filtering
+  // PENDING = unpaid orders (status 'pending' or 'ready')
+  // COMPLETED = paid orders (status 'paid')
   const pendingOrders = cashierOrders.filter(o => o.status === 'pending' || o.status === 'ready');
   const completedOrders = cashierOrders.filter(o => o.status === 'paid');
-  const totalRevenue = cashierOrders
-    .filter(o => o.status === 'paid')
-    .reduce((sum, order) => sum + order.totalAmount, 0);
+  const totalRevenue = completedOrders.reduce((sum, order) => sum + order.totalAmount, 0);
   const pendingRevenue = pendingOrders.reduce((sum, order) => sum + order.totalAmount, 0);
 
   // Filter displayed orders
