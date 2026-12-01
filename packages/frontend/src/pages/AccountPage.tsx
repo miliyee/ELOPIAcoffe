@@ -101,22 +101,26 @@ const AccountPage: React.FC = () => {
       }
       
       setUsers(
-        userData.map((u: any) => ({
-          id: u._id || u.id,
-          username: u.username,
-          firstName: u.firstName || u.first_name || '',
-          lastName: u.lastName || u.last_name || '',
-          password: u.password || '••••••••', // 🔥 Show password if available, masked by default
-          role: u.role,
-          status: u.status === 'active' ? 'active' : 'suspended',
-          assignedKitchen: u.assignedKitchen || u.assigned_kitchen || undefined,
-          createdAt: u.createdAt || u.created_at ? new Date(u.createdAt || u.created_at).toISOString().split('T')[0] : 'N/A',
-        }))
+        userData.map((u: any) => {
+          console.log(`🔥🔥 [ACCOUNT] User ${u.username}: password from API = "${u.password}"`);
+          return {
+            id: u._id || u.id,
+            username: u.username,
+            firstName: u.firstName || u.first_name || '',
+            lastName: u.lastName || u.last_name || '',
+            password: u.password || '••••••••', // 🔥 Show password if available, masked by default
+            role: u.role,
+            status: u.status === 'active' ? 'active' : 'suspended',
+            assignedKitchen: u.assignedKitchen || u.assigned_kitchen || undefined,
+            createdAt: u.createdAt || u.created_at ? new Date(u.createdAt || u.created_at).toISOString().split('T')[0] : 'N/A',
+          };
+        })
       );
       
-      console.log('🔥 [ACCOUNT] Loaded users with kitchen assignments:', userData.map(u => ({ 
+      console.log('🔥 [ACCOUNT] Loaded users with passwords and kitchen assignments:', userData.map(u => ({ 
         name: u.firstName, 
         role: u.role, 
+        password: u.password,
         assignedKitchen: u.assignedKitchen || u.assigned_kitchen 
       })));
     } catch (error: any) {

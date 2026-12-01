@@ -586,13 +586,25 @@ const WaiterPage: React.FC = () => {
     }
   }, [visibleReadyOrders.length, showReadyBanner]);
 
-  const pendingOrders = orders.filter((o) => o.status === 'pending' && o.status !== 'paid').length;
-  const startedOrders = orders.filter((o) => o.status === 'preparing' && o.status !== 'paid').length;
-  const readyOrders = visibleReadyOrders.length;
-  const totalOrders = orders.filter((o) => o.status !== 'paid').length; // Exclude paid from total
+  // 🔥 ULTRA AGGRESSIVE: Filter stats to show ONLY this waiter's orders
+  const myOrders = orders.filter(o => o.createdBy === waiterId);
   
-  // ULTRA AGGRESSIVE FIX: Create filtered orders list WITHOUT paid orders for display
-  const displayOrders = orders.filter((o) => {
+  const pendingOrders = myOrders.filter((o) => o.status === 'pending' && o.status !== 'paid').length;
+  const startedOrders = myOrders.filter((o) => o.status === 'preparing' && o.status !== 'paid').length;
+  const readyOrders = visibleReadyOrders.length;
+  const totalOrders = myOrders.filter((o) => o.status !== 'paid').length; // Exclude paid from total
+  
+  console.log('🔥 [WAITER] My orders only:', {
+    waiterId,
+    myOrders: myOrders.length,
+    pending: pendingOrders,
+    started: startedOrders,
+    ready: readyOrders,
+    total: totalOrders
+  });
+  
+  // ULTRA AGGRESSIVE FIX: Create filtered orders list WITHOUT paid orders and ONLY my orders for display
+  const displayOrders = myOrders.filter((o) => {
     const isPaid = o.status === 'paid';
     if (isPaid) {
       console.log('🚫 [WAITER] HIDING PAID ORDER from All Orders list:', {
