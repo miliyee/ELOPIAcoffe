@@ -529,17 +529,14 @@ const Kitchen2Page: React.FC = () => {
                   )}
                 >
                   <div className="p-6">
-                    {/* Header Row: Status + Table (?? REMOVED ORDER NUMBER) */}
+                    {/* Header Row: Status + Table (🔥 REMOVED ORDER NUMBER) */}
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-4">
-                        {/* Order Number */}
-                        <h3 className="text-5xl font-black text-gray-900">{order.orderNumber}</h3>
-                        
                         {/* Status Badge */}
                         <span className={clsx(
                           'px-5 py-2 rounded-full text-xs font-black uppercase tracking-wider shadow-md',
                           {
-                            'bg-yellow-500 text-white': order.status === 'preparing',
+                            'bg-yellow-500 text-white': order.status === 'paid',
                             'bg-orange-500 text-white': order.status === 'preparing',
                             'bg-blue-500 text-white': order.status === 'ready',
                           }
@@ -572,7 +569,7 @@ const Kitchen2Page: React.FC = () => {
                             <div className={clsx(
                               'w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 font-black text-white text-sm shadow-md',
                               {
-                                'bg-yellow-500': order.status === 'preparing',
+                                'bg-yellow-500': order.status === 'paid',
                                 'bg-orange-500': order.status === 'preparing',
                                 'bg-blue-500': order.status === 'ready',
                               }
@@ -580,7 +577,7 @@ const Kitchen2Page: React.FC = () => {
                               {idx + 1}
                             </div>
                             
-                            {/* Item Name */}
+                            {/* Item Name - 🔥🔥 EXTRA BOLD */}
                             <p className="text-2xl font-black text-gray-900 flex-1">{item.name}</p>
                             
                             {/* Quantity */}
@@ -690,10 +687,9 @@ const Kitchen2Page: React.FC = () => {
                           </svg>
                         </div>
                         
-                        {/* Order Number */}
+                        {/* Status Badge */}
                         <div>
-                          <h3 className="text-5xl font-black text-gray-900">{order.orderNumber}</h3>
-                          <span className="inline-block mt-1 px-4 py-1.5 rounded-full text-xs font-black uppercase bg-gray-700 text-white shadow-md">
+                          <span className="inline-block px-4 py-1.5 rounded-full text-xs font-black uppercase bg-gray-700 text-white shadow-md">
                             DELIVERED
                           </span>
                         </div>
