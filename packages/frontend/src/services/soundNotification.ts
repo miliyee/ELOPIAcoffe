@@ -7,6 +7,22 @@
 // Bell sound as base64 data URI (works offline, no network needed)
 const BELL_SOUND = 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSyH0PPUhzYIF2Sz7OihUBELTKXh8bllHAU2jdXxy3ksBSh9y/HajDwKFF+46+yoVRQLSKDh8r5tIQUshdDz1Yc2CBlltO3qoVARDUyn4PG5Zh0GNo3V8ct5LAUpfsvx2ow9ChRfuOvtqVYUC0ig4fK+bSIFLIXQ89WHNggZZLTt6qFQEQ1Mp+DxuWYdBjaN1fHLeSw=';
 
+// Reusable audio instance (prevents "too many WebMediaPlayers" error)
+let bellAudioInstance: HTMLAudioElement | null = null;
+
+/**
+ * Get or create bell audio instance (singleton pattern)
+ */
+const getBellAudio = (): HTMLAudioElement => {
+  if (!bellAudioInstance) {
+    bellAudioInstance = new Audio(BELL_SOUND);
+    bellAudioInstance.volume = 1.0;
+    bellAudioInstance.preload = 'auto';
+    console.log('[SOUND] Created bell audio instance');
+  }
+  return bellAudioInstance;
+};
+
 interface SoundManager {
   audio: HTMLAudioElement | null;
   speechAudio: HTMLAudioElement | null;
@@ -168,9 +184,8 @@ export const playKitchenOrderSound = async (): Promise<void> => {
     // Request wake lock to keep device active
     const wakeLock = await requestWakeLock();
     
-    // Create bell audio
-    const bellAudio = new Audio(BELL_SOUND);
-    bellAudio.volume = 1.0;
+    // Get reusable bell audio (prevents "too many WebMediaPlayers")
+    const bellAudio = getBellAudio();
     
     // Play aggressive sequence: BEEP - BEEP - BEEP - SPEECH - BEEP - BEEP - BEEP
     const playSequence = async () => {
@@ -180,14 +195,15 @@ export const playKitchenOrderSound = async (): Promise<void> => {
           bellAudio.currentTime = 0;
           try {
             await bellAudio.play();
+            await new Promise(resolve => setTimeout(resolve, 400)); // Fast interval
           } catch (playErr: any) {
             if (playErr.name === 'NotAllowedError') {
               console.error('[SOUND] ❌ User interaction required! Click anywhere on the page first.');
               throw playErr; // Stop sequence if user interaction needed
             }
-            throw playErr;
+            console.warn('[SOUND] ⚠️ Beep play error (continuing):', playErr.message);
+            // Continue even if one beep fails
           }
-          await new Promise(resolve => setTimeout(resolve, 400)); // Fast interval
         }
         
         // Wait 300ms
@@ -218,8 +234,12 @@ export const playKitchenOrderSound = async (): Promise<void> => {
         // Triple aggressive beep again
         for (let i = 0; i < 3; i++) {
           bellAudio.currentTime = 0;
-          await bellAudio.play();
-          await new Promise(resolve => setTimeout(resolve, 400));
+          try {
+            await bellAudio.play();
+            await new Promise(resolve => setTimeout(resolve, 400));
+          } catch (playErr: any) {
+            console.warn('[SOUND] ⚠️ Beep play error (continuing):', playErr.message);
+          }
         }
         
         console.log('[SOUND] ✅ Kitchen order alert sequence completed');
@@ -524,10 +544,16 @@ export const initSoundSystem = (): void => {
     if (audioEnabled) return;
     
     try {
-      // Play silent audio to enable sound on iOS/Android
-      const silence = new Audio(BELL_SOUND);
-      silence.volume = 0;
-      await silence.play();
+      // Initialize bell audio early (prevents "too many WebMediaPlayers")
+      const bellAudio = getBellAudio();
+      
+      // Play silent to enable sound on iOS/Android
+      bellAudio.volume = 0;
+      await bellAudio.play();
+      bellAudio.pause();
+      bellAudio.currentTime = 0;
+      bellAudio.volume = 1.0; // Restore volume
+      
       audioEnabled = true;
       console.log('[SOUND] ✅ Audio system initialized and enabled');
       document.removeEventListener('click', enableAudio);
