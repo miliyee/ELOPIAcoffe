@@ -271,8 +271,8 @@ const WaiterPage: React.FC = () => {
     // Fetch immediately
     fetchReadyNotifications();
     
-    // Poll every 5 seconds
-    const interval = setInterval(fetchReadyNotifications, 5000);
+    // 🔥 AGGRESSIVE POLLING: Check every 2 seconds (instead of 5)
+    const interval = setInterval(fetchReadyNotifications, 2000);
     
     return () => clearInterval(interval);
   }, [waiterId]);
@@ -620,15 +620,20 @@ const WaiterPage: React.FC = () => {
   React.useEffect(() => {
     const currentCallCount = filteredWaiterCalls.length;
     
+    // 🔥 CRITICAL FIX: Don't skip notifications on initial mount
+    // Set previousCallCount on first render, but DON'T mark as initial mount yet
     if (isInitialMount.current) {
-      isInitialMount.current = false;
       setPreviousCallCount(currentCallCount);
-      setPreviousReadyCount(myReadyOrders.length);
+      // 🔥 Set previousReadyCount to 0 initially so first ready orders trigger notification
+      setPreviousReadyCount(0);
       
       // Show active call on mount if there are pending calls
       if (currentCallCount > 0 && !activeCall) {
         setActiveCall(filteredWaiterCalls[0]);
       }
+      
+      // 🔥 REMOVED: Don't set isInitialMount to false here
+      // Let the ready orders effect handle it after checking for new orders
       return;
     }
     
@@ -656,12 +661,18 @@ const WaiterPage: React.FC = () => {
     setPreviousCallCount(currentCallCount);
   }, [filteredWaiterCalls.length, forceUpdate]);
 
-  // Track ready orders changes
+  // 🔥🔥 CRITICAL FIX: Track ready orders changes - IMMEDIATE notification without initial mount check
   React.useEffect(() => {
     const currentReadyCount = visibleReadyOrders.length;
     
-    // Only show banner for NEWLY ready orders (not on initial mount)
-    if (!isInitialMount.current && currentReadyCount > previousReadyCount && currentReadyCount > 0) {
+    // 🔥 AGGRESSIVE FIX: Show banner and play sound IMMEDIATELY when orders become ready
+    // Skip the isInitialMount check to ensure notifications work on first poll
+    if (currentReadyCount > previousReadyCount && currentReadyCount > 0) {
+      console.log('🔥🔥🔥 [WAITER] NEW READY ORDER DETECTED!');
+      console.log('   - Previous count:', previousReadyCount);
+      console.log('   - Current count:', currentReadyCount);
+      console.log('   - New orders:', visibleReadyOrders.map(o => o.orderNumber));
+      
       // Add notification
       setNotifications(prev => [{
         id: `ready-${Date.now()}`,
@@ -670,7 +681,9 @@ const WaiterPage: React.FC = () => {
         type: 'order-ready'
       }, ...prev].slice(0, 20));
       
+      // 🔥 FORCE banner to show
       setShowReadyBanner(true);
+      console.log('🔥 [WAITER] Banner shown, playing sound and voice...');
       
       // 🔥 AGGRESSIVE: Play ready order notification sound AND voice (repeats)
       playNotificationSound('order-ready', 4000);
@@ -683,12 +696,20 @@ const WaiterPage: React.FC = () => {
         : `Attention! ${orderCount} orders are ready for pickup. Order numbers: ${orderNumbers}. Please collect from kitchen immediately.`;
       
       playVoiceNotification('waiter-order-ready', voiceMessage, 7000); // Repeat every 7 seconds
+      console.log('✅ [WAITER] Sound and voice notification triggered!');
     }
     
     // Stop sound AND voice if no ready orders
-    if (currentReadyCount === 0) {
+    if (currentReadyCount === 0 && previousReadyCount > 0) {
+      console.log('🔇 [WAITER] No ready orders - stopping sound and voice');
       stopNotificationSound('order-ready');
       stopVoiceNotification('waiter-order-ready'); // 🔥 Stop voice
+    }
+    
+    // 🔥 CRITICAL: Mark initial mount as complete after first render
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      console.log('🔥 [WAITER] Initial mount complete, ready for notifications');
     }
     
     setPreviousReadyCount(currentReadyCount);

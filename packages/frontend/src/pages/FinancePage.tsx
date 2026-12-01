@@ -765,62 +765,61 @@ const FinancePage: React.FC = () => {
                 </button>
                 <button
                   onClick={async () => {
-                    console.log('🔥🔥🔥 STARTING ULTRA AGGRESSIVE RESET WITH API CALLS');
+                    console.log('🔥 STARTING FINANCE APPROVE & RESET');
                     
                     try {
                       // 1. Clear ALL finance transactions via API (delete each individually)
-                      console.log('💰 Step 1: Clearing ALL finance transactions via API...');
+                      console.log('💰 Step 1: Clearing finance transactions...');
                       await clearAllTransactions();
                       console.log('✅ Step 1: Finance transactions cleared');
                       
-                      // 2. Clear ALL paid orders via API
-                      console.log('📦 Step 2: Clearing paid orders via API...');
-                      await clearPaidOrders();
-                      console.log('✅ Step 2: Paid orders cleared');
-                      
-                      // 3. AGGRESSIVELY delete ALL orders from MongoDB
-                      console.log('🗑️ Step 3: Deleting ALL orders from MongoDB...');
+                      // 2. Clear ONLY 'paid' orders (already processed by finance)
+                      console.log('📦 Step 2: Clearing paid orders ONLY...');
                       try {
-                        const ordersResponse = await axios.delete(`${API_ENDPOINTS.base}/api/orders/clear-all`);
-                        console.log('✅ Step 3: All orders deleted from MongoDB:', ordersResponse.data);
+                        await clearPaidOrders();
+                        console.log('✅ Step 2: Paid orders cleared');
                       } catch (err) {
-                        console.warn('⚠️ Step 3: Orders clear endpoint not found, continuing...');
+                        console.warn('⚠️ Step 2: Error clearing paid orders:', err);
                       }
                       
-                      // 4. ULTRA AGGRESSIVELY Clear ALL expenses from MongoDB (delete each individually)
-                      console.log('💸 Step 4: Clearing ALL expenses from MongoDB...');
+                      // 3. Clear ALL expenses from MongoDB (delete each individually)
+                      console.log('💸 Step 3: Clearing expenses...');
                       try {
                         await clearAllExpenses();
-                        console.log('✅ Step 4: All expenses deleted from MongoDB');
+                        console.log('✅ Step 3: All expenses deleted');
                       } catch (err) {
-                        console.warn('⚠️ Step 4: Error clearing expenses:', err);
+                        console.warn('⚠️ Step 3: Error clearing expenses:', err);
                       }
                       
-                      // 5. Clear sessionStorage
-                      console.log('🧹 Step 5: Clearing sessionStorage...');
-                      sessionStorage.clear();
-                      console.log('✅ Step 5: SessionStorage cleared');
+                      // ✅ CRITICAL FIX: DO NOT DELETE orders with status 'ready', 'preparing', or 'completed'
+                      // These orders must remain visible in waiter's Order Status and kitchen's Delivered sections
+                      console.log('✅ Orders with status ready/preparing/completed preserved (NOT deleted)');
                       
-                      // 6. Close modal
+                      // 4. Clear sessionStorage
+                      console.log('🧹 Step 4: Clearing sessionStorage...');
+                      sessionStorage.clear();
+                      console.log('✅ Step 4: SessionStorage cleared');
+                      
+                      // 5. Close modal
                       setApproveModal(false);
                       
-                      // 7. Show success message
-                      console.log('🎉 ULTRA AGGRESSIVE RESET COMPLETE!');
-                      alert('🔥 SYSTEM RESET COMPLETE! 🔥\n\n' +
-                            '✅ All financial transactions cleared\n' +
-                            '✅ All orders deleted from database\n' +
-                            '✅ All expenses removed\n' +
-                            '✅ System reset to ZERO\n\n' +
-                            '⚡ Page will reload in 1 second...');
+                      // 6. Show success message
+                      console.log('🎉 FINANCE RESET COMPLETE!');
+                      alert('✅ FINANCE APPROVED & RESET!\n\n' +
+                            '✅ Financial transactions cleared\n' +
+                            '✅ Paid orders cleared\n' +
+                            '✅ Expenses cleared\n' +
+                            '✅ Active orders preserved in waiter/kitchen\n\n' +
+                            '⚡ Page will reload...');
                       
-                      // 8. Force page reload
+                      // 7. Force page reload
                       setTimeout(() => {
                         window.location.reload();
                       }, 1000);
                       
                     } catch (error) {
-                      console.error('❌ CRITICAL ERROR during reset:', error);
-                      alert('Error during reset: ' + (error as any).message + '\nCheck console for details.');
+                      console.error('❌ ERROR during finance reset:', error);
+                      alert('Error during reset: ' + (error as any).message);
                     }
                   }}
                   className="flex-1 px-4 py-2.5 rounded-lg bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-bold text-sm transition-all flex items-center justify-center gap-2"
