@@ -196,6 +196,13 @@ const CashierPage: React.FC = () => {
   const totalRevenue = completedOrders.reduce((sum, order) => sum + order.totalAmount, 0);
   const pendingRevenue = pendingOrders.reduce((sum, order) => sum + order.totalAmount, 0);
 
+  console.log('🔥🔥🔥 [CASHIER PAGE] RENDERING:');
+  console.log('   - Total cashierOrders:', cashierOrders.length);
+  console.log('   - Pending orders:', pendingOrders.length);
+  console.log('   - Completed orders (paid):', completedOrders.length);
+  console.log('   - Current filterTab:', filterTab);
+  console.log('   - Displayed orders:', displayedOrders.length);
+
   // Filter displayed orders
   const displayedOrders =
     filterTab === 'pending'
