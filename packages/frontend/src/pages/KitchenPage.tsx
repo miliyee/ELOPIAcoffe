@@ -674,6 +674,11 @@ const KitchenPage: React.FC = () => {
                               console.log('🔥🔥🔥 [KITCHEN1] READY BUTTON CLICKED!');
                               console.log('Order:', order);
                               console.log('Using ID:', order.id || order._id);
+                              
+                              // 🔥🔥🔥 IMMEDIATE NOTIFICATION - Create BEFORE status change
+                              console.log('🔥🔥🔥 [KITCHEN1] Creating notification IMMEDIATELY (before status change)');
+                              await createWaiterNotification(order);
+                              
                               try {
                                 // If still 'paid', move to 'preparing' then 'ready'
                                 const targetStatus = order.status === 'paid' ? 'preparing' : 'ready';
@@ -681,16 +686,8 @@ const KitchenPage: React.FC = () => {
                                 
                                 // If was 'paid', immediately move to 'ready'
                                 if (order.status === 'paid') {
-                                  setTimeout(async () => {
+                                  setTimeout(() => {
                                     updateOrderStatus(order.id || order._id, 'ready');
-                                    
-                                    // 🔥 CREATE WAITER NOTIFICATION
-                                    await createWaiterNotification(order);
-                                  }, 100);
-                                } else {
-                                  // If was 'preparing', now it's 'ready' - create notification
-                                  setTimeout(async () => {
-                                    await createWaiterNotification(order);
                                   }, 100);
                                 }
                                 
