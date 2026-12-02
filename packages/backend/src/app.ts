@@ -81,9 +81,11 @@ app.get('/health', (req: Request, res: Response) => {
 
 // API Routes
 import authRoutes from './routes/authRoutes';
+import financeTransactionRoutes from './routes/financeTransactionRoutes';
 app.use('/api/auth', authRoutes); // 🔥 Use real auth routes
 app.use('/api/waiter-calls', waiterCallsRoutes);
 app.use('/api/waiter-notifications', waiterNotificationsRoutes); // 🔥 NEW: Ready order notifications
+app.use('/api/finance-transactions', financeTransactionRoutes); // 🔥 NEW: Finance transactions
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/settings', settingsRoutes);
 
