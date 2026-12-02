@@ -201,11 +201,20 @@ const WaiterPage: React.FC = () => {
             id: n._id || n.id  // Normalize MongoDB _id to id
           }));
           
-          // Filter to show only notifications for THIS waiter's assigned tables
-          // This handles both direct waiter assignments AND migrated orders
+          // Filter to show notifications for THIS waiter
+          // Show if: (1) direct waiterId match OR (2) order was created by this waiter
           const myNotifications = allNotifications.filter((n: any) => {
             // Direct assignment: notification.waiterId matches current waiter
             if (n.waiterId === waiterId) {
+              console.log('[WAITER] ✅ Notification matched by waiterId:', n.orderNumber);
+              return true;
+            }
+            
+            // 🔥 NEW: Show notifications for orders THIS WAITER CREATED
+            // Check the order's createdBy field from orders list
+            const order = orders.find((o: any) => (o.id || o._id) === n.orderId);
+            if (order && order.createdBy === waiterId) {
+              console.log('[WAITER] ✅ Notification matched by order createdBy:', n.orderNumber, order.createdBy);
               return true;
             }
             
@@ -226,6 +235,7 @@ const WaiterPage: React.FC = () => {
                     );
                     
                     if (table && assignedTableIds.includes(table.id)) {
+                      console.log('[WAITER] ✅ Notification matched by table assignment:', n.orderNumber);
                       return true;
                     }
                   }
