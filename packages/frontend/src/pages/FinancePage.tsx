@@ -773,46 +773,43 @@ const FinancePage: React.FC = () => {
                       await clearAllTransactions();
                       console.log('✅ Step 1: Finance transactions cleared');
                       
-                      // 2. Clear ONLY 'paid' orders (already processed by finance)
-                      console.log('📦 Step 2: Clearing paid orders ONLY...');
+                      // 🔥🔥🔥 AGGRESSIVE FIX: Clear ALL completed/ready/preparing/paid orders
+                      // This removes orders from Waiter Order Status and Kitchen Delivered sections
+                      console.log('🗑️ Step 1.5: Clearing ALL completed/ready/preparing/paid orders...');
                       try {
-                        await clearPaidOrders();
-                        console.log('✅ Step 2: Paid orders cleared');
+                        await clearPaidOrders(); // Now clears completed/ready/preparing/paid
+                        console.log('✅ Step 1.5: All orders cleared from waiter/kitchen');
                       } catch (err) {
-                        console.warn('⚠️ Step 2: Error clearing paid orders:', err);
+                        console.warn('⚠️ Step 1.5: Error clearing orders:', err);
                       }
                       
-                      // 3. Clear ALL expenses from MongoDB (delete each individually)
-                      console.log('💸 Step 3: Clearing expenses...');
+                      // 2. Clear ALL expenses from MongoDB (delete each individually)
+                      console.log('💸 Step 2: Clearing expenses...');
                       try {
                         await clearAllExpenses();
-                        console.log('✅ Step 3: All expenses deleted');
+                        console.log('✅ Step 2: All expenses deleted');
                       } catch (err) {
-                        console.warn('⚠️ Step 3: Error clearing expenses:', err);
+                        console.warn('⚠️ Step 2: Error clearing expenses:', err);
                       }
                       
-                      // ✅ CRITICAL FIX: DO NOT DELETE orders with status 'ready', 'preparing', or 'completed'
-                      // These orders must remain visible in waiter's Order Status and kitchen's Delivered sections
-                      console.log('✅ Orders with status ready/preparing/completed preserved (NOT deleted)');
-                      
-                      // 4. Clear sessionStorage
-                      console.log('🧹 Step 4: Clearing sessionStorage...');
+                      // 3. Clear sessionStorage
+                      console.log('🧹 Step 3: Clearing sessionStorage...');
                       sessionStorage.clear();
-                      console.log('✅ Step 4: SessionStorage cleared');
+                      console.log('✅ Step 3: SessionStorage cleared');
                       
-                      // 5. Close modal
+                      // 4. Close modal
                       setApproveModal(false);
                       
-                      // 6. Show success message
+                      // 5. Show success message
                       console.log('🎉 FINANCE RESET COMPLETE!');
                       alert('✅ FINANCE APPROVED & RESET!\n\n' +
                             '✅ Financial transactions cleared\n' +
-                            '✅ Paid orders cleared\n' +
                             '✅ Expenses cleared\n' +
-                            '✅ Active orders preserved in waiter/kitchen\n\n' +
+                            '✅ ALL ORDERS CLEARED (waiter/kitchen reset to empty)\n' +
+                            '✅ Only pending orders preserved\n\n' +
                             '⚡ Page will reload...');
                       
-                      // 7. Force page reload
+                      // 6. Force page reload
                       setTimeout(() => {
                         window.location.reload();
                       }, 1000);

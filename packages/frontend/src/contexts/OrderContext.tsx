@@ -276,33 +276,38 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const clearPaidOrders = async () => {
-    console.log('[OrderContext] 🔥 AGGRESSIVELY clearing ALL paid orders from database...');
+    console.log('[OrderContext] 🔥 AGGRESSIVELY clearing ALL COMPLETED/READY/PAID orders from database...');
     
     try {
-      // Get all paid orders
-      const paidOrders = orders.filter((order) => order.status === 'paid');
+      // 🔥 Get ALL orders that should be cleared: completed, ready, preparing, paid
+      const ordersToDelete = orders.filter((order) => 
+        order.status === 'completed' || 
+        order.status === 'ready' || 
+        order.status === 'preparing' || 
+        order.status === 'paid'
+      );
       
-      if (paidOrders.length === 0) {
-        console.log('[OrderContext] ✓ No paid orders to clear');
+      if (ordersToDelete.length === 0) {
+        console.log('[OrderContext] ✓ No orders to clear');
         return;
       }
       
-      console.log(`[OrderContext] Found ${paidOrders.length} paid orders to delete`);
+      console.log(`[OrderContext] Found ${ordersToDelete.length} orders to delete (completed/ready/preparing/paid)`);
       
-      // Delete each paid order via API
-      for (const order of paidOrders) {
+      // Delete each order via API
+      for (const order of ordersToDelete) {
         const orderId = order.id || order._id;
         try {
           const apiUrl = API_ENDPOINTS.orders || `${API_ENDPOINTS.base}/orders`;
           await axios.delete(`${apiUrl}/${orderId}`);
-          console.log(`[OrderContext] ✓ Deleted paid order: ${order.orderNumber}`);
+          console.log(`[OrderContext] ✓ Deleted order: ${order.orderNumber} (status: ${order.status})`);
         } catch (error) {
           console.error(`[OrderContext] ❌ Failed to delete order ${order.orderNumber}:`, error);
         }
       }
       
-      // Remove from local state
-      setOrders((prev) => prev.filter((order) => order.status !== 'paid'));
+      // Remove from local state - only keep 'pending' orders
+      setOrders((prev) => prev.filter((order) => order.status === 'pending'));
       
       console.log('[OrderContext] ✅ All paid orders cleared from database and local state');
     } catch (error) {

@@ -7,6 +7,7 @@ import http from 'http';
 import { errorHandler, asyncHandler } from './middleware/errorHandler';
 import { authMiddleware } from './middleware/auth';
 import waiterCallsRoutes from './routes/waiterCallsRoutes';
+import waiterNotificationsRoutes from './routes/waiterNotificationsRoutes';
 import attendanceRoutes from './routes/attendanceRoutes';
 import settingsRoutes from './routes/settingsRoutes';
 
@@ -82,6 +83,7 @@ app.get('/health', (req: Request, res: Response) => {
 import authRoutes from './routes/authRoutes';
 app.use('/api/auth', authRoutes); // 🔥 Use real auth routes
 app.use('/api/waiter-calls', waiterCallsRoutes);
+app.use('/api/waiter-notifications', waiterNotificationsRoutes); // 🔥 NEW: Ready order notifications
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/settings', settingsRoutes);
 

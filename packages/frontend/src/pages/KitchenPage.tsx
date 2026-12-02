@@ -24,6 +24,42 @@ const KitchenPage: React.FC = () => {
   const [waiterNames, setWaiterNames] = useState<Record<string, string>>({});
   const [tableNumbers, setTableNumbers] = useState<Record<string, string>>({});
   
+  // 🔥 Function to create waiter notification when order is ready
+  const createWaiterNotification = async (order: any) => {
+    try {
+      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      const apiUrl = isLocalhost 
+        ? 'http://localhost:3001/api/waiter-notifications'
+        : 'https://elopiacoffe.onrender.com/api/waiter-notifications';
+      
+      const notification = {
+        orderId: order.id || order._id,
+        orderNumber: order.orderNumber,
+        tableNumber: order.tableNumber,
+        waiterId: order.createdBy,
+        tableId: order.tableId,
+        items: order.items || [],
+      };
+      
+      console.log('[KITCHEN1] 🔔 Creating waiter notification:', notification);
+      
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(notification),
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log('[KITCHEN1] ✅ Notification created:', data);
+      } else {
+        console.error('[KITCHEN1] ❌ Failed to create notification:', response.status);
+      }
+    } catch (error) {
+      console.error('[KITCHEN1] ❌ Error creating notification:', error);
+    }
+  };
+  
   // New Order Banner State - Use localStorage for persistence
   const [dismissedOrderIds, setDismissedOrderIds] = useState<Set<string>>(() => {
     // 🔥 AGGRESSIVE FIX: Clear old dismissed orders on mount (older than 1 hour)
@@ -59,6 +95,31 @@ const KitchenPage: React.FC = () => {
     initSoundSystem();
     initVoiceSystem(); // 🔥 Initialize voice notifications
     console.log('[KITCHEN1] Sound and voice notification systems initialized');
+    
+    // 🔥🔥🔥 ULTRA AGGRESSIVE: Force enable audio immediately
+    const forceEnableAudio = async () => {
+      try {
+        // Create a silent audio and play it to unlock audio
+        const silentAudio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSyH0PPUhzYIF2Sz7OihUBELTKXh8bllHAU2jdXxy3ksBSh9y/HajDwKFF+46+yoVRQLSKDh8r5tIQUshdDz1Yc2CBlltO3qoVARDUyn4PG5Zh0GNo3V8ct5LAUpfsvx2ow9ChRfuOvtqVYUC0ig4fK+bSIFLIXQ89WHNggZZLTt6qFQEQ1Mp+DxuWYdBjaN1fHLeSw=');
+        silentAudio.volume = 0.01;
+        await silentAudio.play();
+        console.log('[KITCHEN1] ✅ Audio UNLOCKED');
+      } catch (err) {
+        console.warn('[KITCHEN1] Audio unlock failed:', err);
+      }
+    };
+    
+    // Try unlocking immediately
+    forceEnableAudio();
+    
+    // Also try on first click/touch
+    const unlock = () => {
+      forceEnableAudio();
+      document.removeEventListener('click', unlock);
+      document.removeEventListener('touchstart', unlock);
+    };
+    document.addEventListener('click', unlock, { once: true });
+    document.addEventListener('touchstart', unlock, { once: true });
   }, []);
 
   // Save dismissed orders to localStorage whenever they change
@@ -599,7 +660,7 @@ const KitchenPage: React.FC = () => {
                         {/* 🔥🔥 AGGRESSIVE: Auto-start 'paid' orders, show READY button for 'paid' OR 'preparing' */}
                         {(order.status === 'paid' || order.status === 'preparing') && (
                           <button
-                            onClick={() => {
+                            onClick={async () => {
                               console.log('🔥🔥🔥 [KITCHEN1] READY BUTTON CLICKED!');
                               console.log('Order:', order);
                               console.log('Using ID:', order.id || order._id);
@@ -607,12 +668,22 @@ const KitchenPage: React.FC = () => {
                                 // If still 'paid', move to 'preparing' then 'ready'
                                 const targetStatus = order.status === 'paid' ? 'preparing' : 'ready';
                                 updateOrderStatus(order.id || order._id, targetStatus);
+                                
                                 // If was 'paid', immediately move to 'ready'
                                 if (order.status === 'paid') {
-                                  setTimeout(() => {
+                                  setTimeout(async () => {
                                     updateOrderStatus(order.id || order._id, 'ready');
+                                    
+                                    // 🔥 CREATE WAITER NOTIFICATION
+                                    await createWaiterNotification(order);
+                                  }, 100);
+                                } else {
+                                  // If was 'preparing', now it's 'ready' - create notification
+                                  setTimeout(async () => {
+                                    await createWaiterNotification(order);
                                   }, 100);
                                 }
+                                
                                 console.log('✅ updateOrderStatus called successfully');
                               } catch (err) {
                                 console.error('❌ ERROR calling updateOrderStatus:', err);
