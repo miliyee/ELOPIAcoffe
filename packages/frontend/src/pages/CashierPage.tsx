@@ -501,7 +501,7 @@ const CashierPage: React.FC = () => {
                         {order.items.map((item, itemIdx) => (
                           <div key={itemIdx} className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
                             <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-600 text-white text-xs font-bold flex-shrink-0">
-                              {item.quantity}×
+                              {itemIdx + 1}×
                             </span>
                             <span className="text-sm font-semibold text-gray-900 flex-1">
                               {item.name}
@@ -621,7 +621,7 @@ const CashierPage: React.FC = () => {
                             {order.items.map((item, itemIdx) => (
                               <div key={itemIdx} className="flex items-center gap-2">
                                 <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">
-                                  {item.quantity}×
+                                  {itemIdx + 1}×
                                 </span>
                                 <span className="text-base font-semibold text-gray-900">
                                   {item.name}
