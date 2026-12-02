@@ -201,9 +201,18 @@ const WaiterPage: React.FC = () => {
             id: n._id || n.id  // Normalize MongoDB _id to id
           }));
           
+          console.log('[WAITER] 🔔🔔🔔 RAW NOTIFICATIONS FROM API:', allNotifications.length);
+          console.log('   - Current waiterId:', waiterId);
+          console.log('   - All notifications:', JSON.stringify(allNotifications, null, 2));
+          
           // Filter to show notifications for THIS waiter
           // Show if: (1) direct waiterId match OR (2) order was created by this waiter
           const myNotifications = allNotifications.filter((n: any) => {
+            console.log('[WAITER] 🔍 Checking notification:', n.orderNumber);
+            console.log('   - notification.waiterId:', n.waiterId);
+            console.log('   - current waiterId:', waiterId);
+            console.log('   - Match?', n.waiterId === waiterId);
+            
             // Direct assignment: notification.waiterId matches current waiter
             if (n.waiterId === waiterId) {
               console.log('[WAITER] ✅ Notification matched by waiterId:', n.orderNumber);
@@ -213,6 +222,12 @@ const WaiterPage: React.FC = () => {
             // 🔥 NEW: Show notifications for orders THIS WAITER CREATED
             // Check the order's createdBy field from orders list
             const order = orders.find((o: any) => (o.id || o._id) === n.orderId);
+            console.log('   - Found order in orders array?', !!order);
+            if (order) {
+              console.log('   - order.createdBy:', order.createdBy);
+              console.log('   - Match?', order.createdBy === waiterId);
+            }
+            
             if (order && order.createdBy === waiterId) {
               console.log('[WAITER] ✅ Notification matched by order createdBy:', n.orderNumber, order.createdBy);
               return true;
@@ -247,6 +262,9 @@ const WaiterPage: React.FC = () => {
             
             return false;
           });
+          
+          console.log('[WAITER] 🔔🔔🔔 FILTERED NOTIFICATIONS:', myNotifications.length);
+          console.log('   - My notifications:', JSON.stringify(myNotifications, null, 2));
           
           setReadyNotifications(myNotifications);
           console.log('[WAITER] 🔔 Loaded', myNotifications.length, 'ready notifications from MongoDB for waiter:', waiterId);

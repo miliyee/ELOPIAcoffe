@@ -41,7 +41,12 @@ const Kitchen2Page: React.FC = () => {
         items: order.items || [],
       };
       
-      console.log('[KITCHEN2] 🔔 Creating waiter notification:', notification);
+      console.log('[KITCHEN2] 🔔🔔🔔 Creating waiter notification:');
+      console.log('   - Order ID:', order.id || order._id);
+      console.log('   - Order Number:', order.orderNumber);
+      console.log('   - Table:', order.tableNumber);
+      console.log('   - Waiter ID (createdBy):', order.createdBy);
+      console.log('   - Full notification payload:', JSON.stringify(notification, null, 2));
       
       const response = await fetch(apiUrl, {
         method: 'POST',
@@ -51,9 +56,14 @@ const Kitchen2Page: React.FC = () => {
       
       if (response.ok) {
         const data = await response.json();
-        console.log('[KITCHEN2] ✅ Notification created:', data);
+        console.log('[KITCHEN2] ✅✅✅ Notification created successfully!');
+        console.log('   - Response data:', JSON.stringify(data, null, 2));
+        console.log('   - Notification ID:', data.data?._id || data._id);
       } else {
-        console.error('[KITCHEN2] ❌ Failed to create notification:', response.status);
+        const errorText = await response.text();
+        console.error('[KITCHEN2] ❌❌❌ Failed to create notification!');
+        console.error('   - Status:', response.status);
+        console.error('   - Error:', errorText);
       }
     } catch (error) {
       console.error('[KITCHEN2] ❌ Error creating notification:', error);
