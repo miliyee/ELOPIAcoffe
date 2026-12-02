@@ -278,6 +278,12 @@ const WaiterPage: React.FC = () => {
       }
     };
 
+    // 🔒 CRITICAL: Don't poll if waiterId is empty (user not loaded yet)
+    if (!waiterId) {
+      console.log('[WAITER] ⏸️ Skipping notification polling - waiterId not loaded yet');
+      return;
+    }
+
     // Fetch immediately
     fetchReadyNotifications();
     
@@ -285,7 +291,7 @@ const WaiterPage: React.FC = () => {
     const interval = setInterval(fetchReadyNotifications, 2000);
     
     return () => clearInterval(interval);
-  }, [waiterId]);
+  }, [waiterId, orders]);
   
   // Get waiter table assignments from MongoDB API
   const [waiterTableAssignments, setWaiterTableAssignments] = React.useState<Record<string, string[]>>({});
