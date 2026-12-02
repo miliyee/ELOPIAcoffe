@@ -697,7 +697,7 @@ const KitchenPage: React.FC = () => {
                         )}
                         {order.status === 'ready' && (
                           <button
-                            onClick={() => {
+                            onClick={async () => {
                               console.log('🔥🔥🔥 [KITCHEN1] COMPLETE BUTTON CLICKED!');
                               console.log('Order:', order);
                               console.log('Using ID:', order.id || order._id);
@@ -708,6 +708,9 @@ const KitchenPage: React.FC = () => {
                               console.log('🔥 [KITCHEN1] FORCE DISMISSED order from banner:', orderId);
                               
                               try {
+                                // 🔥 CREATE WAITER NOTIFICATION when marking complete
+                                await createWaiterNotification(order);
+                                
                                 updateOrderStatus(orderId, 'completed');
                                 console.log('✅ updateOrderStatus called successfully');
                               } catch (err) {
