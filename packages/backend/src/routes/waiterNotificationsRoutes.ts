@@ -31,6 +31,9 @@ router.use('/', notificationsLimiter);
 router.get('/', asyncHandler(async (req: Request, res: Response) => {
   const { status } = req.query;
   
+  console.log('[WAITER-NOTIFICATIONS] 🔥 GET request received, status filter:', status);
+  console.log('[WAITER-NOTIFICATIONS] 📊 Total notifications in memory:', waiterNotifications.length);
+  
   let notifications = [...waiterNotifications];
   
   // Filter by status if provided
@@ -39,6 +42,7 @@ router.get('/', asyncHandler(async (req: Request, res: Response) => {
   }
   
   console.log('[WAITER-NOTIFICATIONS] GET - Returning', notifications.length, 'notifications', status ? `(status: ${status})` : '');
+  console.log('[WAITER-NOTIFICATIONS] 📋 Notifications:', notifications.map(n => ({ id: n.id, orderId: n.orderId, orderNumber: n.orderNumber, waiterId: n.waiterId })));
   
   res.json({
     success: true,
@@ -54,7 +58,7 @@ router.get('/', asyncHandler(async (req: Request, res: Response) => {
 router.post('/', asyncHandler(async (req: Request, res: Response) => {
   const { orderId, orderNumber, tableNumber, waiterId, tableId, items } = req.body;
   
-  console.log('[WAITER-NOTIFICATIONS] POST - New notification:', { orderId, orderNumber, tableNumber, waiterId });
+  console.log('[WAITER-NOTIFICATIONS] 🔥🔥🔥 POST - Creating NEW notification:', { orderId, orderNumber, tableNumber, waiterId });
   
   // Check if notification already exists for this order
   const existingNotification = waiterNotifications.find(n => n.orderId === orderId);
@@ -84,6 +88,7 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
   waiterNotifications.push(newNotification);
   
   console.log('[WAITER-NOTIFICATIONS] ✅ Notification created:', newNotification._id);
+  console.log('[WAITER-NOTIFICATIONS] 📊 Total notifications now:', waiterNotifications.length);
   
   res.status(201).json({
     success: true,
