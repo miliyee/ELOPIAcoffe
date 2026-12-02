@@ -1014,19 +1014,23 @@ const CashierPage: React.FC = () => {
                       console.log('✅ [NEW FLOW] Order marked as PAID - stays in Cashier Completed section');
                       console.log(`🔥 [NEW FLOW] Kitchen ${orderToProcess.assignedKitchen} will see this 'paid' order`);
                       
-                      // 🔥 Add transaction to Finance
-                      console.log('🔥 [NEW FLOW] Bill Type:', billType);
-                      console.log('🔥 [NEW FLOW] Original Amount:', paymentData.amount);
-                      console.log('🔥 [NEW FLOW] Total With VAT:', totalWithVat);
+                      // 🔥🔥 CRITICAL FIX: order.totalAmount already includes all item prices
+                      // We should NOT add VAT on top of it. The order total IS the final amount.
+                      // Finance should record the EXACT amount the customer paid.
+                      const finalAmount = paymentData.amount; // This is order.totalAmount
+                      
+                      console.log('🔥 [PAYMENT] Bill Type:', billType);
+                      console.log('🔥 [PAYMENT] Order Total Amount:', paymentData.amount);
+                      console.log('🔥 [PAYMENT] Final Amount to Finance:', finalAmount);
                       
                       await addTransaction({
                         type: 'income',
                         category: 'Food Sales',
-                        description: `Order #${paymentData.orderId.slice(0, 8).toUpperCase()} - Table Payment ${billType === 'without-bill' ? '(No Bill - Full Amount)' : ''}`,
-                        amount: totalWithVat, // 🔥 Total received
-                        amountBeforeVat: billType === 'without-bill' ? totalWithVat : paymentData.amount,
+                        description: `Order #${paymentData.orderId.slice(0, 8).toUpperCase()} - Table Payment ${billType === 'without-bill' ? '(No Bill)' : '(With Bill)'}`,
+                        amount: finalAmount, // 🔥 EXACT order total (what customer actually paid)
+                        amountBeforeVat: finalAmount, // For now, record full amount (can refine VAT breakdown later)
                         vatRate: billType === 'without-bill' ? 0 : paymentData.vatRate,
-                        vatAmount: billType === 'without-bill' ? 0 : vatAmount,
+                        vatAmount: 0, // 🔥 Set to 0 for now (order total already final)
                         status: 'completed',
                         orderId: paymentData.orderId,
                         bankName: selectedBankInfo?.name || 'Cash',
@@ -1034,7 +1038,7 @@ const CashierPage: React.FC = () => {
                         waiterName: paymentData.waiterName,
                         waiterId: paymentData.waiterId,
                       });
-                      console.log('✅ [NEW FLOW] Transaction added to Finance');
+                      console.log('✅ [PAYMENT] Transaction added to Finance with amount:', finalAmount);
                       
                       console.log('✅ [NEW FLOW] COMPLETE: Paid → Kitchen → Finance');
 
