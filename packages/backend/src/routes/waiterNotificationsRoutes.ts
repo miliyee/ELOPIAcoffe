@@ -1,12 +1,9 @@
 import express, { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import { asyncHandler } from '../middleware/errorHandler';
+import WaiterNotification from '../models/WaiterNotification';
 
 const router = express.Router();
-
-// In-memory store for waiter notifications (ready orders)
-let waiterNotifications: any[] = [];
-let notificationIdCounter = 1;
 
 // Rate limiter - Allow 120 requests per minute (2 per second for aggressive polling)
 const notificationsLimiter = rateLimit({
@@ -32,17 +29,27 @@ router.get('/', asyncHandler(async (req: Request, res: Response) => {
   const { status } = req.query;
   
   console.log('[WAITER-NOTIFICATIONS] 🔥 GET request received, status filter:', status);
-  console.log('[WAITER-NOTIFICATIONS] 📊 Total notifications in memory:', waiterNotifications.length);
   
-  let notifications = [...waiterNotifications];
-  
-  // Filter by status if provided
+  // Build query filter
+  const filter: any = {};
   if (status) {
-    notifications = notifications.filter(n => n.status === status);
+    filter.status = status;
   }
   
+  // Fetch from MongoDB
+  const notifications = await WaiterNotification.find(filter)
+    .sort({ createdAt: -1 }) // Newest first
+    .lean();
+  
+  console.log('[WAITER-NOTIFICATIONS] 📊 Found', notifications.length, 'notifications in MongoDB');
   console.log('[WAITER-NOTIFICATIONS] GET - Returning', notifications.length, 'notifications', status ? `(status: ${status})` : '');
-  console.log('[WAITER-NOTIFICATIONS] 📋 Notifications:', notifications.map(n => ({ id: n.id, orderId: n.orderId, orderNumber: n.orderNumber, waiterId: n.waiterId })));
+  console.log('[WAITER-NOTIFICATIONS] 📋 Notifications:', notifications.map(n => ({ 
+    id: n._id, 
+    orderId: n.orderId, 
+    orderNumber: n.orderNumber, 
+    waiterId: n.waiterId,
+    status: n.status
+  })));
   
   res.json({
     success: true,
@@ -61,7 +68,7 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
   console.log('[WAITER-NOTIFICATIONS] 🔥🔥🔥 POST - Creating NEW notification:', { orderId, orderNumber, tableNumber, waiterId });
   
   // Check if notification already exists for this order
-  const existingNotification = waiterNotifications.find(n => n.orderId === orderId);
+  const existingNotification = await WaiterNotification.findOne({ orderId });
   if (existingNotification) {
     console.log('[WAITER-NOTIFICATIONS] ⚠️ Notification already exists for order:', orderId);
     return res.json({
@@ -71,24 +78,22 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
     });
   }
   
-  const newNotification = {
-    _id: `notif-${notificationIdCounter++}`,
-    id: `notif-${Date.now()}`,
+  // Create new notification in MongoDB
+  const newNotification = await WaiterNotification.create({
     orderId,
     orderNumber,
     tableNumber,
     waiterId,
     tableId,
     items: items || [],
-    status: 'pending', // pending = not acknowledged, accepted = waiter saw it
-    createdAt: new Date(),
-    timestamp: new Date().toISOString(),
-  };
+    status: 'pending', // pending = not acknowledged
+  });
   
-  waiterNotifications.push(newNotification);
+  console.log('[WAITER-NOTIFICATIONS] ✅ Notification created in MongoDB:', newNotification._id);
   
-  console.log('[WAITER-NOTIFICATIONS] ✅ Notification created:', newNotification._id);
-  console.log('[WAITER-NOTIFICATIONS] 📊 Total notifications now:', waiterNotifications.length);
+  // Count total notifications
+  const totalCount = await WaiterNotification.countDocuments();
+  console.log('[WAITER-NOTIFICATIONS] 📊 Total notifications in MongoDB:', totalCount);
   
   res.status(201).json({
     success: true,
@@ -106,27 +111,28 @@ router.put('/:id', asyncHandler(async (req: Request, res: Response) => {
   
   console.log('[WAITER-NOTIFICATIONS] PUT - Update notification:', id, { status });
   
-  const notificationIndex = waiterNotifications.findIndex(n => n._id === id || n.id === id);
+  // Update in MongoDB
+  const updatedNotification = await WaiterNotification.findByIdAndUpdate(
+    id,
+    {
+      status: status || 'pending',
+      ...(status === 'accepted' && { acknowledgedAt: new Date() }),
+    },
+    { new: true } // Return updated document
+  );
   
-  if (notificationIndex === -1) {
+  if (!updatedNotification) {
     return res.status(404).json({
       success: false,
       error: 'Notification not found',
     });
   }
   
-  waiterNotifications[notificationIndex] = {
-    ...waiterNotifications[notificationIndex],
-    status: status || waiterNotifications[notificationIndex].status,
-    acknowledgedAt: status === 'accepted' ? new Date() : waiterNotifications[notificationIndex].acknowledgedAt,
-    updatedAt: new Date(),
-  };
-  
-  console.log('[WAITER-NOTIFICATIONS] ✅ Notification updated:', waiterNotifications[notificationIndex]._id);
+  console.log('[WAITER-NOTIFICATIONS] ✅ Notification updated in MongoDB:', updatedNotification._id);
   
   res.json({
     success: true,
-    data: waiterNotifications[notificationIndex],
+    data: updatedNotification,
   });
 }));
 
@@ -139,17 +145,18 @@ router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
   
   console.log('[WAITER-NOTIFICATIONS] DELETE - Remove notification:', id);
   
-  const initialLength = waiterNotifications.length;
-  waiterNotifications = waiterNotifications.filter(n => n._id !== id && n.id !== id);
+  // Delete from MongoDB
+  const deletedNotification = await WaiterNotification.findByIdAndDelete(id);
   
-  if (waiterNotifications.length === initialLength) {
+  if (!deletedNotification) {
     return res.status(404).json({
       success: false,
       error: 'Notification not found',
     });
   }
   
-  console.log('[WAITER-NOTIFICATIONS] ✅ Notification deleted. Remaining:', waiterNotifications.length);
+  const remainingCount = await WaiterNotification.countDocuments();
+  console.log('[WAITER-NOTIFICATIONS] ✅ Notification deleted from MongoDB. Remaining:', remainingCount);
   
   res.json({
     success: true,
@@ -177,14 +184,13 @@ router.post('/bulk-create', asyncHandler(async (req: Request, res: Response) => 
   
   for (const order of orders) {
     // Check if notification already exists
-    const existingNotification = waiterNotifications.find(n => n.orderId === (order.id || order._id));
+    const existingNotification = await WaiterNotification.findOne({ orderId: order.id || order._id });
     if (existingNotification) {
       continue;
     }
     
-    const newNotification = {
-      _id: `notif-${notificationIdCounter++}`,
-      id: `notif-${Date.now()}-${notificationIdCounter}`,
+    // Create new notification in MongoDB
+    const newNotification = await WaiterNotification.create({
       orderId: order.id || order._id,
       orderNumber: order.orderNumber,
       tableNumber: order.tableNumber,
@@ -192,15 +198,12 @@ router.post('/bulk-create', asyncHandler(async (req: Request, res: Response) => 
       tableId: order.tableId,
       items: order.items || [],
       status: 'pending',
-      createdAt: new Date(),
-      timestamp: new Date().toISOString(),
-    };
+    });
     
-    waiterNotifications.push(newNotification);
     created.push(newNotification);
   }
   
-  console.log('[WAITER-NOTIFICATIONS] ✅ Bulk created', created.length, 'notifications');
+  console.log('[WAITER-NOTIFICATIONS] ✅ Bulk created', created.length, 'notifications in MongoDB');
   
   res.json({
     success: true,
