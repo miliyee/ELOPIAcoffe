@@ -269,10 +269,14 @@ const Kitchen2Page: React.FC = () => {
     
     // 🔥 PLAY SOUND ONLY FOR NEW ORDERS (not repeating for existing ones)
     if (currentOrderCount > previousOrderCount) {
-      console.log('[KITCHEN2] 🔥🔥🔥 NEW ORDER DETECTED! Playing Amharic sound. Orders:', ordersForBanner.map(o => o.orderNumber));
+      console.log('[KITCHEN2] 🔥🔥🔥 NEW ORDER DETECTED! Playing voice notification. Orders:', ordersForBanner.map(o => o.orderNumber));
       
-      // 🔥🔥🔥 PLAY AGGRESSIVE AMHARIC SOUND: "አዲስ ትእዛዝ መጣል" (New order arrived)
-      playKitchenOrderSound(); // Single aggressive sequence with Amharic TTS
+      // 🔥🔥🔥 PLAY VOICE NOTIFICATION: "Attention, attention. New order for Kitchen 2"
+      const newOrderNumbers = ordersForBanner.slice(-1).map(o => o.orderNumber).join(', ');
+      playVoiceNotification(`Attention, attention. New order ${newOrderNumbers} for Kitchen 2`);
+      
+      // Also play kitchen sound
+      playKitchenOrderSound();
       
     } else if (currentOrderCount === 0 && previousOrderCount > 0) {
       // Orders cleared - stop any ongoing sounds
