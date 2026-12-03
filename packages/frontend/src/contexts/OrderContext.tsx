@@ -318,25 +318,28 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const clearPaidOrders = async () => {
-    console.log('[OrderContext] 🔥 SAFE CLEAR: Clearing ONLY completed/ready/preparing orders (NOT paid - cashier needs those!)');
+    console.log('[OrderContext] 🔥🔥🔥 ULTRA AGGRESSIVE CLEAR: Clearing ALL completed/ready/preparing/paid orders!');
     
     try {
-      // 🔥🔥🔥 CRITICAL FIX: DO NOT DELETE 'paid' status orders!
-      // 'paid' = just paid in cashier, still needs to be visible until sent to kitchen
-      // Only delete: 'completed' (fully delivered), 'ready' (ready for pickup), 'preparing' (in kitchen)
+      // 🔥🔥🔥 ULTRA AGGRESSIVE FIX: DELETE EVERYTHING EXCEPT 'pending'
+      // This is called from Finance "Approve & Reset" button
+      // Delete: 'paid', 'completed', 'ready', 'preparing'
+      // Keep ONLY: 'pending' (new orders not yet processed)
       const ordersToDelete = orders.filter((order) => 
+        order.status === 'paid' ||
         order.status === 'completed' || 
         order.status === 'ready' || 
         order.status === 'preparing'
       );
       
       if (ordersToDelete.length === 0) {
-        console.log('[OrderContext] ✓ No orders to clear (no completed/ready/preparing orders)');
+        console.log('[OrderContext] ✓ No orders to clear (no paid/completed/ready/preparing orders)');
         return;
       }
       
-      console.log(`[OrderContext] Found ${ordersToDelete.length} orders to delete (completed/ready/preparing ONLY - NOT paid!)`);
-      console.log('[OrderContext] 🔒 SAFETY: Keeping orders with status "pending" and "paid" (cashier needs them)');
+      console.log(`[OrderContext] 🔥 Found ${ordersToDelete.length} orders to DELETE AGGRESSIVELY`);
+      console.log('[OrderContext] 🔥 Deleting: paid, completed, ready, preparing');
+      console.log('[OrderContext] 🔥 Keeping ONLY: pending (new orders)');
       
       // Delete each order via API
       for (const order of ordersToDelete) {
