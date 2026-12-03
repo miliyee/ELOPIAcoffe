@@ -20,6 +20,72 @@ const WaiterPage: React.FC = () => {
   const { orders: contextOrders } = useOrderContext();
   const orders = contextOrders || [];
   
+  // 🔥🔥🔥 FORCE AUDIO UNLOCK STATE
+  const [audioUnlocked, setAudioUnlocked] = React.useState(false);
+  const unlockButtonRef = React.useRef<HTMLButtonElement>(null);
+  
+  // 🔥🔥🔥 AUTO-CLICK UNLOCK BUTTON ON FIRST INTERACTION
+  React.useEffect(() => {
+    if (audioUnlocked) return;
+    
+    const autoUnlock = () => {
+      console.log('[WAITER] 🔥 User interaction detected - auto-clicking unlock button');
+      if (unlockButtonRef.current && !audioUnlocked) {
+        unlockButtonRef.current.click();
+      }
+    };
+    
+    // Auto-click on ANY user interaction
+    const events = ['click', 'touchstart', 'scroll', 'mousemove', 'keydown'];
+    events.forEach(event => {
+      document.addEventListener(event, autoUnlock, { once: true, passive: true });
+    });
+    
+    return () => {
+      events.forEach(event => {
+        document.removeEventListener(event, autoUnlock);
+      });
+    };
+  }, [audioUnlocked]);
+  
+  // 🔥🔥🔥 FORCE UNLOCK FUNCTION
+  const forceUnlockAudio = () => {
+    console.log('[WAITER] 🔥🔥🔥 UNLOCKING AUDIO NOW');
+    
+    // Test voice to unlock
+    if ('speechSynthesis' in window) {
+      try {
+        const test = new SpeechSynthesisUtterance('Ready');
+        test.volume = 1.0;
+        test.rate = 1.2;
+        test.lang = 'en-US';
+        window.speechSynthesis.speak(test);
+        console.log('[WAITER] ✅ Audio unlocked with test voice');
+      } catch (e) {
+        console.error('[WAITER] Test voice failed:', e);
+      }
+    }
+    
+    // Create AudioContext
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      const ctx = new AudioContext();
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+      gainNode.gain.value = 0.001;
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      oscillator.start(0);
+      oscillator.stop(ctx.currentTime + 0.001);
+      ctx.resume();
+      console.log('[WAITER] ✅ AudioContext unlocked');
+    } catch (e) {
+      console.error('[WAITER] AudioContext failed:', e);
+    }
+    
+    setAudioUnlocked(true);
+  };
+  
   // 🔥🔥🔥 ULTRA AGGRESSIVE: Listen for global ready order events
   React.useEffect(() => {
     console.log('🔥🔥🔥 [WAITER] Setting up ready order event listener, waiterId:', waiterId);
@@ -1005,6 +1071,18 @@ const WaiterPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-orange-50 to-gray-100 pb-24">
+      
+      {/* 🔥🔥🔥 INVISIBLE AUTO-CLICK UNLOCK BUTTON */}
+      {!audioUnlocked && (
+        <button
+          ref={unlockButtonRef}
+          onClick={forceUnlockAudio}
+          className="fixed bottom-20 right-4 z-[9999] px-6 py-3 bg-gradient-to-r from-orange-600 to-red-600 text-white rounded-full shadow-2xl font-bold text-sm hover:scale-110 active:scale-95 transition-all animate-bounce border-2 border-white"
+          aria-label="Enable sound"
+        >
+          🔊 Tap to Enable Sound
+        </button>
+      )}
       
       <div className="max-w-7xl mx-auto px-2 py-2 lg:px-6 lg:py-4">
         {/* Incoming Call Modal */}
