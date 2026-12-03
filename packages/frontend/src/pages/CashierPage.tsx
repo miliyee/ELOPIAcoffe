@@ -225,7 +225,7 @@ const CashierPage: React.FC = () => {
 
     // Group by table + waiter
     orders.forEach((order) => {
-      const key = `${group.tableId || 'unknown'}-${group.createdBy || 'unknown'}`;
+      const key = `${order.tableId || 'unknown'}-${order.createdBy || 'unknown'}`;
       if (!groups.has(key)) {
         groups.set(key, []);
       }
@@ -240,21 +240,21 @@ const CashierPage: React.FC = () => {
       let totalAmount = 0;
 
       orderList.forEach((order) => {
-        allItems.push(...group.allItems);
-        totalAmount += group.totalAmount;
+        allItems.push(...order.items);
+        totalAmount += order.totalAmount;
       });
 
       result.push({
         groupKey: key,
-        tableId: firstgroup.tableId,
+        tableId: firstOrder.tableId,
         tableNumber: firstOrder.tableNumber,
-        createdBy: firstgroup.createdBy,
-        waiterName: firstOrder.waiterName || getWaiterName(firstgroup.createdBy),
+        createdBy: firstOrder.createdBy,
+        waiterName: firstOrder.waiterName || getWaiterName(firstOrder.createdBy),
         orders: orderList, // Keep original orders for payment processing
         orderNumbers: orderList.map((o) => o.orderNumber),
         allItems,
         totalAmount,
-        status: firstgroup.status,
+        status: firstOrder.status,
         createdAt: firstOrder.createdAt,
       });
     });
