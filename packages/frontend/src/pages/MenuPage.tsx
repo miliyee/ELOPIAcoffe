@@ -343,11 +343,30 @@ const MenuPage: React.FC = () => {
     };
 
     // 🔥🔥 MERGE ORDERS: Check if there's already a pending order for this table from this waiter
-    const existingPendingOrder = orders.find((o: any) => 
-      o.tableId === currentTableId &&
-      o.createdBy === waiterId &&
-      o.status === 'pending' // Only merge with unpaid orders
-    );
+    console.log('[MenuPage] 🔗🔗🔗 === ORDER MERGE CHECK START ===');
+    console.log('[MenuPage] 🔗 Current table ID:', currentTableId);
+    console.log('[MenuPage] 🔗 Current waiter ID:', waiterId);
+    console.log('[MenuPage] 🔗 Total orders in context:', orders.length);
+    console.log('[MenuPage] 🔗 All orders:', orders);
+    
+    const existingPendingOrder = orders.find((o: any) => {
+      const matches = o.tableId === currentTableId && o.createdBy === waiterId && o.status === 'pending';
+      console.log(`[MenuPage] 🔗 Checking order ${o.orderNumber}:`, {
+        orderTableId: o.tableId,
+        matchesTable: o.tableId === currentTableId,
+        orderCreatedBy: o.createdBy,
+        matchesWaiter: o.createdBy === waiterId,
+        orderStatus: o.status,
+        matchesStatus: o.status === 'pending',
+        WILL_MERGE: matches
+      });
+      return matches;
+    });
+
+    console.log('[MenuPage] 🔗 Found existing pending order?', !!existingPendingOrder);
+    if (existingPendingOrder) {
+      console.log('[MenuPage] 🔗 Existing order details:', existingPendingOrder);
+    }
 
     if (existingPendingOrder) {
       // ✅ MERGE: Add new items to existing pending order
