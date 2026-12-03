@@ -346,10 +346,18 @@ const MenuPage: React.FC = () => {
     console.log('[MenuPage] 🔗🔗🔗 === ORDER MERGE CHECK START ===');
     console.log('[MenuPage] 🔗 Fetching FRESH orders from API before checking merge...');
     
-    const freshOrders = await fetchFreshOrders();
-    console.log('[MenuPage] 🔗 Fresh orders fetched:', freshOrders.length);
+    let freshOrders: any[] = [];
+    try {
+      freshOrders = await fetchFreshOrders();
+      console.log('[MenuPage] 🔗 Fresh orders fetched:', freshOrders.length);
+    } catch (error) {
+      console.error('[MenuPage] ❌ Error fetching fresh orders:', error);
+      alert(`Error fetching orders: ${error}`);
+    }
+    
     console.log('[MenuPage] 🔗 Current table ID:', currentTableId);
     console.log('[MenuPage] 🔗 Current waiter ID:', waiterId);
+    console.log('[MenuPage] 🔗 Looking for pending orders with same table and waiter...');
     
     const existingPendingOrder = freshOrders.find((o: any) => {
       const matches = o.tableId === currentTableId && o.createdBy === waiterId && o.status === 'pending';
@@ -368,6 +376,10 @@ const MenuPage: React.FC = () => {
     console.log('[MenuPage] 🔗 Found existing pending order?', !!existingPendingOrder);
     if (existingPendingOrder) {
       console.log('[MenuPage] 🔗 Existing order details:', existingPendingOrder);
+      alert(`🔗 MERGE: Found existing order ${existingPendingOrder.orderNumber}. Will merge new items.`);
+    } else {
+      console.log('[MenuPage] 🆕 No existing pending order found. Will create NEW order.');
+      alert(`🆕 NEW ORDER: No pending order found for table ${currentTableId}. Creating new order.`);
     }
 
     if (existingPendingOrder) {
