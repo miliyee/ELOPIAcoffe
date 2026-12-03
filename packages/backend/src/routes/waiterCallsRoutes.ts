@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import { asyncHandler } from '../middleware/errorHandler';
 
@@ -31,7 +31,7 @@ router.use('/', waiterCallsLimiter);
  * GET /api/waiter-calls
  * Get all waiter calls
  */
-router.get('/', asyncHandler(async (req, res) => {
+router.get('/', asyncHandler(async (req: Request, res: Response) => {
   console.log('[WAITER-CALLS] GET - Returning', waiterCalls.length, 'calls');
   res.json({
     success: true,
@@ -43,7 +43,7 @@ router.get('/', asyncHandler(async (req, res) => {
  * POST /api/waiter-calls
  * Create a new waiter call
  */
-router.post('/', asyncHandler(async (req, res) => {
+router.post('/', asyncHandler(async (req: Request, res: Response) => {
   const { id, tableId, tableNumber, status, timestamp, assignedWaiterId } = req.body;
   
   console.log('[WAITER-CALLS] POST - New call:', { tableId, tableNumber, assignedWaiterId });
@@ -73,7 +73,7 @@ router.post('/', asyncHandler(async (req, res) => {
  * PUT /api/waiter-calls/:id
  * Update waiter call status (e.g., accept call)
  */
-router.put('/:id', asyncHandler(async (req, res) => {
+router.put('/:id', asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const { status, acceptedAt } = req.body;
   
@@ -107,7 +107,7 @@ router.put('/:id', asyncHandler(async (req, res) => {
  * DELETE /api/waiter-calls/:id
  * Delete a waiter call
  */
-router.delete('/:id', asyncHandler(async (req, res) => {
+router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   
   console.log('[WAITER-CALLS] DELETE - Remove call:', id);

@@ -8,12 +8,12 @@ const JWT_REFRESH_EXPIRY = process.env.JWT_REFRESH_EXPIRY || '7d';
 
 export const generateTokens = (payload: JwtPayload) => {
   const accessToken = jwt.sign(payload, JWT_SECRET, {
-    expiresIn: JWT_EXPIRY,
-  });
+    expiresIn: JWT_EXPIRY as string,
+  } as jwt.SignOptions);
 
   const refreshToken = jwt.sign(payload, JWT_REFRESH_SECRET, {
-    expiresIn: JWT_REFRESH_EXPIRY,
-  });
+    expiresIn: JWT_REFRESH_EXPIRY as string,
+  } as jwt.SignOptions);
 
   return { accessToken, refreshToken, expiresIn: 900 };
 };

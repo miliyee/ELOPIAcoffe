@@ -26,8 +26,8 @@ export class OrderService {
       addOns?: string[];
       specialInstructions?: string;
     }>,
-    notes?: string,
-    userId: string
+    userId: string,
+    notes?: string
   ): Promise<Order> {
     const client = await beginTransaction();
 

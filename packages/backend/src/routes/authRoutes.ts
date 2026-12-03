@@ -99,10 +99,10 @@ router.post(
       throw new AppError('INVALID_REQUEST', 400, 'Current and new password are required');
     }
 
-    await AuthService.changePassword(req.user!.id, currentPassword, newPassword);
+    await AuthService.changePassword(req.user!.userId, currentPassword, newPassword);
 
     // Log audit
-    await AuditService.logAction(req.user!.id, AuditAction.UPDATE, 'users', req.user!.id, {
+    await AuditService.logAction(req.user!.userId, AuditAction.UPDATE, 'users', req.user!.userId, {
       action: 'password_change',
     });
 
@@ -130,14 +130,14 @@ router.post(
       // Use existing login logic to verify credentials
       const { user } = await AuthService.login(username, password);
       
-      console.log('[AUTH] ✅ Password verified for user:', user.username);
+      console.log('[AUTH] ✅ Password verified for user:', user.email);
       
       res.json({
         success: true,
         message: 'Password verified',
         data: {
           userId: user.id,
-          username: user.username,
+          email: user.email,
           role: user.role,
         },
         timestamp: new Date(),

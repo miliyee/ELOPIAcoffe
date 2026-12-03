@@ -21,8 +21,8 @@ router.post(
       req.body.tableSessionId,
       body.waiterId,
       body.items,
-      body.notes,
-      req.user!.userId
+      req.user!.userId,
+      body.notes
     );
 
     res.status(201).json({

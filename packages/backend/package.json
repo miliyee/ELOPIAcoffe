@@ -13,32 +13,33 @@
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {
-    "express": "^4.18.2",
-    "pg": "^8.8.0",
-    "socket.io": "^4.5.4",
-    "jsonwebtoken": "^9.0.0",
     "bcryptjs": "^2.4.3",
-    "dotenv": "^16.0.3",
     "cors": "^2.8.5",
-    "helmet": "^7.0.0",
+    "dotenv": "^16.0.3",
+    "express": "^4.18.2",
     "express-rate-limit": "^6.7.0",
-    "zod": "^3.21.4",
-    "uuid": "^9.0.0",
+    "helmet": "^7.0.0",
+    "jsonwebtoken": "^9.0.0",
+    "mongodb": "6.20.0",
+    "pg": "^8.8.0",
+    "qrcode": "^1.5.1",
     "sharp": "^0.32.0",
-    "qrcode": "^1.5.1"
+    "socket.io": "^4.5.4",
+    "uuid": "^9.0.0",
+    "zod": "^3.21.4"
   },
   "devDependencies": {
-    "typescript": "^5.1.6",
-    "@types/express": "^4.17.17",
-    "@types/node": "^20.4.0",
-    "@types/jsonwebtoken": "^9.0.2",
     "@types/bcryptjs": "^2.4.2",
+    "@types/express": "^4.17.17",
     "@types/jest": "^29.5.3",
-    "tsx": "^3.13.0",
+    "@types/jsonwebtoken": "^9.0.2",
+    "@types/node": "^20.4.0",
+    "@typescript-eslint/eslint-plugin": "^6.2.1",
+    "@typescript-eslint/parser": "^6.2.1",
+    "eslint": "^8.45.0",
     "jest": "^29.6.2",
     "ts-jest": "^29.1.1",
-    "eslint": "^8.45.0",
-    "@typescript-eslint/eslint-plugin": "^6.2.1",
-    "@typescript-eslint/parser": "^6.2.1"
+    "tsx": "^3.13.0",
+    "typescript": "^5.1.6"
   }
 }

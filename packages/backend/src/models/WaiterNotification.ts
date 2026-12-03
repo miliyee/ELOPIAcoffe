@@ -20,7 +20,7 @@ const waiterNotificationSchema = new mongoose.Schema<IWaiterNotification>(
     tableNumber: String,
     waiterId: { type: String, required: true, index: true },
     tableId: String,
-    items: { type: [mongoose.Schema.Types.Mixed], default: [] },
+    items: { type: mongoose.Schema.Types.Mixed, default: [] },
     status: { 
       type: String, 
       enum: ['pending', 'accepted', 'dismissed'], 
