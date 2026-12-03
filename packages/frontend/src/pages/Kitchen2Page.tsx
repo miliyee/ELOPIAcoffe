@@ -271,12 +271,11 @@ const Kitchen2Page: React.FC = () => {
     if (currentOrderCount > previousOrderCount) {
       console.log('[KITCHEN2] 🔥🔥🔥 NEW ORDER DETECTED! Playing voice notification. Orders:', ordersForBanner.map(o => o.orderNumber));
       
-      // 🔥🔥🔥 PLAY VOICE NOTIFICATION: "Attention, attention. New order for Kitchen 2"
+      // 🔥🔥🔥 PLAY AMHARIC VOICE ONLY: "አቴንሽን አቴንሽን" (Attention, attention)
       const newOrderNumbers = ordersForBanner.slice(-1).map(o => o.orderNumber).join(', ');
-      playVoiceNotification(`Attention, attention. New order ${newOrderNumbers} for Kitchen 2`);
+      playVoiceNotification(`አቴንሽን አቴንሽን. አዲስ ትዕዛዝ ${newOrderNumbers} ለኩሽና 2`);
       
-      // Also play kitchen sound
-      playKitchenOrderSound();
+      // 🔥 REMOVED: playKitchenOrderSound() - beep removed, voice only!
       
     } else if (currentOrderCount === 0 && previousOrderCount > 0) {
       // Orders cleared - stop any ongoing sounds

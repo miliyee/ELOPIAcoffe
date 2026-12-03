@@ -318,23 +318,25 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const clearPaidOrders = async () => {
-    console.log('[OrderContext] 🔥 AGGRESSIVELY clearing ALL COMPLETED/READY/PAID orders from database...');
+    console.log('[OrderContext] 🔥 SAFE CLEAR: Clearing ONLY completed/ready/preparing orders (NOT paid - cashier needs those!)');
     
     try {
-      // 🔥 Get ALL orders that should be cleared: completed, ready, preparing, paid
+      // 🔥🔥🔥 CRITICAL FIX: DO NOT DELETE 'paid' status orders!
+      // 'paid' = just paid in cashier, still needs to be visible until sent to kitchen
+      // Only delete: 'completed' (fully delivered), 'ready' (ready for pickup), 'preparing' (in kitchen)
       const ordersToDelete = orders.filter((order) => 
         order.status === 'completed' || 
         order.status === 'ready' || 
-        order.status === 'preparing' || 
-        order.status === 'paid'
+        order.status === 'preparing'
       );
       
       if (ordersToDelete.length === 0) {
-        console.log('[OrderContext] ✓ No orders to clear');
+        console.log('[OrderContext] ✓ No orders to clear (no completed/ready/preparing orders)');
         return;
       }
       
-      console.log(`[OrderContext] Found ${ordersToDelete.length} orders to delete (completed/ready/preparing/paid)`);
+      console.log(`[OrderContext] Found ${ordersToDelete.length} orders to delete (completed/ready/preparing ONLY - NOT paid!)`);
+      console.log('[OrderContext] 🔒 SAFETY: Keeping orders with status "pending" and "paid" (cashier needs them)');
       
       // Delete each order via API
       for (const order of ordersToDelete) {
@@ -348,12 +350,14 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
       }
       
-      // Remove from local state - only keep 'pending' orders
-      setOrders((prev) => prev.filter((order) => order.status === 'pending'));
+      // Remove from local state - keep 'pending' AND 'paid' orders (cashier needs both!)
+      setOrders((prev) => prev.filter((order) => 
+        order.status === 'pending' || order.status === 'paid'
+      ));
       
-      console.log('[OrderContext] ✅ All paid orders cleared from database and local state');
+      console.log('[OrderContext] ✅ Cleared completed/ready/preparing orders, kept pending+paid for cashier');
     } catch (error) {
-      console.error('[OrderContext] ❌ Error clearing paid orders:', error);
+      console.error('[OrderContext] ❌ Error clearing orders:', error);
     }
   };
 
@@ -489,10 +493,23 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // - 'paid' = just paid orders (payment complete, before going to kitchen)
     // Orders with 'preparing', 'ready', 'completed' status are IN KITCHEN/DELIVERED - NOT for cashier!
     console.log('[OrderContext] 🔥 getCashierOrders - All orders:', orders.length);
+    console.log('[OrderContext] 🔥 All order statuses:', orders.map(o => ({
+      orderNumber: o.orderNumber,
+      status: o.status,
+      id: o.id
+    })));
+    
     const cashierOrders = orders.filter((order) =>
       ['pending', 'paid'].includes(order.status)
     );
     console.log('[OrderContext] 🔥🔥 Cashier orders (pending + paid ONLY):', cashierOrders.length, 'statuses:', cashierOrders.map(o => o.status));
+    
+    // 🔥🔥🔥 CRITICAL CHECK: Are orders disappearing from memory?
+    if (orders.length > 0 && cashierOrders.length === 0) {
+      console.error('⚠️⚠️⚠️ [CRITICAL] NO CASHIER ORDERS but orders exist! All orders have non-pending/paid status!');
+      console.error('⚠️ This means orders changed status or were removed from memory!');
+    }
+    
     return cashierOrders;
   };
 
