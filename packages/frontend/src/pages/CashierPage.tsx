@@ -728,7 +728,7 @@ const CashierPage: React.FC = () => {
                         </td>
                         <td className="px-6 py-6 text-center">
                           <span className="text-base font-semibold text-gray-600">
-                            {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {new Date(group.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </td>
                         <td className="px-6 py-6 text-right">
@@ -737,8 +737,8 @@ const CashierPage: React.FC = () => {
                             {isAdmin && (
                               <button
                                 onClick={() => {
-                                  console.log('[CASHIER] 🔥 Admin initiated delete for order:', group.orders[0].id || group.orders[0]._id);
-                                  setDeleteConfirmModal({ isOpen: true, order });
+                                  console.log('[CASHIER] 🔥 Admin initiated delete for group:', group.groupKey);
+                                  setDeleteConfirmModal({ isOpen: true, order: group.orders[0] });
                                   setAdminPassword(''); // Reset password input
                                 }}
                                 className="px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg flex items-center gap-2"
