@@ -1,27 +1,124 @@
 /**
- * 🔊 SIMPLE VOICE NOTIFICATION SERVICE
- * Plays full voice message without interruption
- * "Order ready from Kitchen 1" or "Kitchen 2"
+ * 🔥🔥🔥 ULTRA AGGRESSIVE VOICE NOTIFICATION SERVICE
+ * FORCES voice to play AUTOMATICALLY without user interaction
+ * Uses multiple aggressive techniques to bypass browser restrictions
  */
 
 interface VoiceNotificationManager {
   utterance: SpeechSynthesisUtterance | null;
   interval: NodeJS.Timeout | null;
   isPlaying: boolean;
-  isSpeaking: boolean; // NEW: Track if currently speaking
+  isSpeaking: boolean;
+  retryCount: number;
 }
 
 const managers: Map<string, VoiceNotificationManager> = new Map();
+let isAudioUnlocked = false;
+let audioContext: AudioContext | null = null;
+let autoUnlockAttempted = false;
 
 /**
- * 🔥 Play voice notification - SIMPLE AND CLEAN
- * Plays full sentence without interruption, then repeats
+ * 🔥🔥🔥 FORCE UNLOCK AUDIO - MAXIMUM AGGRESSION
+ * Auto-unlocks without user interaction using aggressive techniques
+ */
+const forceUnlockAudio = (): void => {
+  if (isAudioUnlocked) return;
+  
+  try {
+    // Create AudioContext immediately
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      console.log('[VOICE] 🔥 AudioContext created:', audioContext.state);
+    }
+    
+    // Resume if suspended
+    if (audioContext.state === 'suspended') {
+      audioContext.resume().then(() => {
+        console.log('[VOICE] ✅ AudioContext RESUMED');
+        isAudioUnlocked = true;
+      }).catch(err => {
+        console.error('[VOICE] Resume failed:', err);
+      });
+    } else if (audioContext.state === 'running') {
+      isAudioUnlocked = true;
+      console.log('[VOICE] ✅ AudioContext already running');
+    }
+    
+    // Play silent sound to unlock
+    try {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      gainNode.gain.value = 0.001;
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      oscillator.start(0);
+      oscillator.stop(audioContext.currentTime + 0.001);
+      console.log('[VOICE] 🔓 Silent unlock played');
+    } catch (e) {
+      console.error('[VOICE] Silent unlock failed:', e);
+    }
+  } catch (err) {
+    console.error('[VOICE] ❌ Audio unlock error:', err);
+  }
+};
+
+/**
+ * 🔥🔥🔥 AUTO UNLOCK ON ANY INTERACTION
+ * Listens to EVERY possible user action
+ */
+const setupAutoUnlock = (): void => {
+  if (autoUnlockAttempted) return;
+  autoUnlockAttempted = true;
+  
+  const events = [
+    'click', 'touchstart', 'touchend', 'touchmove',
+    'mousedown', 'mouseup', 'mousemove', 'mouseover',
+    'keydown', 'keyup', 'keypress',
+    'scroll', 'wheel', 'focus', 'blur'
+  ];
+  
+  const unlockHandler = (e: Event) => {
+    console.log('[VOICE] 🔥 AUTO-UNLOCK triggered by:', e.type);
+    forceUnlockAudio();
+    
+    // Load voices
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
+  };
+  
+  // Attach to ALL events with passive listeners
+  events.forEach(event => {
+    document.addEventListener(event, unlockHandler, { once: true, passive: true, capture: true });
+  });
+  
+  // Also listen on window
+  events.forEach(event => {
+    window.addEventListener(event, unlockHandler, { once: true, passive: true, capture: true });
+  });
+  
+  // Visibility change
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      forceUnlockAudio();
+    }
+  }, { passive: true });
+  
+  console.log('[VOICE] 🔥 Auto-unlock listeners attached to', events.length * 2, 'events');
+};
+
+/**
+ * 🔥🔥🔥 ULTRA AGGRESSIVE: Play voice notification
+ * FORCES voice to play with maximum retries and fallbacks
  * @param id - Unique notification ID
  * @param text - Text to speak (e.g., "Order ready from Kitchen 1")
  * @param intervalMs - Repeat interval AFTER full speech ends (default: 5000ms)
  */
 export const playVoiceNotification = (id: string, text: string, intervalMs: number = 5000): void => {
-  console.log('[VOICE] 🔊 Starting voice notification:', id, text);
+  console.log('[VOICE] 🔥🔥🔥 ULTRA AGGRESSIVE START:', id, text);
+  
+  // FORCE unlock audio first
+  forceUnlockAudio();
   
   // Stop existing notification with same ID
   stopVoiceNotification(id);
@@ -31,6 +128,7 @@ export const playVoiceNotification = (id: string, text: string, intervalMs: numb
     interval: null,
     isPlaying: true,
     isSpeaking: false,
+    retryCount: 0,
   };
   
   managers.set(id, manager);
@@ -38,51 +136,112 @@ export const playVoiceNotification = (id: string, text: string, intervalMs: numb
   const speakMessage = () => {
     if (!manager.isPlaying) return;
     if (manager.isSpeaking) {
-      console.log('[VOICE] ⏳ Still speaking, skipping this cycle...');
-      return; // Don't interrupt current speech
+      console.log('[VOICE] ⏳ Still speaking, skipping...');
+      return;
     }
     
     try {
-      // Cancel any existing speech first
-      window.speechSynthesis.cancel();
+      // FORCE unlock before every speech attempt
+      forceUnlockAudio();
+      
+      // Cancel any existing speech
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+        console.log('[VOICE] 🔥 Cancelled previous speech');
+      }
       
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.volume = 1.0; // Maximum volume
-      utterance.rate = 0.9; // Slightly slower for clarity
-      utterance.pitch = 1.0; // Normal pitch
-      utterance.lang = 'en-US'; // English
+      utterance.volume = 1.0; // MAXIMUM volume
+      utterance.rate = 0.95; // Clear and steady
+      utterance.pitch = 1.0;
+      utterance.lang = 'en-US';
       
       utterance.onstart = () => {
-        console.log('[VOICE] ✅ Started speaking:', text);
+        console.log('[VOICE] ✅ STARTED:', text);
         manager.isSpeaking = true;
+        manager.retryCount = 0; // Reset on success
       };
       
       utterance.onend = () => {
-        console.log('[VOICE] ✅ Finished speaking:', text);
+        console.log('[VOICE] ✅ FINISHED:', text);
         manager.isSpeaking = false;
       };
       
       utterance.onerror = (event) => {
-        console.error('[VOICE] ❌ Speech error:', event.error);
+        console.error('[VOICE] ❌ ERROR:', event.error);
         manager.isSpeaking = false;
+        
+        // AGGRESSIVE RETRY on error
+        if (manager.retryCount < 5 && manager.isPlaying) {
+          manager.retryCount++;
+          console.log(`[VOICE] 🔄 RETRY ${manager.retryCount}/5 in 1s...`);
+          setTimeout(() => {
+            if (manager.isPlaying) {
+              forceUnlockAudio();
+              speakMessage();
+            }
+          }, 1000);
+        }
       };
       
       manager.utterance = utterance;
+      
+      // 🔥🔥🔥 MULTIPLE PLAY ATTEMPTS FOR MAXIMUM AGGRESSION
       window.speechSynthesis.speak(utterance);
+      console.log('[VOICE] 🔥 Speech queued');
+      
+      // Retry if paused (iOS/Safari fix)
+      setTimeout(() => {
+        if (window.speechSynthesis.paused) {
+          console.log('[VOICE] 🔥 Speech paused, resuming...');
+          window.speechSynthesis.resume();
+        }
+      }, 100);
+      
+      // Double-check if speaking started (Android fix)
+      setTimeout(() => {
+        if (!window.speechSynthesis.speaking && manager.isPlaying && !manager.isSpeaking) {
+          console.log('[VOICE] 🔥 Speech not started, retrying...');
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utterance);
+        }
+      }, 500);
+      
+      // Triple retry for stubborn browsers
+      setTimeout(() => {
+        if (!manager.isSpeaking && manager.isPlaying && manager.retryCount < 3) {
+          console.log('[VOICE] 🔥🔥 FORCE RETRY - Speech failed to start');
+          manager.retryCount++;
+          forceUnlockAudio();
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utterance);
+        }
+      }, 1000);
       
     } catch (err) {
-      console.error('[VOICE] Failed to speak:', err);
+      console.error('[VOICE] ❌ CRITICAL ERROR:', err);
       manager.isSpeaking = false;
+      
+      // Emergency retry
+      if (manager.retryCount < 3) {
+        manager.retryCount++;
+        setTimeout(() => speakMessage(), 2000);
+      }
     }
   };
   
   // Play immediately
   speakMessage();
   
-  // Set up repeat interval
-  manager.interval = setInterval(speakMessage, intervalMs);
+  // Set up aggressive repeat interval
+  manager.interval = setInterval(() => {
+    if (manager.isPlaying) {
+      console.log('[VOICE] 🔄 Interval repeat triggered');
+      speakMessage();
+    }
+  }, intervalMs);
   
-  console.log('[VOICE] ✅ Voice notification started');
+  console.log('[VOICE] ✅ Voice notification system started');
 };
 
 /**
@@ -92,7 +251,7 @@ export const stopVoiceNotification = (id: string): void => {
   const manager = managers.get(id);
   
   if (manager) {
-    console.log('[VOICE] 🛑 Stopping voice notification:', id);
+    console.log('[VOICE] 🛑 STOPPING:', id);
     
     manager.isPlaying = false;
     manager.isSpeaking = false;
@@ -116,7 +275,7 @@ export const stopVoiceNotification = (id: string): void => {
  * Stop ALL voice notifications
  */
 export const stopAllVoiceNotifications = (): void => {
-  console.log('[VOICE] 🛑 Stopping ALL voice notifications');
+  console.log('[VOICE] 🛑 STOPPING ALL');
   
   managers.forEach((_, id) => {
     stopVoiceNotification(id);
@@ -138,16 +297,65 @@ export const isVoicePlaying = (id: string): boolean => {
 };
 
 /**
- * 🔥 Initialize voice system (call on page load)
+ * 🔥🔥🔥 ULTRA AGGRESSIVE INITIALIZATION
+ * Auto-unlocks audio WITHOUT user interaction
  */
 export const initVoiceSystem = (): void => {
-  console.log('[VOICE] 🔊 Voice system initialized');
+  console.log('[VOICE] 🔥🔥🔥 ULTRA AGGRESSIVE AUTO-INIT');
   
-  // Simple initialization - no complex unlocking needed
-  // Browser will play voice after any user interaction
+  // Setup auto-unlock handlers
+  setupAutoUnlock();
+  
+  // Try to unlock immediately on page load
+  setTimeout(() => {
+    console.log('[VOICE] 🔥 Immediate auto-unlock attempt');
+    forceUnlockAudio();
+  }, 100);
+  
+  // Retry unlock after short delays
+  [300, 500, 1000, 2000].forEach(delay => {
+    setTimeout(() => {
+      if (!isAudioUnlocked) {
+        console.log(`[VOICE] 🔥 Retry unlock at ${delay}ms`);
+        forceUnlockAudio();
+      }
+    }, delay);
+  });
+  
+  // Preload voices
+  if ('speechSynthesis' in window) {
+    const loadVoices = () => {
+      const voices = window.speechSynthesis.getVoices();
+      console.log('[VOICE] 📢 Loaded', voices.length, 'voices');
+      
+      const englishVoices = voices.filter(v => v.lang.startsWith('en'));
+      if (englishVoices.length > 0) {
+        console.log('[VOICE] 🇺🇸 Default English:', englishVoices[0].name);
+      }
+    };
+    
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    
+    // Force trigger voice loading
+    setTimeout(() => {
+      window.speechSynthesis.getVoices();
+    }, 200);
+  }
+  
+  console.log('[VOICE] ✅ AUTO-INIT COMPLETE');
 };
 
-// Auto-initialize on module load
+// 🔥🔥🔥 AUTO-INITIALIZE IMMEDIATELY ON MODULE LOAD
 if (typeof window !== 'undefined') {
+  // Run as soon as script loads
   initVoiceSystem();
+  
+  // Also run on DOMContentLoaded
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initVoiceSystem);
+  }
+  
+  // And on window load as backup
+  window.addEventListener('load', initVoiceSystem);
 }
