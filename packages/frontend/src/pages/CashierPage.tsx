@@ -266,69 +266,18 @@ const CashierPage: React.FC = () => {
               {/* Icon - Right */}
               <div className="flex items-center gap-2 flex-shrink-0">
                 {/* DELETE ALL CASHIER ORDERS - ULTRA AGGRESSIVE - Admin Only */}
-                {isAdmin && cashierOrders.length > 0 && (
+                {/* 🔥🔥🔥 DELETE ALL BUTTON - COMPLETELY DISABLED FOR SAFETY
+                     This button was causing accidental mass deletions.
+                     Use individual order delete buttons instead.
+                     If you absolutely need to delete all orders, do it from database admin panel.
+                */}
+                {false && isAdmin && cashierOrders.length > 0 && (
                   <button
-                    onClick={async () => {
-                      const totalOrders = cashierOrders.length;
-                      const pendingCount = pendingOrders.length;
-                      const paidCount = completedOrders.length;
-                      
-                      console.log('🔥🔥🔥 [ULTRA AGGRESSIVE] DELETE ALL CASHIER ORDERS');
-                      console.log('🔥 Total orders to delete:', totalOrders);
-                      console.log('🔥 Pending/Ready:', pendingCount);
-                      console.log('🔥 Paid:', paidCount);
-                      console.log('🔥 All orders:', cashierOrders);
-                      
-                      if (window.confirm(`⚠️⚠️⚠️ DELETE ALL CASHIER ORDERS? ⚠️⚠️⚠️\n\n${totalOrders} TOTAL ORDERS will be PERMANENTLY DELETED:\n• ${pendingCount} Pending/Ready orders\n• ${paidCount} Paid orders\n\nTHIS WILL CLEAR EVERYTHING!\n\n⚠️ CANNOT BE UNDONE!\n⚠️ ADMIN ONLY - EXTREME CAUTION!`)) {
-                        try {
-                          console.log('🔥🔥🔥 [ULTRA AGGRESSIVE] Starting mass deletion...');
-                          
-                          let deletedCount = 0;
-                          let errorCount = 0;
-                          const errors: any[] = [];
-                          
-                          // DELETE EVERY SINGLE ORDER - NO FILTERS
-                          for (const order of cashierOrders) {
-                            try {
-                              // Try all possible ID fields
-                              const orderId = order._id || order.id || order.orderId;
-                              console.log(`🔥 [DELETE] Attempting: ${orderId} (Status: ${order.status})`);
-                              
-                              await deleteOrder(orderId);
-                              deletedCount++;
-                              console.log(`✅ [DELETE] Success: ${orderId}`);
-                            } catch (err) {
-                              errorCount++;
-                              errors.push({ order, error: err });
-                              console.error(`❌ [DELETE] Failed:`, order, err);
-                            }
-                          }
-                          
-                          console.log('🔥 [RESULTS] Deleted:', deletedCount);
-                          console.log('🔥 [RESULTS] Failed:', errorCount);
-                          if (errors.length > 0) {
-                            console.error('🔥 [RESULTS] Errors:', errors);
-                          }
-                          
-                          if (deletedCount > 0) {
-                            alert(`✅ DELETED ${deletedCount} ORDERS!\n\n${errorCount > 0 ? `⚠️ ${errorCount} orders failed.\nCheck console for details.` : 'ALL orders removed successfully!'}`);
-                            window.location.reload();
-                          } else {
-                            alert(`❌ FAILED TO DELETE ANY ORDERS!\n\nCheck console (F12) for error details.`);
-                          }
-                        } catch (error) {
-                          console.error('❌ [ULTRA AGGRESSIVE] Critical error:', error);
-                          alert('CRITICAL ERROR: ' + (error as any).message + '\n\nCheck console for details.');
-                        }
-                      }
-                    }}
-                    className="px-3 py-2 bg-gradient-to-r from-red-700 to-red-900 hover:from-red-800 hover:to-red-950 text-white rounded-lg font-black text-xs transition-all shadow-lg hover:shadow-xl flex items-center gap-1.5 border-2 border-red-950 animate-pulse"
+                    disabled
+                    className="px-3 py-2 bg-gray-400 text-white rounded-lg font-black text-xs opacity-50 cursor-not-allowed flex items-center gap-1.5"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={3}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                    <span className="hidden sm:inline">🗑️ DELETE ALL ({cashierOrders.length})</span>
-                    <span className="sm:hidden">🗑️ ALL</span>
+                    <span className="hidden sm:inline">🚫 DELETE ALL DISABLED</span>
+                    <span className="sm:hidden">🚫 DISABLED</span>
                   </button>
                 )}
                 
