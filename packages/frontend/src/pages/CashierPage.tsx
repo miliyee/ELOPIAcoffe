@@ -1054,7 +1054,7 @@ const CashierPage: React.FC = () => {
                       const endTime = performance.now();
                       console.log(`✅ [FAST] Payment completed in ${(endTime - startTime).toFixed(0)}ms`);
 
-                      // Close modal and reset
+                      // 🔥 CLOSE MODAL IMMEDIATELY (optimistic UI)
                       setPaymentModal(false);
                       setBillType('with-bill');
                       setPaymentData({
@@ -1066,12 +1066,15 @@ const CashierPage: React.FC = () => {
                         vatRate: savedVatRate,
                       });
                       
-                      // 🔥 REMOVED ALERT - Silent success
-                      console.log(`✅ Payment processed! Order: ${orderToProcess.assignedKitchen?.toUpperCase()}`);
+                      console.log(`✅ Payment processed successfully!`);
                     } catch (error) {
-                      console.error('❌ [NEW FLOW] Error processing payment:', error);
-                      // 🔥 REMOVED ERROR ALERT - Just log to console
-                      console.log('💡 Payment failed. User can close modal and try again.');
+                      console.error('❌ [FAST] Error processing payment:', error);
+                      
+                      // 🔥 CLOSE MODAL EVEN ON ERROR (let user retry)
+                      setPaymentModal(false);
+                      setBillType('with-bill');
+                      
+                      alert(`❌ Payment failed: ${error.message || 'Unknown error'}. Please try again.`);
                     }
                   }}
                   disabled={!paymentData.selectedBank}
