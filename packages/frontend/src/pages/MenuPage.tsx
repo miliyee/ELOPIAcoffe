@@ -24,7 +24,7 @@ const MenuPage: React.FC = () => {
   const location = useLocation();
   const locationState = location.state as LocationState;
   const menuContextItems = useMenuContext().items;
-  const { addOrder } = useOrderContext();
+  const { addOrder, updateOrder, orders } = useOrderContext();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItemWithDetails[]>([]);
   const [filteredItems, setFilteredItems] = useState<MenuItemWithDetails[]>([]);
@@ -224,7 +224,7 @@ const MenuPage: React.FC = () => {
     setCartItems(cartItems.filter((_, i) => i !== index));
   };
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     console.log('[MenuPage] 🔴 CHECKOUT STARTED');
     
     if (cartItems.length === 0) {
@@ -343,7 +343,6 @@ const MenuPage: React.FC = () => {
     };
 
     // 🔥🔥 MERGE ORDERS: Check if there's already a pending order for this table from this waiter
-    const { orders } = useOrderContext.getState();
     const existingPendingOrder = orders.find((o: any) => 
       o.tableId === currentTableId &&
       o.createdBy === waiterId &&
@@ -373,8 +372,7 @@ const MenuPage: React.FC = () => {
       console.log('[MenuPage] 🔗 Updated total:', updatedOrder.totalAmount);
       
       // Update the existing order
-      const { updateOrder } = useOrderContext.getState();
-      updateOrder(existingPendingOrder.id || existingPendingOrder._id, updatedOrder);
+      await updateOrder(existingPendingOrder.id || existingPendingOrder._id, updatedOrder);
       
       console.log('[MenuPage] ✅ Order merged successfully');
     } else {
@@ -408,7 +406,7 @@ const MenuPage: React.FC = () => {
       console.log('[MenuPage] 🟠 - Status: pending (CASHIER)');
       console.log('[MenuPage] 🟠 - Pre-assigned Kitchen (after payment):', order.assignedKitchen);
       console.log('[MenuPage] 🟠 Full order:', order);
-      addOrder(order);
+      await addOrder(order);
     }
 
     // Clear cart and localStorage
