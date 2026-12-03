@@ -45,6 +45,19 @@ interface OrderContextType {
 
 const OrderContext = createContext<OrderContextType | undefined>(undefined);
 
+// 🔥🔥🔥 GLOBAL EVENT SYSTEM FOR READY ORDERS
+// This allows ANY component to listen for ready order events
+export const READY_ORDER_EVENT = 'ORDER_BECAME_READY';
+
+export const emitReadyOrderEvent = (order: Order) => {
+  console.log('🔥🔥🔥 [GLOBAL EVENT] Emitting ready order event:', order.orderNumber);
+  const event = new CustomEvent(READY_ORDER_EVENT, { 
+    detail: { order },
+    bubbles: true 
+  });
+  window.dispatchEvent(event);
+};
+
 export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -78,6 +91,12 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         
         // Detect NEW ready orders that weren't ready before
         const newReadyOrders = readyOrders.filter((o: any) => !previousReadyOrderIds.has(o.id || o._id));
+        
+        // 🔥🔥🔥 EMIT GLOBAL EVENTS FOR NEW READY ORDERS
+        newReadyOrders.forEach((order: any) => {
+          console.log('🔥🔥🔥 [OrderContext] NEW READY ORDER DETECTED:', order.orderNumber);
+          emitReadyOrderEvent(order);
+        });
         
         // Always log new ready count for cross-device sync verification
         console.log(`✅ [OrderContext] Loaded ${ordersWithDates.length} orders (${readyOrders.length} ready, ${newReadyOrders.length} new ready)`);

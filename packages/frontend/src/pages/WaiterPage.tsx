@@ -20,56 +20,56 @@ const WaiterPage: React.FC = () => {
   const { orders: contextOrders } = useOrderContext();
   const orders = contextOrders || [];
   
-  // 🔥🔥🔥 ULTRA AGGRESSIVE: Direct ready order detection from orders array
-  // Bypass complex notification API - just watch the orders directly!
-  const [previousOrderStatuses, setPreviousOrderStatuses] = React.useState<Map<string, string>>(new Map());
-  
+  // 🔥🔥🔥 ULTRA AGGRESSIVE: Listen for global ready order events
   React.useEffect(() => {
-    if (!waiterId || orders.length === 0) return;
-    
-    // Check each order for status changes to 'ready'
-    orders.forEach(order => {
-      const orderId = order.id || order._id;
-      const currentStatus = order.status;
-      const previousStatus = previousOrderStatuses.get(orderId);
+    const handleReadyOrder = (event: any) => {
+      const order = event.detail?.order;
+      if (!order || !waiterId) return;
       
-      // Detect transition to 'ready' status
-      if (currentStatus === 'ready' && previousStatus && previousStatus !== 'ready') {
-        // This order just became ready!
-        const isMyOrder = order.createdBy === waiterId;
+      const isMyOrder = order.createdBy === waiterId;
+      
+      if (isMyOrder) {
+        console.log('🔥🔥🔥 [WAITER] RECEIVED READY ORDER EVENT:', {
+          orderNumber: order.orderNumber,
+          orderId: order.id || order._id,
+          status: order.status,
+          table: order.tableNumber,
+          createdBy: order.createdBy,
+          myWaiterId: waiterId
+        });
         
-        if (isMyOrder) {
-          console.log('🔥🔥🔥 [WAITER] DETECTED READY ORDER:', {
-            orderNumber: order.orderNumber,
-            orderId: orderId,
-            previousStatus: previousStatus,
-            currentStatus: currentStatus,
-            table: order.tableNumber
+        // Force show banner
+        setShowReadyBanner(true);
+        
+        // Play notification sound
+        playNotificationSound();
+        
+        // Play voice notification
+        const tableText = order.tableNumber || 'unknown';
+        playVoiceNotification(`Order ${order.orderNumber} for table ${tableText} is ready`);
+        
+        // Show browser notification if permitted
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('Order Ready!', {
+            body: `Order ${order.orderNumber} for Table ${tableText} is ready for pickup`,
+            icon: '/elopia-logo.png',
+            tag: order.id || order._id,
+            requireInteraction: true // Keep notification visible until user interacts
           });
-          
-          // Play notification sound
-          playNotificationSound();
-          
-          // Play voice notification
-          playVoiceNotification(`Order ${order.orderNumber} for table ${order.tableNumber} is ready`);
-          
-          // Show browser notification if permitted
-          if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification('Order Ready!', {
-              body: `Order ${order.orderNumber} for Table ${order.tableNumber} is ready for pickup`,
-              icon: '/elopia-logo.png',
-              tag: orderId // Prevent duplicate notifications
-            });
-          }
         }
+        
+        // Force re-render
+        setForceUpdate(prev => prev + 1);
       }
-      
-      // Update status tracking
-      previousOrderStatuses.set(orderId, currentStatus);
-    });
+    };
     
-    setPreviousOrderStatuses(new Map(previousOrderStatuses));
-  }, [orders, waiterId]);
+    // Listen for ready order events
+    window.addEventListener('ORDER_BECAME_READY', handleReadyOrder as EventListener);
+    
+    return () => {
+      window.removeEventListener('ORDER_BECAME_READY', handleReadyOrder as EventListener);
+    };
+  }, [waiterId]);
   
   // Request notification permission on mount
   React.useEffect(() => {
