@@ -739,7 +739,7 @@ const CashierPage: React.FC = () => {
                                     paymentReason: '',
                                     vatRate: savedVatRate, // 🔥 Use saved VAT rate
                                     waiterName: waiterName,
-                                    waiterId: order.createdBy,
+                                    waiterId: group.createdBy,
                                   } as any);
                                   setShowBankDropdown(false);
                                   setBillType('with-bill'); // 🔥 Reset to default
@@ -1187,7 +1187,7 @@ const CashierPage: React.FC = () => {
                   <div className="flex-1">
                     <p className="text-sm font-semibold text-red-900">Permanent Deletion</p>
                     <p className="text-xs text-red-700 mt-1">
-                      You are about to permanently delete Order <strong>#{deleteConfirmModal.order.orderNumber.join(", ")}</strong>
+                      You are about to permanently delete Order <strong>#{Array.isArray(deleteConfirmModal.order.orderNumbers) ? deleteConfirmModal.order.orderNumbers.join(", ") : deleteConfirmModal.order.orderNumber}</strong>
                     </p>
                     <p className="text-xs text-red-600 mt-1">
                       This order will be removed from Cashier, Finance, and all records. This action cannot be undone.
@@ -1201,7 +1201,7 @@ const CashierPage: React.FC = () => {
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <p className="text-gray-500 text-xs">Order Number</p>
-                      <p className="font-semibold text-gray-900">#{deleteConfirmModal.order.orderNumber.join(", ")}</p>
+                      <p className="font-semibold text-gray-900">#{Array.isArray(deleteConfirmModal.order.orderNumbers) ? deleteConfirmModal.order.orderNumbers.join(", ") : deleteConfirmModal.order.orderNumber}</p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-xs">Table</p>
@@ -1288,25 +1288,51 @@ const CashierPage: React.FC = () => {
 
                       console.log('[CASHIER] ✅ Password verified! Proceeding with deletion...');
                       
-                      const orderId = deleteConfirmModal.order.id || deleteConfirmModal.order._id;
+                      const orderToDelete = deleteConfirmModal.order;
                       
-                      // 🔥 AGGRESSIVE: Delete associated transaction from Finance first
-                      console.log('[CASHIER] 🔥 Finding and deleting associated transaction...');
-                      const associatedTransaction = transactions.find(t => t.orderId === orderId);
-                      
-                      if (associatedTransaction) {
-                        console.log('[CASHIER] 🔥 Found transaction:', associatedTransaction.id);
-                        await deleteTransaction(associatedTransaction.id);
-                        console.log('[CASHIER] ✅ Transaction deleted from Finance');
+                      // 🔥 GROUPED ORDERS: Delete ALL original orders in the group
+                      if (orderToDelete.originalOrders && orderToDelete.originalOrders.length > 1) {
+                        console.log('[CASHIER] 🔥 Deleting', orderToDelete.originalOrders.length, 'orders in group');
+                        
+                        for (const originalOrder of orderToDelete.originalOrders) {
+                          const orderId = originalOrder.id || originalOrder._id;
+                          
+                          // Delete associated transaction
+                          const associatedTransaction = transactions.find(t => t.orderId === orderId);
+                          if (associatedTransaction) {
+                            console.log('[CASHIER] 🔥 Found transaction for order', originalOrder.orderNumber, ':', associatedTransaction.id);
+                            await deleteTransaction(associatedTransaction.id);
+                            console.log('[CASHIER] ✅ Transaction deleted from Finance');
+                          }
+                          
+                          // Delete the order
+                          await deleteOrder(orderId);
+                          console.log('[CASHIER] ✅ Order', originalOrder.orderNumber, 'deleted successfully');
+                        }
+                        
+                        alert(`✅ Deleted ${orderToDelete.originalOrders.length} orders and associated transactions!`);
                       } else {
-                        console.log('[CASHIER] ⚠️ No associated transaction found for order:', orderId);
+                        // Single order
+                        const orderId = orderToDelete.id || orderToDelete._id;
+                        
+                        // 🔥 AGGRESSIVE: Delete associated transaction from Finance first
+                        console.log('[CASHIER] 🔥 Finding and deleting associated transaction...');
+                        const associatedTransaction = transactions.find(t => t.orderId === orderId);
+                        
+                        if (associatedTransaction) {
+                          console.log('[CASHIER] 🔥 Found transaction:', associatedTransaction.id);
+                          await deleteTransaction(associatedTransaction.id);
+                          console.log('[CASHIER] ✅ Transaction deleted from Finance');
+                        } else {
+                          console.log('[CASHIER] ⚠️ No associated transaction found for order:', orderId);
+                        }
+                        
+                        // Now delete the order
+                        await deleteOrder(orderId);
+                        
+                        console.log('[CASHIER] ✅ Order deleted successfully');
+                        alert('✅ Order and associated transaction deleted successfully!');
                       }
-                      
-                      // Now delete the order
-                      await deleteOrder(orderId);
-                      
-                      console.log('[CASHIER] ✅ Order deleted successfully');
-                      alert('✅ Order and associated transaction deleted successfully!');
                       
                       setDeleteConfirmModal({ isOpen: false, order: null });
                       setAdminPassword('');
