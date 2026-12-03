@@ -305,7 +305,8 @@ const CashierPage: React.FC = () => {
                             alert(`✅ Successfully deleted ${successCount} pending order(s)!\n\n` +
                                   `All pending orders have been removed from Cashier, Kitchen, and Waiter systems.` +
                                   (failCount > 0 ? `\n\n⚠️ ${failCount} order(s) failed to delete.` : ''));
-                            window.location.reload();
+                            // 🚀 INSTANT REFRESH: Use context refresh instead of full page reload
+                            await fetchFreshOrders();
                           } else {
                             alert(`❌ Failed to delete orders. Please try again.`);
                           }
@@ -352,7 +353,8 @@ const CashierPage: React.FC = () => {
                           console.log('🔥 [CASHIER] Clearing all paid orders...');
                           await clearPaidOrders();
                           alert('✅ All paid orders deleted successfully!');
-                          window.location.reload();
+                          // 🚀 INSTANT REFRESH: Use context refresh instead of full page reload
+                          await fetchFreshOrders();
                         } catch (error) {
                           console.error('❌ Error clearing paid orders:', error);
                           alert('Error: ' + (error as any).message);

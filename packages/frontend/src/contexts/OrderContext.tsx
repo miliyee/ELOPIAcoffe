@@ -147,9 +147,9 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     let isTabVisible = true;
     
     const startPolling = () => {
-      // 🔥 AGGRESSIVE POLLING: 1 second when active (for instant waiter notifications)
-      // 10 seconds when tab hidden (reduce server load)
-      const pollInterval = isTabVisible ? 1000 : 10000;
+      // 🚀 OPTIMIZED POLLING: 2 seconds when active (balanced speed & server load)
+      // 15 seconds when tab hidden (reduce server load)
+      const pollInterval = isTabVisible ? 2000 : 15000;
       interval = setInterval(fetchOrders, pollInterval);
       console.log(`🔥 [OrderContext] Polling every ${pollInterval}ms (tab visible: ${isTabVisible})`);
     };

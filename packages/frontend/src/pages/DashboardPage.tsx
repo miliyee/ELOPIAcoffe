@@ -236,8 +236,8 @@ const DashboardPage: React.FC = () => {
 
     fetchDashboardStats();
     
-    // Refresh every 5 seconds for real-time updates
-    const interval = setInterval(fetchDashboardStats, 5000);
+    // Refresh every 10 seconds for real-time updates (optimized)
+    const interval = setInterval(fetchDashboardStats, 10000);
     return () => clearInterval(interval);
   }, []);
 

@@ -807,12 +807,13 @@ const FinancePage: React.FC = () => {
                             '✅ Expenses cleared\n' +
                             '✅ ALL ORDERS CLEARED (waiter/kitchen reset to empty)\n' +
                             '✅ Only pending orders preserved\n\n' +
-                            '⚡ Page will reload...');
+                            '⚡ Refreshing data...');
                       
-                      // 6. Force page reload
-                      setTimeout(() => {
-                        window.location.reload();
-                      }, 1000);
+                      // 🚀 INSTANT REFRESH: Use context refresh instead of delayed page reload
+                      await Promise.all([
+                        clearAllTransactions(),
+                        clearAllExpenses()
+                      ]);
                       
                     } catch (error) {
                       console.error('❌ ERROR during finance reset:', error);

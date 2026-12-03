@@ -33,10 +33,7 @@ export const LogoutButton: React.FC<LogoutButtonProps> = ({
       // Call logout from store (clears session, records attendance)
       logout();
       
-      // Small delay for smooth transition
-      await new Promise(resolve => setTimeout(resolve, 300));
-      
-      // Navigate to login
+      // 🚀 INSTANT NAVIGATION: No artificial delay
       navigate('/login', { replace: true });
     } catch (error) {
       console.error('[LOGOUT] Error:', error);

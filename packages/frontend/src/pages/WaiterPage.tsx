@@ -407,8 +407,8 @@ const WaiterPage: React.FC = () => {
     // Fetch immediately
     fetchReadyNotifications();
     
-    // 🔥 AGGRESSIVE POLLING: Check every 2 seconds (instead of 5)
-    const interval = setInterval(fetchReadyNotifications, 2000);
+    // 🚀 OPTIMIZED: Check every 3 seconds (balanced for responsiveness)
+    const interval = setInterval(fetchReadyNotifications, 3000);
     
     return () => clearInterval(interval);
   }, [waiterId, orders]);

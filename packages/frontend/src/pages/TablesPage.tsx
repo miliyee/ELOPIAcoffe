@@ -79,9 +79,9 @@ const TablesPage: React.FC = () => {
       }
     };
     
-    // Poll immediately and then every 3 seconds
+    // Poll immediately and then every 5 seconds (optimized)
     pollTableStatuses();
-    const interval = setInterval(pollTableStatuses, 3000);
+    const interval = setInterval(pollTableStatuses, 5000);
     return () => clearInterval(interval);
   }, [tables]);
 

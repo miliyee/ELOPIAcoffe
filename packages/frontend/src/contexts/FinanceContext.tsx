@@ -74,7 +74,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     let isTabVisible = true;
     
     const startPolling = () => {
-      const pollInterval = isTabVisible ? 15000 : 120000; // 15s / 2min
+      const pollInterval = isTabVisible ? 30000 : 180000; // 30s / 3min (optimized)
       interval = setInterval(fetchTransactions, pollInterval);
     };
     
