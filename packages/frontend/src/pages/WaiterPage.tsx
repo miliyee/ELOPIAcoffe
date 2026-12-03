@@ -20,6 +20,36 @@ const WaiterPage: React.FC = () => {
   const { orders: contextOrders } = useOrderContext();
   const orders = contextOrders || [];
   
+  // 🔥🔥🔥 AUDIO UNLOCK STATE
+  const [audioUnlocked, setAudioUnlocked] = React.useState(false);
+  const [showUnlockButton, setShowUnlockButton] = React.useState(true);
+  
+  // 🔥🔥🔥 FORCE AUDIO UNLOCK ON BUTTON CLICK
+  const unlockAudio = () => {
+    console.log('[WAITER] 🔓 UNLOCKING AUDIO - User clicked button');
+    
+    // Test voice immediately
+    if ('speechSynthesis' in window) {
+      const test = new SpeechSynthesisUtterance('ሰላም'); // Amharic "Hello"
+      test.volume = 1.0;
+      test.rate = 0.85;
+      test.lang = 'am-ET';
+      
+      const voices = window.speechSynthesis.getVoices();
+      const amharicVoice = voices.find(v => v.lang.startsWith('am'));
+      if (amharicVoice) {
+        test.voice = amharicVoice;
+        console.log('[WAITER] 🔊 Testing with:', amharicVoice.name);
+      }
+      
+      window.speechSynthesis.speak(test);
+      console.log('[WAITER] ✅ Audio unlocked successfully!');
+    }
+    
+    setAudioUnlocked(true);
+    setShowUnlockButton(false);
+  };
+  
   // 🔥🔥🔥 ULTRA AGGRESSIVE: Listen for global ready order events
   React.useEffect(() => {
     console.log('🔥🔥🔥 [WAITER] Setting up ready order event listener, waiterId:', waiterId);
@@ -1053,7 +1083,35 @@ const WaiterPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-orange-50 to-gray-100 pb-24">
-      <div className="max-w-7xl mx-auto px-2 py-2 lg:px-6 lg:py-4">
+      
+      {/* 🔥🔥🔥 AUDIO UNLOCK BUTTON - MUST CLICK TO ENABLE SOUND */}
+      {showUnlockButton && (
+        <div className="fixed top-0 left-0 right-0 z-[9999] bg-gradient-to-r from-orange-600 to-red-600 text-white py-3 px-4 shadow-2xl border-b-4 border-orange-800">
+          <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2">
+              <svg className="w-6 h-6 sm:w-8 sm:h-8 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M18 3a1 1 0 00-1.196-.98l-10 2A1 1 0 006 5v9.114A4.369 4.369 0 005 14c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V7.82l8-1.6v5.894A4.37 4.37 0 0015 12c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2V3z" />
+              </svg>
+              <div>
+                <h2 className="text-sm sm:text-base font-black uppercase tracking-wide">🔊 ድምፅ ያስፈልጋል</h2>
+                <p className="text-xs text-white/90 hidden sm:block">Click to enable voice notifications</p>
+              </div>
+            </div>
+            <button
+              onClick={unlockAudio}
+              className="px-4 py-2 sm:px-6 sm:py-3 bg-white text-orange-600 rounded-lg font-black text-sm sm:text-base hover:bg-orange-50 transform hover:scale-105 active:scale-95 transition-all shadow-xl flex items-center gap-2 border-2 border-orange-200"
+            >
+              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z" clipRule="evenodd" />
+              </svg>
+              <span className="hidden sm:inline">ENABLE SOUND</span>
+              <span className="sm:hidden">ድምፅ</span>
+            </button>
+          </div>
+        </div>
+      )}
+      
+      <div className="max-w-7xl mx-auto px-2 py-2 lg:px-6 lg:py-4" style={{paddingTop: showUnlockButton ? '80px' : '8px'}}>
         {/* Incoming Call Modal */}
         {activeCall && (
           <div className="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
