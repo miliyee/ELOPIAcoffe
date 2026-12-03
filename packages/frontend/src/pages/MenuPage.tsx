@@ -342,105 +342,38 @@ const MenuPage: React.FC = () => {
       return assignedKitchen;
     };
 
-    // 🔥🔥 MERGE ORDERS: Fetch FRESH orders from API first (don't trust stale context)
-    console.log('[MenuPage] 🔗🔗🔗 === ORDER MERGE CHECK START ===');
-    console.log('[MenuPage] 🔗 Fetching FRESH orders from API before checking merge...');
+    // 🔥 NO MERGE: Always create separate orders for kitchen
+    // Orders will be GROUPED in Cashier for payment, but kept separate for kitchen prep
+    console.log('[MenuPage] 🆕 Creating NEW order (no merge - separate orders for kitchen)');
     
-    let freshOrders: any[] = [];
-    try {
-      freshOrders = await fetchFreshOrders();
-      console.log('[MenuPage] 🔗 Fresh orders fetched:', freshOrders.length);
-    } catch (error) {
-      console.error('[MenuPage] ❌ Error fetching fresh orders:', error);
-      alert(`Error fetching orders: ${error}`);
-    }
-    
-    console.log('[MenuPage] 🔗 Current table ID:', currentTableId);
-    console.log('[MenuPage] 🔗 Current waiter ID:', waiterId);
-    console.log('[MenuPage] 🔗 Looking for pending orders with same table and waiter...');
-    
-    const existingPendingOrder = freshOrders.find((o: any) => {
-      const matches = o.tableId === currentTableId && o.createdBy === waiterId && o.status === 'pending';
-      console.log(`[MenuPage] 🔗 Checking order ${o.orderNumber}:`, {
-        orderTableId: o.tableId,
-        matchesTable: o.tableId === currentTableId,
-        orderCreatedBy: o.createdBy,
-        matchesWaiter: o.createdBy === waiterId,
-        orderStatus: o.status,
-        matchesStatus: o.status === 'pending',
-        WILL_MERGE: matches
-      });
-      return matches;
-    });
-
-    console.log('[MenuPage] 🔗 Found existing pending order?', !!existingPendingOrder);
-    if (existingPendingOrder) {
-      console.log('[MenuPage] 🔗 Existing order details:', existingPendingOrder);
-      alert(`🔗 MERGE: Found existing order ${existingPendingOrder.orderNumber}. Will merge new items.`);
-    } else {
-      console.log('[MenuPage] 🆕 No existing pending order found. Will create NEW order.');
-      alert(`🆕 NEW ORDER: No pending order found for table ${currentTableId}. Creating new order.`);
-    }
-
-    if (existingPendingOrder) {
-      // ✅ MERGE: Add new items to existing pending order
-      console.log('[MenuPage] 🔗 MERGING with existing pending order:', existingPendingOrder.orderNumber);
-      
-      const newItems = cartItems.map((item) => ({
+    const order = {
+      id: `order-${Date.now()}`,
+      orderNumber: `#${String(Date.now()).slice(-4)}`,
+      tableId: currentTableId,              
+      tableNumber: currentTableNumber,
+      items: cartItems.map((item) => ({
         id: item.id,
         name: item.name,
         price: item.price,
         quantity: 1,
         categoryId: (item as any).categoryId || (item as any).category || '',
-      }));
-      
-      const updatedOrder = {
-        ...existingPendingOrder,
-        items: [...existingPendingOrder.items, ...newItems],
-        totalAmount: existingPendingOrder.totalAmount + cartTotal,
-        assignedKitchen: determineKitchen(), // Recalculate kitchen based on all items
-      };
-      
-      console.log('[MenuPage] 🔗 Updated order items:', updatedOrder.items.length);
-      console.log('[MenuPage] 🔗 Updated total:', updatedOrder.totalAmount);
-      
-      // Update the existing order
-      await updateOrder(existingPendingOrder.id || existingPendingOrder._id, updatedOrder);
-      
-      console.log('[MenuPage] ✅ Order merged successfully');
-    } else {
-      // ✅ CREATE NEW: No existing pending order for this table
-      console.log('[MenuPage] 🆕 Creating NEW order (no existing pending order found)');
-      
-      const order = {
-        id: `order-${Date.now()}`,
-        orderNumber: `#${String(Date.now()).slice(-4)}`,
-        tableId: currentTableId,              
-        tableNumber: currentTableNumber,
-        items: cartItems.map((item) => ({
-          id: item.id,
-          name: item.name,
-          price: item.price,
-          quantity: 1,
-          categoryId: (item as any).categoryId || (item as any).category || '',  // ⭐ PRESERVE category for kitchen routing AFTER payment
-        })),
-        totalAmount: cartTotal,
-        status: 'pending' as const,  // 🔥 NEW: Goes to CASHIER first with 'pending' status
-        priority: 'medium' as const,
-        createdAt: new Date(),
-        createdBy: waiterId || 'system',
-        assignedKitchen: determineKitchen(),  // ⭐ PRE-CALCULATE kitchen assignment (used after payment)
-      };
+      })),
+      totalAmount: cartTotal,
+      status: 'pending' as const,
+      priority: 'medium' as const,
+      createdAt: new Date(),
+      createdBy: waiterId || 'system',
+      assignedKitchen: determineKitchen(),
+    };
 
-      console.log('[MenuPage] 🔥 NEW FLOW: Submitting order to CASHIER (not kitchen):');
-      console.log('[MenuPage] 🟠 - Table ID:', currentTableId);
-      console.log('[MenuPage] 🟠 - Table Number:', currentTableNumber);
-      console.log('[MenuPage] 🟠 - Created by:', waiterId || waiterName);
-      console.log('[MenuPage] 🟠 - Status: pending (CASHIER)');
-      console.log('[MenuPage] 🟠 - Pre-assigned Kitchen (after payment):', order.assignedKitchen);
-      console.log('[MenuPage] 🟠 Full order:', order);
-      await addOrder(order);
-    }
+    console.log('[MenuPage] 🔥 NEW ORDER for kitchen:');
+    console.log('[MenuPage] 🟠 - Table ID:', currentTableId);
+    console.log('[MenuPage] 🟠 - Table Number:', currentTableNumber);
+    console.log('[MenuPage] 🟠 - Created by:', waiterId || waiterName);
+    console.log('[MenuPage] 🟠 - Status: pending (CASHIER)');
+    console.log('[MenuPage] 🟠 - Assigned Kitchen:', order.assignedKitchen);
+    console.log('[MenuPage] 🟠 Full order:', order);
+    await addOrder(order);
 
     // Clear cart and localStorage
     setCartItems([]);
