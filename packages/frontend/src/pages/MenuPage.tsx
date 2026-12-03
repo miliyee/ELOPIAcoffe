@@ -651,6 +651,18 @@ const MenuPage: React.FC = () => {
                     <h3 className="text-base font-bold text-gray-900 mb-0.5">{item.name}</h3>
                     <p className="text-xs text-gray-600 leading-tight line-clamp-1">{item.description}</p>
 
+                    {/* 🔥 NEW: Show options badge if item has options */}
+                    {item.options && item.options.trim() && (
+                      <div className="mt-1 flex items-center gap-1">
+                        <svg className="w-3.5 h-3.5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                        </svg>
+                        <span className="text-xs text-orange-700 font-bold">
+                          {item.options.split(',').length} Options Available
+                        </span>
+                      </div>
+                    )}
+
                     {/* Badges - Smaller */}
                     <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                       {item.rating && (
@@ -686,9 +698,18 @@ const MenuPage: React.FC = () => {
                     {/* Order Button - Large & Professional */}
                     <button
                       onClick={() => handleAddToCart(item)}
-                      className="px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-600 hover:from-orange-700 hover:to-orange-700 text-white rounded-xl font-black text-base shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap"
+                      className="px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-600 hover:from-orange-700 hover:to-orange-700 text-white rounded-xl font-black text-base shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap flex items-center gap-2"
                     >
-                      Order
+                      {item.options && item.options.trim() ? (
+                        <>
+                          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                          </svg>
+                          <span>Select</span>
+                        </>
+                      ) : (
+                        <span>Order</span>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -757,16 +778,16 @@ const MenuPage: React.FC = () => {
               <div className="space-y-1 max-h-24 overflow-y-auto">
                 {cartItems.map((item, idx) => (
                   <div key={idx} className="flex items-center justify-between p-2 bg-white bg-opacity-10 rounded-lg backdrop-blur-sm border border-white border-opacity-20">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
                       <div className="text-lg">{item.image}</div>
-                      <div>
-                        <span className="text-sm font-bold text-white">{item.name}</span>
+                      <div className="flex-1 min-w-0">
+                        <span className="text-sm font-bold text-white block truncate">{item.name}</span>
                         <p className="text-xs text-orange-400 font-semibold">{item.price.toFixed(0)} ብር</p>
                       </div>
                     </div>
                     <button
                       onClick={() => handleRemoveFromCart(idx)}
-                      className="bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center font-bold text-sm shadow-md hover:shadow-lg transition-all transform hover:scale-110"
+                      className="bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center font-bold text-sm shadow-md hover:shadow-lg transition-all transform hover:scale-110 flex-shrink-0"
                     >
                       ✕
                     </button>
