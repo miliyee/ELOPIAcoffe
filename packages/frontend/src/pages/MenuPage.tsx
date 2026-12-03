@@ -34,6 +34,10 @@ const MenuPage: React.FC = () => {
   const [showCart, setShowCart] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MenuItemWithDetails | null>(null);
   
+  // 🔥 ULTRA-AGGRESSIVE DUPLICATE PREVENTION: Processing flag + debounce
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [lastCheckoutTime, setLastCheckoutTime] = useState(0);
+  
   // Store table info from navigation state
   const [tableInfo, setTableInfo] = useState<{ tableId: string; tableNumber: string }>({
     tableId: locationState?.tableId || '',
@@ -227,10 +231,28 @@ const MenuPage: React.FC = () => {
   const handleCheckout = async () => {
     console.log('[MenuPage] 🔴 CHECKOUT STARTED');
     
+    // 🔥 ULTRA-AGGRESSIVE DUPLICATE PREVENTION #1: Check if already processing
+    if (isProcessing) {
+      console.log('[MenuPage] 🛑 BLOCKED: Already processing order, ignoring duplicate click');
+      return;
+    }
+    
+    // 🔥 ULTRA-AGGRESSIVE DUPLICATE PREVENTION #2: Debounce (300ms minimum between clicks)
+    const now = Date.now();
+    if (now - lastCheckoutTime < 300) {
+      console.log('[MenuPage] 🛑 BLOCKED: Debounce protection triggered, too fast click');
+      return;
+    }
+    
     if (cartItems.length === 0) {
       alert('Cart is empty');
       return;
     }
+    
+    // 🔥 SET PROCESSING FLAG IMMEDIATELY - Block all subsequent clicks
+    setIsProcessing(true);
+    setLastCheckoutTime(now);
+    console.log('[MenuPage] 🔒 PROCESSING FLAG SET: Duplicate prevention activated');
 
     console.log('[MenuPage] 🟡 Getting table info from navigation state...');
     console.log('[MenuPage] 🟢 Table ID from state:', tableInfo.tableId);
@@ -402,6 +424,10 @@ const MenuPage: React.FC = () => {
     // Clear cart and localStorage
     setCartItems([]);
     // REMOVED: Use API for data management // Clean up after order
+    
+    // 🔥 RESET PROCESSING FLAG - Re-enable checkout button
+    setIsProcessing(false);
+    console.log('[MenuPage] 🔓 PROCESSING FLAG CLEARED: Ready for next order');
     
     // AGGRESSIVE: Use React Router navigate (keeps auth session)
     console.log('[MenuPage] 🟠 Showing success and navigating');
@@ -674,13 +700,30 @@ const MenuPage: React.FC = () => {
                   </div>
                   <button
                     onClick={handleCheckout}
-                    className="px-5 py-2.5 bg-gradient-to-r from-orange-500 to-orange-500 hover:from-orange-600 hover:to-orange-600 text-white rounded-xl font-black text-base shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 border border-orange-400"
+                    disabled={isProcessing}
+                    className={`px-5 py-2.5 text-white rounded-xl font-black text-base shadow-lg transition-all border border-orange-400 ${
+                      isProcessing 
+                        ? 'bg-gray-400 cursor-not-allowed opacity-60' 
+                        : 'bg-gradient-to-r from-orange-500 to-orange-500 hover:from-orange-600 hover:to-orange-600 hover:shadow-xl transform hover:scale-105 active:scale-95'
+                    }`}
                   >
                     <span className="flex items-center gap-1.5">
-                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clipRule="evenodd" />
-                      </svg>
-                      Checkout
+                      {isProcessing ? (
+                        <>
+                          <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
+                          Processing...
+                        </>
+                      ) : (
+                        <>
+                          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clipRule="evenodd" />
+                          </svg>
+                          Checkout
+                        </>
+                      )}
                     </span>
                   </button>
                 </div>
