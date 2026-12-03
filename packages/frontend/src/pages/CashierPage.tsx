@@ -478,19 +478,10 @@ const CashierPage: React.FC = () => {
                   {/* Card Header */}
                   <div className="bg-gradient-to-r from-orange-50 to-orange-50 px-4 py-3 border-b-2 border-gray-200 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <span className="text-lg font-bold text-gray-900">
-                        {order.orderNumber.map((num, i) => (
-                          <span key={i}>#{num}{i < order.orderNumber.length - 1 ? ', ' : ''}</span>
-                        ))}
-                      </span>
+                      <span className="text-lg font-bold text-gray-900">#{order.orderNumber}</span>
                       <span className="px-3 py-1 rounded-lg bg-orange-600 text-white font-bold text-sm">
                         Table {getTableNumber(order.tableId)}
                       </span>
-                      {group.orders.length > 1 && (
-                        <span className="px-2 py-1 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs">
-                          {group.orders.length} orders
-                        </span>
-                      )}
                     </div>
                     <span className="text-sm font-semibold text-gray-600">
                       {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -615,15 +606,8 @@ const CashierPage: React.FC = () => {
                         <td className="px-6 py-6">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-gray-900 text-lg">
-                              {order.orderNumber.map((num, i) => (
-                                <span key={i}>#{num}{i < order.orderNumber.length - 1 ? ', ' : ''}</span>
-                              ))}
+                              #{order.orderNumber}
                             </span>
-                            {group.orders.length > 1 && (
-                              <span className="px-2 py-1 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs">
-                                {group.orders.length} orders
-                              </span>
-                            )}
                           </div>
                         </td>
                         <td className="px-6 py-6">
@@ -681,7 +665,7 @@ const CashierPage: React.FC = () => {
                             {isAdmin && (
                               <button
                                 onClick={() => {
-                                  console.log('[CASHIER] 🔥 Admin initiated delete for group:', group.groupKey);
+                                  console.log('[CASHIER] 🔥 Admin initiated delete for order:', order.orderNumber);
                                   setDeleteConfirmModal({ isOpen: true, order: order });
                                   setAdminPassword(''); // Reset password input
                                 }}
