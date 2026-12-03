@@ -17,25 +17,28 @@ interface NewOrderBannerProps {
 
 export const NewOrderBanner: React.FC<NewOrderBannerProps> = ({ orders, onDismiss }) => {
   const prevOrderCountRef = useRef(0);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  // 🔥🔥🔥 REMOVED AUDIO REF - NO BEEP SOUND!!!
+  // const audioRef = useRef<HTMLAudioElement | null>(null); // ❌ REMOVED
 
-  // Create notification sound effect
-  useEffect(() => {
-    // Create audio element for notification sound (kitchen bell)
-    audioRef.current = new Audio();
-    // Using a simple beep sound via data URI (kitchen bell sound)
-    audioRef.current.src = 'data:audio/wav;base64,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';
-    audioRef.current.volume = 0.5;
-  }, []);
+  // 🔥🔥🔥 REMOVED BEEP SOUND CREATION - VOICE ONLY!!!
+  // useEffect(() => {
+  //   audioRef.current = new Audio();
+  //   audioRef.current.src = 'data:audio/wav;base64,...';
+  //   audioRef.current.volume = 0.5;
+  // }, []); // ❌ REMOVED
 
-  // Play sound when new orders arrive
+  // 🔥🔥🔥 REMOVED BEEP SOUND PLAYBACK - VOICE ONLY!!!
+  // useEffect(() => {
+  //   if (orders.length > prevOrderCountRef.current && prevOrderCountRef.current > 0) {
+  //     if (audioRef.current) {
+  //       audioRef.current.play().catch(err => console.log('Audio play failed:', err));
+  //     }
+  //   }
+  //   prevOrderCountRef.current = orders.length;
+  // }, [orders.length]); // ❌ REMOVED
+  
+  // Track order count without playing beep
   useEffect(() => {
-    if (orders.length > prevOrderCountRef.current && prevOrderCountRef.current > 0) {
-      // New order detected, play sound
-      if (audioRef.current) {
-        audioRef.current.play().catch(err => console.log('Audio play failed:', err));
-      }
-    }
     prevOrderCountRef.current = orders.length;
   }, [orders.length]);
 

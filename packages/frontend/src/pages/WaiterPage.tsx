@@ -807,8 +807,9 @@ const WaiterPage: React.FC = () => {
         if (!activeCall) {
           setActiveCall(call);
           
-          // Play notification sound (repeats every 3 seconds)
-          playNotificationSound('table-call', 3000);
+          // 🔥🔥🔥 REMOVED BEEP - VOICE ONLY!!!
+          // playNotificationSound('table-call', 3000); // ❌ NO BEEP!
+          // Voice notification will be handled separately
         }
       });
     }
@@ -838,12 +839,12 @@ const WaiterPage: React.FC = () => {
       
       // 🔥 FORCE banner to show
       setShowReadyBanner(true);
-      console.log('🔥 [WAITER] Banner shown, playing sound and voice...');
+      console.log('🔥 [WAITER] Banner shown, playing VOICE ONLY (no beep)...');
       
-      // 🔥 AGGRESSIVE: Play ready order notification sound AND voice (repeats)
-      playNotificationSound('order-ready', 4000);
+      // 🔥🔥🔥 REMOVED BEEP SOUND - VOICE ONLY!!!
+      // playNotificationSound('order-ready', 4000); // ❌ REMOVED - NO BEEP!
       
-      // 🔥 ULTRA AGGRESSIVE VOICE NOTIFICATION
+      // 🔥 ULTRA AGGRESSIVE VOICE NOTIFICATION - AMHARIC ONLY
       const orderNumbers = visibleReadyOrders.map(o => o.orderNumber).join(', ');
       const orderCount = currentReadyCount;
       const voiceMessage = orderCount === 1
@@ -851,14 +852,14 @@ const WaiterPage: React.FC = () => {
         : `Attention! ${orderCount} orders are ready for pickup. Order numbers: ${orderNumbers}. Please collect from kitchen immediately.`;
       
       playVoiceNotification('waiter-order-ready', voiceMessage, 7000); // Repeat every 7 seconds
-      console.log('✅ [WAITER] Sound and voice notification triggered!');
+      console.log('✅ [WAITER] VOICE ONLY notification triggered (NO BEEP)!');
     }
     
     // Stop sound AND voice if no ready orders
     if (currentReadyCount === 0 && previousReadyCount > 0) {
       console.log('🔇 [WAITER] No ready orders - stopping sound and voice');
-      stopNotificationSound('order-ready');
-      stopVoiceNotification('waiter-order-ready'); // 🔥 Stop voice
+      // stopNotificationSound('order-ready'); // ❌ REMOVED - no beep to stop
+      stopVoiceNotification('waiter-order-ready'); // 🔥 Stop voice ONLY
     }
     
     // 🔥 CRITICAL: Mark initial mount as complete after first render
@@ -958,8 +959,8 @@ const WaiterPage: React.FC = () => {
     const call = waiterCalls.find(c => c.id === callId);
     if (!call) return;
 
-    // Stop call notification sound
-    stopNotificationSound('table-call');
+    // Stop call notification (no sound to stop - removed beep)
+    // stopNotificationSound('table-call'); // ❌ REMOVED - no beep
 
     try {
       // Store table number in localStorage for menu page
