@@ -192,12 +192,20 @@ const MenuPage: React.FC = () => {
         setLoading(true);
         console.log('[MenuPage] Loading items from context:', menuContextItems);
         
+        // 🔥 DEBUG: Log first item to see if options exist
+        if (menuContextItems.length > 0) {
+          console.log('[MenuPage] 🔍 First item sample:', menuContextItems[0]);
+          console.log('[MenuPage] 🔍 Options field:', menuContextItems[0].options);
+        }
+        
         const itemsWithDetails = menuContextItems.map((item: MenuItem) => ({
           ...item,
           ingredients: getIngredientsForItem(item.name),
           allergens: getAllergensForItem(item.name),
           calories: getCaloriesForItem(item.name),
         }));
+        
+        console.log('[MenuPage] 🔍 Items with details sample:', itemsWithDetails[0]);
         
         setMenuItems(itemsWithDetails);
         setFilteredItems(itemsWithDetails);
