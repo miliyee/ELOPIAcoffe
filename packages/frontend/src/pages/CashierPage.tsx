@@ -598,7 +598,7 @@ const CashierPage: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {groupedOrders.map((group, idx) => (
+                    {groupedOrders.map((order, idx) => (
                       <tr
                         key={order.id}
                         className={`border-b border-gray-100 transition-colors hover:bg-orange-50 ${idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}
