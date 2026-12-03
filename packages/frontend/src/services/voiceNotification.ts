@@ -86,19 +86,70 @@ const createEmergencyBeep = (): HTMLAudioElement => {
 const forcePlayVoice = (text: string, manager: VoiceNotificationManager): void => {
   if (!manager.isPlaying) return;
   
-  console.log('[VOICE] 🔊 FORCING voice notification:', text);
+  console.log('[VOICE] 🔊 FORCING Amharic voice notification:', text);
   
-  // Strategy 1: Web Speech API (human voice)
-  try {
-    if ('speechSynthesis' in window) {
-      // Cancel any existing speech
-      window.speechSynthesis.cancel();
-      
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.volume = 1.0; // Maximum volume
-      utterance.rate = 1.0; // Normal speed
-      utterance.pitch = 1.0; // Normal pitch
-      utterance.lang = 'en-US';
+  // 🔥🔥🔥 ENSURE VOICES ARE LOADED FIRST
+  const ensureVoicesLoaded = (): Promise<SpeechSynthesisVoice[]> => {
+    return new Promise((resolve) => {
+      let voices = window.speechSynthesis.getVoices();
+      if (voices.length > 0) {
+        resolve(voices);
+      } else {
+        // Wait for voices to load
+        window.speechSynthesis.onvoiceschanged = () => {
+          voices = window.speechSynthesis.getVoices();
+          resolve(voices);
+        };
+        // Trigger voice loading
+        window.speechSynthesis.getVoices();
+      }
+    });
+  };
+  
+  // Strategy 1: Web Speech API (human voice) - Async for voice loading
+  ensureVoicesLoaded().then(voices => {
+    try {
+      if ('speechSynthesis' in window) {
+        // Cancel any existing speech
+        window.speechSynthesis.cancel();
+        
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.volume = 1.0; // Maximum volume
+        utterance.rate = 0.85; // 🔥 SLOWER for clear Amharic pronunciation
+        utterance.pitch = 1.0; // Normal pitch
+        utterance.lang = 'am-ET'; // 🔥🔥🔥 FORCE ETHIOPIAN AMHARIC
+        
+        // 🔥🔥🔥 AGGRESSIVE AMHARIC VOICE SELECTION
+        console.log('[VOICE] 🔍 Available voices:', voices.length);
+        
+        // Priority 1: Ethiopian Amharic (am-ET)
+        let amharicVoice = voices.find(v => 
+          v.lang === 'am-ET' || 
+          v.lang.startsWith('am-') ||
+          v.name.toLowerCase().includes('amharic') ||
+          v.name.toLowerCase().includes('ethiop')
+        );
+        
+        // Priority 2: Any Amharic voice
+        if (!amharicVoice) {
+          amharicVoice = voices.find(v => v.lang.startsWith('am'));
+        }
+        
+        // Priority 3: Female voice (better for Amharic)
+        if (!amharicVoice) {
+          amharicVoice = voices.find(v => 
+            v.name.toLowerCase().includes('female') ||
+            v.name.toLowerCase().includes('zira') ||
+            v.name.toLowerCase().includes('samantha')
+          );
+        }
+        
+        if (amharicVoice) {
+          utterance.voice = amharicVoice;
+          console.log('[VOICE] ✅ USING AMHARIC VOICE:', amharicVoice.name, amharicVoice.lang);
+        } else {
+          console.warn('[VOICE] ⚠️ No Amharic voice found, using default');
+        }
       
       // Error handling
       utterance.onerror = (event) => {
@@ -119,12 +170,12 @@ const forcePlayVoice = (text: string, manager: VoiceNotificationManager): void =
       };
       
       utterance.onstart = () => {
-        console.log('[VOICE] ✅ Voice started playing');
+        console.log('[VOICE] ✅ Amharic voice started playing');
         manager.retryCount = 0; // Reset retry count on success
       };
       
       utterance.onend = () => {
-        console.log('[VOICE] Voice finished playing');
+        console.log('[VOICE] Amharic voice finished playing');
       };
       
       manager.utterance = utterance;
@@ -142,10 +193,13 @@ const forcePlayVoice = (text: string, manager: VoiceNotificationManager): void =
           window.speechSynthesis.speak(utterance);
         }
       }, 500);
+      }
+    } catch (err) {
+      console.error('[VOICE] Web Speech API failed:', err);
     }
-  } catch (err) {
-    console.error('[VOICE] Web Speech API failed:', err);
-  }
+  }).catch(err => {
+    console.error('[VOICE] Voice loading failed:', err);
+  });
   
   // Strategy 2: Aggressive beep fallback
   try {

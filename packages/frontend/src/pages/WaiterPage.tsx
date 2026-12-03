@@ -839,20 +839,22 @@ const WaiterPage: React.FC = () => {
       
       // 🔥 FORCE banner to show
       setShowReadyBanner(true);
-      console.log('🔥 [WAITER] Banner shown, playing VOICE ONLY (no beep)...');
+      console.log('🔥 [WAITER] Banner shown, playing AMHARIC VOICE ONLY...');
       
       // 🔥🔥🔥 REMOVED BEEP SOUND - VOICE ONLY!!!
       // playNotificationSound('order-ready', 4000); // ❌ REMOVED - NO BEEP!
       
-      // 🔥 ULTRA AGGRESSIVE VOICE NOTIFICATION - AMHARIC ONLY
+      // 🔥🔥🔥 AMHARIC VOICE: "ትዕዛዙን ይውሰዱ" (Take the order)
       const orderNumbers = visibleReadyOrders.map(o => o.orderNumber).join(', ');
       const orderCount = currentReadyCount;
-      const voiceMessage = orderCount === 1
-        ? `Attention! Order ${orderNumbers} is ready for pickup. Please collect from kitchen immediately.`
-        : `Attention! ${orderCount} orders are ready for pickup. Order numbers: ${orderNumbers}. Please collect from kitchen immediately.`;
       
-      playVoiceNotification('waiter-order-ready', voiceMessage, 7000); // Repeat every 7 seconds
-      console.log('✅ [WAITER] VOICE ONLY notification triggered (NO BEEP)!');
+      // Clear Amharic message: "ትዕዛዙን ይውሰዱ" + order numbers
+      const amharicMessage = orderCount === 1
+        ? `ትዕዛዙን ይውሰዱ። ትዕዛዝ ቁጥር ${orderNumbers}`
+        : `ትዕዛዙን ይውሰዱ። ${orderCount} ትዕዛዞች። ቁጥሮች ${orderNumbers}`;
+      
+      playVoiceNotification('waiter-order-ready', amharicMessage, 7000); // Repeat every 7 seconds
+      console.log('✅ [WAITER] AMHARIC VOICE notification: ትዕዛዙን ይውሰዱ');
     }
     
     // Stop sound AND voice if no ready orders
@@ -905,16 +907,27 @@ const WaiterPage: React.FC = () => {
         }, ...prev].slice(0, 20));
       });
       
-      // Play professional notification sound
+      // 🔥🔥🔥 AMHARIC VOICE: "ትዕዛዙን ይውሰዱ" (Take the order)
       const playNotificationSound = () => {
         try {
-          const utterance = new SpeechSynthesisUtterance(
-            `Order ${newNotifications[0].orderNumber} ready for table ${newNotifications[0].tableNumber}`
-          );
-          utterance.rate = 1.1;
+          const amharicText = `ትዕዛዙን ይውሰዱ። ትዕዛዝ ${newNotifications[0].orderNumber} ለጠረጴዛ ${newNotifications[0].tableNumber}`;
+          const utterance = new SpeechSynthesisUtterance(amharicText);
+          
+          // 🔥 FORCE AMHARIC VOICE SELECTION
+          const voices = window.speechSynthesis.getVoices();
+          const amharicVoice = voices.find(v => v.lang === 'am-ET' || v.lang === 'am');
+          if (amharicVoice) {
+            utterance.voice = amharicVoice;
+            console.log('[WAITER] 🔥 Using Amharic voice:', amharicVoice.name);
+          }
+          
+          utterance.rate = 0.9; // Slower for clarity
           utterance.pitch = 1.0;
           utterance.volume = 1.0;
+          utterance.lang = 'am-ET'; // Ethiopian Amharic
+          
           window.speechSynthesis.speak(utterance);
+          console.log('[WAITER] 🔊 Speaking Amharic: ትዕዛዙን ይውሰዱ');
         } catch (e) {
           console.error('[WAITER] Audio alert failed:', e);
         }
