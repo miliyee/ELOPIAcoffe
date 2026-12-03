@@ -709,54 +709,58 @@ const MenuPage: React.FC = () => {
                     {/* 🔥 INLINE DROPDOWN + ORDER BUTTON */}
                     {item.options && item.options.trim() ? (
                       <div className="flex items-center gap-2">
-                        {/* Dropdown Selector */}
+                        {/* Modern Custom Dropdown */}
                         <div className="relative">
                           <select
                             value={selectedOptions[item.id] || ''}
                             onChange={(e) => setSelectedOptions(prev => ({ ...prev, [item.id]: e.target.value }))}
-                            className="pl-3 pr-8 py-3 bg-white border-2 border-orange-300 rounded-lg text-gray-900 font-semibold text-sm appearance-none cursor-pointer focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200 transition-all min-w-[120px]"
+                            className="pl-4 pr-9 py-3 bg-gradient-to-br from-white to-orange-50 border-2 border-orange-400 rounded-xl text-gray-900 font-bold text-sm appearance-none cursor-pointer focus:outline-none focus:border-orange-600 focus:ring-4 focus:ring-orange-200 transition-all min-w-[140px] shadow-md hover:shadow-lg hover:border-orange-500"
+                            style={{
+                              backgroundImage: 'linear-gradient(to bottom right, #ffffff, #fff7ed)'
+                            }}
                           >
-                            <option value="" disabled>Select...</option>
+                            <option value="" disabled className="text-gray-400">Choose option</option>
                             {item.options.split(',').map((option, idx) => {
                               const trimmedOption = option.trim();
                               if (!trimmedOption) return null;
                               return (
-                                <option key={idx} value={trimmedOption}>
+                                <option key={idx} value={trimmedOption} className="font-semibold text-gray-900 bg-white py-2">
                                   {trimmedOption}
                                 </option>
                               );
                             })}
                           </select>
-                          <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
-                            <svg className="w-4 h-4 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                          {/* Custom Dropdown Arrow with Animation */}
+                          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <svg className="w-5 h-5 text-orange-600 transition-transform" fill="currentColor" viewBox="0 0 20 20">
                               <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
                             </svg>
                           </div>
                         </div>
                         
-                        {/* Order Button */}
+                        {/* Animated Add Button */}
                         <button
                           onClick={() => handleAddToCart(item)}
                           disabled={!selectedOptions[item.id]}
-                          className={`px-5 py-3 rounded-lg font-bold text-sm transition-all shadow-lg hover:shadow-xl flex items-center gap-2 whitespace-nowrap ${
+                          className={`px-6 py-3 rounded-xl font-bold text-sm transition-all duration-300 shadow-lg flex items-center gap-2 whitespace-nowrap ${
                             selectedOptions[item.id]
-                              ? 'bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white transform hover:scale-105 active:scale-95'
-                              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                              ? 'bg-gradient-to-r from-orange-500 via-orange-600 to-orange-500 bg-size-200 bg-pos-0 hover:bg-pos-100 text-white shadow-orange-300 hover:shadow-xl hover:shadow-orange-400 transform hover:scale-105 active:scale-95'
+                              : 'bg-gradient-to-r from-gray-300 to-gray-400 text-gray-500 cursor-not-allowed opacity-60'
                           }`}
                         >
-                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
                           </svg>
                           <span>Add</span>
                         </button>
                       </div>
                     ) : (
-                      /* Simple Order Button for items without options */
+                      /* Modern Order Button for items without options */
                       <button
                         onClick={() => handleAddToCart(item)}
-                        className="px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-lg font-bold text-sm shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap flex items-center gap-2"
+                        className="px-6 py-3 bg-gradient-to-r from-orange-500 via-orange-600 to-orange-500 bg-size-200 bg-pos-0 hover:bg-pos-100 text-white rounded-xl font-bold text-sm shadow-lg shadow-orange-300 hover:shadow-xl hover:shadow-orange-400 transition-all duration-300 transform hover:scale-105 active:scale-95 whitespace-nowrap flex items-center gap-2"
                       >
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                           <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
                         </svg>
                         <span>Order</span>

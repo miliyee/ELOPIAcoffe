@@ -28,6 +28,43 @@ body {
   @apply bg-gray-400 rounded;
 }
 
+/* Modern Dropdown & Button Animations */
+@layer utilities {
+  .bg-size-200 {
+    background-size: 200% 200%;
+  }
+  
+  .bg-pos-0 {
+    background-position: 0% 50%;
+  }
+  
+  .bg-pos-100 {
+    background-position: 100% 50%;
+  }
+  
+  /* Smooth dropdown hover effect */
+  select:hover {
+    transform: translateY(-1px);
+  }
+  
+  select:focus {
+    transform: translateY(0);
+  }
+  
+  /* Custom option styling */
+  select option {
+    padding: 12px 16px;
+    background: white;
+    color: #111827;
+    font-weight: 600;
+  }
+  
+  select option:hover {
+    background: #fff7ed;
+    color: #ea580c;
+  }
+}
+
 ::-webkit-scrollbar-thumb:hover {
   @apply bg-gray-600;
 }
