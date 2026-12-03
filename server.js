@@ -97,6 +97,7 @@ const menuItemSchema = new mongoose.Schema({
   isAvailable: { type: Boolean, default: true },
   isVegetarian: { type: Boolean, default: false },
   isSpicy: { type: Boolean, default: false },
+  options: { type: String }, // 🔥 NEW: Comma-separated options (e.g., "White, Medium, Black")
   createdAt: { type: Date, default: Date.now }
 });
 
@@ -890,6 +891,20 @@ const server = http.createServer(async (req, res) => {
     try {
       const items = await MenuItem.find({});
       console.log(`✅ [MENU] Fetched ${items.length} items from MongoDB`);
+      
+      // 🔥🔥🔥 AGGRESSIVE DEBUG: Check for options field
+      const itemsWithOptions = items.filter(item => item.options && item.options.trim());
+      console.log(`🔥🔥🔥 [MENU GET] Items WITH options: ${itemsWithOptions.length}`);
+      if (itemsWithOptions.length > 0) {
+        console.log(`🔥🔥🔥 [MENU GET] Sample with options:`, 
+          itemsWithOptions.slice(0, 3).map(i => ({ name: i.name, options: i.options }))
+        );
+      } else {
+        console.log(`🔥🔥🔥 [MENU GET] First 3 items structure:`,
+          items.slice(0, 3).map(i => ({ name: i.name, options: i.options, hasOptions: !!i.options }))
+        );
+      }
+      
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: items }));
     } catch (err) {
@@ -907,12 +922,14 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const itemData = JSON.parse(body);
-        console.log('🔥 [MENU] Creating new item:', itemData);
+        console.log('🔥🔥🔥 [MENU POST] Creating new item:', itemData);
+        console.log('🔥🔥🔥 [MENU POST] Options field:', itemData.options);
         
         const item = new MenuItem(itemData);
         await item.save();
         
-        console.log('✅ [MENU] Item created in MongoDB:', item._id);
+        console.log('✅ [MENU POST] Item created in MongoDB:', item._id);
+        console.log('🔥🔥🔥 [MENU POST] Saved item options:', item.options);
         res.writeHead(201);
         res.end(JSON.stringify({ success: true, data: item }));
       } catch (err) {
@@ -932,7 +949,9 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const updates = JSON.parse(body);
-        console.log('🔥 [MENU] Updating item:', itemId, updates);
+        console.log('🔥🔥🔥 [MENU PUT] Updating item:', itemId);
+        console.log('🔥🔥🔥 [MENU PUT] Updates:', JSON.stringify(updates, null, 2));
+        console.log('🔥🔥🔥 [MENU PUT] Options in updates:', updates.options);
         
         // Try to find by id field first (custom ID), then by MongoDB _id
         let item = await MenuItem.findOne({ id: itemId });
@@ -942,15 +961,19 @@ const server = http.createServer(async (req, res) => {
         }
         
         if (!item) {
+          console.log('❌ [MENU PUT] Item not found:', itemId);
           res.writeHead(404);
           res.end(JSON.stringify({ success: false, error: 'Item not found' }));
           return;
         }
         
+        console.log('🔥🔥🔥 [MENU PUT] Before update - item.options:', item.options);
         Object.assign(item, updates);
+        console.log('🔥🔥🔥 [MENU PUT] After assign - item.options:', item.options);
         await item.save();
+        console.log('🔥🔥🔥 [MENU PUT] After save - item.options:', item.options);
         
-        console.log('✅ [MENU] Item updated in MongoDB');
+        console.log('✅ [MENU PUT] Item updated in MongoDB');
         res.writeHead(200);
         res.end(JSON.stringify({ success: true, data: item }));
       } catch (err) {
