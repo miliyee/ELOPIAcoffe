@@ -289,61 +289,62 @@ const MenuPage: React.FC = () => {
     setLastCheckoutTime(now);
     console.log('[MenuPage] 🔒 PROCESSING FLAG SET: Duplicate prevention activated');
 
-    console.log('[MenuPage] 🟡 Getting table info from navigation state...');
-    console.log('[MenuPage] 🟢 Table ID from state:', tableInfo.tableId);
-    console.log('[MenuPage] 🟢 Table Number from state:', tableInfo.tableNumber);
-    
-    // PRIORITY 1: Use table info from navigation state (passed when waiter accepted call)
-    let currentTableId = tableInfo.tableId;
-    let currentTableNumber = tableInfo.tableNumber;
-    
-    // PRIORITY 2: If no table info from state, try to get from store (fallback)
-    if (!currentTableId || !currentTableNumber) {
-      console.log('[MenuPage] 🟡 No table info from state, checking store...');
-      const waiterCalls = useTableStore.getState().waiterCalls;
-      const tables = useTableStore.getState().tables;
-      const acceptedCalls = waiterCalls.filter((c) => c.status === 'accepted');
-      
-      console.log('[MenuPage] 🟢 ALL WAITER CALLS:', waiterCalls);
-      console.log('[MenuPage] 🟢 ACCEPTED CALLS:', acceptedCalls);
-      console.log('[MenuPage] 🟢 Found', acceptedCalls.length, 'accepted calls to complete');
-      
-      if (acceptedCalls.length > 0) {
-        currentTableId = acceptedCalls[0].tableId;
-        currentTableNumber = acceptedCalls[0].tableNumber;
-        console.log('[MenuPage] 📍 Got table from accepted calls');
-      }
-    }
-    
-    // PRIORITY 3: Check URL parameters for table info (from QR code scan)
-    if (!currentTableNumber) {
-      const urlParams = new URLSearchParams(window.location.search);
-      const tableParam = urlParams.get('table');
-      if (tableParam) {
-        currentTableNumber = tableParam;
-        console.log('[MenuPage] 📍 Got table from URL param:', tableParam);
-      }
-    }
-    
-    console.log('[MenuPage] 📍 FINAL Order table ID:', currentTableId, 'Number:', currentTableNumber);
-    
-    // Get waiter ID, name, and user info from auth store
-    let waiterId = '';
-    let waiterName = 'Unknown Waiter';
-    let user = null; // Declare user outside try block so it's accessible later
-    
     try {
-      const authState = useAuthStore.getState();
-      user = authState.user; // Assign to outer scope variable
-      if (user) {
-        // CRITICAL: Use _id for assignments, fall back to id, NEVER use username/name string
-        waiterId = user._id || user.id || '';
-        waiterName = user.firstName || user.username || 'Unknown Waiter';
-        console.log('[MenuPage] 👤 Waiter _id:', user._id, 'id:', user.id, 'Using:', waiterId);
+      console.log('[MenuPage] 🟡 Getting table info from navigation state...');
+      console.log('[MenuPage] 🟢 Table ID from state:', tableInfo.tableId);
+      console.log('[MenuPage] 🟢 Table Number from state:', tableInfo.tableNumber);
+      
+      // PRIORITY 1: Use table info from navigation state (passed when waiter accepted call)
+      let currentTableId = tableInfo.tableId;
+      let currentTableNumber = tableInfo.tableNumber;
+      
+      // PRIORITY 2: If no table info from state, try to get from store (fallback)
+      if (!currentTableId || !currentTableNumber) {
+        console.log('[MenuPage] 🟡 No table info from state, checking store...');
+        const waiterCalls = useTableStore.getState().waiterCalls;
+        const tables = useTableStore.getState().tables;
+        const acceptedCalls = waiterCalls.filter((c) => c.status === 'accepted');
+        
+        console.log('[MenuPage] 🟢 ALL WAITER CALLS:', waiterCalls);
+        console.log('[MenuPage] 🟢 ACCEPTED CALLS:', acceptedCalls);
+        console.log('[MenuPage] 🟢 Found', acceptedCalls.length, 'accepted calls to complete');
+        
+        if (acceptedCalls.length > 0) {
+          currentTableId = acceptedCalls[0].tableId;
+          currentTableNumber = acceptedCalls[0].tableNumber;
+          console.log('[MenuPage] 📍 Got table from accepted calls');
+        }
       }
-    } catch (e) {
-      console.error('[MenuPage] Error getting auth:', e);
-    }
+      
+      // PRIORITY 3: Check URL parameters for table info (from QR code scan)
+      if (!currentTableNumber) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tableParam = urlParams.get('table');
+        if (tableParam) {
+          currentTableNumber = tableParam;
+          console.log('[MenuPage] 📍 Got table from URL param:', tableParam);
+        }
+      }
+      
+      console.log('[MenuPage] 📍 FINAL Order table ID:', currentTableId, 'Number:', currentTableNumber);
+      
+      // Get waiter ID, name, and user info from auth store
+      let waiterId = '';
+      let waiterName = 'Unknown Waiter';
+      let user = null; // Declare user outside try block so it's accessible later
+      
+      try {
+        const authState = useAuthStore.getState();
+        user = authState.user; // Assign to outer scope variable
+        if (user) {
+          // CRITICAL: Use _id for assignments, fall back to id, NEVER use username/name string
+          waiterId = user._id || user.id || '';
+          waiterName = user.firstName || user.username || 'Unknown Waiter';
+          console.log('[MenuPage] 👤 Waiter _id:', user._id, 'id:', user.id, 'Using:', waiterId);
+        }
+      } catch (e) {
+        console.error('[MenuPage] Error getting auth:', e);
+      }
 
     // ⭐ AGGRESSIVE CATEGORY-BASED KITCHEN ROUTING
     // Kitchen 1: ONLY handles hot-drink, ice-drink, juice, soft-drink, extra, coffee-powder
@@ -451,6 +452,7 @@ const MenuPage: React.FC = () => {
       orders.push(kitchen2Order);
     }
     
+    // 🔥🔥🔥 AGGRESSIVE ERROR HANDLING: Wrap order creation in try-catch-finally
     // Add all orders (will be grouped in Cashier by timestamp)
     for (const order of orders) {
       await addOrder(order);
@@ -460,14 +462,23 @@ const MenuPage: React.FC = () => {
     setCartItems([]);
     // REMOVED: Use API for data management // Clean up after order
     
-    // 🔥 RESET PROCESSING FLAG - Re-enable checkout button
-    setIsProcessing(false);
-    console.log('[MenuPage] 🔓 PROCESSING FLAG CLEARED: Ready for next order');
-    
     // AGGRESSIVE: Use React Router navigate (keeps auth session)
-    console.log('[MenuPage] 🟠 Showing success and navigating');
-    // 🔥 REMOVED ALERT - Silent order creation
-    navigate('/waiter'); // Navigate without hard refresh
+    console.log('[MenuPage] 🟠 Order created successfully! Navigating to waiter page...');
+    
+    // Show success message
+    alert(`✅ Order Created Successfully!\n\n${orders.length} order(s) sent to kitchen\nTable: ${currentTableNumber}\nTotal: ${cartTotal.toFixed(2)} ብር`);
+    
+    // Navigate without hard refresh
+    navigate('/waiter');
+    
+    } catch (error) {
+      console.error('[MenuPage] ❌ ERROR during checkout:', error);
+      alert(`❌ Order Failed!\n\n${(error as any).message || 'Unknown error occurred'}\n\nPlease try again.`);
+    } finally {
+      // 🔥 ALWAYS RESET PROCESSING FLAG - Even if error occurs
+      setIsProcessing(false);
+      console.log('[MenuPage] 🔓 PROCESSING FLAG CLEARED: Ready for next order');
+    }
   };
 
   const cartTotal = cartItems.reduce((sum, item) => sum + item.price, 0);
