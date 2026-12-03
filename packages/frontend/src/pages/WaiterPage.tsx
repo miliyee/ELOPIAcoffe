@@ -50,6 +50,17 @@ const WaiterPage: React.FC = () => {
       if (isMyOrder) {
         console.log('🔥🔥🔥 [WAITER] THIS IS MY ORDER! Triggering notifications...');
         
+        // 🔥🔥🔥 CRITICAL FIX: REMOVE order from dismissed set when it becomes ready
+        const orderId = order.id || order._id;
+        setDismissedReadyOrderIds(prev => {
+          const newSet = new Set(prev);
+          if (newSet.has(orderId)) {
+            console.log('🔥🔥🔥 [WAITER] REMOVING order from dismissed list:', orderId);
+            newSet.delete(orderId);
+          }
+          return newSet;
+        });
+        
         // Force show banner
         setShowReadyBanner(true);
         console.log('✅ [WAITER] Banner shown');
