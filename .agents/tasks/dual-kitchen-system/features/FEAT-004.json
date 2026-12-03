@@ -1,0 +1,44 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "Update TablesPage waiter assignment UI to support dual-kitchen system - split waiter assignment section into '1st Kitchen Waiters' and '2nd Kitchen Waiters' with clear visual separation, allow admins to assign waiters to specific kitchen with tables",
+  "status": "completed",
+  "steps": [
+    "1. Update packages/frontend/src/pages/TablesPage.tsx waiter assignment section (search for 'waiterTableAssignments' usage around line ~50-100) to fetch assignments from API instead of localStorage only",
+    "2. Add state for kitchen filter: const [selectedKitchen, setSelectedKitchen] = useState<'kitchen1' | 'kitchen2'>('kitchen1');",
+    "3. Create two-section UI with tabs or toggle: '1st Kitchen Waiters' and '2nd Kitchen Waiters' sections that switch between kitchen1 and kitchen2 views",
+    "4. Update waiter assignment API calls (POST /api/waiter-assignments) to include kitchenId field when creating/updating assignments",
+    "5. Filter waiter list display by selected kitchen when showing assignments",
+    "6. Add visual indicators showing which kitchen each waiter is assigned to: use orange badges for kitchen1, blue/purple badges for kitchen2",
+    "7. Update waiter assignment modal/UI to include kitchen selection dropdown or radio buttons when assigning tables to waiters",
+    "8. Add professional border styling to separate 1st and 2nd kitchen sections (use border-orange-400 for kitchen1 section, border-blue-400 for kitchen2 section)",
+    "9. Ensure waiter name, assigned tables, and assigned kitchen are clearly displayed in assignment UI with format: 'Waiter Name → Tables: 1, 3, 5 → Kitchen: 1st Kitchen'",
+    "10. Test assignment creation via UI and verify assignments are saved to MongoDB with correct kitchenId",
+    "11. Test that table calls enforce waiter assignment (as per existing logic at line ~124-150 in TablesPage.tsx) and include kitchen context"
+  ],
+  "acceptance_criteria": [
+    "TablesPage waiter assignment section split into two clear sections: '1st Kitchen' and '2nd Kitchen'",
+    "Each section lists all available waiters with ability to assign tables",
+    "UI clearly shows: Waiter Name → Assigned Tables → Assigned Kitchen",
+    "Visual distinction between sections (orange for kitchen1, blue/purple for kitchen2)",
+    "Assignments include kitchenId field when saved to API",
+    "Table calls route to correct waiter based on assignment (existing logic maintained)",
+    "Professional, responsive design works on mobile and desktop",
+    "Changes sync to MongoDB via API (not just localStorage)"
+  ],
+  "verification": [
+    "Run: npm run dev --workspace=packages/frontend",
+    "Login as admin (admin/admin)",
+    "Navigate to /tables and scroll to waiter assignment section",
+    "Verify two sections exist: '1st Kitchen Waiters' and '2nd Kitchen Waiters'",
+    "Assign waiter to tables in 1st Kitchen section",
+    "Verify assignment API call includes kitchenId='kitchen1'",
+    "Assign different waiter to tables in 2nd Kitchen section",
+    "Verify assignment API call includes kitchenId='kitchen2'",
+    "Check MongoDB waiter-assignments collection has kitchenId field populated",
+    "Test table call functionality still works with assignments",
+    "Verify order creation routes to correct kitchen based on waiter's kitchen assignment"
+  ],
+  "blocked_reason": null,
+  "findings": "Successfully implemented dual-kitchen waiter assignment UI with the following features:\n1. Added kitchen filter state (kitchen1/kitchen2) to TablesPage component\n2. Created two-section UI with tabs for '1st Kitchen Waiters' and '2nd Kitchen Waiters'\n3. Visual distinction: orange styling for kitchen1, blue styling for kitchen2\n4. Updated waiter assignment modal to reflect selected kitchen with color-coded UI\n5. Modified save functionality to include kitchenId field in API calls to /api/waiter-assignments\n6. Professional border styling and badges distinguish kitchen sections\n7. Waiter assignments now display: Waiter Name → Tables → Kitchen (with visual badges)\n8. All changes maintain backward compatibility and sync to MongoDB via API\n9. Build completed successfully without errors"
+}

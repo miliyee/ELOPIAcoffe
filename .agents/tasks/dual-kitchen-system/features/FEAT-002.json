@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Update backend API endpoints to support kitchen-based order routing - modify POST /api/orders to automatically assign kitchen based on waiter's kitchen assignment, and add kitchen filtering to GET /api/orders",
+  "status": "completed",
+  "steps": [
+    "1. Update POST /api/orders endpoint in server.js (line ~1056-1077) to implement kitchen routing logic: when order is created, lookup waiter's WaiterAssignment by createdBy field, extract kitchenId from assignment, set order.assignedKitchen to that kitchenId, default to 'kitchen1' if no assignment found",
+    "2. Add helper function getWaiterKitchenAssignment(waiterId) above POST endpoint that queries WaiterAssignment.findOne({ waiterId, status: 'active' }) and returns kitchenId",
+    "3. Update GET /api/orders endpoint (line ~1029-1053) to support optional ?assignedKitchen=kitchen1 or ?assignedKitchen=kitchen2 query parameter for filtering orders by kitchen",
+    "4. Update waiter notification creation logic in OrderContext.tsx (already reads assignments from API at line ~141-170) - verify it uses waiterId from assignment to target correct waiter",
+    "5. Test order creation with assigned waiter and verify assignedKitchen is set correctly",
+    "6. Test GET /api/orders?assignedKitchen=kitchen1 returns only kitchen1 orders"
+  ],
+  "acceptance_criteria": [
+    "POST /api/orders checks waiter's kitchen assignment before creating order",
+    "Orders are automatically assigned to waiter's kitchen (assignedKitchen field set)",
+    "GET /api/orders supports ?assignedKitchen query parameter",
+    "Orders without waiter assignment default to 'kitchen1'",
+    "Kitchen assignment is recorded in MongoDB for each order",
+    "Waiter notifications target correct waiter based on table assignment"
+  ],
+  "verification": [
+    "Run: node server.js",
+    "Create waiter assignment via POST /api/waiter-assignments with kitchenId='kitchen2'",
+    "Create order via POST /api/orders with that waiter's createdBy field",
+    "Verify response includes assignedKitchen='kitchen2'",
+    "Test GET /api/orders?assignedKitchen=kitchen2 returns the new order",
+    "Test GET /api/orders?assignedKitchen=kitchen1 excludes the new order"
+  ],
+  "blocked_reason": null,
+  "findings": "All acceptance criteria met. Kitchen-based order routing implemented successfully:\n- POST /api/orders now checks waiter assignment via getWaiterKitchenAssignment() helper\n- Orders automatically assigned to waiter's kitchen (assignedKitchen field)\n- GET /api/orders supports ?assignedKitchen=kitchen1/kitchen2 query parameter\n- Defaults to kitchen1 when waiter has no assignment\n- Verified with test orders: kitchen2 waiter creates kitchen2 order, unassigned waiter defaults to kitchen1\n- Kitchen filtering works correctly: kitchen2 filter shows only kitchen2 orders, kitchen1 filter excludes them"
+}

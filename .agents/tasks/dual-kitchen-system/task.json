@@ -1,0 +1,7 @@
+{
+  "task_id": "task-dual-kitchen-system",
+  "task_description": "Implement complete dual-kitchen system with kitchen assignment, waiter routing, and order management where waiters are assigned to specific kitchens and orders automatically route to the correct kitchen",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}

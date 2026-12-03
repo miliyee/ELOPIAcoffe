@@ -1,0 +1,22 @@
+{
+  "project_type": "Node.js monorepo with React frontend and Express-like backend (using plain http module + Mongoose)",
+  "language": "TypeScript (frontend), JavaScript (backend)",
+  "build_system": "npm workspaces, Vite for frontend bundling",
+  "test_framework": "Not actively used - test files exist in node_modules but no active test suite in package.json",
+  "build_command": "npm run build (runs: cd packages/frontend && npm install --production=false && npx vite build)",
+  "test_command": "npm test (defined but not actively used)",
+  "verification_instructions": "1. Start backend: node server.js (port 3001)\n2. Start frontend: npm run dev --workspace=packages/frontend (port 5173)\n3. Login as admin (admin/admin) or kitchen (username varies)\n4. Test kitchen pages display correct orders\n5. Test waiter assignment UI shows both kitchen sections\n6. Create orders via waiter role and verify routing",
+  "snapshot_or_generated_files": "Frontend builds to dist/ folder during npm run build. Not committed to git.",
+  "environment_constraints": "Backend uses MongoDB Atlas (via MONGODB_URI env var). Server runs on port 3001. Frontend dev server runs on port 5173. No docker. Backend is plain Node http server (not Express framework).",
+  "contribution_requirements": "Maintain backward compatibility for existing orders (default to kitchen1). Keep all existing kitchen features (status updates, timers, notifications). Real-time updates must work for both kitchens. Professional TypeScript types for kitchen IDs.",
+  "key_patterns": "- Backend: Plain Node.js http server in server.js with Mongoose schemas\n- Frontend: React + TypeScript with Zustand stores and Context providers\n- Orders: Created via OrderContext, stored in MongoDB with status workflow (pending → preparing → ready → completed → paid)\n- Waiter Assignments: Stored in WaiterAssignment schema with waiterId, tableIds array, status field\n- Kitchen Page: Uses getKitchenOrders() from OrderContext to filter orders by status\n- Navigation: BottomNavigation component controls role-based menu items\n- API Endpoints: RESTful pattern with /api/orders, /api/waiter-assignments, etc.",
+  "relevant_files": [
+    "packages/frontend/src/pages/KitchenPage.tsx",
+    "packages/frontend/src/pages/TablesPage.tsx",
+    "packages/frontend/src/contexts/OrderContext.tsx",
+    "packages/frontend/src/App.tsx",
+    "packages/frontend/src/components/Layout/BottomNavigation.tsx",
+    "server.js"
+  ],
+  "directory_structure": "restaurant-management-system/\n├── packages/\n│   ├── backend/ (not used - logic in root server.js)\n│   └── frontend/\n│       └── src/\n│           ├── pages/ (KitchenPage, TablesPage, etc.)\n│           ├── contexts/ (OrderContext, etc.)\n│           ├── components/\n│           └── store/ (Zustand stores)\n├── server.js (main backend with Mongoose schemas and HTTP routes)\n└── package.json (workspace root)"
+}
