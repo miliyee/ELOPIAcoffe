@@ -703,7 +703,26 @@ const WaiterPage: React.FC = () => {
   }, [orders.length]);
   
   // Filter out dismissed orders
-  const visibleReadyOrders = myReadyOrders.filter(o => !dismissedReadyOrderIds.has(o.id));
+  const visibleReadyOrders = myReadyOrders.filter(o => {
+    const isDismissed = dismissedReadyOrderIds.has(o.id);
+    if (isDismissed) {
+      console.log('⚠️ [WAITER] Order dismissed from banner:', {
+        orderNumber: o.orderNumber,
+        orderId: o.id,
+        status: o.status
+      });
+    }
+    return !isDismissed;
+  });
+  
+  console.log('🔥🔥🔥 [WAITER] VISIBLE READY ORDERS:', {
+    myReadyOrdersCount: myReadyOrders.length,
+    myReadyOrders: myReadyOrders.map(o => o.orderNumber),
+    dismissedCount: dismissedReadyOrderIds.size,
+    dismissedIds: Array.from(dismissedReadyOrderIds),
+    visibleCount: visibleReadyOrders.length,
+    visibleOrders: visibleReadyOrders.map(o => o.orderNumber)
+  });
 
   // CRITICAL FIX: Always show banner when there are visible ready orders (cross-device sync)
   React.useEffect(() => {
