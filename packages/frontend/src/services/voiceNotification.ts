@@ -82,12 +82,65 @@ const createEmergencyBeep = (): HTMLAudioElement => {
 
 /**
  * 🔥 FORCE play voice with multiple retry strategies
+ * 🔥🔥🔥 USES GOOGLE TRANSLATE TTS FOR REAL AMHARIC PRONUNCIATION
  */
 const forcePlayVoice = (text: string, manager: VoiceNotificationManager): void => {
   if (!manager.isPlaying) return;
   
   console.log('[VOICE] 🔊 FORCING Amharic voice notification:', text);
   
+  // 🔥🔥🔥 STRATEGY 1: USE GOOGLE TRANSLATE TTS API FOR REAL AMHARIC
+  // This works even when no Amharic system voice is installed
+  if (text.includes('ትዕዛዙን') || text.includes('ትዕዛዝ') || text.includes('ትዕዛዞች')) {
+    try {
+      console.log('[VOICE] 🌐 Using Google Translate TTS for Amharic');
+      
+      // Google Translate TTS API endpoint
+      // This speaks the text in native Amharic pronunciation
+      const encodedText = encodeURIComponent(text);
+      const googleTTSUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=am&client=tw-ob&q=${encodedText}`;
+      
+      // Create and play audio from Google TTS
+      const audio = new Audio(googleTTSUrl);
+      audio.volume = 1.0;
+      
+      audio.onerror = (err) => {
+        console.error('[VOICE] ⚠️ Google TTS failed, falling back to speech synthesis');
+        // Fall back to regular speech synthesis
+        useSpeechSynthesis(text, manager);
+      };
+      
+      audio.onplay = () => {
+        console.log('[VOICE] ✅ Google Amharic TTS started playing');
+        manager.retryCount = 0;
+      };
+      
+      audio.onended = () => {
+        console.log('[VOICE] Amharic TTS finished');
+      };
+      
+      manager.audio = audio;
+      audio.play().catch(err => {
+        console.error('[VOICE] Audio play failed:', err);
+        // Fall back to speech synthesis
+        useSpeechSynthesis(text, manager);
+      });
+      
+      return;
+    } catch (err) {
+      console.error('[VOICE] Google TTS setup failed:', err);
+      // Fall through to speech synthesis fallback
+    }
+  }
+  
+  // FALLBACK: Use regular speech synthesis for non-Amharic or if Google TTS fails
+  useSpeechSynthesis(text, manager);
+};
+
+/**
+ * Fallback speech synthesis (when Google TTS is not available)
+ */
+const useSpeechSynthesis = (text: string, manager: VoiceNotificationManager): void => {
   // 🔥🔥🔥 ENSURE VOICES ARE LOADED FIRST
   const ensureVoicesLoaded = (): Promise<SpeechSynthesisVoice[]> => {
     return new Promise((resolve) => {
@@ -106,7 +159,7 @@ const forcePlayVoice = (text: string, manager: VoiceNotificationManager): void =
     });
   };
   
-  // Strategy 1: Web Speech API (human voice) - Async for voice loading
+  // Strategy: Web Speech API (human voice) - Async for voice loading
   ensureVoicesLoaded().then(voices => {
     try {
       if ('speechSynthesis' in window) {
@@ -158,7 +211,7 @@ const forcePlayVoice = (text: string, manager: VoiceNotificationManager): void =
         // Fallback to beep on error
         if (manager.retryCount < 3) {
           manager.retryCount++;
-          setTimeout(() => forcePlayVoice(text, manager), 1000);
+          setTimeout(() => useSpeechSynthesis(text, manager), 1000);
         } else {
           // Emergency beep fallback
           try {
@@ -170,12 +223,12 @@ const forcePlayVoice = (text: string, manager: VoiceNotificationManager): void =
       };
       
       utterance.onstart = () => {
-        console.log('[VOICE] ✅ Amharic voice started playing');
+        console.log('[VOICE] ✅ Speech synthesis started playing');
         manager.retryCount = 0; // Reset retry count on success
       };
       
       utterance.onend = () => {
-        console.log('[VOICE] Amharic voice finished playing');
+        console.log('[VOICE] Speech synthesis finished');
       };
       
       manager.utterance = utterance;
@@ -200,15 +253,6 @@ const forcePlayVoice = (text: string, manager: VoiceNotificationManager): void =
   }).catch(err => {
     console.error('[VOICE] Voice loading failed:', err);
   });
-  
-  // Strategy 2: Aggressive beep fallback
-  try {
-    if (manager.retryCount >= 2) {
-      createEmergencyBeep();
-    }
-  } catch (err) {
-    console.error('[VOICE] All strategies failed:', err);
-  }
 };
 
 /**
@@ -264,6 +308,13 @@ export const stopVoiceNotification = (id: string): void => {
     if (manager.interval) {
       clearInterval(manager.interval);
       manager.interval = null;
+    }
+    
+    // Stop audio (Google TTS)
+    if (manager.audio) {
+      manager.audio.pause();
+      manager.audio.currentTime = 0;
+      manager.audio = null;
     }
     
     // Stop speech
