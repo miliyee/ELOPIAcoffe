@@ -43,6 +43,15 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (response.data.success) {
         const fetchedItems = response.data.data || [];
         console.log('✅ [MenuContext] Loaded from MongoDB:', fetchedItems.length, 'items');
+        
+        // 🔥🔥🔥 DEBUG: Log first 3 items to check options field
+        console.log('🔍🔍🔍 [MenuContext] First 3 items sample:', fetchedItems.slice(0, 3));
+        const itemsWithOptions = fetchedItems.filter((item: any) => item.options && item.options.trim());
+        console.log('🔍🔍🔍 [MenuContext] Items WITH options:', itemsWithOptions.length);
+        if (itemsWithOptions.length > 0) {
+          console.log('🔍🔍🔍 [MenuContext] Items with options:', itemsWithOptions.map((i: any) => ({ name: i.name, options: i.options })));
+        }
+        
         setItems(fetchedItems);
       } else {
         console.error('❌ [MenuContext] API returned success:false');
@@ -135,8 +144,13 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // 🔥 AGGRESSIVE FIX: Update item in MongoDB API
   const updateItem = async (id: string, updates: Partial<MenuItem>) => {
     try {
-      console.log('🔥 [MenuContext] Updating item in API:', id, updates);
+      console.log('🔥🔥🔥 [MenuContext] Updating item in API:', id);
+      console.log('🔥🔥🔥 [MenuContext] Updates object:', updates);
+      console.log('🔥🔥🔥 [MenuContext] Options field:', updates.options);
+      
       const response = await axios.put(`${API_ENDPOINTS.menuItems}/${id}`, updates);
+      
+      console.log('🔥🔥🔥 [MenuContext] Update response:', response.data);
       
       if (response.data.success) {
         console.log('✅ [MenuContext] Item updated in MongoDB');
