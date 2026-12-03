@@ -65,14 +65,13 @@ const WaiterPage: React.FC = () => {
         setShowReadyBanner(true);
         console.log('✅ [WAITER] Banner shown');
         
-        // 🔥 REMOVED BEEP SOUND - Voice only
-        // playNotificationSound(); // COMMENTED OUT
-        
-        // Play voice notification with "Attention, attention" prefix
+        // 🔥🔥🔥 SIMPLE VOICE: "Order ready from Kitchen 1" or "Kitchen 2"
         try {
-          const tableText = order.tableNumber || 'unknown';
-          playVoiceNotification(`Attention, attention. Order ${order.orderNumber} for table ${tableText} is ready`);
-          console.log('✅ [WAITER] Voice played');
+          const kitchenNumber = order.assignedKitchen === 'kitchen2' ? '2' : '1';
+          const voiceMessage = `Order ready from Kitchen ${kitchenNumber}`;
+          
+          playVoiceNotification('waiter-order-ready', voiceMessage, 6000);
+          console.log('✅ [WAITER] Voice:', voiceMessage);
         } catch (e) {
           console.error('❌ [WAITER] Voice error:', e);
         }
@@ -82,11 +81,12 @@ const WaiterPage: React.FC = () => {
           console.log('[WAITER] Notification permission:', Notification.permission);
           if (Notification.permission === 'granted') {
             try {
+              const kitchenNumber = order.assignedKitchen === 'kitchen2' ? '2' : '1';
               new Notification('Order Ready!', {
-                body: `Order ${order.orderNumber} for Table ${order.tableNumber || 'unknown'} is ready for pickup`,
+                body: `Order ${order.orderNumber} ready from Kitchen ${kitchenNumber}`,
                 icon: '/elopia-logo.png',
                 tag: order.id || order._id,
-                requireInteraction: true // Keep notification visible until user interacts
+                requireInteraction: true
               });
               console.log('✅ [WAITER] Browser notification shown');
             } catch (e) {
