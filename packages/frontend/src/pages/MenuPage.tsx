@@ -837,52 +837,62 @@ const MenuPage: React.FC = () => {
 
               {/* Content */}
               <div className="p-6 space-y-5">
-                {/* Item Info */}
-                <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl px-5 py-3.5 border-2 border-orange-200">
-                  <p className="text-orange-600 text-xs font-bold uppercase tracking-wide mb-1">Price</p>
-                  <p className="text-3xl font-black text-orange-600">
-                    {optionModal.item.price.toFixed(0)} <span className="text-lg font-bold">ብር</span>
-                  </p>
+                {/* Price Badge - Clean & Simple */}
+                <div className="flex items-center justify-between bg-orange-50 rounded-lg px-4 py-3 border border-orange-200">
+                  <span className="text-sm font-semibold text-gray-700">Price</span>
+                  <span className="text-2xl font-bold text-orange-600">
+                    {optionModal.item.price.toFixed(0)} <span className="text-sm">ብር</span>
+                  </span>
                 </div>
 
-                {/* Options Selection */}
+                {/* Dropdown-Style Options */}
                 <div>
-                  <label className="block text-sm font-bold text-gray-900 mb-3">
-                    Choose Customer Option *
+                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
+                    Choose Option *
                   </label>
-                  <div className="space-y-2">
-                    {optionModal.item.options?.split(',').map((option, idx) => {
-                      const trimmedOption = option.trim();
-                      if (!trimmedOption) return null;
-                      
-                      return (
-                        <button
-                          key={idx}
-                          onClick={() => setOptionModal({ ...optionModal, selectedOption: trimmedOption })}
-                          className={`w-full px-4 py-3 rounded-xl text-left font-semibold text-sm transition-all border-2 flex items-center justify-between ${
-                            optionModal.selectedOption === trimmedOption
-                              ? 'bg-orange-100 border-orange-500 text-orange-900'
-                              : 'bg-white border-gray-200 hover:border-orange-300 text-gray-700'
-                          }`}
-                        >
-                          <span>{trimmedOption}</span>
-                          {optionModal.selectedOption === trimmedOption && (
-                            <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                            </svg>
-                          )}
-                        </button>
-                      );
-                    })}
+                  
+                  {/* Professional Dropdown */}
+                  <div className="relative">
+                    <select
+                      value={optionModal.selectedOption}
+                      onChange={(e) => setOptionModal({ ...optionModal, selectedOption: e.target.value })}
+                      className="w-full px-4 py-3.5 bg-white border-2 border-gray-300 rounded-lg text-gray-900 font-semibold text-base appearance-none cursor-pointer focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200 transition-all pr-10"
+                    >
+                      <option value="" disabled>Select an option...</option>
+                      {optionModal.item.options?.split(',').map((option, idx) => {
+                        const trimmedOption = option.trim();
+                        if (!trimmedOption) return null;
+                        return (
+                          <option key={idx} value={trimmedOption}>
+                            {trimmedOption}
+                          </option>
+                        );
+                      })}
+                    </select>
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                      <svg className="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                      </svg>
+                    </div>
                   </div>
+
+                  {/* Selected Option Preview */}
+                  {optionModal.selectedOption && (
+                    <div className="mt-3 flex items-center gap-2 text-sm bg-green-50 text-green-700 px-3 py-2 rounded-lg border border-green-200">
+                      <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                      <span className="font-medium">Selected: {optionModal.selectedOption}</span>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Footer */}
+              {/* Footer - Professional Actions */}
               <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex gap-3">
                 <button
                   onClick={() => setOptionModal({ isOpen: false, item: null, selectedOption: '' })}
-                  className="flex-1 px-4 py-2.5 rounded-xl border-2 border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-100 transition-all"
+                  className="px-6 py-3 rounded-lg border-2 border-gray-300 text-gray-700 font-semibold text-sm hover:bg-gray-100 transition-all"
                 >
                   Cancel
                 </button>
@@ -905,9 +915,9 @@ const MenuPage: React.FC = () => {
                     setOptionModal({ isOpen: false, item: null, selectedOption: '' });
                   }}
                   disabled={!optionModal.selectedOption}
-                  className={`flex-1 px-4 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${
+                  className={`flex-1 px-6 py-3 rounded-lg font-semibold text-sm transition-all flex items-center justify-center gap-2 ${
                     optionModal.selectedOption
-                      ? 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white shadow-md hover:shadow-lg'
+                      ? 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white shadow-lg hover:shadow-xl'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   }`}
                 >
