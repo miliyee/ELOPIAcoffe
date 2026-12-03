@@ -15,6 +15,7 @@ export interface MenuItem {
   isAvailable?: boolean;
   isVegetarian?: boolean;
   isSpicy?: boolean;
+  options?: string; // 🔥 NEW: Comma-separated options (e.g., "White, Medium, Black")
 }
 
 interface MenuContextType {

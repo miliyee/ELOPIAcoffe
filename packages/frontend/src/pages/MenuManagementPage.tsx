@@ -46,6 +46,7 @@ const MenuManagementPage: React.FC = () => {
       name: item.name,
       description: item.description,
       price: item.price,
+      options: item.options || '', // 🔥 NEW: Load options when editing
     });
   };
 
@@ -69,6 +70,7 @@ const MenuManagementPage: React.FC = () => {
           name: formData.name,
           description: formData.description,
           price: formData.price,
+          options: formData.options || '', // 🔥 NEW: Update options
         });
         alert(`${formData.name} updated successfully!`);
       } else {
@@ -79,6 +81,7 @@ const MenuManagementPage: React.FC = () => {
           name: formData.name,
           description: formData.description,
           price: formData.price,
+          options: formData.options || '', // 🔥 NEW: Save options
         };
 
         console.log('[MenuManagement] Adding new item:', newItem);
@@ -287,6 +290,28 @@ const MenuManagementPage: React.FC = () => {
               </div>
             </div>
 
+            {/* 🔥 NEW: Customer Options Field */}
+            <div className="mb-4 lg:mb-6">
+              <label className="block text-xs lg:text-base font-bold text-gray-900 mb-2 lg:mb-3">
+                Customer Options (Optional)
+                <span className="text-gray-500 font-normal text-xs lg:text-sm ml-2">
+                  Add dropdown options separated by commas
+                </span>
+              </label>
+              <input
+                type="text"
+                placeholder="e.g., White, Medium, Black"
+                value={formData.options || ''}
+                onChange={(e) => handleFormChange('options', e.target.value)}
+                className="w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-gray-300 rounded-lg lg:rounded-xl focus:outline-none focus:border-orange-600 focus:ring-2 focus:ring-orange-100 transition-all text-sm lg:text-lg font-medium shadow-sm"
+              />
+              <p className="text-xs text-gray-600 mt-1.5 lg:mt-2">
+                💡 Example: For "Macciato" enter: <strong>White, Medium, Black</strong>
+                <br />
+                Waiters will see a dropdown to select customer's choice when ordering
+              </p>
+            </div>
+
             <div className="flex gap-3 lg:gap-4">
               <button
                 onClick={handleSaveItem}
@@ -323,6 +348,17 @@ const MenuManagementPage: React.FC = () => {
                   <h3 className="font-black text-gray-900 text-base lg:text-2xl">{item.name}</h3>
                   {item.description && (
                     <p className="text-xs lg:text-base text-gray-600 mt-1 lg:mt-2 font-medium">{item.description}</p>
+                  )}
+                  {/* 🔥 NEW: Show options if available */}
+                  {item.options && item.options.trim() && (
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <svg className="w-4 h-4 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                      </svg>
+                      <span className="text-xs lg:text-sm text-gray-700 font-semibold">
+                        Options: <span className="text-orange-600">{item.options}</span>
+                      </span>
+                    </div>
                   )}
                   <div className="mt-2 lg:mt-3 inline-flex items-center gap-1.5 lg:gap-2 px-2 py-1 lg:px-3 lg:py-1.5 bg-gradient-to-r from-orange-100 to-orange-100 rounded-lg border border-orange-200">
                     <span className="inline-flex" dangerouslySetInnerHTML={{ __html: getCategory(item.categoryId)?.icon || '' }} />

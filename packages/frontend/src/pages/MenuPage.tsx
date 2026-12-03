@@ -38,6 +38,17 @@ const MenuPage: React.FC = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [lastCheckoutTime, setLastCheckoutTime] = useState(0);
   
+  // 🔥 NEW: Option selection modal state
+  const [optionModal, setOptionModal] = useState<{
+    isOpen: boolean;
+    item: MenuItemWithDetails | null;
+    selectedOption: string;
+  }>({
+    isOpen: false,
+    item: null,
+    selectedOption: '',
+  });
+  
   // Store table info from navigation state
   const [tableInfo, setTableInfo] = useState<{ tableId: string; tableNumber: string }>({
     tableId: locationState?.tableId || '',
@@ -221,7 +232,20 @@ const MenuPage: React.FC = () => {
   }, [selectedCategory, searchQuery, menuItems]);
 
   const handleAddToCart = (item: MenuItemWithDetails) => {
-    setCartItems([...cartItems, item]);
+    // 🔥 NEW: Check if item has options - show modal for selection
+    if (item.options && item.options.trim()) {
+      console.log('[MenuPage] 🔥 Item has options, showing selection modal:', item.options);
+      const optionsArray = item.options.split(',').map(opt => opt.trim()).filter(opt => opt);
+      setOptionModal({
+        isOpen: true,
+        item: item,
+        selectedOption: optionsArray[0] || '', // Default to first option
+      });
+    } else {
+      // No options - add directly to cart
+      console.log('[MenuPage] ✅ No options, adding directly to cart');
+      setCartItems([...cartItems, item]);
+    }
   };
 
   const handleRemoveFromCart = (index: number) => {
@@ -748,6 +772,121 @@ const MenuPage: React.FC = () => {
                     </button>
                   </div>
                 ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 🔥 PROFESSIONAL OPTION SELECTION MODAL */}
+        {optionModal.isOpen && optionModal.item && (
+          <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fadeIn">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-white/20 rounded-lg">
+                      <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-white">Select Option</h2>
+                      <p className="text-orange-100 text-sm">{optionModal.item.name}</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setOptionModal({ isOpen: false, item: null, selectedOption: '' })}
+                    className="text-white/80 hover:text-white hover:bg-white/20 rounded-full p-1.5 transition-all"
+                  >
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="p-6 space-y-5">
+                {/* Item Info */}
+                <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl px-5 py-3.5 border-2 border-orange-200">
+                  <p className="text-orange-600 text-xs font-bold uppercase tracking-wide mb-1">Price</p>
+                  <p className="text-3xl font-black text-orange-600">
+                    {optionModal.item.price.toFixed(0)} <span className="text-lg font-bold">ብር</span>
+                  </p>
+                </div>
+
+                {/* Options Selection */}
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-3">
+                    Choose Customer Option *
+                  </label>
+                  <div className="space-y-2">
+                    {optionModal.item.options?.split(',').map((option, idx) => {
+                      const trimmedOption = option.trim();
+                      if (!trimmedOption) return null;
+                      
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() => setOptionModal({ ...optionModal, selectedOption: trimmedOption })}
+                          className={`w-full px-4 py-3 rounded-xl text-left font-semibold text-sm transition-all border-2 flex items-center justify-between ${
+                            optionModal.selectedOption === trimmedOption
+                              ? 'bg-orange-100 border-orange-500 text-orange-900'
+                              : 'bg-white border-gray-200 hover:border-orange-300 text-gray-700'
+                          }`}
+                        >
+                          <span>{trimmedOption}</span>
+                          {optionModal.selectedOption === trimmedOption && (
+                            <svg className="w-5 h-5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                            </svg>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex gap-3">
+                <button
+                  onClick={() => setOptionModal({ isOpen: false, item: null, selectedOption: '' })}
+                  className="flex-1 px-4 py-2.5 rounded-xl border-2 border-gray-300 text-gray-700 font-bold text-sm hover:bg-gray-100 transition-all"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    if (!optionModal.selectedOption) {
+                      alert('⚠️ Please select an option!');
+                      return;
+                    }
+                    
+                    console.log('[MenuPage] ✅ Adding to cart with option:', optionModal.selectedOption);
+                    
+                    // Add item to cart with selected option stored in name
+                    const itemWithOption = {
+                      ...optionModal.item,
+                      name: `${optionModal.item.name} (${optionModal.selectedOption})`,
+                    };
+                    
+                    setCartItems([...cartItems, itemWithOption]);
+                    setOptionModal({ isOpen: false, item: null, selectedOption: '' });
+                  }}
+                  disabled={!optionModal.selectedOption}
+                  className={`flex-1 px-4 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${
+                    optionModal.selectedOption
+                      ? 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white shadow-md hover:shadow-lg'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  }`}
+                >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                  </svg>
+                  Add to Cart
+                </button>
               </div>
             </div>
           </div>
