@@ -401,26 +401,40 @@ const AccountPage: React.FC = () => {
                         <td className="px-6 py-4">
                           <p className="text-sm text-gray-600">{u.username}</p>
                         </td>
-                        {/* 🔥 NEW: Password column with show/hide */}
+                        {/* 🔥 PROFESSIONAL: Password column with elegant show/hide toggle */}
                         <td className="px-6 py-4">
-                          <div className="flex items-center gap-2">
-                            <code className="text-sm font-mono bg-gray-100 px-2 py-1 rounded">
+                          <div className="flex items-center gap-3">
+                            <code className={`text-sm font-mono px-3 py-1.5 rounded-lg border-2 transition-all ${
+                              visiblePasswords.has(u.id) 
+                                ? 'bg-orange-50 border-orange-300 text-gray-900' 
+                                : 'bg-gray-100 border-gray-300 text-gray-400'
+                            }`}>
                               {visiblePasswords.has(u.id) ? u.password : '••••••••'}
                             </code>
                             <button
                               onClick={() => togglePasswordVisibility(u.id)}
-                              className="p-1.5 hover:bg-gray-200 rounded-lg transition-all"
+                              className={`p-2 rounded-lg transition-all transform active:scale-95 font-semibold text-xs flex items-center gap-1.5 shadow-sm ${
+                                visiblePasswords.has(u.id)
+                                  ? 'bg-orange-100 hover:bg-orange-200 text-orange-700 border border-orange-300'
+                                  : 'bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300'
+                              }`}
                               title={visiblePasswords.has(u.id) ? 'Hide password' : 'Show password'}
                             >
                               {visiblePasswords.has(u.id) ? (
-                                <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                                </svg>
+                                <>
+                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                  </svg>
+                                  <span className="hidden sm:inline">Hide</span>
+                                </>
                               ) : (
-                                <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
+                                <>
+                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                  </svg>
+                                  <span className="hidden sm:inline">Show</span>
+                                </>
                               )}
                             </button>
                           </div>
@@ -492,26 +506,62 @@ const AccountPage: React.FC = () => {
                   </div>
 
                   {/* Card Info Grid */}
-                  <div className="grid grid-cols-2 gap-4 mb-4 pb-4 border-b border-gray-200">
+                  <div className="grid grid-cols-1 gap-4 mb-4 pb-4 border-b border-gray-200">
+                    {/* Password Row - Full Width */}
                     <div>
-                      <p className="text-sm font-semibold text-gray-600 uppercase mb-1.5">Role</p>
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-bold ${
-                          u.role === 'kitchen' && u.assignedKitchen === 'kitchen2'
-                            ? 'bg-purple-100 text-purple-700'
-                            : roleColor.bg + ' ' + roleColor.text
-                        }`}
-                      >
-                        <div className="w-2 h-2 rounded-full bg-current"></div>
-                        {u.role === 'kitchen' && u.assignedKitchen 
-                          ? (u.assignedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen')
-                          : (u.role === 'kitchen' ? 'Kitchen' : u.role.charAt(0).toUpperCase() + u.role.slice(1))
-                        }
-                      </span>
+                      <p className="text-sm font-semibold text-gray-600 uppercase mb-2">Password</p>
+                      <div className="flex items-center gap-2">
+                        <code className={`flex-1 text-sm font-mono px-3 py-2 rounded-lg border-2 transition-all ${
+                          visiblePasswords.has(u.id)
+                            ? 'bg-orange-50 border-orange-300 text-gray-900'
+                            : 'bg-gray-100 border-gray-300 text-gray-400'
+                        }`}>
+                          {visiblePasswords.has(u.id) ? u.password : '••••••••'}
+                        </code>
+                        <button
+                          onClick={() => togglePasswordVisibility(u.id)}
+                          className={`p-2.5 rounded-lg transition-all transform active:scale-95 font-semibold text-xs flex items-center gap-1.5 shadow-sm ${
+                            visiblePasswords.has(u.id)
+                              ? 'bg-orange-100 hover:bg-orange-200 text-orange-700 border border-orange-300'
+                              : 'bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300'
+                          }`}
+                        >
+                          {visiblePasswords.has(u.id) ? (
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                            </svg>
+                          ) : (
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                          )}
+                        </button>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-sm font-semibold text-gray-600 uppercase mb-1.5">Created</p>
-                      <p className="text-sm font-semibold text-gray-900">{u.createdAt}</p>
+                    
+                    {/* Role and Created Date */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-sm font-semibold text-gray-600 uppercase mb-1.5">Role</p>
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-bold ${
+                            u.role === 'kitchen' && u.assignedKitchen === 'kitchen2'
+                              ? 'bg-purple-100 text-purple-700'
+                              : roleColor.bg + ' ' + roleColor.text
+                          }`}
+                        >
+                          <div className="w-2 h-2 rounded-full bg-current"></div>
+                          {u.role === 'kitchen' && u.assignedKitchen 
+                            ? (u.assignedKitchen === 'kitchen1' ? '1st Kitchen' : '2nd Kitchen')
+                            : (u.role === 'kitchen' ? 'Kitchen' : u.role.charAt(0).toUpperCase() + u.role.slice(1))
+                          }
+                        </span>
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-gray-600 uppercase mb-1.5">Created</p>
+                        <p className="text-sm font-semibold text-gray-900">{u.createdAt}</p>
+                      </div>
                     </div>
                   </div>
 
