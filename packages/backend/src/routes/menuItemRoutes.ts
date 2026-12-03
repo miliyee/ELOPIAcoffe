@@ -37,6 +37,25 @@ router.get(
       id: item._id?.toString() || item.id,
     }));
 
+    // 🔥🔥🔥 AGGRESSIVE DEBUG: Log items with options
+    const itemsWithOptions = formattedItems.filter((item: any) => item.options && item.options.trim && item.options.trim());
+    console.log('🔥🔥🔥 [MENU-ITEMS GET] Total items:', formattedItems.length);
+    console.log('🔥🔥🔥 [MENU-ITEMS GET] Items WITH options:', itemsWithOptions.length);
+    if (itemsWithOptions.length > 0) {
+      console.log('🔥🔥🔥 [MENU-ITEMS GET] Sample with options:', 
+        itemsWithOptions.slice(0, 3).map((i: any) => ({ name: i.name, options: i.options }))
+      );
+    } else {
+      // Log first 3 items to see structure
+      console.log('🔥🔥🔥 [MENU-ITEMS GET] First 3 items structure:', 
+        formattedItems.slice(0, 3).map((i: any) => ({ 
+          name: i.name, 
+          options: i.options, 
+          fields: Object.keys(i)
+        }))
+      );
+    }
+
     res.json({
       success: true,
       data: formattedItems,
@@ -91,7 +110,16 @@ router.post(
       updatedAt: new Date(),
     };
 
+    // 🔥🔥🔥 AGGRESSIVE DEBUG: Log creation payload
+    console.log('🔥🔥🔥 [MENU-ITEMS POST] Create request');
+    console.log('🔥🔥🔥 [MENU-ITEMS POST] Request body:', JSON.stringify(req.body, null, 2));
+    console.log('🔥🔥🔥 [MENU-ITEMS POST] Options field:', req.body.options);
+    console.log('🔥🔥🔥 [MENU-ITEMS POST] New item:', JSON.stringify(newItem, null, 2));
+
     const result = await collection.insertOne(newItem);
+
+    console.log('✅ [MENU-ITEMS POST] Item created with ID:', result.insertedId);
+    console.log('🔥🔥🔥 [MENU-ITEMS POST] Inserted item options:', newItem.options);
 
     res.status(201).json({
       success: true,
@@ -122,6 +150,13 @@ router.put(
     // Remove _id from updates if it exists
     delete updates._id;
 
+    // 🔥🔥🔥 AGGRESSIVE DEBUG: Log the update payload
+    console.log('🔥🔥🔥 [MENU-ITEMS PUT] Update request for ID:', id);
+    console.log('🔥🔥🔥 [MENU-ITEMS PUT] Request body:', JSON.stringify(req.body, null, 2));
+    console.log('🔥🔥🔥 [MENU-ITEMS PUT] Updates object:', JSON.stringify(updates, null, 2));
+    console.log('🔥🔥🔥 [MENU-ITEMS PUT] Options field in body:', req.body.options);
+    console.log('🔥🔥🔥 [MENU-ITEMS PUT] Options field in updates:', updates.options);
+
     const result = await collection.findOneAndUpdate(
       { $or: [{ _id: new ObjectId(id) }, { id: id }] },
       { $set: updates },
@@ -129,12 +164,18 @@ router.put(
     );
 
     if (!result) {
+      console.log('❌ [MENU-ITEMS PUT] Menu item not found:', id);
       return res.status(404).json({
         success: false,
         error: 'Menu item not found',
         timestamp: new Date(),
       });
     }
+
+    // 🔥🔥🔥 AGGRESSIVE DEBUG: Log what was saved to MongoDB
+    console.log('✅ [MENU-ITEMS PUT] Update successful!');
+    console.log('🔥🔥🔥 [MENU-ITEMS PUT] Result from MongoDB:', JSON.stringify(result, null, 2));
+    console.log('🔥🔥🔥 [MENU-ITEMS PUT] Options in result:', result.options);
 
     res.json({
       success: true,
