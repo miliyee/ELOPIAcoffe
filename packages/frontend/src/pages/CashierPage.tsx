@@ -204,17 +204,52 @@ const CashierPage: React.FC = () => {
         ? completedOrders
         : cashierOrders;
 
-  // 🔥 GROUP ORDERS: Merge orders from same table+waiter created within same time window
+  // 🔥 GROUP ORDERS: Merge orders from same table+waiter created within 2-minute window
   // This groups multiple "Send Order" clicks from same waiter at same table into ONE Cashier entry
+  // But keeps orders from different times separate
   const groupOrdersByTable = (orders: any[]) => {
+    const TIME_WINDOW_MS = 2 * 60 * 1000; // 2 minutes in milliseconds
     const groups: { [key: string]: any } = {};
     
-    orders.forEach(order => {
-      // Group by table + waiter
-      const groupKey = `${order.tableId}_${order.createdBy}`;
+    // Sort orders by creation time
+    const sortedOrders = [...orders].sort((a, b) => 
+      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+    );
+    
+    sortedOrders.forEach(order => {
+      const orderTime = new Date(order.createdAt).getTime();
       
-      if (!groups[groupKey]) {
-        // First order in this group - initialize
+      // Try to find an existing group for this table+waiter within the time window
+      let foundGroup = false;
+      
+      for (const groupKey in groups) {
+        const group = groups[groupKey];
+        const groupTime = new Date(group.createdAt).getTime();
+        const timeDiff = Math.abs(orderTime - groupTime);
+        
+        // Check if same table+waiter AND within time window
+        if (
+          group.tableId === order.tableId &&
+          group.createdBy === order.createdBy &&
+          timeDiff <= TIME_WINDOW_MS
+        ) {
+          // Merge into this group
+          group.items.push(...order.items);
+          group.totalAmount += order.totalAmount;
+          group.orderNumbers.push(order.orderNumber);
+          group.originalOrders.push(order);
+          // Use earliest createdAt
+          if (orderTime < groupTime) {
+            group.createdAt = order.createdAt;
+          }
+          foundGroup = true;
+          break;
+        }
+      }
+      
+      if (!foundGroup) {
+        // Create new group with unique key (table_waiter_timestamp)
+        const groupKey = `${order.tableId}_${order.createdBy}_${orderTime}`;
         groups[groupKey] = {
           ...order,
           groupKey,
@@ -223,16 +258,6 @@ const CashierPage: React.FC = () => {
           totalAmount: order.totalAmount,
           orderNumbers: [order.orderNumber],
         };
-      } else {
-        // Merge into existing group
-        groups[groupKey].items.push(...order.items);
-        groups[groupKey].totalAmount += order.totalAmount;
-        groups[groupKey].orderNumbers.push(order.orderNumber);
-        groups[groupKey].originalOrders.push(order);
-        // Use earliest createdAt
-        if (new Date(order.createdAt) < new Date(groups[groupKey].createdAt)) {
-          groups[groupKey].createdAt = order.createdAt;
-        }
       }
     });
     
