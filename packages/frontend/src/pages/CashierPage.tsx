@@ -1137,7 +1137,8 @@ const CashierPage: React.FC = () => {
                       const endTime = performance.now();
                       console.log(`✅ [FAST] Payment completed in ${(endTime - startTime).toFixed(0)}ms`);
 
-                      // 🔥 CLOSE MODAL IMMEDIATELY (optimistic UI)
+                      // 🔥🔥🔥 AGGRESSIVE AUTO-CLOSE: Close modal immediately after success
+                      console.log('🔥 [AUTO-CLOSE] Closing payment modal...');
                       setPaymentModal(false);
                       setBillType('with-bill');
                       setPaymentData({
@@ -1149,15 +1150,18 @@ const CashierPage: React.FC = () => {
                         vatRate: savedVatRate,
                       });
                       
-                      console.log(`✅ Payment processed successfully!`);
+                      // 🎉 SUCCESS NOTIFICATION
+                      alert(`✅ Payment Successful!\n\nOrder #${orderNumbers}\nAmount: ${finalAmount.toFixed(2)} ብር\nPayment Method: ${selectedBankInfo?.name || 'Cash'}\n\nOrder moved to completed!`);
+                      
+                      console.log(`✅ Payment processed successfully! Modal auto-closed.`);
                     } catch (error) {
                       console.error('❌ [FAST] Error processing payment:', error);
                       
-                      // 🔥 CLOSE MODAL EVEN ON ERROR (let user retry)
-                      setPaymentModal(false);
-                      setBillType('with-bill');
+                      // ⚠️ ON ERROR: Show error but keep modal open for retry
+                      alert(`❌ Payment failed: ${(error as any).message || 'Unknown error'}. Please try again.`);
                       
-                      alert(`❌ Payment failed: ${error.message || 'Unknown error'}. Please try again.`);
+                      // DON'T close modal on error - let user retry
+                      console.log('⚠️ Payment failed, modal stays open for retry');
                     }
                   }}
                   disabled={!paymentData.selectedBank}
