@@ -5,7 +5,7 @@ import { asyncHandler } from '../middleware/errorHandler';
 const router = Router();
 
 // MongoDB connection (from environment or default)
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+1srv://elop:5qHxWBMUSLEgKMlO@cluster0.7zvs9.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0';
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://elop:5qHxWBMUSLEgKMlO@cluster0.7zvs9.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0';
 const DB_NAME = process.env.MONGODB_DB_NAME || 'elopia';
 
 let cachedClient: MongoClient | null = null;
