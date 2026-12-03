@@ -20,6 +20,66 @@ const WaiterPage: React.FC = () => {
   const { orders: contextOrders } = useOrderContext();
   const orders = contextOrders || [];
   
+  // 🔥🔥🔥 ULTRA AGGRESSIVE: Direct ready order detection from orders array
+  // Bypass complex notification API - just watch the orders directly!
+  const [previousOrderStatuses, setPreviousOrderStatuses] = React.useState<Map<string, string>>(new Map());
+  
+  React.useEffect(() => {
+    if (!waiterId || orders.length === 0) return;
+    
+    // Check each order for status changes to 'ready'
+    orders.forEach(order => {
+      const orderId = order.id || order._id;
+      const currentStatus = order.status;
+      const previousStatus = previousOrderStatuses.get(orderId);
+      
+      // Detect transition to 'ready' status
+      if (currentStatus === 'ready' && previousStatus && previousStatus !== 'ready') {
+        // This order just became ready!
+        const isMyOrder = order.createdBy === waiterId;
+        
+        if (isMyOrder) {
+          console.log('🔥🔥🔥 [WAITER] DETECTED READY ORDER:', {
+            orderNumber: order.orderNumber,
+            orderId: orderId,
+            previousStatus: previousStatus,
+            currentStatus: currentStatus,
+            table: order.tableNumber
+          });
+          
+          // Play notification sound
+          playNotificationSound();
+          
+          // Play voice notification
+          playVoiceNotification(`Order ${order.orderNumber} for table ${order.tableNumber} is ready`);
+          
+          // Show browser notification if permitted
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('Order Ready!', {
+              body: `Order ${order.orderNumber} for Table ${order.tableNumber} is ready for pickup`,
+              icon: '/elopia-logo.png',
+              tag: orderId // Prevent duplicate notifications
+            });
+          }
+        }
+      }
+      
+      // Update status tracking
+      previousOrderStatuses.set(orderId, currentStatus);
+    });
+    
+    setPreviousOrderStatuses(new Map(previousOrderStatuses));
+  }, [orders, waiterId]);
+  
+  // Request notification permission on mount
+  React.useEffect(() => {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().then(permission => {
+        console.log('[WAITER] Notification permission:', permission);
+      });
+    }
+  }, []);
+  
   const [activeTab, setActiveTab] = React.useState<'calls' | 'orders'>('calls');
   const [activeCall, setActiveCall] = React.useState<WaiterCall | null>(null);
   const [showNotificationPanel, setShowNotificationPanel] = React.useState(false);
