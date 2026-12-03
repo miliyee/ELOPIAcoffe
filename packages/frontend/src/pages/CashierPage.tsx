@@ -204,10 +204,42 @@ const CashierPage: React.FC = () => {
         ? completedOrders
         : cashierOrders;
 
-  // 🔥 NO GROUPING: Each order stays separate as created by waiter
-  // Waiter creates one order per "Send Order" click
-  // Kitchen receives items split by category after payment
-  const groupedOrders = displayedOrders; // No grouping - display orders as-is
+  // 🔥 GROUP ORDERS: Merge orders from same table+waiter created within same time window
+  // This groups multiple "Send Order" clicks from same waiter at same table into ONE Cashier entry
+  const groupOrdersByTable = (orders: any[]) => {
+    const groups: { [key: string]: any } = {};
+    
+    orders.forEach(order => {
+      // Group by table + waiter
+      const groupKey = `${order.tableId}_${order.createdBy}`;
+      
+      if (!groups[groupKey]) {
+        // First order in this group - initialize
+        groups[groupKey] = {
+          ...order,
+          groupKey,
+          originalOrders: [order],
+          items: [...order.items],
+          totalAmount: order.totalAmount,
+          orderNumbers: [order.orderNumber],
+        };
+      } else {
+        // Merge into existing group
+        groups[groupKey].items.push(...order.items);
+        groups[groupKey].totalAmount += order.totalAmount;
+        groups[groupKey].orderNumbers.push(order.orderNumber);
+        groups[groupKey].originalOrders.push(order);
+        // Use earliest createdAt
+        if (new Date(order.createdAt) < new Date(groups[groupKey].createdAt)) {
+          groups[groupKey].createdAt = order.createdAt;
+        }
+      }
+    });
+    
+    return Object.values(groups);
+  };
+
+  const groupedOrders = groupOrdersByTable(displayedOrders);
 
   console.log('🔥🔥🔥 [CASHIER PAGE] RENDERING:');
   console.log('   - Total cashierOrders:', cashierOrders.length);
@@ -470,21 +502,25 @@ const CashierPage: React.FC = () => {
           <>
             {/* MOBILE CARDS - Hidden on Desktop */}
             <div className="space-y-4 lg:hidden">
-              {displayedOrders.map((order) => (
+              {groupedOrders.map((group) => (
                 <div
-                  key={order.id}
+                  key={group.id}
                   className="bg-white rounded-xl border-2 border-gray-200 shadow-sm overflow-hidden"
                 >
                   {/* Card Header */}
                   <div className="bg-gradient-to-r from-orange-50 to-orange-50 px-4 py-3 border-b-2 border-gray-200 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <span className="text-lg font-bold text-gray-900">#{order.orderNumber}</span>
+                      <span className="text-lg font-bold text-gray-900">
+                        {group.orderNumbers.map((num, i) => (
+                          <span key={i}>#{num}{i < group.orderNumbers.length - 1 ? ', ' : ''}</span>
+                        ))}
+                      </span>
                       <span className="px-3 py-1 rounded-lg bg-orange-600 text-white font-bold text-sm">
-                        Table {getTableNumber(order.tableId)}
+                        Table {getTableNumber(group.tableId)}
                       </span>
                     </div>
                     <span className="text-sm font-semibold text-gray-600">
-                      {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(group.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
 
@@ -496,14 +532,14 @@ const CashierPage: React.FC = () => {
                         <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                       </svg>
                       <span className="text-sm font-semibold text-gray-700">
-                        Waiter: <span className="text-orange-700">{getWaiterName(order.createdBy)}</span>
+                        Waiter: <span className="text-orange-700">{getWaiterName(group.createdBy)}</span>
                       </span>
                     </div>
                     {/* Items List */}
                     <div>
                       <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">All Items</p>
                       <div className="space-y-2">
-                        {order.items.map((item, itemIdx) => (
+                        {group.items.map((item, itemIdx) => (
                           <div key={itemIdx} className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
                             <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-600 text-white text-xs font-bold flex-shrink-0">
                               {itemIdx + 1}×
@@ -521,7 +557,7 @@ const CashierPage: React.FC = () => {
                       <div>
                         <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Total Amount</p>
                         <p className="text-2xl font-black text-gray-900">
-                          {order.totalAmount.toFixed(0)} <span className="text-lg">ብር</span>
+                          {group.totalAmount.toFixed(0)} <span className="text-lg">ብር</span>
                         </p>
                       </div>
                       <div className="text-right">
@@ -529,37 +565,37 @@ const CashierPage: React.FC = () => {
                         <span
                           className={clsx(
                             'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-bold',
-                            order.status === 'paid' ? 'bg-orange-100 text-orange-700' : 'bg-orange-100 text-orange-700'
+                            group.status === 'paid' ? 'bg-orange-100 text-orange-700' : 'bg-orange-100 text-orange-700'
                           )}
                         >
-                          {order.status === 'paid' ? '✓ Paid' : '⏳ Pending'}
+                          {group.status === 'paid' ? '✓ Paid' : '⏳ Pending'}
                         </span>
                       </div>
                     </div>
 
                     {/* Action Button */}
-                    {order.status !== 'paid' && (
+                    {group.status !== 'paid' && (
                       <button
                         onClick={() => {
                           // AGGRESSIVE FIX: Use getWaiterName helper function
-                          const waiterName = getWaiterName(order.createdBy);
+                          const waiterName = getWaiterName(group.createdBy);
                           
                           console.log('🔍 [Cashier] Setting payment data:', {
-                            orderId: order.id || order._id,
-                            createdBy: order.createdBy,
+                            orderId: group.id || group._id,
+                            createdBy: group.createdBy,
                             waiterName: waiterName,
                             usersLoaded: users.length
                           });
                           
                           setPaymentData({
-                            orderId: order.id || order._id || '',  // ← FIX: Fallback to _id if id is undefined
-                            amount: order.totalAmount,
+                            orderId: group.id || group._id || '',  // ← FIX: Fallback to _id if id is undefined
+                            amount: group.totalAmount,
                             selectedBank: '',
                             transactionId: '',
                             paymentReason: '',
                             vatRate: savedVatRate, // 🔥 Use saved VAT rate
                             waiterName: waiterName,
-                            waiterId: order.createdBy,
+                            waiterId: group.createdBy,
                           } as any);
                           setShowBankDropdown(false);
                           setBillType('with-bill'); // 🔥 Reset to default
@@ -598,21 +634,23 @@ const CashierPage: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {groupedOrders.map((order, idx) => (
+                    {groupedOrders.map((group, idx) => (
                       <tr
-                        key={order.id}
+                        key={group.id}
                         className={`border-b border-gray-100 transition-colors hover:bg-orange-50 ${idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}
                       >
                         <td className="px-6 py-6">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-gray-900 text-lg">
-                              #{order.orderNumber}
+                              {group.orderNumbers.map((num, i) => (
+                                <span key={i}>#{num}{i < group.orderNumbers.length - 1 ? ', ' : ''}</span>
+                              ))}
                             </span>
                           </div>
                         </td>
                         <td className="px-6 py-6">
                           <span className="inline-flex px-3 py-2 rounded-lg bg-orange-100 text-orange-700 font-bold text-base">
-                            Table {getTableNumber(order.tableId)}
+                            Table {getTableNumber(group.tableId)}
                           </span>
                         </td>
                         <td className="px-6 py-6">
@@ -621,13 +659,13 @@ const CashierPage: React.FC = () => {
                               <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                             </svg>
                             <span className="text-base font-semibold text-gray-900">
-                              {getWaiterName(order.createdBy)}
+                              {getWaiterName(group.createdBy)}
                             </span>
                           </div>
                         </td>
                         <td className="px-6 py-6">
                           <div className="space-y-1">
-                            {order.items.map((item, itemIdx) => (
+                            {group.items.map((item, itemIdx) => (
                               <div key={itemIdx} className="flex items-center gap-2">
                                 <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">
                                   {itemIdx + 1}×
@@ -641,22 +679,22 @@ const CashierPage: React.FC = () => {
                         </td>
                         <td className="px-6 py-6 text-right">
                           <span className="text-2xl font-black text-gray-900">
-                            {order.totalAmount.toFixed(0)} ብር
+                            {group.totalAmount.toFixed(0)} ብር
                           </span>
                         </td>
                         <td className="px-6 py-6 text-center">
                           <span
                             className={clsx(
                               'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-base font-bold',
-                              order.status === 'paid' ? 'bg-orange-100 text-orange-700' : 'bg-orange-100 text-orange-700'
+                              group.status === 'paid' ? 'bg-orange-100 text-orange-700' : 'bg-orange-100 text-orange-700'
                             )}
                           >
-                            {order.status === 'paid' ? '✓ Paid' : '⏳ Pending'}
+                            {group.status === 'paid' ? '✓ Paid' : '⏳ Pending'}
                           </span>
                         </td>
                         <td className="px-6 py-6 text-center">
                           <span className="text-base font-semibold text-gray-600">
-                            {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {new Date(group.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </td>
                         <td className="px-6 py-6 text-right">
@@ -665,8 +703,8 @@ const CashierPage: React.FC = () => {
                             {isAdmin && (
                               <button
                                 onClick={() => {
-                                  console.log('[CASHIER] 🔥 Admin initiated delete for order:', order.orderNumber);
-                                  setDeleteConfirmModal({ isOpen: true, order: order });
+                                  console.log('[CASHIER] 🔥 Admin initiated delete for group:', group.orderNumbers);
+                                  setDeleteConfirmModal({ isOpen: true, order: group });
                                   setAdminPassword(''); // Reset password input
                                 }}
                                 className="px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-base transition-all shadow-md hover:shadow-lg flex items-center gap-2"
@@ -680,22 +718,22 @@ const CashierPage: React.FC = () => {
                             )}
                             
                             {/* Mark Paid Button */}
-                            {order.status !== 'paid' && (
+                            {group.status !== 'paid' && (
                               <button
                                 onClick={() => {
                                   // AGGRESSIVE FIX: Use getWaiterName helper function
-                                  const waiterName = getWaiterName(order.createdBy);
+                                  const waiterName = getWaiterName(group.createdBy);
                                   
                                   console.log('🔍 [Cashier Desktop] Setting payment data:', {
-                                    orderId: order.id || order._id,
-                                    createdBy: order.createdBy,
+                                    orderId: group.id || group._id,
+                                    createdBy: group.createdBy,
                                     waiterName: waiterName,
                                     usersLoaded: users.length
                                   });
                                   
                                   setPaymentData({
-                                    orderId: order.id || order._id || '',  // ← FIX: Fallback to _id if id is undefined
-                                    amount: order.totalAmount,
+                                    orderId: group.id || group._id || '',  // ← FIX: Fallback to _id if id is undefined
+                                    amount: group.totalAmount,
                                     selectedBank: '',
                                     transactionId: '',
                                     paymentReason: '',
@@ -1013,41 +1051,49 @@ const CashierPage: React.FC = () => {
                     try {
                       console.log('🔥🔥🔥 [NEW FLOW] Processing payment - will send to kitchen after');
                       
-                      // Get the full order object to access assignedKitchen
-                      const orderToProcess = cashierOrders.find(o => (o.id || o._id) === paymentData.orderId);
-                      if (!orderToProcess) {
+                      // Get the full order/group object
+                      const groupToProcess = groupedOrders.find(g => (g.id || g._id) === paymentData.orderId);
+                      if (!groupToProcess) {
                         alert('❌ Error: Order not found');
                         return;
                       }
                       
-                      console.log('🔥 [NEW FLOW] Order details:', orderToProcess);
-                      console.log('🔥 [NEW FLOW] Assigned Kitchen:', orderToProcess.assignedKitchen);
+                      console.log('🔥 [NEW FLOW] Group details:', groupToProcess);
+                      console.log('🔥 [NEW FLOW] Original orders:', groupToProcess.originalOrders);
                       
-                      // 🔥🔥 AGGRESSIVE FIX: Keep order at 'paid' status after payment
-                      // This keeps the order visible in Cashier "Completed" section
-                      // Kitchen will pick up 'paid' orders and change them to 'preparing'
-                      await updateOrderStatus(paymentData.orderId, 'paid');
-                      console.log('✅ [NEW FLOW] Order marked as PAID - stays in Cashier Completed section');
-                      console.log(`🔥 [NEW FLOW] Kitchen ${orderToProcess.assignedKitchen} will see this 'paid' order`);
+                      // 🔥🔥 GROUPED ORDERS: Mark ALL original orders as paid
+                      if (groupToProcess.originalOrders && groupToProcess.originalOrders.length > 1) {
+                        console.log('🔥 [GROUPED] Marking', groupToProcess.originalOrders.length, 'orders as paid');
+                        for (const originalOrder of groupToProcess.originalOrders) {
+                          await updateOrderStatus(originalOrder.id || originalOrder._id, 'paid');
+                          console.log('✅ [GROUPED] Marked order', originalOrder.orderNumber, 'as PAID');
+                        }
+                      } else {
+                        // Single order
+                        await updateOrderStatus(paymentData.orderId, 'paid');
+                        console.log('✅ [NEW FLOW] Order marked as PAID - stays in Cashier Completed section');
+                      }
                       
                       // 🔥🔥 CRITICAL FIX: order.totalAmount already includes all item prices
                       // We should NOT add VAT on top of it. The order total IS the final amount.
                       // Finance should record the EXACT amount the customer paid.
-                      const finalAmount = paymentData.amount; // This is order.totalAmount
+                      const finalAmount = paymentData.amount; // This is total amount of all grouped orders
                       
                       console.log('🔥 [PAYMENT] Bill Type:', billType);
-                      console.log('🔥 [PAYMENT] Order Total Amount:', paymentData.amount);
+                      console.log('🔥 [PAYMENT] Total Amount:', paymentData.amount);
                       console.log('🔥 [PAYMENT] Final Amount to Finance:', finalAmount);
                       
                       // 🔥🔥 CRITICAL: Generate unique transaction ID from orderId
                       // This prevents duplicate transactions if payment button is clicked twice
                       const transactionId = `txn-${paymentData.orderId}`;
                       
+                      const orderNumbers = groupToProcess.orderNumbers?.join(', ') || paymentData.orderId.slice(0, 8).toUpperCase();
+                      
                       await addTransaction({
                         id: transactionId, // 🔥 UNIQUE ID - Backend will reject duplicates
                         type: 'income',
                         category: 'Food Sales',
-                        description: `Order #${paymentData.orderId.slice(0, 8).toUpperCase()} - Table Payment ${billType === 'without-bill' ? '(No Bill)' : '(With Bill)'}`,
+                        description: `Orders #${orderNumbers} - Table Payment ${billType === 'without-bill' ? '(No Bill)' : '(With Bill)'}`,
                         amount: finalAmount, // 🔥 EXACT order total (what customer actually paid)
                         amountBeforeVat: finalAmount, // For now, record full amount (can refine VAT breakdown later)
                         vatRate: billType === 'without-bill' ? 0 : paymentData.vatRate,
