@@ -30,6 +30,7 @@ interface OrderContextType {
   orders: Order[];
   loading: boolean;
   addOrder: (order: Order) => Promise<void>;
+  updateOrder: (orderId: string, updatedOrder: Partial<Order>) => Promise<void>;
   updateOrderStatus: (orderId: string, status: Order['status']) => Promise<void>;
   completeOrder: (orderId: string) => Promise<void>;
   deleteOrder: (orderId: string) => Promise<void>;
@@ -315,6 +316,23 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  // 🔥 NEW: Update entire order object (for merging items)
+  const updateOrder = async (orderId: string, updatedOrder: Partial<Order>) => {
+    console.log('[OrderContext] 🔥 Updating order:', orderId);
+    
+    try {
+      const response = await axios.put(`${API_ENDPOINTS.base}/api/orders/${orderId}`, updatedOrder);
+      
+      if (response.data.success) {
+        console.log('✅ [OrderContext] Order updated successfully');
+        await fetchOrders(); // Refresh orders list
+      }
+    } catch (error) {
+      console.error('❌ [OrderContext] Error updating order:', error);
+      throw error;
+    }
+  };
+
   const getOrdersByStatus = (status: Order['status']) => {
     return orders.filter((order) => order.status === status);
   };
@@ -421,6 +439,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     orders,
     loading,
     addOrder,
+    updateOrder,
     updateOrderStatus,
     completeOrder,
     deleteOrder,

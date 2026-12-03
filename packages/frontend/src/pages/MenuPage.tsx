@@ -342,36 +342,74 @@ const MenuPage: React.FC = () => {
       return assignedKitchen;
     };
 
-    // 🔥 NEW FLOW: Create order that goes to CASHIER FIRST (not kitchen)
-    // After cashier marks as PAID, then it goes to kitchen based on category
-    const order = {
-      id: `order-${Date.now()}`,
-      orderNumber: `#${String(Date.now()).slice(-4)}`,
-      tableId: currentTableId,              
-      tableNumber: currentTableNumber,
-      items: cartItems.map((item) => ({
+    // 🔥🔥 MERGE ORDERS: Check if there's already a pending order for this table from this waiter
+    const { orders } = useOrderContext.getState();
+    const existingPendingOrder = orders.find((o: any) => 
+      o.tableId === currentTableId &&
+      o.createdBy === waiterId &&
+      o.status === 'pending' // Only merge with unpaid orders
+    );
+
+    if (existingPendingOrder) {
+      // ✅ MERGE: Add new items to existing pending order
+      console.log('[MenuPage] 🔗 MERGING with existing pending order:', existingPendingOrder.orderNumber);
+      
+      const newItems = cartItems.map((item) => ({
         id: item.id,
         name: item.name,
         price: item.price,
         quantity: 1,
-        categoryId: (item as any).categoryId || (item as any).category || '',  // ⭐ PRESERVE category for kitchen routing AFTER payment
-      })),
-      totalAmount: cartTotal,
-      status: 'pending' as const,  // 🔥 NEW: Goes to CASHIER first with 'pending' status
-      priority: 'medium' as const,
-      createdAt: new Date(),
-      createdBy: waiterId || 'system',
-      assignedKitchen: determineKitchen(),  // ⭐ PRE-CALCULATE kitchen assignment (used after payment)
-    };
+        categoryId: (item as any).categoryId || (item as any).category || '',
+      }));
+      
+      const updatedOrder = {
+        ...existingPendingOrder,
+        items: [...existingPendingOrder.items, ...newItems],
+        totalAmount: existingPendingOrder.totalAmount + cartTotal,
+        assignedKitchen: determineKitchen(), // Recalculate kitchen based on all items
+      };
+      
+      console.log('[MenuPage] 🔗 Updated order items:', updatedOrder.items.length);
+      console.log('[MenuPage] 🔗 Updated total:', updatedOrder.totalAmount);
+      
+      // Update the existing order
+      const { updateOrder } = useOrderContext.getState();
+      updateOrder(existingPendingOrder.id || existingPendingOrder._id, updatedOrder);
+      
+      console.log('[MenuPage] ✅ Order merged successfully');
+    } else {
+      // ✅ CREATE NEW: No existing pending order for this table
+      console.log('[MenuPage] 🆕 Creating NEW order (no existing pending order found)');
+      
+      const order = {
+        id: `order-${Date.now()}`,
+        orderNumber: `#${String(Date.now()).slice(-4)}`,
+        tableId: currentTableId,              
+        tableNumber: currentTableNumber,
+        items: cartItems.map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          quantity: 1,
+          categoryId: (item as any).categoryId || (item as any).category || '',  // ⭐ PRESERVE category for kitchen routing AFTER payment
+        })),
+        totalAmount: cartTotal,
+        status: 'pending' as const,  // 🔥 NEW: Goes to CASHIER first with 'pending' status
+        priority: 'medium' as const,
+        createdAt: new Date(),
+        createdBy: waiterId || 'system',
+        assignedKitchen: determineKitchen(),  // ⭐ PRE-CALCULATE kitchen assignment (used after payment)
+      };
 
-    console.log('[MenuPage] 🔥 NEW FLOW: Submitting order to CASHIER (not kitchen):');
-    console.log('[MenuPage] 🟠 - Table ID:', currentTableId);
-    console.log('[MenuPage] 🟠 - Table Number:', currentTableNumber);
-    console.log('[MenuPage] 🟠 - Created by:', waiterId || waiterName);
-    console.log('[MenuPage] 🟠 - Status: pending (CASHIER)');
-    console.log('[MenuPage] 🟠 - Pre-assigned Kitchen (after payment):', order.assignedKitchen);
-    console.log('[MenuPage] 🟠 Full order:', order);
-    addOrder(order);
+      console.log('[MenuPage] 🔥 NEW FLOW: Submitting order to CASHIER (not kitchen):');
+      console.log('[MenuPage] 🟠 - Table ID:', currentTableId);
+      console.log('[MenuPage] 🟠 - Table Number:', currentTableNumber);
+      console.log('[MenuPage] 🟠 - Created by:', waiterId || waiterName);
+      console.log('[MenuPage] 🟠 - Status: pending (CASHIER)');
+      console.log('[MenuPage] 🟠 - Pre-assigned Kitchen (after payment):', order.assignedKitchen);
+      console.log('[MenuPage] 🟠 Full order:', order);
+      addOrder(order);
+    }
 
     // Clear cart and localStorage
     setCartItems([]);
