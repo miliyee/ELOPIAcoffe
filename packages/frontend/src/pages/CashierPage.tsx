@@ -1072,7 +1072,8 @@ const CashierPage: React.FC = () => {
                       console.log(`✅ Payment processed! Order: ${orderToProcess.assignedKitchen?.toUpperCase()}`);
                     } catch (error) {
                       console.error('❌ [NEW FLOW] Error processing payment:', error);
-                      alert('Error processing payment. Please try again.');
+                      // 🔥 REMOVED ERROR ALERT - Just log to console
+                      console.log('💡 Payment failed. User can close modal and try again.');
                     }
                   }}
                   disabled={!paymentData.selectedBank}
