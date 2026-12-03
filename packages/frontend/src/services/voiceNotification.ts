@@ -296,20 +296,70 @@ export const stopAllVoiceNotifications = (): void => {
  * 🔥 FORCE initialize voice system (call on page load)
  */
 export const initVoiceSystem = (): void => {
-  console.log('[VOICE] 🔥 Initializing AGGRESSIVE voice system...');
+  console.log('[VOICE] 🔥🔥🔥 ULTRA-AGGRESSIVE voice system initialization...');
+  
+  // 🔥 LOAD VOICES IMMEDIATELY
+  if ('speechSynthesis' in window) {
+    const loadVoices = () => {
+      const voices = window.speechSynthesis.getVoices();
+      console.log('[VOICE] 📢 Total voices available:', voices.length);
+      
+      // Find and log Amharic voices
+      const amharicVoices = voices.filter(v => 
+        v.lang.startsWith('am') || 
+        v.name.toLowerCase().includes('amharic') ||
+        v.name.toLowerCase().includes('ethiop')
+      );
+      
+      if (amharicVoices.length > 0) {
+        console.log('[VOICE] ✅ AMHARIC VOICES FOUND:', amharicVoices.length);
+        amharicVoices.forEach(v => {
+          console.log(`   - ${v.name} (${v.lang}) ${v.default ? '⭐ DEFAULT' : ''}`);
+        });
+      } else {
+        console.warn('[VOICE] ⚠️ NO AMHARIC VOICES - Using fallback');
+        const femaleVoices = voices.filter(v => 
+          v.name.toLowerCase().includes('female') ||
+          v.name.toLowerCase().includes('zira')
+        );
+        console.log('[VOICE] 🔄 Female voices for fallback:', femaleVoices.length);
+      }
+    };
+    
+    // Try loading voices immediately
+    loadVoices();
+    
+    // Also listen for voices changed event
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
   
   // Unlock audio on ANY user interaction
   const unlockEvents = ['click', 'touchstart', 'touchend', 'keydown', 'mousedown'];
   
   const unlockHandler = () => {
+    console.log('[VOICE] 🔓 USER INTERACTION - Unlocking audio...');
     forceUnlockAudio();
     
-    // Test speech synthesis
+    // 🔥🔥🔥 TEST VOICE WITH ACTUAL SOUND
     if ('speechSynthesis' in window) {
-      const test = new SpeechSynthesisUtterance('');
-      test.volume = 0;
-      window.speechSynthesis.speak(test);
-      console.log('[VOICE] ✅ Speech synthesis tested');
+      try {
+        const testUtterance = new SpeechSynthesisUtterance('ሰላም'); // Amharic "Hello"
+        testUtterance.volume = 1.0; // 🔥 FULL VOLUME TEST
+        testUtterance.rate = 1.0;
+        testUtterance.lang = 'am-ET';
+        
+        const voices = window.speechSynthesis.getVoices();
+        const amharicVoice = voices.find(v => v.lang.startsWith('am'));
+        if (amharicVoice) {
+          testUtterance.voice = amharicVoice;
+          console.log('[VOICE] 🔊 Testing with Amharic voice:', amharicVoice.name);
+        }
+        
+        window.speechSynthesis.speak(testUtterance);
+        console.log('[VOICE] ✅ VOICE TEST PLAYED - Browser unlocked!');
+      } catch (err) {
+        console.warn('[VOICE] Voice test failed:', err);
+      }
     }
     
     // Remove listeners after first unlock

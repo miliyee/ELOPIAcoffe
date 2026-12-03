@@ -133,9 +133,42 @@ const WaiterPage: React.FC = () => {
   }>>([]);
   
   // Initialize sound system on mount
+  // 🔥🔥🔥 AGGRESSIVE VOICE SYSTEM INIT + TEST
   React.useEffect(() => {
+    console.log('[WAITER] 🔥 Initializing sound and voice systems...');
     initSoundSystem();
     initVoiceSystem(); // 🔥 Initialize voice notifications
+    
+    // 🔥🔥🔥 FORCE VOICE TEST AFTER SHORT DELAY (ensure voices loaded)
+    setTimeout(() => {
+      console.log('[WAITER] 🧪 Testing voice system...');
+      
+      if ('speechSynthesis' in window) {
+        const voices = window.speechSynthesis.getVoices();
+        console.log('[WAITER] 📢 Available voices:', voices.length);
+        
+        const amharicVoices = voices.filter(v => 
+          v.lang.startsWith('am') || 
+          v.name.toLowerCase().includes('amharic')
+        );
+        console.log('[WAITER] 🔊 Amharic voices:', amharicVoices.length, amharicVoices.map(v => v.name));
+        
+        // 🔥 TEST VOICE (silent, just to ensure it's working)
+        try {
+          const test = new SpeechSynthesisUtterance('ሰላም'); // Amharic "Hello"
+          test.volume = 0.1; // Quiet test
+          test.lang = 'am-ET';
+          if (amharicVoices.length > 0) {
+            test.voice = amharicVoices[0];
+          }
+          window.speechSynthesis.speak(test);
+          console.log('[WAITER] ✅ Voice test executed');
+        } catch (err) {
+          console.error('[WAITER] ❌ Voice test failed:', err);
+        }
+      }
+    }, 1000);
+    
     console.log('[WAITER] Sound and voice notification systems initialized');
   }, []);
   
