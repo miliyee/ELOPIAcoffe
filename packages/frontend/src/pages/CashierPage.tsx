@@ -193,8 +193,8 @@ const CashierPage: React.FC = () => {
   console.log('🔥🔥 [CASHIER] PENDING orders (unpaid):', pendingOrders.length, pendingOrders.map(o => o.orderNumber));
   console.log('🔥🔥 [CASHIER] COMPLETED orders (just paid, before kitchen):', completedOrders.length, completedOrders.map(o => o.orderNumber));
   
-  const totalRevenue = completedOrders.reduce((sum, order) => sum + group.totalAmount, 0);
-  const pendingRevenue = pendingOrders.reduce((sum, order) => sum + group.totalAmount, 0);
+  const totalRevenue = completedOrders.reduce((sum, order) => sum + order.totalAmount, 0);
+  const pendingRevenue = pendingOrders.reduce((sum, order) => sum + order.totalAmount, 0);
 
   // Filter displayed orders
   const displayedOrders =
