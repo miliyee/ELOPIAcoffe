@@ -1030,7 +1030,12 @@ const CashierPage: React.FC = () => {
                       console.log('🔥 [PAYMENT] Order Total Amount:', paymentData.amount);
                       console.log('🔥 [PAYMENT] Final Amount to Finance:', finalAmount);
                       
+                      // 🔥🔥 CRITICAL: Generate unique transaction ID from orderId
+                      // This prevents duplicate transactions if payment button is clicked twice
+                      const transactionId = `txn-${paymentData.orderId}`;
+                      
                       await addTransaction({
+                        id: transactionId, // 🔥 UNIQUE ID - Backend will reject duplicates
                         type: 'income',
                         category: 'Food Sales',
                         description: `Order #${paymentData.orderId.slice(0, 8).toUpperCase()} - Table Payment ${billType === 'without-bill' ? '(No Bill)' : '(With Bill)'}`,
