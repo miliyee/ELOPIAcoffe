@@ -204,12 +204,73 @@ const CashierPage: React.FC = () => {
         ? completedOrders
         : cashierOrders;
 
+  // 🔥🔥 CASHIER GROUPING: Group orders by table+waiter for payment
+  // Shows as ONE group in Cashier, but stays SEPARATE in Kitchen
+  interface GroupedOrder {
+    groupKey: string;
+    tableId: string;
+    tableNumber: string;
+    createdBy: string;
+    waiterName: string;
+    orders: any[]; // Array of original orders
+    orderNumbers: string[];
+    allItems: any[];
+    totalAmount: number;
+    status: string;
+    createdAt: Date;
+  }
+
+  const groupOrdersByTable = (orders: any[]): GroupedOrder[] => {
+    const groups = new Map<string, any[]>();
+
+    // Group by table + waiter
+    orders.forEach((order) => {
+      const key = `${order.tableId || 'unknown'}-${order.createdBy || 'unknown'}`;
+      if (!groups.has(key)) {
+        groups.set(key, []);
+      }
+      groups.get(key)!.push(order);
+    });
+
+    // Convert to grouped format
+    const result: GroupedOrder[] = [];
+    groups.forEach((orderList, key) => {
+      const firstOrder = orderList[0];
+      const allItems: any[] = [];
+      let totalAmount = 0;
+
+      orderList.forEach((order) => {
+        allItems.push(...order.items);
+        totalAmount += order.totalAmount;
+      });
+
+      result.push({
+        groupKey: key,
+        tableId: firstOrder.tableId,
+        tableNumber: firstOrder.tableNumber,
+        createdBy: firstOrder.createdBy,
+        waiterName: firstOrder.waiterName || getWaiterName(firstOrder.createdBy),
+        orders: orderList, // Keep original orders for payment processing
+        orderNumbers: orderList.map((o) => o.orderNumber),
+        allItems,
+        totalAmount,
+        status: firstOrder.status,
+        createdAt: firstOrder.createdAt,
+      });
+    });
+
+    return result;
+  };
+
+  const groupedOrders = groupOrdersByTable(displayedOrders);
+
   console.log('🔥🔥🔥 [CASHIER PAGE] RENDERING:');
   console.log('   - Total cashierOrders:', cashierOrders.length);
   console.log('   - Pending orders:', pendingOrders.length);
   console.log('   - Completed orders (paid):', completedOrders.length);
   console.log('   - Current filterTab:', filterTab);
   console.log('   - Displayed orders:', displayedOrders.length);
+  console.log('   - 🔗 GROUPED orders (for cashier display):', groupedOrders.length);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-orange-50/30 to-gray-50 pb-24">
