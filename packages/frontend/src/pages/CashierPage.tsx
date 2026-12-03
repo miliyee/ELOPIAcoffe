@@ -265,6 +265,68 @@ const CashierPage: React.FC = () => {
               </div>
               {/* Icon - Right */}
               <div className="flex items-center gap-2 flex-shrink-0">
+                {/* 🔥🔥🔥 NEW: DELETE ALL PENDING ORDERS - PROFESSIONAL & AGGRESSIVE */}
+                {isAdmin && pendingOrders.length > 0 && (
+                  <button
+                    onClick={async () => {
+                      const confirmMessage = `⚠️ DELETE ALL PENDING ORDERS?\n\n` +
+                        `This will PERMANENTLY delete ${pendingOrders.length} pending order(s) from:\n` +
+                        `✓ Cashier Dashboard\n` +
+                        `✓ Kitchen Display\n` +
+                        `✓ Waiter System\n` +
+                        `✓ Database\n\n` +
+                        `Total Value: ${pendingOrders.reduce((sum, o) => sum + o.totalAmount, 0).toFixed(2)} ብር\n\n` +
+                        `⚠️ THIS CANNOT BE UNDONE!\n\n` +
+                        `Type YES to confirm:`;
+                      
+                      const userInput = prompt(confirmMessage);
+                      
+                      if (userInput === 'YES') {
+                        try {
+                          console.log('🔥🔥🔥 [CASHIER] DELETING ALL PENDING ORDERS:', pendingOrders.length);
+                          
+                          let successCount = 0;
+                          let failCount = 0;
+                          
+                          for (const order of pendingOrders) {
+                            try {
+                              console.log(`🗑️ Deleting order ${order.orderNumber}...`);
+                              await deleteOrder(order.id || order._id);
+                              successCount++;
+                            } catch (err) {
+                              console.error(`❌ Failed to delete order ${order.orderNumber}:`, err);
+                              failCount++;
+                            }
+                          }
+                          
+                          console.log(`✅ Deletion complete: ${successCount} succeeded, ${failCount} failed`);
+                          
+                          if (successCount > 0) {
+                            alert(`✅ Successfully deleted ${successCount} pending order(s)!\n\n` +
+                                  `All pending orders have been removed from Cashier, Kitchen, and Waiter systems.` +
+                                  (failCount > 0 ? `\n\n⚠️ ${failCount} order(s) failed to delete.` : ''));
+                            window.location.reload();
+                          } else {
+                            alert(`❌ Failed to delete orders. Please try again.`);
+                          }
+                        } catch (error) {
+                          console.error('❌ [CASHIER] Error during bulk delete:', error);
+                          alert('❌ Error: ' + (error as any).message);
+                        }
+                      } else if (userInput !== null) {
+                        alert('❌ Deletion cancelled. You must type YES to confirm.');
+                      }
+                    }}
+                    className="px-3 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white rounded-lg font-black text-xs transition-all shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95 flex items-center gap-1.5 border-2 border-red-800"
+                  >
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    <span className="hidden sm:inline">Delete All Pending ({pendingOrders.length})</span>
+                    <span className="sm:hidden">Delete All</span>
+                  </button>
+                )}
+                
                 {/* DELETE ALL CASHIER ORDERS - ULTRA AGGRESSIVE - Admin Only */}
                 {/* 🔥🔥🔥 DELETE ALL BUTTON - COMPLETELY DISABLED FOR SAFETY
                      This button was causing accidental mass deletions.
