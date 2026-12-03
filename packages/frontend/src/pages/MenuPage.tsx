@@ -38,16 +38,8 @@ const MenuPage: React.FC = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [lastCheckoutTime, setLastCheckoutTime] = useState(0);
   
-  // 🔥 NEW: Option selection modal state
-  const [optionModal, setOptionModal] = useState<{
-    isOpen: boolean;
-    item: MenuItemWithDetails | null;
-    selectedOption: string;
-  }>({
-    isOpen: false,
-    item: null,
-    selectedOption: '',
-  });
+  // 🔥 NEW: Inline dropdown state - track selected option for each item
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
   
   // Store table info from navigation state
   const [tableInfo, setTableInfo] = useState<{ tableId: string; tableNumber: string }>({
@@ -240,15 +232,26 @@ const MenuPage: React.FC = () => {
   }, [selectedCategory, searchQuery, menuItems]);
 
   const handleAddToCart = (item: MenuItemWithDetails) => {
-    // 🔥 NEW: Check if item has options - show modal for selection
+    // 🔥 NEW: For items with options, check if option is selected
     if (item.options && item.options.trim()) {
-      console.log('[MenuPage] 🔥 Item has options, showing selection modal:', item.options);
-      const optionsArray = item.options.split(',').map(opt => opt.trim()).filter(opt => opt);
-      setOptionModal({
-        isOpen: true,
-        item: item,
-        selectedOption: optionsArray[0] || '', // Default to first option
-      });
+      const selectedOption = selectedOptions[item.id];
+      if (!selectedOption) {
+        alert('⚠️ Please select an option first!');
+        return;
+      }
+      
+      console.log('[MenuPage] ✅ Adding to cart with option:', selectedOption);
+      
+      // Add item to cart with selected option in name
+      const itemWithOption = {
+        ...item,
+        name: `${item.name} (${selectedOption})`,
+      };
+      
+      setCartItems([...cartItems, itemWithOption]);
+      
+      // Reset selection for this item
+      setSelectedOptions(prev => ({ ...prev, [item.id]: '' }));
     } else {
       // No options - add directly to cart
       console.log('[MenuPage] ✅ No options, adding directly to cart');
@@ -695,7 +698,7 @@ const MenuPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Price & Order Button - Side by Side at End */}
+                  {/* Price & Order Section - Right Side */}
                   <div className="flex items-center gap-3 flex-shrink-0">
                     {/* Price Display */}
                     <div className="text-right">
@@ -703,22 +706,62 @@ const MenuPage: React.FC = () => {
                       <p className="text-xs font-bold text-orange-600">ብር</p>
                     </div>
                     
-                    {/* Order Button - Large & Professional */}
-                    <button
-                      onClick={() => handleAddToCart(item)}
-                      className="px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-600 hover:from-orange-700 hover:to-orange-700 text-white rounded-xl font-black text-base shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap flex items-center gap-2"
-                    >
-                      {item.options && item.options.trim() ? (
-                        <>
-                          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                    {/* 🔥 INLINE DROPDOWN + ORDER BUTTON */}
+                    {item.options && item.options.trim() ? (
+                      <div className="flex items-center gap-2">
+                        {/* Dropdown Selector */}
+                        <div className="relative">
+                          <select
+                            value={selectedOptions[item.id] || ''}
+                            onChange={(e) => setSelectedOptions(prev => ({ ...prev, [item.id]: e.target.value }))}
+                            className="pl-3 pr-8 py-3 bg-white border-2 border-orange-300 rounded-lg text-gray-900 font-semibold text-sm appearance-none cursor-pointer focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200 transition-all min-w-[120px]"
+                          >
+                            <option value="" disabled>Select...</option>
+                            {item.options.split(',').map((option, idx) => {
+                              const trimmedOption = option.trim();
+                              if (!trimmedOption) return null;
+                              return (
+                                <option key={idx} value={trimmedOption}>
+                                  {trimmedOption}
+                                </option>
+                              );
+                            })}
+                          </select>
+                          <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <svg className="w-4 h-4 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                            </svg>
+                          </div>
+                        </div>
+                        
+                        {/* Order Button */}
+                        <button
+                          onClick={() => handleAddToCart(item)}
+                          disabled={!selectedOptions[item.id]}
+                          className={`px-5 py-3 rounded-lg font-bold text-sm transition-all shadow-lg hover:shadow-xl flex items-center gap-2 whitespace-nowrap ${
+                            selectedOptions[item.id]
+                              ? 'bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white transform hover:scale-105 active:scale-95'
+                              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                          }`}
+                        >
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
                           </svg>
-                          <span>Select</span>
-                        </>
-                      ) : (
+                          <span>Add</span>
+                        </button>
+                      </div>
+                    ) : (
+                      /* Simple Order Button for items without options */
+                      <button
+                        onClick={() => handleAddToCart(item)}
+                        className="px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-lg font-bold text-sm shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 whitespace-nowrap flex items-center gap-2"
+                      >
+                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                        </svg>
                         <span>Order</span>
-                      )}
-                    </button>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -801,131 +844,6 @@ const MenuPage: React.FC = () => {
                     </button>
                   </div>
                 ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* 🔥 PROFESSIONAL OPTION SELECTION MODAL */}
-        {optionModal.isOpen && optionModal.item && (
-          <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fadeIn">
-              {/* Header */}
-              <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-white/20 rounded-lg">
-                      <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-bold text-white">Select Option</h2>
-                      <p className="text-orange-100 text-sm">{optionModal.item.name}</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setOptionModal({ isOpen: false, item: null, selectedOption: '' })}
-                    className="text-white/80 hover:text-white hover:bg-white/20 rounded-full p-1.5 transition-all"
-                  >
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              {/* Content */}
-              <div className="p-6 space-y-5">
-                {/* Price Badge - Clean & Simple */}
-                <div className="flex items-center justify-between bg-orange-50 rounded-lg px-4 py-3 border border-orange-200">
-                  <span className="text-sm font-semibold text-gray-700">Price</span>
-                  <span className="text-2xl font-bold text-orange-600">
-                    {optionModal.item.price.toFixed(0)} <span className="text-sm">ብር</span>
-                  </span>
-                </div>
-
-                {/* Dropdown-Style Options */}
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
-                    Choose Option *
-                  </label>
-                  
-                  {/* Professional Dropdown */}
-                  <div className="relative">
-                    <select
-                      value={optionModal.selectedOption}
-                      onChange={(e) => setOptionModal({ ...optionModal, selectedOption: e.target.value })}
-                      className="w-full px-4 py-3.5 bg-white border-2 border-gray-300 rounded-lg text-gray-900 font-semibold text-base appearance-none cursor-pointer focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200 transition-all pr-10"
-                    >
-                      <option value="" disabled>Select an option...</option>
-                      {optionModal.item.options?.split(',').map((option, idx) => {
-                        const trimmedOption = option.trim();
-                        if (!trimmedOption) return null;
-                        return (
-                          <option key={idx} value={trimmedOption}>
-                            {trimmedOption}
-                          </option>
-                        );
-                      })}
-                    </select>
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <svg className="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                  </div>
-
-                  {/* Selected Option Preview */}
-                  {optionModal.selectedOption && (
-                    <div className="mt-3 flex items-center gap-2 text-sm bg-green-50 text-green-700 px-3 py-2 rounded-lg border border-green-200">
-                      <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                      </svg>
-                      <span className="font-medium">Selected: {optionModal.selectedOption}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Footer - Professional Actions */}
-              <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex gap-3">
-                <button
-                  onClick={() => setOptionModal({ isOpen: false, item: null, selectedOption: '' })}
-                  className="px-6 py-3 rounded-lg border-2 border-gray-300 text-gray-700 font-semibold text-sm hover:bg-gray-100 transition-all"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={() => {
-                    if (!optionModal.selectedOption) {
-                      alert('⚠️ Please select an option!');
-                      return;
-                    }
-                    
-                    console.log('[MenuPage] ✅ Adding to cart with option:', optionModal.selectedOption);
-                    
-                    // Add item to cart with selected option stored in name
-                    const itemWithOption = {
-                      ...optionModal.item,
-                      name: `${optionModal.item.name} (${optionModal.selectedOption})`,
-                    };
-                    
-                    setCartItems([...cartItems, itemWithOption]);
-                    setOptionModal({ isOpen: false, item: null, selectedOption: '' });
-                  }}
-                  disabled={!optionModal.selectedOption}
-                  className={`flex-1 px-6 py-3 rounded-lg font-semibold text-sm transition-all flex items-center justify-center gap-2 ${
-                    optionModal.selectedOption
-                      ? 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white shadow-lg hover:shadow-xl'
-                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  }`}
-                >
-                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
-                  </svg>
-                  Add to Cart
-                </button>
               </div>
             </div>
           </div>
