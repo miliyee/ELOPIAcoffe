@@ -300,80 +300,104 @@ const MenuPage: React.FC = () => {
       console.log('[MenuPage] 🍳 Total cart items:', cartItems.length);
       console.log('[MenuPage] 🍳 Cart items full data:', cartItems);
       
-      // Check each item in cart
-      let hasKitchen1Items = false;
-      let hasKitchen2Items = false;
+      // Check each item in cart and split by kitchen
+      const kitchen1Items: any[] = [];
+      const kitchen2Items: any[] = [];
       
       cartItems.forEach((item: any, index: number) => {
         const categoryId = item.categoryId || item.category || '';
         console.log(`[MenuPage] 🍳 Item ${index + 1}: "${item.name}"`);
         console.log(`[MenuPage] 🍳   - categoryId: "${categoryId}"`);
-        console.log(`[MenuPage] 🍳   - Is Kitchen 1 category: ${kitchen1Categories.includes(categoryId)}`);
-        console.log(`[MenuPage] 🍳   - Is Kitchen 2 category: ${kitchen2Categories.includes(categoryId)}`);
         
         if (kitchen1Categories.includes(categoryId)) {
-          hasKitchen1Items = true;
-        }
-        if (kitchen2Categories.includes(categoryId)) {
-          hasKitchen2Items = true;
+          kitchen1Items.push(item);
+          console.log(`[MenuPage] 🍳   - Assigned to Kitchen 1`);
+        } else if (kitchen2Categories.includes(categoryId)) {
+          kitchen2Items.push(item);
+          console.log(`[MenuPage] 🍳   - Assigned to Kitchen 2`);
+        } else {
+          // Default to Kitchen 1 if no match
+          kitchen1Items.push(item);
+          console.log(`[MenuPage] 🍳   - No match, defaulting to Kitchen 1`);
         }
       });
       
-      // AGGRESSIVE ROUTING: If ANY Kitchen 2 item exists, send to Kitchen 2
-      // Otherwise, send to Kitchen 1
-      let assignedKitchen: string;
+      console.log('[MenuPage] 🍳 Kitchen 1 items:', kitchen1Items.length);
+      console.log('[MenuPage] 🍳 Kitchen 2 items:', kitchen2Items.length);
       
-      if (hasKitchen2Items) {
-        assignedKitchen = 'kitchen2';
-        console.log('[MenuPage] 🍳 ✅ DECISION: Kitchen 2 (has food/traditional items)');
-      } else if (hasKitchen1Items) {
-        assignedKitchen = 'kitchen1';
-        console.log('[MenuPage] 🍳 ✅ DECISION: Kitchen 1 (has drink/other items)');
-      } else {
-        // Fallback: if no categories match, default to Kitchen 1
-        assignedKitchen = 'kitchen1';
-        console.log('[MenuPage] 🍳 ⚠️ WARNING: No matching categories! Defaulting to Kitchen 1');
-        console.log('[MenuPage] 🍳 ⚠️ Cart item categories:', cartItems.map((item: any) => item.categoryId || item.category || 'NO_CATEGORY'));
-      }
-      
-      console.log('[MenuPage] 🍳 FINAL ASSIGNMENT:', assignedKitchen);
-      console.log('[MenuPage] 🍳🍳🍳 === KITCHEN ROUTING DEBUG END ===');
-      
-      return assignedKitchen;
+      return { kitchen1Items, kitchen2Items };
     };
 
-    // 🔥 NO MERGE: Always create separate orders for kitchen
-    // Orders will be GROUPED in Cashier for payment, but kept separate for kitchen prep
-    console.log('[MenuPage] 🆕 Creating NEW order (no merge - separate orders for kitchen)');
+    // 🔥 SPLIT ORDER BY KITCHEN: Create separate orders for each kitchen
+    // But use SAME timestamp so Cashier groups them into one payment
+    console.log('[MenuPage] 🆕 Splitting order by kitchen assignment');
     
-    const order = {
-      id: `order-${Date.now()}`,
-      orderNumber: `#${String(Date.now()).slice(-4)}`,
-      tableId: currentTableId,              
-      tableNumber: currentTableNumber,
-      items: cartItems.map((item) => ({
-        id: item.id,
-        name: item.name,
-        price: item.price,
-        quantity: 1,
-        categoryId: (item as any).categoryId || (item as any).category || '',
-      })),
-      totalAmount: cartTotal,
-      status: 'pending' as const,
-      priority: 'medium' as const,
-      createdAt: new Date(),
-      createdBy: waiterId || 'system',
-      assignedKitchen: determineKitchen(),
-    };
-
-    console.log('[MenuPage] 🔥 NEW ORDER for kitchen:');
-    console.log('[MenuPage] 🟠 - Table ID:', currentTableId);
-    console.log('[MenuPage] 🟠 - Table Number:', currentTableNumber);
-    console.log('[MenuPage] 🟠 - Created by:', waiterId || waiterName);
-    console.log('[MenuPage] 🟠 - Status: pending (CASHIER)');
-    console.log('[MenuPage] 🟠 - Assigned Kitchen:', order.assignedKitchen);
-    console.log('[MenuPage] 🟠 Full order:', order);
-    await addOrder(order);
+    const { kitchen1Items, kitchen2Items } = determineKitchen();
+    const orderTimestamp = Date.now(); // Same timestamp for both orders
+    const orderNumberBase = String(orderTimestamp).slice(-4);
+    
+    const orders = [];
+    
+    // Create Kitchen 1 order if there are items
+    if (kitchen1Items.length > 0) {
+      const kitchen1Order = {
+        id: `order-${orderTimestamp}-k1`,
+        orderNumber: `#${orderNumberBase}K1`,
+        tableId: currentTableId,              
+        tableNumber: currentTableNumber,
+        items: kitchen1Items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          quantity: 1,
+          categoryId: (item as any).categoryId || (item as any).category || '',
+        })),
+        totalAmount: kitchen1Items.reduce((sum, item) => sum + item.price, 0),
+        status: 'pending' as const,
+        priority: 'medium' as const,
+        createdAt: new Date(orderTimestamp),
+        createdBy: waiterId || 'system',
+        assignedKitchen: 'kitchen1',
+      };
+      
+      console.log('[MenuPage] 🔥 Kitchen 1 ORDER:', kitchen1Order.orderNumber);
+      console.log('[MenuPage] 🟠 - Items:', kitchen1Order.items.length);
+      console.log('[MenuPage] 🟠 - Amount:', kitchen1Order.totalAmount);
+      orders.push(kitchen1Order);
+    }
+    
+    // Create Kitchen 2 order if there are items
+    if (kitchen2Items.length > 0) {
+      const kitchen2Order = {
+        id: `order-${orderTimestamp}-k2`,
+        orderNumber: `#${orderNumberBase}K2`,
+        tableId: currentTableId,              
+        tableNumber: currentTableNumber,
+        items: kitchen2Items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          quantity: 1,
+          categoryId: (item as any).categoryId || (item as any).category || '',
+        })),
+        totalAmount: kitchen2Items.reduce((sum, item) => sum + item.price, 0),
+        status: 'pending' as const,
+        priority: 'medium' as const,
+        createdAt: new Date(orderTimestamp),
+        createdBy: waiterId || 'system',
+        assignedKitchen: 'kitchen2',
+      };
+      
+      console.log('[MenuPage] 🔥 Kitchen 2 ORDER:', kitchen2Order.orderNumber);
+      console.log('[MenuPage] 🟠 - Items:', kitchen2Order.items.length);
+      console.log('[MenuPage] 🟠 - Amount:', kitchen2Order.totalAmount);
+      orders.push(kitchen2Order);
+    }
+    
+    // Add all orders (will be grouped in Cashier by timestamp)
+    for (const order of orders) {
+      await addOrder(order);
+    }
 
     // Clear cart and localStorage
     setCartItems([]);
