@@ -24,7 +24,7 @@ const MenuPage: React.FC = () => {
   const location = useLocation();
   const locationState = location.state as LocationState;
   const menuContextItems = useMenuContext().items;
-  const { addOrder, updateOrder, orders } = useOrderContext();
+  const { addOrder, updateOrder, orders, fetchFreshOrders } = useOrderContext();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItemWithDetails[]>([]);
   const [filteredItems, setFilteredItems] = useState<MenuItemWithDetails[]>([]);
@@ -342,14 +342,16 @@ const MenuPage: React.FC = () => {
       return assignedKitchen;
     };
 
-    // 🔥🔥 MERGE ORDERS: Check if there's already a pending order for this table from this waiter
+    // 🔥🔥 MERGE ORDERS: Fetch FRESH orders from API first (don't trust stale context)
     console.log('[MenuPage] 🔗🔗🔗 === ORDER MERGE CHECK START ===');
+    console.log('[MenuPage] 🔗 Fetching FRESH orders from API before checking merge...');
+    
+    const freshOrders = await fetchFreshOrders();
+    console.log('[MenuPage] 🔗 Fresh orders fetched:', freshOrders.length);
     console.log('[MenuPage] 🔗 Current table ID:', currentTableId);
     console.log('[MenuPage] 🔗 Current waiter ID:', waiterId);
-    console.log('[MenuPage] 🔗 Total orders in context:', orders.length);
-    console.log('[MenuPage] 🔗 All orders:', orders);
     
-    const existingPendingOrder = orders.find((o: any) => {
+    const existingPendingOrder = freshOrders.find((o: any) => {
       const matches = o.tableId === currentTableId && o.createdBy === waiterId && o.status === 'pending';
       console.log(`[MenuPage] 🔗 Checking order ${o.orderNumber}:`, {
         orderTableId: o.tableId,

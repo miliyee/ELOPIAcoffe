@@ -40,6 +40,7 @@ interface OrderContextType {
   getCashierOrders: () => Order[];
   useKitchen1Orders: () => Order[];
   useKitchen2Orders: () => Order[];
+  fetchFreshOrders: () => Promise<Order[]>; // 🔥 NEW: Get fresh orders from API
 }
 
 const OrderContext = createContext<OrderContextType | undefined>(undefined);
@@ -333,6 +334,26 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
+  // 🔥 NEW: Fetch fresh orders from API (for checking before merge)
+  const fetchFreshOrders = async (): Promise<Order[]> => {
+    try {
+      const apiUrl = API_ENDPOINTS.orders || `${API_ENDPOINTS.base}/orders`;
+      const response = await axios.get(apiUrl);
+      
+      if (response.data.success) {
+        const fetchedOrders = response.data.data || [];
+        return fetchedOrders.map((order: any) => ({
+          ...order,
+          createdAt: new Date(order.createdAt),
+        }));
+      }
+      return [];
+    } catch (error) {
+      console.error('[OrderContext] ❌ Error fetching fresh orders:', error);
+      return [];
+    }
+  };
+
   const getOrdersByStatus = (status: Order['status']) => {
     return orders.filter((order) => order.status === status);
   };
@@ -449,6 +470,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     getCashierOrders,
     useKitchen1Orders,
     useKitchen2Orders,
+    fetchFreshOrders, // 🔥 NEW: Export fresh orders fetcher
   };
 
   return (
