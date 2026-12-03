@@ -273,7 +273,12 @@ const KitchenPage: React.FC = () => {
       
       // 🔥🔥🔥 PLAY AMHARIC VOICE ONLY: "አቴንሽን አቴንሽን" (Attention, attention)
       const newOrderNumbers = ordersForBanner.slice(-1).map(o => o.orderNumber).join(', ');
-      playVoiceNotification(`አቴንሽን አቴንሽን. አዲስ ትዕዛዝ ${newOrderNumbers} ለኩሽና 1`);
+      const voiceText = `አቴንሽን አቴንሽን. አዲስ ትዕዛዝ ${newOrderNumbers} ለኩሽና 1`;
+      
+      // Play voice notification with proper parameters: (id, text, intervalMs)
+      playVoiceNotification('kitchen1-new-order', voiceText, 5000);
+      
+      console.log('[KITCHEN1] 🔊 Voice notification triggered:', voiceText);
       
       // 🔥 REMOVED: playKitchenOrderSound() - beep removed, voice only!
       
