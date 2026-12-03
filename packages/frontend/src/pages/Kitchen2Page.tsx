@@ -678,30 +678,23 @@ const Kitchen2Page: React.FC = () => {
                         {(order.status === 'paid' || order.status === 'preparing') && (
                           <button
                             onClick={async () => {
-                              console.log('🔥🔥🔥 [KITCHEN2] READY BUTTON CLICKED!');
-                              console.log('Order:', order);
-                              console.log('Using ID:', order.id || order._id);
+                              console.log('🚀 [KITCHEN2-FAST] READY button clicked');
+                              const startTime = performance.now();
                               
-                              // 🔥🔥🔥 IMMEDIATE NOTIFICATION - Create BEFORE status change
-                              console.log('🔥🔥🔥 [KITCHEN2] Creating notification IMMEDIATELY (before status change)');
-                              await createWaiterNotification(order);
+                              const orderId = order.id || order._id;
+                              const targetStatus = 'ready'; // Go straight to ready
                               
                               try {
-                                // If still 'paid', move to 'preparing' then 'ready'
-                                const targetStatus = order.status === 'paid' ? 'preparing' : 'ready';
-                                updateOrderStatus(order.id || order._id, targetStatus);
+                                // 🚀 PARALLEL: Update status AND create notification at same time!
+                                await Promise.all([
+                                  updateOrderStatus(orderId, targetStatus),
+                                  createWaiterNotification(order).catch(err => console.warn('[KITCHEN2-FAST] Notification failed (non-critical):', err))
+                                ]);
                                 
-                                // If was 'paid', immediately move to 'ready'
-                                if (order.status === 'paid') {
-                                  setTimeout(() => {
-                                    updateOrderStatus(order.id || order._id, 'ready');
-                                  }, 100);
-                                }
-                                
-                                console.log('✅ updateOrderStatus called successfully');
+                                const endTime = performance.now();
+                                console.log(`✅ [KITCHEN2-FAST] Ready completed in ${(endTime - startTime).toFixed(0)}ms`);
                               } catch (err) {
-                                console.error('❌ ERROR calling updateOrderStatus:', err);
-                                alert('ERROR: ' + err.message);
+                                console.error('❌ [KITCHEN2-FAST] Error:', err);
                               }
                             }}
                             className="px-10 py-5 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
@@ -712,24 +705,22 @@ const Kitchen2Page: React.FC = () => {
                         {order.status === 'ready' && (
                           <button
                             onClick={async () => {
-                              console.log('🔥🔥🔥 [KITCHEN2] COMPLETE BUTTON CLICKED!');
-                              console.log('Order:', order);
-                              console.log('Using ID:', order.id || order._id);
+                              console.log('🚀 [KITCHEN2-FAST] COMPLETE button clicked');
+                              const startTime = performance.now();
                               
-                              // 🔥 AGGRESSIVE FIX: Dismiss banner IMMEDIATELY before API call
                               const orderId = order.id || order._id;
+                              
+                              // Dismiss banner immediately (optimistic UI)
                               handleDismissOrder(orderId);
-                              console.log('🔥 [KITCHEN2] FORCE DISMISSED order from banner:', orderId);
                               
                               try {
-                                // 🔥 CREATE WAITER NOTIFICATION when marking complete
-                                await createWaiterNotification(order);
+                                // 🚀 Just update status - notification not needed for complete
+                                await updateOrderStatus(orderId, 'completed');
                                 
-                                updateOrderStatus(orderId, 'completed');
-                                console.log('✅ updateOrderStatus called successfully');
+                                const endTime = performance.now();
+                                console.log(`✅ [KITCHEN2-FAST] Complete in ${(endTime - startTime).toFixed(0)}ms`);
                               } catch (err) {
-                                console.error('❌ ERROR calling updateOrderStatus:', err);
-                                alert('ERROR: ' + err.message);
+                                console.error('❌ [KITCHEN2-FAST] Error:', err);
                               }
                             }}
                             className="px-10 py-5 bg-gradient-to-r from-gray-800 to-gray-900 hover:from-gray-900 hover:to-black text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"

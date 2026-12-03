@@ -996,7 +996,8 @@ const CashierPage: React.FC = () => {
                 <button
                   onClick={async () => {
                     try {
-                      console.log('🔥🔥🔥 [NEW FLOW] Processing payment - will send to kitchen after');
+                      console.log('🚀🚀🚀 [OPTIMIZED] FAST payment processing started');
+                      const startTime = performance.now();
                       
                       // Get the full order/group object
                       const groupToProcess = groupedOrders.find(g => (g.id || g._id) === paymentData.orderId);
@@ -1005,46 +1006,43 @@ const CashierPage: React.FC = () => {
                         return;
                       }
                       
-                      console.log('🔥 [NEW FLOW] Group details:', groupToProcess);
-                      console.log('🔥 [NEW FLOW] Original orders:', groupToProcess.originalOrders);
+                      console.log('🔥 [FAST] Group details:', groupToProcess);
                       
-                      // 🔥🔥 GROUPED ORDERS: Mark ALL original orders as paid
+                      // 🚀🚀🚀 AGGRESSIVE OPTIMIZATION: Parallel updates instead of sequential
+                      // OLD WAY (SLOW): await updateOrderStatus() one by one
+                      // NEW WAY (FAST): Promise.all() - update ALL at once!
+                      
                       if (groupToProcess.originalOrders && groupToProcess.originalOrders.length > 1) {
-                        console.log('🔥 [GROUPED] Marking', groupToProcess.originalOrders.length, 'orders as paid');
-                        for (const originalOrder of groupToProcess.originalOrders) {
-                          await updateOrderStatus(originalOrder.id || originalOrder._id, 'paid');
-                          console.log('✅ [GROUPED] Marked order', originalOrder.orderNumber, 'as PAID');
-                        }
+                        console.log('🚀 [FAST] Marking', groupToProcess.originalOrders.length, 'orders as paid IN PARALLEL');
+                        
+                        // ⚡ PARALLEL UPDATE - ALL AT ONCE!
+                        await Promise.all(
+                          groupToProcess.originalOrders.map(originalOrder => 
+                            updateOrderStatus(originalOrder.id || originalOrder._id, 'paid')
+                              .then(() => console.log('✅ [FAST] Marked order', originalOrder.orderNumber, 'as PAID'))
+                              .catch(err => console.error('❌ [FAST] Failed to mark', originalOrder.orderNumber, err))
+                          )
+                        );
                       } else {
                         // Single order
                         await updateOrderStatus(paymentData.orderId, 'paid');
-                        console.log('✅ [NEW FLOW] Order marked as PAID - stays in Cashier Completed section');
+                        console.log('✅ [FAST] Order marked as PAID');
                       }
                       
-                      // 🔥🔥 CRITICAL FIX: order.totalAmount already includes all item prices
-                      // We should NOT add VAT on top of it. The order total IS the final amount.
-                      // Finance should record the EXACT amount the customer paid.
-                      const finalAmount = paymentData.amount; // This is total amount of all grouped orders
-                      
-                      console.log('🔥 [PAYMENT] Bill Type:', billType);
-                      console.log('🔥 [PAYMENT] Total Amount:', paymentData.amount);
-                      console.log('🔥 [PAYMENT] Final Amount to Finance:', finalAmount);
-                      
-                      // 🔥🔥 CRITICAL: Generate unique transaction ID from orderId
-                      // This prevents duplicate transactions if payment button is clicked twice
+                      const finalAmount = paymentData.amount;
                       const transactionId = `txn-${paymentData.orderId}`;
-                      
                       const orderNumbers = groupToProcess.orderNumbers?.join(', ') || paymentData.orderId.slice(0, 8).toUpperCase();
                       
+                      // Add transaction (single operation)
                       await addTransaction({
-                        id: transactionId, // 🔥 UNIQUE ID - Backend will reject duplicates
+                        id: transactionId,
                         type: 'income',
                         category: 'Food Sales',
                         description: `Orders #${orderNumbers} - Table Payment ${billType === 'without-bill' ? '(No Bill)' : '(With Bill)'}`,
-                        amount: finalAmount, // 🔥 EXACT order total (what customer actually paid)
-                        amountBeforeVat: finalAmount, // For now, record full amount (can refine VAT breakdown later)
+                        amount: finalAmount,
+                        amountBeforeVat: finalAmount,
                         vatRate: billType === 'without-bill' ? 0 : paymentData.vatRate,
-                        vatAmount: 0, // 🔥 Set to 0 for now (order total already final)
+                        vatAmount: 0,
                         status: 'completed',
                         orderId: paymentData.orderId,
                         bankName: selectedBankInfo?.name || 'Cash',
@@ -1052,11 +1050,11 @@ const CashierPage: React.FC = () => {
                         waiterName: paymentData.waiterName,
                         waiterId: paymentData.waiterId,
                       });
-                      console.log('✅ [PAYMENT] Transaction added to Finance with amount:', finalAmount);
                       
-                      console.log('✅ [NEW FLOW] COMPLETE: Paid → Kitchen → Finance');
+                      const endTime = performance.now();
+                      console.log(`✅ [FAST] Payment completed in ${(endTime - startTime).toFixed(0)}ms`);
 
-                      // 4. Close modal and reset
+                      // Close modal and reset
                       setPaymentModal(false);
                       setBillType('with-bill');
                       setPaymentData({
@@ -1065,7 +1063,7 @@ const CashierPage: React.FC = () => {
                         selectedBank: '',
                         transactionId: '',
                         paymentReason: '',
-                        vatRate: savedVatRate, // 🔥 Keep saved VAT rate (don't reset to 15)
+                        vatRate: savedVatRate,
                       });
                       
                       // 🔥 REMOVED ALERT - Silent success
