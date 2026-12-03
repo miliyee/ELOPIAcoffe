@@ -462,13 +462,11 @@ const MenuPage: React.FC = () => {
     setCartItems([]);
     // REMOVED: Use API for data management // Clean up after order
     
-    // AGGRESSIVE: Use React Router navigate (keeps auth session)
-    console.log('[MenuPage] 🟠 Order created successfully! Navigating to waiter page...');
+    // 🔥 SILENT SUCCESS: Navigate immediately without showing alert
+    console.log('[MenuPage] ✅ Order created successfully! Silent navigation to waiter page...');
+    console.log(`[MenuPage] 📊 ${orders.length} order(s) sent to kitchen | Table: ${currentTableNumber} | Total: ${cartTotal.toFixed(2)} ብር`);
     
-    // Show success message
-    alert(`✅ Order Created Successfully!\n\n${orders.length} order(s) sent to kitchen\nTable: ${currentTableNumber}\nTotal: ${cartTotal.toFixed(2)} ብር`);
-    
-    // Navigate without hard refresh
+    // Navigate without hard refresh (no alert popup)
     navigate('/waiter');
     
     } catch (error) {

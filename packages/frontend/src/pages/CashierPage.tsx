@@ -1137,8 +1137,8 @@ const CashierPage: React.FC = () => {
                       const endTime = performance.now();
                       console.log(`✅ [FAST] Payment completed in ${(endTime - startTime).toFixed(0)}ms`);
 
-                      // 🔥🔥🔥 AGGRESSIVE AUTO-CLOSE: Close modal immediately after success
-                      console.log('🔥 [AUTO-CLOSE] Closing payment modal...');
+                      // 🔥🔥🔥 SILENT AUTO-CLOSE: Close modal immediately without alert
+                      console.log('🔥 [AUTO-CLOSE] Closing payment modal silently...');
                       setPaymentModal(false);
                       setBillType('with-bill');
                       setPaymentData({
@@ -1150,10 +1150,8 @@ const CashierPage: React.FC = () => {
                         vatRate: savedVatRate,
                       });
                       
-                      // 🎉 SUCCESS NOTIFICATION
-                      alert(`✅ Payment Successful!\n\nOrder #${orderNumbers}\nAmount: ${finalAmount.toFixed(2)} ብር\nPayment Method: ${selectedBankInfo?.name || 'Cash'}\n\nOrder moved to completed!`);
-                      
-                      console.log(`✅ Payment processed successfully! Modal auto-closed.`);
+                      // 🎉 SILENT SUCCESS - No popup, just console log
+                      console.log(`✅ Payment processed successfully! Order #${orderNumbers} - ${finalAmount.toFixed(2)} ብር via ${selectedBankInfo?.name || 'Cash'}`);
                     } catch (error) {
                       console.error('❌ [FAST] Error processing payment:', error);
                       
