@@ -54,18 +54,13 @@ const WaiterPage: React.FC = () => {
         setShowReadyBanner(true);
         console.log('✅ [WAITER] Banner shown');
         
-        // Play notification sound
-        try {
-          playNotificationSound();
-          console.log('✅ [WAITER] Sound played');
-        } catch (e) {
-          console.error('❌ [WAITER] Sound error:', e);
-        }
+        // 🔥 REMOVED BEEP SOUND - Voice only
+        // playNotificationSound(); // COMMENTED OUT
         
-        // Play voice notification
+        // Play voice notification with "Attention, attention" prefix
         try {
           const tableText = order.tableNumber || 'unknown';
-          playVoiceNotification(`Order ${order.orderNumber} for table ${tableText} is ready`);
+          playVoiceNotification(`Attention, attention. Order ${order.orderNumber} for table ${tableText} is ready`);
           console.log('✅ [WAITER] Voice played');
         } catch (e) {
           console.error('❌ [WAITER] Voice error:', e);
