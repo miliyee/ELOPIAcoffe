@@ -89,12 +89,33 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const readyOrders = ordersWithDates.filter((o: any) => o.status === 'ready');
         const currentReadyIds = new Set(readyOrders.map((o: any) => o.id || o._id));
         
+        console.log('🔥🔥🔥 [OrderContext] READY ORDER CHECK:', {
+          totalOrders: ordersWithDates.length,
+          readyOrdersCount: readyOrders.length,
+          readyOrderNumbers: readyOrders.map((o: any) => o.orderNumber),
+          previousReadyCount: previousReadyOrderIds.size,
+          previousReadyIds: Array.from(previousReadyOrderIds)
+        });
+        
         // Detect NEW ready orders that weren't ready before
-        const newReadyOrders = readyOrders.filter((o: any) => !previousReadyOrderIds.has(o.id || o._id));
+        const newReadyOrders = readyOrders.filter((o: any) => {
+          const orderId = o.id || o._id;
+          const wasNotReady = !previousReadyOrderIds.has(orderId);
+          if (wasNotReady) {
+            console.log('🔥🔥🔥 [OrderContext] FOUND NEW READY ORDER:', {
+              orderNumber: o.orderNumber,
+              orderId: orderId,
+              status: o.status,
+              createdBy: o.createdBy,
+              table: o.tableNumber
+            });
+          }
+          return wasNotReady;
+        });
         
         // 🔥🔥🔥 EMIT GLOBAL EVENTS FOR NEW READY ORDERS
         newReadyOrders.forEach((order: any) => {
-          console.log('🔥🔥🔥 [OrderContext] NEW READY ORDER DETECTED:', order.orderNumber);
+          console.log('🔥🔥🔥 [OrderContext] EMITTING READY ORDER EVENT:', order.orderNumber);
           emitReadyOrderEvent(order);
         });
         

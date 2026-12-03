@@ -22,51 +22,87 @@ const WaiterPage: React.FC = () => {
   
   // 🔥🔥🔥 ULTRA AGGRESSIVE: Listen for global ready order events
   React.useEffect(() => {
+    console.log('🔥🔥🔥 [WAITER] Setting up ready order event listener, waiterId:', waiterId);
+    
     const handleReadyOrder = (event: any) => {
+      console.log('🔥🔥🔥 [WAITER] READY ORDER EVENT RECEIVED!', event.detail);
+      
       const order = event.detail?.order;
-      if (!order || !waiterId) return;
+      if (!order) {
+        console.log('❌ [WAITER] No order in event detail');
+        return;
+      }
+      
+      if (!waiterId) {
+        console.log('❌ [WAITER] No waiterId yet');
+        return;
+      }
       
       const isMyOrder = order.createdBy === waiterId;
       
+      console.log('🔥🔥🔥 [WAITER] Checking order ownership:', {
+        orderNumber: order.orderNumber,
+        orderCreatedBy: order.createdBy,
+        myWaiterId: waiterId,
+        isMyOrder: isMyOrder
+      });
+      
       if (isMyOrder) {
-        console.log('🔥🔥🔥 [WAITER] RECEIVED READY ORDER EVENT:', {
-          orderNumber: order.orderNumber,
-          orderId: order.id || order._id,
-          status: order.status,
-          table: order.tableNumber,
-          createdBy: order.createdBy,
-          myWaiterId: waiterId
-        });
+        console.log('🔥🔥🔥 [WAITER] THIS IS MY ORDER! Triggering notifications...');
         
         // Force show banner
         setShowReadyBanner(true);
+        console.log('✅ [WAITER] Banner shown');
         
         // Play notification sound
-        playNotificationSound();
+        try {
+          playNotificationSound();
+          console.log('✅ [WAITER] Sound played');
+        } catch (e) {
+          console.error('❌ [WAITER] Sound error:', e);
+        }
         
         // Play voice notification
-        const tableText = order.tableNumber || 'unknown';
-        playVoiceNotification(`Order ${order.orderNumber} for table ${tableText} is ready`);
+        try {
+          const tableText = order.tableNumber || 'unknown';
+          playVoiceNotification(`Order ${order.orderNumber} for table ${tableText} is ready`);
+          console.log('✅ [WAITER] Voice played');
+        } catch (e) {
+          console.error('❌ [WAITER] Voice error:', e);
+        }
         
         // Show browser notification if permitted
-        if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification('Order Ready!', {
-            body: `Order ${order.orderNumber} for Table ${tableText} is ready for pickup`,
-            icon: '/elopia-logo.png',
-            tag: order.id || order._id,
-            requireInteraction: true // Keep notification visible until user interacts
-          });
+        if ('Notification' in window) {
+          console.log('[WAITER] Notification permission:', Notification.permission);
+          if (Notification.permission === 'granted') {
+            try {
+              new Notification('Order Ready!', {
+                body: `Order ${order.orderNumber} for Table ${order.tableNumber || 'unknown'} is ready for pickup`,
+                icon: '/elopia-logo.png',
+                tag: order.id || order._id,
+                requireInteraction: true // Keep notification visible until user interacts
+              });
+              console.log('✅ [WAITER] Browser notification shown');
+            } catch (e) {
+              console.error('❌ [WAITER] Browser notification error:', e);
+            }
+          }
         }
         
         // Force re-render
         setForceUpdate(prev => prev + 1);
+        console.log('✅ [WAITER] Force update triggered');
+      } else {
+        console.log('⏭️ [WAITER] Not my order, skipping');
       }
     };
     
     // Listen for ready order events
+    console.log('🔥🔥🔥 [WAITER] Adding event listener for ORDER_BECAME_READY');
     window.addEventListener('ORDER_BECAME_READY', handleReadyOrder as EventListener);
     
     return () => {
+      console.log('[WAITER] Removing ready order event listener');
       window.removeEventListener('ORDER_BECAME_READY', handleReadyOrder as EventListener);
     };
   }, [waiterId]);
