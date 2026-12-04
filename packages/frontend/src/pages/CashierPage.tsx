@@ -142,12 +142,25 @@ const CashierPage: React.FC = () => {
   // Get waiter name from order's createdBy field
   const getWaiterName = (createdBy: string) => {
     if (!createdBy || createdBy === 'system') return 'System';
+    if (createdBy === 'migration') return 'Migration'; // 🔥 Handle migrated orders
+    
     const user = users.find((u: any) => (u._id || u.id) === createdBy);
+    
+    console.log('🔍🔍🔍 [getWaiterName] Looking up:', {
+      createdBy,
+      userFound: !!user,
+      userName: user ? `${user.firstName} ${user.lastName}` : 'NOT FOUND',
+      totalUsers: users.length
+    });
+    
     if (user) {
       return user.firstName 
         ? `${user.firstName} ${user.lastName || ''}`.trim()
         : user.username || user.name || 'Unknown Waiter';
     }
+    
+    // 🔥 If user not found, return a readable fallback instead of raw ID
+    return 'Unknown Waiter';
     return createdBy;
   };
 
@@ -611,11 +624,13 @@ const CashierPage: React.FC = () => {
                             // AGGRESSIVE FIX: Use getWaiterName helper function
                             const waiterName = getWaiterName(group.createdBy);
                             
-                            console.log('🔍 [Cashier] Setting payment data:', {
+                            console.log('🔍🔍🔍 [Cashier] Setting payment data:', {
                               orderId: group.id || group._id,
                               createdBy: group.createdBy,
                               waiterName: waiterName,
-                              usersLoaded: users.length
+                              waiterId: group.createdBy,
+                              usersLoaded: users.length,
+                              allUsers: users.map(u => ({ id: u._id || u.id, name: `${u.firstName} ${u.lastName}` }))
                             });
                             
                             setPaymentData({
@@ -1117,6 +1132,13 @@ const CashierPage: React.FC = () => {
                       const finalAmount = paymentData.amount;
                       const transactionId = `txn-${paymentData.orderId}`;
                       const orderNumbers = groupToProcess.orderNumbers?.join(', ') || paymentData.orderId.slice(0, 8).toUpperCase();
+                      
+                      console.log('🔥🔥🔥 [TRANSACTION] Creating transaction with waiter info:', {
+                        waiterName: paymentData.waiterName,
+                        waiterId: paymentData.waiterId,
+                        orderId: paymentData.orderId,
+                        createdBy: groupToProcess.createdBy
+                      });
                       
                       // Add transaction (single operation)
                       await addTransaction({
