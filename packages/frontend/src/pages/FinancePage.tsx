@@ -307,7 +307,6 @@ const FinancePage: React.FC = () => {
                     'Category': t.category || (t.type === 'income' ? 'Sales' : 'N/A'),
                     'Waiter': t.waiterName || 'N/A',
                     'Payment Method': t.bankName || 'N/A',
-                    'Transaction ID': t.transactionRef || 'N/A',
                     'Amount Before VAT': t.amountBeforeVat ? t.amountBeforeVat.toFixed(2) : t.amount.toFixed(2),
                     'VAT Rate': t.vatRate ? `${t.vatRate}%` : '0%',
                     'VAT Amount': t.vatAmount ? t.vatAmount.toFixed(2) : '0.00',
@@ -324,7 +323,6 @@ const FinancePage: React.FC = () => {
                     'Category': '',
                     'Waiter': '',
                     'Payment Method': '',
-                    'Transaction ID': '',
                     'Amount Before VAT': '',
                     'VAT Rate': '',
                     'VAT Amount': '',
@@ -338,7 +336,6 @@ const FinancePage: React.FC = () => {
                     'Category': '',
                     'Waiter': '',
                     'Payment Method': '',
-                    'Transaction ID': '',
                     'Amount Before VAT': '',
                     'VAT Rate': '',
                     'VAT Amount': '',
@@ -352,7 +349,6 @@ const FinancePage: React.FC = () => {
                     'Category': '',
                     'Waiter': '',
                     'Payment Method': '',
-                    'Transaction ID': '',
                     'Amount Before VAT': '',
                     'VAT Rate': '',
                     'VAT Amount': totalVAT.toFixed(2),
@@ -366,7 +362,6 @@ const FinancePage: React.FC = () => {
                     'Category': '',
                     'Waiter': '',
                     'Payment Method': '',
-                    'Transaction ID': '',
                     'Amount Before VAT': '',
                     'VAT Rate': '',
                     'VAT Amount': '',
@@ -380,7 +375,6 @@ const FinancePage: React.FC = () => {
                     'Category': '',
                     'Waiter': '',
                     'Payment Method': '',
-                    'Transaction ID': '',
                     'Amount Before VAT': '',
                     'VAT Rate': '',
                     'VAT Amount': '',
@@ -400,8 +394,8 @@ const FinancePage: React.FC = () => {
                     { wch: 20 },  // Date
                     { wch: 10 },  // Type
                     { wch: 15 },  // Category
+                    { wch: 15 },  // Waiter
                     { wch: 15 },  // Payment Method
-                    { wch: 20 },  // Transaction ID
                     { wch: 15 },  // Amount Before VAT
                     { wch: 10 },  // VAT Rate
                     { wch: 12 },  // VAT Amount
