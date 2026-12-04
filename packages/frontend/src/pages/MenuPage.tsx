@@ -669,7 +669,7 @@ const MenuPage: React.FC = () => {
 
                   {/* Item Details - Flexible */}
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-base sm:text-lg font-black text-gray-900 mb-0.5 tracking-tight" style={{ fontFamily: "'Inter', 'SF Pro Display', -apple-system, system-ui, sans-serif" }}>{item.name}</h3>
+                    <h3 className="text-lg sm:text-xl font-black text-gray-900 mb-0.5 tracking-tight leading-tight" style={{ fontFamily: "'Inter', 'SF Pro Display', -apple-system, system-ui, sans-serif", letterSpacing: '-0.02em' }}>{item.name}</h3>
                     <p className="text-xs text-gray-600 leading-tight line-clamp-1 hidden sm:block">{item.description}</p>
 
                     {/* Options Badge - Minimized */}

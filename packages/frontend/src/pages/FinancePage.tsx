@@ -305,6 +305,7 @@ const FinancePage: React.FC = () => {
                     'Date': new Date(t.timestamp || Date.now()).toLocaleString(),
                     'Type': t.type.toUpperCase(),
                     'Category': t.category || (t.type === 'income' ? 'Sales' : 'N/A'),
+                    'Waiter': t.waiterName || 'N/A',
                     'Payment Method': t.bankName || 'N/A',
                     'Transaction ID': t.transactionRef || 'N/A',
                     'Amount Before VAT': t.amountBeforeVat ? t.amountBeforeVat.toFixed(2) : t.amount.toFixed(2),
@@ -321,6 +322,7 @@ const FinancePage: React.FC = () => {
                     'Date': 'SUMMARY',
                     'Type': '',
                     'Category': '',
+                    'Waiter': '',
                     'Payment Method': '',
                     'Transaction ID': '',
                     'Amount Before VAT': '',
@@ -334,6 +336,7 @@ const FinancePage: React.FC = () => {
                     'Date': 'Total Income (excl. VAT)',
                     'Type': '',
                     'Category': '',
+                    'Waiter': '',
                     'Payment Method': '',
                     'Transaction ID': '',
                     'Amount Before VAT': '',
@@ -347,6 +350,7 @@ const FinancePage: React.FC = () => {
                     'Date': 'Total VAT',
                     'Type': '',
                     'Category': '',
+                    'Waiter': '',
                     'Payment Method': '',
                     'Transaction ID': '',
                     'Amount Before VAT': '',
@@ -360,6 +364,7 @@ const FinancePage: React.FC = () => {
                     'Date': 'Total Expenses',
                     'Type': '',
                     'Category': '',
+                    'Waiter': '',
                     'Payment Method': '',
                     'Transaction ID': '',
                     'Amount Before VAT': '',
@@ -373,6 +378,7 @@ const FinancePage: React.FC = () => {
                     'Date': 'Net Profit',
                     'Type': '',
                     'Category': '',
+                    'Waiter': '',
                     'Payment Method': '',
                     'Transaction ID': '',
                     'Amount Before VAT': '',
@@ -448,6 +454,7 @@ const FinancePage: React.FC = () => {
                     <th className="px-3 py-3 text-left text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">Type</th>
                     {(filterType === 'income' || filterType === 'all') && (
                       <>
+                        <th className="px-3 py-3 text-left text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">Waiter</th>
                         <th className="px-3 py-3 text-left text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">Payment</th>
                         <th className="px-3 py-3 text-center text-[10px] font-bold text-gray-700 uppercase tracking-wide lg:px-6 lg:text-sm">Trans ID</th>
                       </>
@@ -497,6 +504,21 @@ const FinancePage: React.FC = () => {
                       </td>
                       {(filterType === 'income' || filterType === 'all') && (
                         <>
+                          {/* Waiter Column - NEW */}
+                          <td className="px-3 py-3 lg:px-6 lg:py-4">
+                            {transaction.type === 'income' && transaction.waiterName ? (
+                              <div className="flex items-center gap-1.5 lg:gap-2">
+                                <div className="w-7 h-7 bg-orange-100 rounded-full flex items-center justify-center lg:w-9 lg:h-9">
+                                  <svg className="w-3.5 h-3.5 text-orange-600 lg:w-4 lg:h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                                  </svg>
+                                </div>
+                                <span className="text-xs font-semibold text-gray-900 lg:text-sm">{transaction.waiterName}</span>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-gray-400 lg:text-sm">—</span>
+                            )}
+                          </td>
                           {/* Payment Method Column - MOBILE VISIBLE */}
                           <td className="px-3 py-3 lg:px-6 lg:py-4">
                             {transaction.type === 'income' && transaction.bankName ? (
