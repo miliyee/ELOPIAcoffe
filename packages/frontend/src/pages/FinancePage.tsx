@@ -12,7 +12,7 @@ import { API_ENDPOINTS } from '../config/api';
 
 const FinancePage: React.FC = () => {
   const { transactions, getTotalIncome, getTotalExpense, getTotalVAT, getIncomeWithoutVAT, clearAllTransactions } = useFinanceContext();
-  const { clearPaidOrders } = useOrderContext();
+  const { clearPaidOrders, orders } = useOrderContext();
   const { clearAllExpenses } = useExpenseContext();
   const [filterType, setFilterType] = useState<'all' | 'income' | 'expense' | 'vat'>('all');
   const [transactionModal, setTransactionModal] = useState<{ isOpen: boolean; transaction: any | null }>({
@@ -418,6 +418,154 @@ const FinancePage: React.FC = () => {
                   // Create workbook
                   const wb = XLSX.utils.book_new();
                   XLSX.utils.book_append_sheet(wb, ws, 'Transactions');
+                  
+                  // 🔥🔥🔥 NEW SHEET: Orders by Waiter
+                  // Group transactions by waiter and get order details
+                  const waiterOrders: Record<string, any[]> = {};
+                  
+                  transactions.forEach((t) => {
+                    if (t.type === 'income' && t.waiterName) {
+                      const waiterName = t.waiterName;
+                      if (!waiterOrders[waiterName]) {
+                        waiterOrders[waiterName] = [];
+                      }
+                      
+                      // Find matching orders for this transaction
+                      const matchingOrders = orders.filter(order => 
+                        t.orderId && (order.id === t.orderId || order._id === t.orderId)
+                      );
+                      
+                      matchingOrders.forEach(order => {
+                        order.items.forEach((item, idx) => {
+                          waiterOrders[waiterName].push({
+                            'Waiter': waiterName,
+                            'Order Number': order.orderNumber,
+                            'Table': order.tableNumber || 'N/A',
+                            'Item #': idx + 1,
+                            'Item Name': item.name,
+                            'Quantity': item.quantity,
+                            'Unit Price': item.price.toFixed(2),
+                            'Item Total': (item.price * item.quantity).toFixed(2),
+                            'Order Total': order.totalAmount.toFixed(2),
+                            'Date': new Date(order.createdAt).toLocaleString(),
+                            'Status': order.status.toUpperCase(),
+                          });
+                        });
+                      });
+                    }
+                  });
+                  
+                  // Create waiter sheet data
+                  const waiterSheetData: any[] = [];
+                  
+                  // Header
+                  waiterSheetData.push({ A: 'ELOPIA Coffee - Orders by Waiter' });
+                  waiterSheetData.push({ A: `Report Date: ${ethiopianDate}` });
+                  waiterSheetData.push({});
+                  
+                  // Add data for each waiter
+                  Object.keys(waiterOrders).sort().forEach((waiterName, waiterIndex) => {
+                    const waiterOrderList = waiterOrders[waiterName];
+                    const waiterTotal = waiterOrderList.reduce((sum, item) => sum + parseFloat(item['Item Total']), 0);
+                    const orderCount = new Set(waiterOrderList.map(item => item['Order Number'])).size;
+                    
+                    // Waiter header
+                    waiterSheetData.push({
+                      'Waiter': `🧑‍💼 ${waiterName.toUpperCase()}`,
+                      'Order Number': '',
+                      'Table': '',
+                      'Item #': '',
+                      'Item Name': `${orderCount} Orders | ${waiterOrderList.length} Items`,
+                      'Quantity': '',
+                      'Unit Price': '',
+                      'Item Total': '',
+                      'Order Total': waiterTotal.toFixed(2),
+                      'Date': '',
+                      'Status': '',
+                    });
+                    
+                    // Waiter's orders
+                    waiterOrderList.forEach(item => {
+                      waiterSheetData.push(item);
+                    });
+                    
+                    // Subtotal row
+                    waiterSheetData.push({
+                      'Waiter': '',
+                      'Order Number': '',
+                      'Table': '',
+                      'Item #': '',
+                      'Item Name': `${waiterName} SUBTOTAL`,
+                      'Quantity': '',
+                      'Unit Price': '',
+                      'Item Total': '',
+                      'Order Total': waiterTotal.toFixed(2),
+                      'Date': '',
+                      'Status': '',
+                    });
+                    
+                    // Empty row between waiters
+                    waiterSheetData.push({});
+                  });
+                  
+                  // Grand total
+                  const grandTotal = Object.values(waiterOrders).flat().reduce((sum, item) => sum + parseFloat(item['Item Total']), 0);
+                  waiterSheetData.push({});
+                  waiterSheetData.push({
+                    'Waiter': '',
+                    'Order Number': '',
+                    'Table': '',
+                    'Item #': '',
+                    'Item Name': 'GRAND TOTAL',
+                    'Quantity': '',
+                    'Unit Price': '',
+                    'Item Total': '',
+                    'Order Total': grandTotal.toFixed(2),
+                    'Date': '',
+                    'Status': '',
+                  });
+                  
+                  // Create waiter worksheet
+                  const ws2 = XLSX.utils.json_to_sheet(waiterSheetData, { skipHeader: true });
+                  
+                  // Add column headers for waiter sheet
+                  XLSX.utils.sheet_add_json(ws2, [{
+                    'Waiter': 'Waiter',
+                    'Order Number': 'Order #',
+                    'Table': 'Table',
+                    'Item #': 'Item #',
+                    'Item Name': 'Item Name',
+                    'Quantity': 'Qty',
+                    'Unit Price': 'Price',
+                    'Item Total': 'Item Total',
+                    'Order Total': 'Order Total',
+                    'Date': 'Date',
+                    'Status': 'Status',
+                  }], { origin: 'A4' });
+                  
+                  // Set column widths for waiter sheet
+                  ws2['!cols'] = [
+                    { wch: 20 },  // Waiter
+                    { wch: 15 },  // Order Number
+                    { wch: 10 },  // Table
+                    { wch: 8 },   // Item #
+                    { wch: 30 },  // Item Name
+                    { wch: 8 },   // Quantity
+                    { wch: 12 },  // Unit Price
+                    { wch: 12 },  // Item Total
+                    { wch: 12 },  // Order Total
+                    { wch: 20 },  // Date
+                    { wch: 12 },  // Status
+                  ];
+                  
+                  // Merge cells for waiter sheet title
+                  ws2['!merges'] = [
+                    { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } }, // Title row
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } }, // Date row
+                  ];
+                  
+                  // Add waiter sheet to workbook
+                  XLSX.utils.book_append_sheet(wb, ws2, 'Orders by Waiter');
                   
                   // Generate filename with current date
                   const filename = `ELOPIA_Transactions_${new Date().toISOString().split('T')[0]}.xlsx`;
