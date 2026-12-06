@@ -76,8 +76,11 @@ app.use('/api/', limiter);
 app.get('/health', (req: Request, res: Response) => {
   res.json({
     status: 'ok',
-    timestamp: new Date(),
+    timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV,
+    version: '1.0.1',
+    uptime: process.uptime(),
+    cors: 'enabled',
   });
 });
 
