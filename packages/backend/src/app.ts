@@ -31,6 +31,8 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
   'https://elopiacoffe.onrender.com',
+  'https://elopiacofe.onrender.com', // 🔥 Frontend URL (note: single 'f')
+  'https://elopiacoffe-v8fr.onrender.com', // 🔥 NEW: Self-reference for backend
   // Add any Netlify deployment URLs
   /https:\/\/.*\.netlify\.app$/,
 ];
