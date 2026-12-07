@@ -355,7 +355,7 @@ const TablesPage: React.FC = () => {
     // Create canvas for simple QR + text
     const canvas = document.createElement('canvas');
     const canvasWidth = 800;
-    const canvasHeight = 900; // Extra space for table number
+    const canvasHeight = 1000; // Extra space for "Digital Menu" header and table number
     canvas.width = canvasWidth;
     canvas.height = canvasHeight;
     const ctx = canvas.getContext('2d');
@@ -373,10 +373,17 @@ const TablesPage: React.FC = () => {
     
     const qrImg = new Image();
     qrImg.onload = () => {
-      // Draw QR code (centered, with margin)
+      // Draw "Digital Menu" text ABOVE QR code (bold, orange, professional)
+      ctx.fillStyle = '#FF6B35'; // Professional orange color
+      ctx.font = 'bold 60px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Digital Menu', canvasWidth / 2, 60);
+      
+      // Draw QR code (centered, with margin below header)
       const qrSize = 700;
       const qrX = (canvasWidth - qrSize) / 2;
-      const qrY = 50;
+      const qrY = 130; // Moved down to make space for "Digital Menu" header
       
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
