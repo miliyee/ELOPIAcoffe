@@ -458,20 +458,14 @@ const MenuPage: React.FC = () => {
     }
     
     // 🔥🔥🔥 AGGRESSIVE ONE-TIME FLOW:
-    // 1. Send order items DIRECTLY to assigned kitchens (status: 'paid')
-    // 2. Send payment info to cashier SIMULTANEOUSLY
-    console.log('[MenuPage] 🔥🔥🔥 AGGRESSIVE FLOW: Sending orders to kitchens + payment to cashier');
+    // 1. Send order items DIRECTLY to kitchens (status: 'pending' - kitchen sees immediately)
+    // 2. Send to cashier as 'pending' (requires MANUAL approval)
+    console.log('[MenuPage] 🔥🔥🔥 AGGRESSIVE FLOW: Sending orders to kitchens + cashier (manual approval required)');
     
-    // Create orders with 'paid' status (skip cashier payment step - already "paid")
-    const paidOrders = orders.map(order => ({
-      ...order,
-      status: 'paid' as const, // 🔥 AGGRESSIVE: Mark as paid immediately
-    }));
-    
-    // Add all orders (they go DIRECTLY to kitchens with 'paid' status)
-    for (const order of paidOrders) {
+    // Orders stay as 'pending' - kitchen sees them immediately, cashier approves manually
+    for (const order of orders) {
       await addOrder(order);
-      console.log(`[MenuPage] 🔥 Sent to ${order.assignedKitchen}: ${order.orderNumber} (status: paid)`);
+      console.log(`[MenuPage] 🔥 Sent to ${order.assignedKitchen}: ${order.orderNumber} (status: pending - kitchen sees it, cashier must approve)`);
     }
 
     // Clear cart and localStorage
@@ -479,8 +473,8 @@ const MenuPage: React.FC = () => {
     // REMOVED: Use API for data management // Clean up after order
     
     // 🔥 SILENT SUCCESS: Navigate immediately without showing alert
-    console.log('[MenuPage] ✅ Order created successfully! Orders sent to kitchens + payment logged for cashier');
-    console.log(`[MenuPage] 📊 ${orders.length} order(s) sent to kitchen | Table: ${currentTableNumber} | Total: ${cartTotal.toFixed(2)} ብር`);
+    console.log('[MenuPage] ✅ Order created successfully! Orders sent to kitchens (immediate) + cashier (manual approval)');
+    console.log(`[MenuPage] 📊 ${orders.length} order(s) sent to kitchen | Table: ${currentTableNumber} | Total: ${cartTotal.toFixed(2)} ብր`);
     
     // Navigate without hard refresh (no alert popup)
     navigate('/waiter');

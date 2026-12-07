@@ -407,12 +407,11 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const getKitchenOrders = (kitchenId?: KitchenId) => {
-    // 🔥🔥🔥 AGGRESSIVE ONE-TIME FLOW: Kitchen sees orders immediately
-    // New flow: Waiter creates → split to kitchens (status: 'paid') → kitchen cooks → ready → completed
-    // Kitchen sees: 'paid' (NEW orders, ready to cook), 'preparing' (cooking), 'ready', 'completed'
-    // No more 'pending' status - orders bypass cashier payment step
+    // 🔥🔥🔥 AGGRESSIVE SPLIT FLOW: Kitchen sees orders IMMEDIATELY (even pending ones)
+    // Flow: Waiter creates → kitchen sees immediately (status: pending/paid/preparing/ready/completed)
+    // Kitchen sees ALL orders assigned to them, regardless of cashier approval
     const kitchenOrdersList = orders.filter((order) =>
-      ['paid', 'preparing', 'ready', 'completed'].includes(order.status)
+      ['pending', 'paid', 'preparing', 'ready', 'completed'].includes(order.status)
     );
     
     // If kitchenId is specified, filter by assignedKitchen (default to kitchen1 for backward compatibility)
@@ -492,10 +491,10 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const getCashierOrders = () => {
-    // 🔥🔥🔥 AGGRESSIVE ONE-TIME FLOW: Cashier sees paid orders for records
-    // New flow: Waiter creates → orders marked 'paid' automatically → sent to cashier & kitchen simultaneously
-    // Cashier sees: 'paid' orders (payment already logged, for record keeping only)
-    // No more 'pending' status - payment happens automatically at order creation
+    // 🔥🔥🔥 SPLIT FLOW WITH MANUAL APPROVAL:
+    // - Cashier sees 'pending' orders (waiting for MANUAL approval)
+    // - Cashier sees 'paid' orders (approved, for record keeping)
+    // - Kitchen gets orders IMMEDIATELY (even pending), but cashier must manually approve payment
     console.log('[OrderContext] 🔥 getCashierOrders - All orders:', orders.length);
     console.log('[OrderContext] 🔥 All order statuses:', orders.map(o => ({
       orderNumber: o.orderNumber,
@@ -504,9 +503,9 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     })));
     
     const cashierOrders = orders.filter((order) =>
-      order.status === 'paid' // Show only paid orders (payment records)
+      ['pending', 'paid'].includes(order.status) // Both pending (needs approval) and paid (approved)
     );
-    console.log('[OrderContext] 🔥🔥 Cashier orders (paid - automatic payment records):', cashierOrders.length);
+    console.log('[OrderContext] 🔥🔥 Cashier orders (pending + paid):', cashierOrders.length, 'statuses:', cashierOrders.map(o => o.status));
     
     return cashierOrders;
   };
