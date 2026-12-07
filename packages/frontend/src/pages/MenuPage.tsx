@@ -457,10 +457,21 @@ const MenuPage: React.FC = () => {
       orders.push(kitchen2Order);
     }
     
-    // 🔥🔥🔥 AGGRESSIVE ERROR HANDLING: Wrap order creation in try-catch-finally
-    // Add all orders (will be grouped in Cashier by timestamp)
-    for (const order of orders) {
+    // 🔥🔥🔥 AGGRESSIVE ONE-TIME FLOW:
+    // 1. Send order items DIRECTLY to assigned kitchens (status: 'paid')
+    // 2. Send payment info to cashier SIMULTANEOUSLY
+    console.log('[MenuPage] 🔥🔥🔥 AGGRESSIVE FLOW: Sending orders to kitchens + payment to cashier');
+    
+    // Create orders with 'paid' status (skip cashier payment step - already "paid")
+    const paidOrders = orders.map(order => ({
+      ...order,
+      status: 'paid' as const, // 🔥 AGGRESSIVE: Mark as paid immediately
+    }));
+    
+    // Add all orders (they go DIRECTLY to kitchens with 'paid' status)
+    for (const order of paidOrders) {
       await addOrder(order);
+      console.log(`[MenuPage] 🔥 Sent to ${order.assignedKitchen}: ${order.orderNumber} (status: paid)`);
     }
 
     // Clear cart and localStorage
@@ -468,7 +479,7 @@ const MenuPage: React.FC = () => {
     // REMOVED: Use API for data management // Clean up after order
     
     // 🔥 SILENT SUCCESS: Navigate immediately without showing alert
-    console.log('[MenuPage] ✅ Order created successfully! Silent navigation to waiter page...');
+    console.log('[MenuPage] ✅ Order created successfully! Orders sent to kitchens + payment logged for cashier');
     console.log(`[MenuPage] 📊 ${orders.length} order(s) sent to kitchen | Table: ${currentTableNumber} | Total: ${cartTotal.toFixed(2)} ብር`);
     
     // Navigate without hard refresh (no alert popup)

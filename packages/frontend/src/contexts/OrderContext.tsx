@@ -407,12 +407,12 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const getKitchenOrders = (kitchenId?: KitchenId) => {
-    // 🔥🔥 AGGRESSIVE FIX: Kitchen sees orders that need cooking + completed
-    // Status flow: pending (cashier) → paid (after payment, NEW in kitchen) → preparing (kitchen working) → ready → completed
-    // Kitchen should see: 'paid' (new orders to start), 'preparing', 'ready', 'completed'
-    // Kitchen does NOT see: 'pending' (not yet paid by cashier)
+    // 🔥🔥🔥 AGGRESSIVE ONE-TIME FLOW: Kitchen sees orders immediately
+    // New flow: Waiter creates → split to kitchens (status: 'paid') → kitchen cooks → ready → completed
+    // Kitchen sees: 'paid' (NEW orders, ready to cook), 'preparing' (cooking), 'ready', 'completed'
+    // No more 'pending' status - orders bypass cashier payment step
     const kitchenOrdersList = orders.filter((order) =>
-      ['paid', 'preparing', 'ready', 'completed'].includes(order.status) // 🔥 ADDED 'paid'
+      ['paid', 'preparing', 'ready', 'completed'].includes(order.status)
     );
     
     // If kitchenId is specified, filter by assignedKitchen (default to kitchen1 for backward compatibility)
@@ -492,10 +492,10 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const getCashierOrders = () => {
-    // 🔥🔥 Cashier sees both pending and paid orders:
-    // - 'pending' = unpaid orders (waiting for payment)
-    // - 'paid' = paid orders (shown for record keeping)
-    // Orders with 'preparing', 'ready', 'completed' status are IN KITCHEN/DELIVERED - NOT for cashier!
+    // 🔥🔥🔥 AGGRESSIVE ONE-TIME FLOW: Cashier sees paid orders for records
+    // New flow: Waiter creates → orders marked 'paid' automatically → sent to cashier & kitchen simultaneously
+    // Cashier sees: 'paid' orders (payment already logged, for record keeping only)
+    // No more 'pending' status - payment happens automatically at order creation
     console.log('[OrderContext] 🔥 getCashierOrders - All orders:', orders.length);
     console.log('[OrderContext] 🔥 All order statuses:', orders.map(o => ({
       orderNumber: o.orderNumber,
@@ -504,14 +504,9 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     })));
     
     const cashierOrders = orders.filter((order) =>
-      ['pending', 'paid'].includes(order.status) // Keep both pending AND paid
+      order.status === 'paid' // Show only paid orders (payment records)
     );
-    console.log('[OrderContext] 🔥🔥 Cashier orders (pending + paid):', cashierOrders.length, 'statuses:', cashierOrders.map(o => o.status));
-    
-    // 🔥🔥🔥 Check: Are orders disappearing from memory?
-    if (orders.length > 0 && cashierOrders.length === 0) {
-      console.warn('⚠️ [OrderContext] NO pending/paid orders in cashier - all orders are preparing/completed');
-    }
+    console.log('[OrderContext] 🔥🔥 Cashier orders (paid - automatic payment records):', cashierOrders.length);
     
     return cashierOrders;
   };
