@@ -1040,15 +1040,16 @@ const WaiterPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-orange-50 to-gray-100 pb-24">
       
-      {/* 🔥🔥🔥 INVISIBLE AUTO-CLICK UNLOCK BUTTON */}
+      {/* 🔥🔥🔥 INVISIBLE AUTO-UNLOCK BUTTON - Hidden but functional */}
       {!audioUnlocked && (
         <button
           ref={unlockButtonRef}
           onClick={forceUnlockAudio}
-          className="fixed bottom-20 right-4 z-[9999] px-6 py-3 bg-gradient-to-r from-orange-600 to-red-600 text-white rounded-full shadow-2xl font-bold text-sm hover:scale-110 active:scale-95 transition-all animate-bounce border-2 border-white"
+          className="fixed top-0 left-0 w-1 h-1 opacity-0 pointer-events-auto"
           aria-label="Enable sound"
+          style={{ zIndex: -1 }}
         >
-          🔊 Tap to Enable Sound
+          Enable Sound
         </button>
       )}
       
