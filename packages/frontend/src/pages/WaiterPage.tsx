@@ -131,13 +131,74 @@ const WaiterPage: React.FC = () => {
         setShowReadyBanner(true);
         console.log('✅ [WAITER] Banner shown');
         
-        // 🔥🔥🔥 SIMPLE VOICE: "Order ready from Kitchen 1" or "Kitchen 2"
+        // 🔥🔥🔥 ULTRA AGGRESSIVE VOICE: Multiple attempts to ensure it plays
         try {
           const kitchenNumber = order.assignedKitchen === 'kitchen2' ? '2' : '1';
           const voiceMessage = `Order ready from Kitchen ${kitchenNumber}`;
           
+          console.log('🔥 [WAITER] FORCING VOICE NOTIFICATION:', voiceMessage);
+          
+          // Attempt 1: Force unlock audio first
+          if (!audioUnlocked) {
+            console.log('🔥 [WAITER] Audio not unlocked, forcing unlock now...');
+            forceUnlockAudio();
+          }
+          
+          // Attempt 2: Direct speech synthesis (immediate)
+          if ('speechSynthesis' in window) {
+            // Cancel any existing speech
+            window.speechSynthesis.cancel();
+            
+            // Create and speak immediately
+            const utterance = new SpeechSynthesisUtterance(voiceMessage);
+            utterance.volume = 1.0;
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+            utterance.lang = 'en-US';
+            
+            utterance.onstart = () => console.log('🔥 [WAITER] ✅ Voice STARTED:', voiceMessage);
+            utterance.onend = () => console.log('🔥 [WAITER] ✅ Voice FINISHED');
+            utterance.onerror = (e) => console.error('🔥 [WAITER] ❌ Voice ERROR:', e);
+            
+            window.speechSynthesis.speak(utterance);
+            console.log('🔥 [WAITER] Direct speech queued');
+            
+            // Retry if paused (iOS/Safari fix)
+            setTimeout(() => {
+              if (window.speechSynthesis.paused) {
+                console.log('🔥 [WAITER] Speech paused, resuming...');
+                window.speechSynthesis.resume();
+              }
+            }, 100);
+            
+            // Set up repeat every 6 seconds
+            let repeatCount = 0;
+            const repeatInterval = setInterval(() => {
+              if (repeatCount >= 10) { // Stop after 10 repeats (1 minute)
+                clearInterval(repeatInterval);
+                console.log('🔥 [WAITER] Voice repeat stopped after 10 times');
+                return;
+              }
+              
+              if (!window.speechSynthesis.speaking) {
+                console.log('🔥 [WAITER] Repeating voice...', repeatCount + 1);
+                const repeatUtterance = new SpeechSynthesisUtterance(voiceMessage);
+                repeatUtterance.volume = 1.0;
+                repeatUtterance.rate = 0.9;
+                repeatUtterance.pitch = 1.0;
+                repeatUtterance.lang = 'en-US';
+                window.speechSynthesis.speak(repeatUtterance);
+                repeatCount++;
+              }
+            }, 6000);
+            
+            // Store interval to clear it when order is dismissed
+            (window as any).readyOrderVoiceInterval = repeatInterval;
+          }
+          
+          // Attempt 3: Also use the notification system (fallback)
           playVoiceNotification('waiter-order-ready', voiceMessage, 6000);
-          console.log('✅ [WAITER] Voice:', voiceMessage);
+          console.log('✅ [WAITER] Voice notification system also triggered');
         } catch (e) {
           console.error('❌ [WAITER] Voice error:', e);
         }
@@ -203,6 +264,21 @@ const WaiterPage: React.FC = () => {
     console.log('[WAITER] 🔥 Initializing sound and voice systems...');
     initSoundSystem();
     initVoiceSystem(); // 🔥 Initialize voice notifications
+    
+    // 🔥🔥🔥 ULTRA AGGRESSIVE: Force unlock audio immediately
+    setTimeout(() => {
+      console.log('[WAITER] 🔥 FORCING immediate audio unlock...');
+      forceUnlockAudio();
+    }, 100);
+    
+    // Try again after 1 second
+    setTimeout(() => {
+      if (!audioUnlocked) {
+        console.log('[WAITER] 🔥 Retry audio unlock...');
+        forceUnlockAudio();
+      }
+    }, 1000);
+    
     console.log('[WAITER] Sound and voice notification systems initialized');
   }, []);
   
@@ -906,19 +982,47 @@ const WaiterPage: React.FC = () => {
       
       // 🔥 FORCE banner to show
       setShowReadyBanner(true);
-      console.log('🔥 [WAITER] Banner shown, playing voice notification...');
+      console.log('🔥 [WAITER] Banner shown, playing AGGRESSIVE voice notification...');
       
-      // 🔥🔥🔥 SIMPLE VOICE: "Order ready from Kitchen 1" or "Kitchen 2"
-      // Detect kitchen from the first ready order
+      // 🔥🔥🔥 ULTRA AGGRESSIVE VOICE: Multiple attempts
       const firstOrder = visibleReadyOrders[0];
       const kitchenNumber = firstOrder.assignedKitchen === 'kitchen2' ? '2' : '1';
-      
-      // Simple clear message
       const voiceMessage = `Order ready from Kitchen ${kitchenNumber}`;
       
-      // Play voice - repeats every 6 seconds AFTER finishing the full sentence
+      console.log('🔥 [WAITER] FORCING VOICE (polling):', voiceMessage);
+      
+      // Force unlock if needed
+      if (!audioUnlocked) {
+        console.log('🔥 [WAITER] Audio not unlocked, forcing unlock...');
+        forceUnlockAudio();
+      }
+      
+      // Direct speech synthesis
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        
+        const utterance = new SpeechSynthesisUtterance(voiceMessage);
+        utterance.volume = 1.0;
+        utterance.rate = 0.9;
+        utterance.pitch = 1.0;
+        utterance.lang = 'en-US';
+        
+        utterance.onstart = () => console.log('🔥 [WAITER] ✅ Polling voice STARTED');
+        utterance.onend = () => console.log('🔥 [WAITER] ✅ Polling voice FINISHED');
+        utterance.onerror = (e) => console.error('🔥 [WAITER] ❌ Polling voice ERROR:', e);
+        
+        window.speechSynthesis.speak(utterance);
+        
+        setTimeout(() => {
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        }, 100);
+      }
+      
+      // Also use notification system
       playVoiceNotification('waiter-order-ready', voiceMessage, 6000);
-      console.log('✅ [WAITER] Voice notification:', voiceMessage);
+      console.log('✅ [WAITER] Voice notification system triggered');
     }
     
     // Stop voice if no ready orders
