@@ -149,7 +149,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       try {
         console.log('🔍 [FinanceContext] Performing frontend-backend sync check...');
         const syncResponse = await axios.get(API_ENDPOINTS.financeTransactions);
-        const backendTransactions = syncResponse.data.transactions || [];
+        const backendTransactions = syncResponse.data.data || [];
         const backendCount = backendTransactions.length;
         
         console.log(`📊 [FinanceContext] Sync check: Frontend has ${totalCount} transactions, Backend has ${backendCount}`);
