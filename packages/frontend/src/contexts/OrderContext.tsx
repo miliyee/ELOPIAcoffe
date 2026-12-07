@@ -492,9 +492,9 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const getCashierOrders = () => {
-    // 🔥🔥 NEW FLOW FIX: Cashier sees ONLY:
+    // 🔥🔥 Cashier sees both pending and paid orders:
     // - 'pending' = unpaid orders (waiting for payment)
-    // - 'paid' = just paid orders (payment complete, before going to kitchen)
+    // - 'paid' = paid orders (shown for record keeping)
     // Orders with 'preparing', 'ready', 'completed' status are IN KITCHEN/DELIVERED - NOT for cashier!
     console.log('[OrderContext] 🔥 getCashierOrders - All orders:', orders.length);
     console.log('[OrderContext] 🔥 All order statuses:', orders.map(o => ({
@@ -504,14 +504,13 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     })));
     
     const cashierOrders = orders.filter((order) =>
-      ['pending', 'paid'].includes(order.status)
+      ['pending', 'paid'].includes(order.status) // Keep both pending AND paid
     );
-    console.log('[OrderContext] 🔥🔥 Cashier orders (pending + paid ONLY):', cashierOrders.length, 'statuses:', cashierOrders.map(o => o.status));
+    console.log('[OrderContext] 🔥🔥 Cashier orders (pending + paid):', cashierOrders.length, 'statuses:', cashierOrders.map(o => o.status));
     
-    // 🔥🔥🔥 CRITICAL CHECK: Are orders disappearing from memory?
+    // 🔥🔥🔥 Check: Are orders disappearing from memory?
     if (orders.length > 0 && cashierOrders.length === 0) {
-      console.error('⚠️⚠️⚠️ [CRITICAL] NO CASHIER ORDERS but orders exist! All orders have non-pending/paid status!');
-      console.error('⚠️ This means orders changed status or were removed from memory!');
+      console.warn('⚠️ [OrderContext] NO pending/paid orders in cashier - all orders are preparing/completed');
     }
     
     return cashierOrders;
