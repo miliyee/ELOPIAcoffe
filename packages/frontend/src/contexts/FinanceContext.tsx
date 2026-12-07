@@ -145,6 +145,35 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return { successCount: 0, failCount: 0, total: 0 };
       }
       
+      // Frontend-backend sync check before attempting deletes
+      try {
+        console.log('🔍 [FinanceContext] Performing frontend-backend sync check...');
+        const syncResponse = await axios.get(API_ENDPOINTS.financeTransactions);
+        const backendTransactions = syncResponse.data.transactions || [];
+        const backendCount = backendTransactions.length;
+        
+        console.log(`📊 [FinanceContext] Sync check: Frontend has ${totalCount} transactions, Backend has ${backendCount}`);
+        
+        if (totalCount !== backendCount) {
+          console.warn(`⚠️ [FinanceContext] SYNC MISMATCH DETECTED: Frontend=${totalCount}, Backend=${backendCount}`);
+          console.warn(`⚠️ [FinanceContext] Difference: ${Math.abs(totalCount - backendCount)} transactions out of sync`);
+          
+          // Check which transactions exist in frontend but not backend
+          const frontendIds = new Set(transactions.map(t => t.id || (t as any)._id));
+          const backendIds = new Set(backendTransactions.map((t: any) => t.id || t._id));
+          
+          const missingInBackend = Array.from(frontendIds).filter(id => !backendIds.has(id));
+          if (missingInBackend.length > 0) {
+            console.warn(`⚠️ [FinanceContext] ${missingInBackend.length} transactions exist in frontend but not in backend:`, missingInBackend.slice(0, 5));
+          }
+        } else {
+          console.log('✅ [FinanceContext] Frontend and backend are in sync');
+        }
+      } catch (syncError: any) {
+        console.error('⚠️ [FinanceContext] Sync check failed:', syncError.message);
+        console.log('⏭️ [FinanceContext] Continuing with deletion despite sync check failure...');
+      }
+      
       // Use bulk delete endpoint
       try {
         console.log('🗑️ [FinanceContext] Calling bulk delete endpoint...');
