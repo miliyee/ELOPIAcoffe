@@ -122,49 +122,127 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         console.log('✅ [FinanceContext] Transaction deleted, refreshing...');
         await fetchTransactions();
       }
-    } catch (error) {
-      console.error('❌ [FinanceContext] Error deleting transaction:', error);
-      alert('Failed to delete transaction. Please check your connection.');
+    } catch (error: any) {
+      // Handle 404 errors gracefully - transaction already deleted or doesn't exist
+      if (error.response && error.response.status === 404) {
+        console.log('⏭️ [FinanceContext] Transaction already deleted or not found:', id);
+        await fetchTransactions(); // Refresh to sync state
+      } else {
+        console.error('❌ [FinanceContext] Error deleting transaction:', error);
+        alert('Failed to delete transaction. Please check your connection.');
+      }
     }
   };
 
   const clearAllTransactions = async () => {
     try {
-      console.log('🔥🔥🔥 [FinanceContext] ULTRA AGGRESSIVE CLEAR ALL - Deleting ALL transactions individually');
-      console.log(`📊 [FinanceContext] Total transactions to delete: ${transactions.length}`);
+      const totalCount = transactions.length;
+      console.log('🔥 [FinanceContext] Starting bulk transaction deletion');
+      console.log(`📊 [FinanceContext] Total transactions to delete: ${totalCount}`);
       
-      // Delete each transaction individually via API
-      let successCount = 0;
-      let failCount = 0;
-      
-      for (const transaction of transactions) {
-        try {
-          const id = transaction.id || (transaction as any)._id;
-          console.log(`🗑️ [FinanceContext] Deleting transaction ${successCount + 1}/${transactions.length}: ${id}`);
-          
-          const response = await axios.delete(`${API_ENDPOINTS.financeTransactions}/${id}`);
-          
-          if (response.data.success) {
-            successCount++;
-            console.log(`✅ [FinanceContext] Transaction ${id} deleted (${successCount}/${transactions.length})`);
-          } else {
-            failCount++;
-            console.error(`❌ [FinanceContext] Failed to delete ${id}`);
-          }
-        } catch (err) {
-          failCount++;
-          console.error(`❌ [FinanceContext] Error deleting transaction:`, err);
-        }
+      if (totalCount === 0) {
+        console.log('✅ [FinanceContext] No transactions to delete');
+        return { successCount: 0, failCount: 0, total: 0 };
       }
       
-      console.log(`🎉 [FinanceContext] ULTRA AGGRESSIVE CLEAR COMPLETE!`);
-      console.log(`✅ Successfully deleted: ${successCount}`);
-      console.log(`❌ Failed: ${failCount}`);
+      // Frontend-backend sync check before attempting deletes
+      try {
+        console.log('🔍 [FinanceContext] Performing frontend-backend sync check...');
+        const syncResponse = await axios.get(API_ENDPOINTS.financeTransactions);
+        const backendTransactions = syncResponse.data.data || [];
+        const backendCount = backendTransactions.length;
+        
+        console.log(`📊 [FinanceContext] Sync check: Frontend has ${totalCount} transactions, Backend has ${backendCount}`);
+        
+        if (totalCount !== backendCount) {
+          console.warn(`⚠️ [FinanceContext] SYNC MISMATCH DETECTED: Frontend=${totalCount}, Backend=${backendCount}`);
+          console.warn(`⚠️ [FinanceContext] Difference: ${Math.abs(totalCount - backendCount)} transactions out of sync`);
+          
+          // Check which transactions exist in frontend but not backend
+          const frontendIds = new Set(transactions.map(t => t.id || (t as any)._id));
+          const backendIds = new Set(backendTransactions.map((t: any) => t.id || t._id));
+          
+          const missingInBackend = Array.from(frontendIds).filter(id => !backendIds.has(id));
+          if (missingInBackend.length > 0) {
+            console.warn(`⚠️ [FinanceContext] ${missingInBackend.length} transactions exist in frontend but not in backend:`, missingInBackend.slice(0, 5));
+          }
+        } else {
+          console.log('✅ [FinanceContext] Frontend and backend are in sync');
+        }
+      } catch (syncError: any) {
+        console.error('⚠️ [FinanceContext] Sync check failed:', syncError.message);
+        console.log('⏭️ [FinanceContext] Continuing with deletion despite sync check failure...');
+      }
       
-      // Refresh to show empty list
-      await fetchTransactions();
-      
-      return { successCount, failCount, total: transactions.length };
+      // Use bulk delete endpoint
+      try {
+        console.log('🗑️ [FinanceContext] Calling bulk delete endpoint...');
+        const response = await axios.delete(API_ENDPOINTS.financeTransactions);
+        
+        if (response.data.success) {
+          const deletedCount = response.data.deletedCount || 0;
+          console.log(`✅ [FinanceContext] Bulk delete successful: ${deletedCount} transactions deleted`);
+          
+          // Refresh to show empty list
+          await fetchTransactions();
+          
+          return { 
+            successCount: deletedCount, 
+            failCount: totalCount - deletedCount, 
+            total: totalCount 
+          };
+        } else {
+          throw new Error('Bulk delete returned success=false');
+        }
+      } catch (bulkError: any) {
+        console.error('⚠️ [FinanceContext] Bulk delete failed, falling back to individual deletes:', bulkError.message);
+        
+        // Fallback: Delete individually with proper 404 handling
+        let successCount = 0;
+        let alreadyDeletedCount = 0;
+        let failCount = 0;
+        
+        for (let i = 0; i < transactions.length; i++) {
+          const transaction = transactions[i];
+          try {
+            const id = transaction.id || (transaction as any)._id;
+            console.log(`🗑️ [FinanceContext] Deleting transaction ${i + 1}/${transactions.length}: ${id}`);
+            
+            const response = await axios.delete(`${API_ENDPOINTS.financeTransactions}/${id}`);
+            
+            if (response.data.success) {
+              successCount++;
+              console.log(`✅ [FinanceContext] Transaction ${id} deleted (${successCount + alreadyDeletedCount}/${transactions.length})`);
+            } else {
+              failCount++;
+              console.error(`❌ [FinanceContext] Failed to delete ${id}`);
+            }
+          } catch (err: any) {
+            // Handle 404 errors - transaction already deleted or never existed
+            if (err.response && err.response.status === 404) {
+              alreadyDeletedCount++;
+              console.log(`⏭️ [FinanceContext] Transaction already deleted (${successCount + alreadyDeletedCount}/${transactions.length})`);
+            } else {
+              failCount++;
+              console.error(`❌ [FinanceContext] Error deleting transaction:`, err.message);
+            }
+          }
+        }
+        
+        console.log(`🎉 [FinanceContext] Individual delete complete!`);
+        console.log(`✅ Successfully deleted: ${successCount}`);
+        console.log(`⏭️ Already deleted: ${alreadyDeletedCount}`);
+        console.log(`❌ Failed: ${failCount}`);
+        
+        // Refresh to show updated list
+        await fetchTransactions();
+        
+        return { 
+          successCount: successCount + alreadyDeletedCount, 
+          failCount, 
+          total: transactions.length 
+        };
+      }
     } catch (error) {
       console.error('❌ [FinanceContext] CRITICAL ERROR in clearAllTransactions:', error);
       throw error;

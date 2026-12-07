@@ -95,9 +95,11 @@ router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
   });
   
   if (!deleted) {
+    console.log('[FINANCE] ⚠️ Transaction not found (already deleted or never existed):', id);
     return res.status(404).json({
       success: false,
       error: 'Transaction not found',
+      message: 'Transaction does not exist or was already deleted',
     });
   }
   
@@ -115,7 +117,10 @@ router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
  * Delete ALL transactions (for reset)
  */
 router.delete('/', asyncHandler(async (req: Request, res: Response) => {
-  console.log('[FINANCE] 🔥🔥🔥 DELETE ALL transactions');
+  console.log('[FINANCE] 🔥🔥🔥 DELETE ALL transactions (bulk delete)');
+  
+  const countBefore = await FinanceTransaction.countDocuments();
+  console.log('[FINANCE] 📊 Transactions before delete:', countBefore);
   
   const result = await FinanceTransaction.deleteMany({});
   
@@ -124,6 +129,48 @@ router.delete('/', asyncHandler(async (req: Request, res: Response) => {
   res.json({
     success: true,
     message: `Deleted ${result.deletedCount} transactions`,
+    deletedCount: result.deletedCount,
+  });
+}));
+
+/**
+ * POST /api/finance-transactions/bulk-delete
+ * Alternative bulk delete endpoint (POST for compatibility)
+ */
+router.post('/bulk-delete', asyncHandler(async (req: Request, res: Response) => {
+  console.log('[FINANCE] 🔥🔥🔥 POST bulk-delete - Deleting ALL transactions');
+  
+  const countBefore = await FinanceTransaction.countDocuments();
+  console.log('[FINANCE] 📊 Transactions before delete:', countBefore);
+  
+  const result = await FinanceTransaction.deleteMany({});
+  
+  console.log('[FINANCE] ✅ Deleted', result.deletedCount, 'transactions');
+  
+  res.json({
+    success: true,
+    message: `Deleted ${result.deletedCount} transactions`,
+    deletedCount: result.deletedCount,
+  });
+}));
+
+/**
+ * POST /api/finance-transactions/clear-all
+ * Alternative endpoint name for clearing all transactions
+ */
+router.post('/clear-all', asyncHandler(async (req: Request, res: Response) => {
+  console.log('[FINANCE] 🔥🔥🔥 POST clear-all - Clearing ALL transactions');
+  
+  const countBefore = await FinanceTransaction.countDocuments();
+  console.log('[FINANCE] 📊 Transactions before clear:', countBefore);
+  
+  const result = await FinanceTransaction.deleteMany({});
+  
+  console.log('[FINANCE] ✅ Cleared', result.deletedCount, 'transactions');
+  
+  res.json({
+    success: true,
+    message: `Cleared ${result.deletedCount} transactions`,
     deletedCount: result.deletedCount,
   });
 }));

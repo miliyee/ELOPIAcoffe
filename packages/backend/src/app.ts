@@ -91,7 +91,7 @@ import menuItemRoutes from './routes/menuItemRoutes'; // 🔥 NEW: Menu items Mo
 app.use('/api/auth', authRoutes); // 🔥 Use real auth routes
 app.use('/api/waiter-calls', waiterCallsRoutes);
 app.use('/api/waiter-notifications', waiterNotificationsRoutes); // 🔥 NEW: Ready order notifications
-app.use('/api/finance-transactions', financeTransactionRoutes); // 🔥 NEW: Finance transactions
+app.use('/api/finance/transactions', financeTransactionRoutes); // 🔥 NEW: Finance transactions
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/menu-items', menuItemRoutes); // 🔥 NEW: Menu items with options support
