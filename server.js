@@ -572,20 +572,42 @@ const serveStaticFile = (filePath, res) => {
 
 // ===== HTTP SERVER =====
 const server = http.createServer(async (req, res) => {
-  // CORS headers
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // 🔥 ENHANCED CORS CONFIGURATION - Handle domain typo and cross-origin requests
+  const origin = req.headers.origin || req.headers.referer || '*';
+  
+  // Allow both correct and typo domains, plus localhost
+  const allowedOrigins = [
+    'https://elopiacoffe.onrender.com',  // Correct domain
+    'https://elopiacofe.onrender.com',   // Typo domain (missing 'f')
+    'http://localhost:5173',
+    'http://localhost:3000',
+    'http://localhost:3001'
+  ];
+  
+  // Check if origin is in allowed list, or allow all with '*' as fallback
+  const responseOrigin = allowedOrigins.includes(origin) ? origin : '*';
+  
+  res.setHeader('Access-Control-Allow-Origin', responseOrigin);
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Max-Age', '86400'); // Cache preflight for 24 hours
 
+  // Handle preflight requests
   if (req.method === 'OPTIONS') {
-    res.writeHead(200);
+    res.writeHead(204); // No Content
     res.end();
     return;
   }
-
+  
+  // Set Content-Type for API routes only (not for static files)
   const parsedUrl = url.parse(req.url, true);
   const pathname = parsedUrl.pathname;
+  
+  // Set Content-Type for API routes only
+  if (pathname.startsWith('/api/') || pathname === '/health') {
+    res.setHeader('Content-Type', 'application/json');
+  }
 
   console.log(`[${new Date().toISOString()}] ${req.method} ${pathname}`);
 

@@ -183,10 +183,14 @@ const CashierPage: React.FC = () => {
     fetchData();
   }, [cashierOrders.length]);
 
-  // Get waiter name from order's createdBy field
-  const getWaiterName = (createdBy: string) => {
-    // 🔥🔥🔥 AGGRESSIVE FIX: NEVER show MongoDB ObjectId - always show readable name
+  // Get waiter name from order's createdBy field or createdByName
+  const getWaiterName = (createdBy: string, createdByName?: string) => {
+    // 🔥🔥🔥 PRIORITY FIX: Use createdByName if available (populated during order creation)
+    if (createdByName && createdByName !== 'Unknown Waiter') {
+      return createdByName;
+    }
     
+    // Fallback: Try to look up from users array
     if (!createdBy || createdBy === 'system') return 'System';
     if (createdBy === 'migration') return 'Migration'; // 🔥 Handle migrated orders
     
@@ -194,6 +198,7 @@ const CashierPage: React.FC = () => {
     
     console.log('🔍🔍🔍 [getWaiterName] Looking up:', {
       createdBy,
+      createdByName,
       userFound: !!user,
       userName: user ? `${user.firstName} ${user.lastName}` : 'NOT FOUND',
       totalUsers: users.length
@@ -627,7 +632,7 @@ const CashierPage: React.FC = () => {
                         <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                       </svg>
                       <span className="text-sm font-semibold text-gray-700">
-                        Waiter: <span className="text-orange-700">{getWaiterName(group.createdBy)}</span>
+                        Waiter: <span className="text-orange-700">{getWaiterName(group.createdBy, group.createdByName)}</span>
                       </span>
                     </div>
                     {/* Items List */}
@@ -693,7 +698,7 @@ const CashierPage: React.FC = () => {
                         <button
                           onClick={() => {
                             // AGGRESSIVE FIX: Use getWaiterName helper function
-                            const waiterName = getWaiterName(group.createdBy);
+                            const waiterName = getWaiterName(group.createdBy, group.createdByName);
                             
                             console.log('🔍🔍🔍 [Cashier] Setting payment data:', {
                               orderId: group.id || group._id,
@@ -777,7 +782,7 @@ const CashierPage: React.FC = () => {
                               <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                             </svg>
                             <span className="text-base font-semibold text-gray-900">
-                              {getWaiterName(group.createdBy)}
+                              {getWaiterName(group.createdBy, group.createdByName)}
                             </span>
                           </div>
                         </td>
@@ -840,7 +845,7 @@ const CashierPage: React.FC = () => {
                               <button
                                 onClick={() => {
                                   // AGGRESSIVE FIX: Use getWaiterName helper function
-                                  const waiterName = getWaiterName(group.createdBy);
+                                  const waiterName = getWaiterName(group.createdBy, group.createdByName);
                                   
                                   console.log('🔍 [Cashier Desktop] Setting payment data:', {
                                     orderId: group.id || group._id,
