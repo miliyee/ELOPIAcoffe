@@ -16,7 +16,7 @@ const MONGODB_URI = process.env.MONGODB_URI
   ? process.env.MONGODB_URI.replace('<db_password>', DB_PASSWORD)
   : 'mongodb://localhost:27017/elopia-coffee';
 
-console.log('🚀 Starting ELOPIA Coffee Server...');
+console.log('🚀 Starting ELOPIA Coffee Server v2.0 - Waiter Names Fixed...');
 console.log('📦 Environment:', NODE_ENV);
 console.log('🔌 Port:', PORT);
 console.log('🔍 Debug - Environment Variables:');
