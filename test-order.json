@@ -1,0 +1,15 @@
+{
+  "tableId": "table-1",
+  "tableNumber": "1",
+  "createdBy": "6756206e9876c8f1f98c0890",
+  "items": [
+    {
+      "id": "item1",
+      "name": "Coffee",
+      "price": 50,
+      "quantity": 1
+    }
+  ],
+  "totalAmount": 50,
+  "status": "pending"
+}
