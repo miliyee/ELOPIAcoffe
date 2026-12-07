@@ -22,6 +22,7 @@ export interface Order {
   priority: 'low' | 'medium' | 'high';
   createdAt: Date;
   createdBy: string;
+  createdByName?: string; // 🔥 NEW: Waiter's full name for display
   notes?: string;
   assignedKitchen?: KitchenId;
 }

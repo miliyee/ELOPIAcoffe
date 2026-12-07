@@ -304,6 +304,12 @@ const Kitchen2Page: React.FC = () => {
 
   // Get waiter name from order's createdBy field
   const getWaiterNameForOrder = (order: any): string => {
+    // 🔥 PRIORITY 1: Use createdByName if available (stored with order)
+    if (order.createdByName) {
+      return order.createdByName;
+    }
+    
+    // PRIORITY 2: Look up by createdBy ID
     const waiterId = order.createdBy;
     
     if (!waiterId || waiterId === 'system' || waiterId === 'Unknown Waiter') {

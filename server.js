@@ -149,6 +149,7 @@ const orderSchema = new mongoose.Schema({
   status: { type: String, enum: ['pending', 'preparing', 'ready', 'completed', 'paid'], default: 'pending' },
   priority: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
   createdBy: String,
+  createdByName: String, // 🔥 NEW: Waiter's full name for display
   notes: String,
   assignedKitchen: { type: String, enum: ['kitchen1', 'kitchen2'], default: 'kitchen1' },
   createdAt: { type: Date, default: Date.now }
@@ -1601,6 +1602,23 @@ const server = http.createServer(async (req, res) => {
         console.log(`\n🔥 [ORDER-SPLIT] SPLIT RESULTS:`);
         console.log(`☕ Kitchen 1 items: ${kitchen1Items.length}`);
         console.log(`🍴 Kitchen 2 items: ${kitchen2Items.length}`);
+        
+        // 🔥 NEW: Fetch waiter name if not provided
+        if (orderData.createdBy && !orderData.createdByName) {
+          try {
+            const waiter = await User.findById(orderData.createdBy);
+            if (waiter) {
+              orderData.createdByName = `${waiter.firstName} ${waiter.lastName}`.trim();
+              console.log(`👤 [ORDER-SPLIT] Resolved waiter name: ${orderData.createdByName} for ID: ${orderData.createdBy}`);
+            } else {
+              console.log(`⚠️ [ORDER-SPLIT] Waiter not found for ID: ${orderData.createdBy}`);
+              orderData.createdByName = 'Unknown Waiter';
+            }
+          } catch (err) {
+            console.error(`❌ [ORDER-SPLIT] Error fetching waiter: ${err.message}`);
+            orderData.createdByName = 'Unknown Waiter';
+          }
+        }
         
         const createdOrders = [];
         

@@ -339,8 +339,11 @@ const MenuPage: React.FC = () => {
         if (user) {
           // CRITICAL: Use _id for assignments, fall back to id, NEVER use username/name string
           waiterId = user._id || user.id || '';
-          waiterName = user.firstName || user.username || 'Unknown Waiter';
+          waiterName = user.firstName && user.lastName 
+            ? `${user.firstName} ${user.lastName}`.trim() 
+            : user.firstName || user.username || 'Unknown Waiter';
           console.log('[MenuPage] 👤 Waiter _id:', user._id, 'id:', user.id, 'Using:', waiterId);
+          console.log('[MenuPage] 👤 Waiter name:', waiterName);
         }
       } catch (e) {
         console.error('[MenuPage] Error getting auth:', e);
@@ -415,6 +418,7 @@ const MenuPage: React.FC = () => {
         priority: 'medium' as const,
         createdAt: new Date(orderTimestamp),
         createdBy: waiterId || 'system',
+        createdByName: waiterName, // 🔥 NEW: Include waiter's full name
         assignedKitchen: 'kitchen1',
       };
       
@@ -443,6 +447,7 @@ const MenuPage: React.FC = () => {
         priority: 'medium' as const,
         createdAt: new Date(orderTimestamp),
         createdBy: waiterId || 'system',
+        createdByName: waiterName, // 🔥 NEW: Include waiter's full name
         assignedKitchen: 'kitchen2',
       };
       
