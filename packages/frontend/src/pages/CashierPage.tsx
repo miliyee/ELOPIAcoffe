@@ -63,7 +63,7 @@ const getBankIcon = (bankType: string) => {
 };
 
 const CashierPage: React.FC = () => {
-  const { getCashierOrders, updateOrderStatus, deleteOrder, clearPaidOrders } = useOrderContext();
+  const { getCashierOrders, updateOrderStatus, deleteOrder } = useOrderContext();
   const { addTransaction, deleteTransaction, transactions } = useFinanceContext();
   const { user } = useAuthStore(); // 🔥 Get current user for role check
   const isAdmin = user?.role === 'admin'; // 🔥 Check if user is admin
@@ -369,32 +369,6 @@ const CashierPage: React.FC = () => {
                   </button>
                 )}
                 
-                {/* Clear Paid Orders Button - REMOVED, using DELETE ALL instead */}
-                {false && completedOrders.length > 0 && (
-                  <button
-                    onClick={async () => {
-                      if (window.confirm(`🗑️ Delete ${completedOrders.length} paid orders?\n\nThis will permanently remove all paid orders from the database.`)) {
-                        try {
-                          console.log('🔥 [CASHIER] Clearing all paid orders...');
-                          await clearPaidOrders();
-                          alert('✅ All paid orders deleted successfully!');
-                          // 🚀 INSTANT REFRESH: Use context refresh instead of full page reload
-                          await fetchFreshOrders();
-                        } catch (error) {
-                          console.error('❌ Error clearing paid orders:', error);
-                          alert('Error: ' + (error as any).message);
-                        }
-                      }
-                    }}
-                    className="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold text-xs transition-all shadow-md hover:shadow-lg flex items-center gap-1"
-                  >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                    <span className="hidden sm:inline">Clear Paid ({completedOrders.length})</span>
-                    <span className="sm:hidden">Clear</span>
-                  </button>
-                )}
                 <div className="p-2.5 bg-gradient-to-br from-orange-600 to-orange-700 rounded-xl lg:p-3 shadow-lg">
                   <svg className="w-6 h-6 text-white lg:w-7 lg:h-7" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
