@@ -141,6 +141,8 @@ const CashierPage: React.FC = () => {
 
   // Get waiter name from order's createdBy field
   const getWaiterName = (createdBy: string) => {
+    // 🔥🔥🔥 AGGRESSIVE FIX: NEVER show MongoDB ObjectId - always show readable name
+    
     if (!createdBy || createdBy === 'system') return 'System';
     if (createdBy === 'migration') return 'Migration'; // 🔥 Handle migrated orders
     
@@ -159,9 +161,9 @@ const CashierPage: React.FC = () => {
         : user.username || user.name || 'Unknown Waiter';
     }
     
-    // 🔥 If user not found, return a readable fallback instead of raw ID
+    // 🔥🔥 FINAL FALLBACK: NEVER show ObjectId - show "Unknown Waiter" instead
+    console.warn('[Cashier] ⚠️ Could not resolve waiter name for ID:', createdBy);
     return 'Unknown Waiter';
-    return createdBy;
   };
 
   // Get table number from order's tableId field

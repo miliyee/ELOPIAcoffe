@@ -304,20 +304,29 @@ const KitchenPage: React.FC = () => {
 
   // Get waiter name from order's createdBy field
   const getWaiterNameForOrder = (order: any): string => {
-    // 🔥 PRIORITY 1: Use createdByName if available (stored with order)
-    if (order.createdByName) {
+    // 🔥🔥🔥 AGGRESSIVE FIX: NEVER show MongoDB ObjectId - always show readable name
+    
+    // PRIORITY 1: Use createdByName if available (stored with order)
+    if (order.createdByName && order.createdByName !== 'Unknown Waiter') {
       return order.createdByName;
     }
     
     // PRIORITY 2: Look up by createdBy ID
     const waiterId = order.createdBy;
     
-    if (!waiterId || waiterId === 'system' || waiterId === 'Unknown Waiter') {
+    if (!waiterId || waiterId === 'system') {
       return 'System';
     }
     
-    // Look up waiter name from our fetched map
-    return waiterNames[waiterId] || waiterId;
+    // PRIORITY 3: Look up waiter name from our fetched map
+    const foundName = waiterNames[waiterId];
+    if (foundName) {
+      return foundName;
+    }
+    
+    // 🔥🔥 FINAL FALLBACK: NEVER show ObjectId - show "Unknown Waiter" instead
+    console.warn('[Kitchen1] ⚠️ Could not resolve waiter name for ID:', waiterId);
+    return 'Unknown Waiter';
   };
 
   // Get table number from order's tableId field

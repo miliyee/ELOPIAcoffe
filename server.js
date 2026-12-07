@@ -1603,21 +1603,25 @@ const server = http.createServer(async (req, res) => {
         console.log(`☕ Kitchen 1 items: ${kitchen1Items.length}`);
         console.log(`🍴 Kitchen 2 items: ${kitchen2Items.length}`);
         
-        // 🔥 NEW: Fetch waiter name if not provided
-        if (orderData.createdBy && !orderData.createdByName) {
+        // 🔥🔥🔥 AGGRESSIVE FIX: ALWAYS fetch waiter name and populate createdByName
+        if (orderData.createdBy) {
           try {
+            console.log(`👤 [ORDER-SPLIT] Looking up waiter for ID: ${orderData.createdBy}`);
             const waiter = await User.findById(orderData.createdBy);
             if (waiter) {
               orderData.createdByName = `${waiter.firstName} ${waiter.lastName}`.trim();
-              console.log(`👤 [ORDER-SPLIT] Resolved waiter name: ${orderData.createdByName} for ID: ${orderData.createdBy}`);
+              console.log(`✅ [ORDER-SPLIT] Resolved waiter name: ${orderData.createdByName} for ID: ${orderData.createdBy}`);
             } else {
-              console.log(`⚠️ [ORDER-SPLIT] Waiter not found for ID: ${orderData.createdBy}`);
+              console.warn(`⚠️ [ORDER-SPLIT] Waiter not found for ID: ${orderData.createdBy}`);
               orderData.createdByName = 'Unknown Waiter';
             }
           } catch (err) {
             console.error(`❌ [ORDER-SPLIT] Error fetching waiter: ${err.message}`);
             orderData.createdByName = 'Unknown Waiter';
           }
+        } else {
+          console.warn(`⚠️ [ORDER-SPLIT] No createdBy field in orderData`);
+          orderData.createdByName = 'Unknown Waiter';
         }
         
         const createdOrders = [];
@@ -1826,6 +1830,79 @@ const server = http.createServer(async (req, res) => {
     } catch (err) {
       console.error('❌ [ORDERS] Error deleting order:', err);
       res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // 🔥🔥🔥 MIGRATION: Populate createdByName for existing orders
+  if (pathname === '/api/orders/migrate-waiter-names' && req.method === 'POST') {
+    try {
+      console.log('🔥🔥🔥 [MIGRATION] Starting waiter name migration...');
+      
+      // Find all orders without createdByName
+      const ordersToMigrate = await Order.find({
+        $or: [
+          { createdByName: { $exists: false } },
+          { createdByName: null },
+          { createdByName: '' },
+          { createdByName: 'Unknown Waiter' }
+        ]
+      });
+      
+      console.log(`📊 [MIGRATION] Found ${ordersToMigrate.length} orders to migrate`);
+      
+      let successCount = 0;
+      let failCount = 0;
+      let unknownCount = 0;
+      
+      for (const order of ordersToMigrate) {
+        try {
+          if (!order.createdBy) {
+            console.warn(`⚠️ [MIGRATION] Order ${order.orderNumber} has no createdBy field`);
+            order.createdByName = 'Unknown Waiter';
+            await order.save();
+            unknownCount++;
+            continue;
+          }
+          
+          // Look up waiter
+          const waiter = await User.findById(order.createdBy);
+          
+          if (waiter) {
+            const name = `${waiter.firstName} ${waiter.lastName}`.trim();
+            order.createdByName = name;
+            await order.save();
+            console.log(`✅ [MIGRATION] Order ${order.orderNumber}: ${order.createdBy} → ${name}`);
+            successCount++;
+          } else {
+            console.warn(`⚠️ [MIGRATION] Order ${order.orderNumber}: Waiter not found (${order.createdBy})`);
+            order.createdByName = 'Unknown Waiter';
+            await order.save();
+            unknownCount++;
+          }
+        } catch (err) {
+          console.error(`❌ [MIGRATION] Error migrating order ${order.orderNumber}:`, err.message);
+          failCount++;
+        }
+      }
+      
+      console.log(`🎉 [MIGRATION] Complete! Success: ${successCount}, Unknown: ${unknownCount}, Failed: ${failCount}`);
+      
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        success: true,
+        message: 'Migration complete',
+        stats: {
+          total: ordersToMigrate.length,
+          success: successCount,
+          unknown: unknownCount,
+          failed: failCount
+        }
+      }));
+    } catch (err) {
+      console.error('❌ [MIGRATION] Migration failed:', err);
+      res.writeHead(500);
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
     return;
