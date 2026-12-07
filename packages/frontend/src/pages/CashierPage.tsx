@@ -101,7 +101,6 @@ const CashierPage: React.FC = () => {
   });
   const [users, setUsers] = useState<any[]>([]);
   const [tables, setTables] = useState<any[]>([]);
-  const [migrationStatus, setMigrationStatus] = useState<string | null>(null);
 
   // 🔥🔥 AGGRESSIVE FIX: Save VAT rate to localStorage whenever it changes
   const updateVatRate = (newRate: number) => {
@@ -109,49 +108,6 @@ const CashierPage: React.FC = () => {
     localStorage.setItem('cashier_vat_rate', newRate.toString());
     setSavedVatRate(newRate);
     setPaymentData({ ...paymentData, vatRate: newRate });
-  };
-
-  // 🔥 MIGRATION: Trigger waiter names migration
-  const triggerWaiterNamesMigration = async () => {
-    if (!window.confirm('🔄 Migrate Waiter Names?\n\nThis will update all existing orders to include waiter names.\n\nThis is safe to run multiple times.\n\nProceed?')) {
-      return;
-    }
-    
-    try {
-      setMigrationStatus('Running migration...');
-      console.log('🔄 [MIGRATE] Starting waiter names migration...');
-      
-      const apiUrl = window.location.hostname === 'localhost' 
-        ? 'http://localhost:3001'
-        : 'https://elopiacoffe.onrender.com';
-      
-      const response = await fetch(`${apiUrl}/api/orders/migrate-waiter-names`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      });
-      
-      if (response.ok) {
-        const result = await response.json();
-        console.log('✅ [MIGRATE] Migration complete:', result);
-        const { total, success, unknown, failed } = result.stats || {};
-        setMigrationStatus(`✅ Success: ${success || 0} orders updated, ${unknown || 0} unknown, ${failed || 0} failed`);
-        alert(`✅ Migration Complete!\n\n${success || 0} orders updated with waiter names.\n${unknown || 0} set to Unknown Waiter.\n${failed || 0} failed.\n\nTotal processed: ${total || 0}`);
-        
-        // Clear status after 5 seconds
-        setTimeout(() => setMigrationStatus(null), 5000);
-      } else {
-        const error = await response.json();
-        console.error('❌ [MIGRATE] Migration failed:', error);
-        setMigrationStatus('❌ Migration failed');
-        alert(`❌ Migration Failed!\n\n${error.error || 'Unknown error'}`);
-        setTimeout(() => setMigrationStatus(null), 5000);
-      }
-    } catch (error) {
-      console.error('❌ [MIGRATE] Error:', error);
-      setMigrationStatus('❌ Error occurred');
-      alert(`❌ Error!\n\n${(error as any).message}`);
-      setTimeout(() => setMigrationStatus(null), 5000);
-    }
   };
 
   // Fetch users and tables when component mounts or orders change
@@ -334,21 +290,6 @@ const CashierPage: React.FC = () => {
               </div>
               {/* Icon - Right */}
               <div className="flex items-center gap-2 flex-shrink-0">
-                {/* 🔥 MIGRATION: Waiter Names Migration Button - Admin Only */}
-                {isAdmin && (
-                  <button
-                    onClick={triggerWaiterNamesMigration}
-                    className="px-3 py-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-lg font-black text-xs transition-all shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95 flex items-center gap-1.5 border-2 border-blue-800"
-                    title="Migrate existing orders to include waiter names"
-                  >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
-                    </svg>
-                    <span className="hidden sm:inline">Migrate Waiter Names</span>
-                    <span className="sm:hidden">Migrate</span>
-                  </button>
-                )}
-                
                 {/* 🔥🔥🔥 NEW: DELETE ALL PENDING ORDERS - PROFESSIONAL & AGGRESSIVE */}
                 {isAdmin && pendingOrders.length > 0 && (
                   <button
@@ -464,16 +405,6 @@ const CashierPage: React.FC = () => {
             </div>
           </div>
         </div>
-
-        {/* 🔥 MIGRATION STATUS - Show when migration is running */}
-        {migrationStatus && (
-          <div className="mb-4 bg-blue-50 border-2 border-blue-500 rounded-lg p-3 shadow-md">
-            <div className="flex items-center gap-3">
-              <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-blue-900 font-bold text-sm">{migrationStatus}</p>
-            </div>
-          </div>
-        )}
 
         {/* KPI CARDS - 🔥🔥 ULTRA COMPACT - Very Small */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3 lg:gap-3 lg:mb-4">
