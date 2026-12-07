@@ -399,7 +399,13 @@ const MenuPage: React.FC = () => {
     
     const orders = [];
     
-    // Create Kitchen 1 order if there are items
+    // 🔥🔥🔥 SPLIT ORDER FLOW: Separate kitchen orders from cashier order
+    // Kitchen orders: status 'preparing' (ready to cook immediately, independent from cashier)
+    // Cashier order: status 'pending' (needs manual approval)
+    
+    const kitchenOrders = [];
+    
+    // Create Kitchen 1 order if there are items - STATUS: 'preparing' (ready to cook)
     if (kitchen1Items.length > 0) {
       const kitchen1Order = {
         id: `order-${orderTimestamp}-k1`,
@@ -414,21 +420,19 @@ const MenuPage: React.FC = () => {
           categoryId: (item as any).categoryId || (item as any).category || '',
         })),
         totalAmount: kitchen1Items.reduce((sum, item) => sum + item.price, 0),
-        status: 'pending' as const,
+        status: 'preparing' as const, // 🔥 KITCHEN: Independent, ready to cook
         priority: 'medium' as const,
         createdAt: new Date(orderTimestamp),
         createdBy: waiterId || 'system',
-        createdByName: waiterName, // 🔥 NEW: Include waiter's full name
+        createdByName: waiterName,
         assignedKitchen: 'kitchen1',
       };
       
-      console.log('[MenuPage] 🔥 Kitchen 1 ORDER:', kitchen1Order.orderNumber);
-      console.log('[MenuPage] 🟠 - Items:', kitchen1Order.items.length);
-      console.log('[MenuPage] 🟠 - Amount:', kitchen1Order.totalAmount);
-      orders.push(kitchen1Order);
+      console.log('[MenuPage] 🔥 Kitchen 1 ORDER:', kitchen1Order.orderNumber, '(status: preparing - independent)');
+      kitchenOrders.push(kitchen1Order);
     }
     
-    // Create Kitchen 2 order if there are items
+    // Create Kitchen 2 order if there are items - STATUS: 'preparing' (ready to cook)
     if (kitchen2Items.length > 0) {
       const kitchen2Order = {
         id: `order-${orderTimestamp}-k2`,
@@ -443,30 +447,53 @@ const MenuPage: React.FC = () => {
           categoryId: (item as any).categoryId || (item as any).category || '',
         })),
         totalAmount: kitchen2Items.reduce((sum, item) => sum + item.price, 0),
-        status: 'pending' as const,
+        status: 'preparing' as const, // 🔥 KITCHEN: Independent, ready to cook
         priority: 'medium' as const,
         createdAt: new Date(orderTimestamp),
         createdBy: waiterId || 'system',
-        createdByName: waiterName, // 🔥 NEW: Include waiter's full name
+        createdByName: waiterName,
         assignedKitchen: 'kitchen2',
       };
       
-      console.log('[MenuPage] 🔥 Kitchen 2 ORDER:', kitchen2Order.orderNumber);
-      console.log('[MenuPage] 🟠 - Items:', kitchen2Order.items.length);
-      console.log('[MenuPage] 🟠 - Amount:', kitchen2Order.totalAmount);
-      orders.push(kitchen2Order);
+      console.log('[MenuPage] 🔥 Kitchen 2 ORDER:', kitchen2Order.orderNumber, '(status: preparing - independent)');
+      kitchenOrders.push(kitchen2Order);
     }
     
-    // 🔥🔥🔥 AGGRESSIVE ONE-TIME FLOW:
-    // 1. Send order items DIRECTLY to kitchens (status: 'pending' - kitchen sees immediately)
-    // 2. Send to cashier as 'pending' (requires MANUAL approval)
-    console.log('[MenuPage] 🔥🔥🔥 AGGRESSIVE FLOW: Sending orders to kitchens + cashier (manual approval required)');
+    // Create CASHIER order - STATUS: 'pending' (needs manual approval)
+    // This is the COMBINED order for payment tracking
+    const cashierOrder = {
+      id: `order-${orderTimestamp}-cashier`,
+      orderNumber: `#${orderNumberBase}`,
+      tableId: currentTableId,
+      tableNumber: currentTableNumber,
+      items: cartItems.map((item) => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        quantity: 1,
+        categoryId: (item as any).categoryId || (item as any).category || '',
+      })),
+      totalAmount: cartTotal,
+      status: 'pending' as const, // 🔥 CASHIER: Needs manual approval
+      priority: 'medium' as const,
+      createdAt: new Date(orderTimestamp),
+      createdBy: waiterId || 'system',
+      createdByName: waiterName,
+      assignedKitchen: undefined, // No kitchen assignment for cashier order
+    };
     
-    // Orders stay as 'pending' - kitchen sees them immediately, cashier approves manually
-    for (const order of orders) {
+    console.log('[MenuPage] 🔥🔥🔥 SPLIT FLOW: Kitchen orders (preparing) + Cashier order (pending)');
+    console.log('[MenuPage] 💰 Cashier ORDER:', cashierOrder.orderNumber, '(status: pending - manual approval)');
+    
+    // Send kitchen orders (independent, ready to cook immediately)
+    for (const order of kitchenOrders) {
       await addOrder(order);
-      console.log(`[MenuPage] 🔥 Sent to ${order.assignedKitchen}: ${order.orderNumber} (status: pending - kitchen sees it, cashier must approve)`);
+      console.log(`[MenuPage] ✅ Sent to ${order.assignedKitchen}: ${order.orderNumber} (independent)`);
     }
+    
+    // Send cashier order (needs manual approval)
+    await addOrder(cashierOrder);
+    console.log('[MenuPage] ✅ Sent to cashier:', cashierOrder.orderNumber, '(pending approval)');
 
     // Clear cart and localStorage
     setCartItems([]);

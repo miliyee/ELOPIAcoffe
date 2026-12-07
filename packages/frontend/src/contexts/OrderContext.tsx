@@ -407,16 +407,16 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const getKitchenOrders = (kitchenId?: KitchenId) => {
-    // 🔥🔥🔥 AGGRESSIVE SPLIT FLOW: Kitchen sees orders IMMEDIATELY (even pending ones)
-    // Flow: Waiter creates → kitchen sees immediately (status: pending/paid/preparing/ready/completed)
-    // Kitchen sees ALL orders assigned to them, regardless of cashier approval
+    // 🔥🔥🔥 INDEPENDENT KITCHEN FLOW: Kitchen sees ONLY kitchen orders (no cashier dependency)
+    // Kitchen orders have status: 'preparing', 'ready', 'completed'
+    // Kitchen NEVER sees 'pending' or 'paid' (those are cashier-only statuses)
     const kitchenOrdersList = orders.filter((order) =>
-      ['pending', 'paid', 'preparing', 'ready', 'completed'].includes(order.status)
+      ['preparing', 'ready', 'completed'].includes(order.status) && order.assignedKitchen
     );
     
-    // If kitchenId is specified, filter by assignedKitchen (default to kitchen1 for backward compatibility)
+    // If kitchenId is specified, filter by assignedKitchen
     if (kitchenId) {
-      return kitchenOrdersList.filter((order) => (order.assignedKitchen || 'kitchen1') === kitchenId);
+      return kitchenOrdersList.filter((order) => order.assignedKitchen === kitchenId);
     }
     
     return kitchenOrdersList;
@@ -491,21 +491,22 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const getCashierOrders = () => {
-    // 🔥🔥🔥 SPLIT FLOW WITH MANUAL APPROVAL:
+    // 🔥🔥🔥 INDEPENDENT CASHIER FLOW:
     // - Cashier sees 'pending' orders (waiting for MANUAL approval)
     // - Cashier sees 'paid' orders (approved, for record keeping)
-    // - Kitchen gets orders IMMEDIATELY (even pending), but cashier must manually approve payment
+    // - Cashier ONLY sees orders WITHOUT kitchen assignment (cashier-specific orders)
     console.log('[OrderContext] 🔥 getCashierOrders - All orders:', orders.length);
     console.log('[OrderContext] 🔥 All order statuses:', orders.map(o => ({
       orderNumber: o.orderNumber,
       status: o.status,
+      assignedKitchen: o.assignedKitchen,
       id: o.id
     })));
     
     const cashierOrders = orders.filter((order) =>
-      ['pending', 'paid'].includes(order.status) // Both pending (needs approval) and paid (approved)
+      ['pending', 'paid'].includes(order.status) && !order.assignedKitchen // Only orders without kitchen assignment
     );
-    console.log('[OrderContext] 🔥🔥 Cashier orders (pending + paid):', cashierOrders.length, 'statuses:', cashierOrders.map(o => o.status));
+    console.log('[OrderContext] 🔥🔥 Cashier orders (pending + paid, no kitchen):', cashierOrders.length);
     
     return cashierOrders;
   };
