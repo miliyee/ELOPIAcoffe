@@ -166,7 +166,13 @@ const CashierPage: React.FC = () => {
         const userResponse = await fetch(`${apiUrl}/api/users`);
         if (userResponse.ok) {
           const userData = await userResponse.json();
-          setUsers(userData.data || []);
+          const fetchedUsers = userData.data || [];
+          setUsers(fetchedUsers);
+          console.log('[Cashier] ✅ Users loaded:', fetchedUsers.length);
+          console.log('[Cashier] 👥 Users:', fetchedUsers.map((u: any) => ({ 
+            id: u._id || u.id, 
+            name: `${u.firstName} ${u.lastName}`.trim() 
+          })));
         }
         
         // Fetch tables
