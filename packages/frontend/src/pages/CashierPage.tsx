@@ -194,21 +194,23 @@ const CashierPage: React.FC = () => {
   const totalWithVat = displaySubtotal + vatAmount;
 
   // Calculate statistics
-  // 🔥🔥 Cashier section shows both completed and paid orders
-  // COMPLETED = unpaid orders (status 'completed' - waiter marked done, waiting for payment)
-  // PAID = paid orders (status 'paid' - payment completed, shown for record)
-  // Orders with 'preparing', 'ready' status are IN KITCHEN - NOT shown in cashier!
+  // 🔥🔥🔥 AGGRESSIVE: Cashier sees ALL orders from the moment waiter creates them
+  // PREPARING = order just created, kitchen is working on it (shows in both cashier + kitchen)
+  // READY = kitchen finished, waiter needs to pick up (shows in both cashier + kitchen)
+  // COMPLETED = waiter picked up, delivered to customer (waiting for payment in cashier)
+  // PAID = payment completed (kept for record)
   
   console.log('🔥 [CASHIER] All cashier orders:', cashierOrders.length);
   console.log('🔥 [CASHIER] Order statuses:', cashierOrders.map(o => `${o.orderNumber}:${o.status}`).join(', '));
   
+  // Pending = orders waiting for payment (preparing, ready, completed)
   const pendingOrders = cashierOrders.filter(o => {
-    const isPending = o.status === 'completed'; // 'completed' means waiting for payment
+    const isPending = ['preparing', 'ready', 'completed'].includes(o.status);
     console.log(`🔥 [CASHIER] ${o.orderNumber} - status: ${o.status}, isPending: ${isPending}`);
     return isPending;
   });
   
-  // 🔥🔥 Completed = paid orders (kept in cashier for record)
+  // Completed = paid orders (kept in cashier for record)
   const completedOrders = cashierOrders.filter(o => {
     const isCompleted = o.status === 'paid';
     console.log(`🔥 [CASHIER] ${o.orderNumber} - status: ${o.status}, isCompleted: ${isCompleted}`);
@@ -578,10 +580,16 @@ const CashierPage: React.FC = () => {
                         <span
                           className={clsx(
                             'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-bold',
-                            group.status === 'paid' ? 'bg-orange-100 text-orange-700' : 'bg-orange-100 text-orange-700'
+                            group.status === 'paid' ? 'bg-green-100 text-green-700' :
+                            group.status === 'completed' ? 'bg-orange-100 text-orange-700' :
+                            group.status === 'ready' ? 'bg-blue-100 text-blue-700' :
+                            'bg-yellow-100 text-yellow-700'
                           )}
                         >
-                          {group.status === 'paid' ? '✓ Paid' : '⏳ Pending'}
+                          {group.status === 'paid' ? '✓ Paid' : 
+                           group.status === 'completed' ? '🍽️ Served' :
+                           group.status === 'ready' ? '✓ Ready' :
+                           '👨‍🍳 Preparing'}
                         </span>
                       </div>
                     </div>
@@ -725,10 +733,16 @@ const CashierPage: React.FC = () => {
                           <span
                             className={clsx(
                               'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-base font-bold',
-                              group.status === 'paid' ? 'bg-orange-100 text-orange-700' : 'bg-orange-100 text-orange-700'
+                              group.status === 'paid' ? 'bg-green-100 text-green-700' :
+                              group.status === 'completed' ? 'bg-orange-100 text-orange-700' :
+                              group.status === 'ready' ? 'bg-blue-100 text-blue-700' :
+                              'bg-yellow-100 text-yellow-700'
                             )}
                           >
-                            {group.status === 'paid' ? '✓ Paid' : '⏳ Pending'}
+                            {group.status === 'paid' ? '✓ Paid' : 
+                             group.status === 'completed' ? '🍽️ Served' :
+                             group.status === 'ready' ? '✓ Ready' :
+                             '👨‍🍳 Preparing'}
                           </span>
                         </td>
                         <td className="px-6 py-6 text-center">
