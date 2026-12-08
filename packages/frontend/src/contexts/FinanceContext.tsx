@@ -48,13 +48,79 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       
       if (response.data.success) {
         const fetchedTransactions = response.data.data || [];
-        // Convert date strings to Date objects
-        const transactionsWithDates = fetchedTransactions.map((t: any) => ({
-          ...t,
-          date: new Date(t.date),
-        }));
-        console.log('✅ [FinanceContext] Loaded from MongoDB:', transactionsWithDates.length, 'transactions');
-        setTransactions(transactionsWithDates);
+        
+        // 🔥🔥🔥 AGGRESSIVE FIX: Populate missing waiter names from orders
+        console.log('🔥 [FinanceContext] Populating waiter names for transactions...');
+        
+        // Fetch all orders to look up waiter info
+        let allOrders: any[] = [];
+        try {
+          const ordersResponse = await axios.get(API_ENDPOINTS.orders || `${API_ENDPOINTS.base}/orders`);
+          if (ordersResponse.data.success) {
+            allOrders = ordersResponse.data.data || [];
+          }
+        } catch (err) {
+          console.error('[FinanceContext] Failed to fetch orders for waiter lookup:', err);
+        }
+        
+        // Fetch all users to look up waiter names
+        let allUsers: any[] = [];
+        try {
+          const usersResponse = await axios.get(`${API_ENDPOINTS.base}/users`);
+          if (usersResponse.data.success) {
+            allUsers = usersResponse.data.data || [];
+          }
+        } catch (err) {
+          console.error('[FinanceContext] Failed to fetch users for waiter lookup:', err);
+        }
+        
+        // Enrich transactions with waiter names
+        const enrichedTransactions = fetchedTransactions.map((t: any) => {
+          // Skip if waiterName already exists
+          if (t.waiterName && t.waiterName !== 'N/A') {
+            return { ...t, date: new Date(t.date) };
+          }
+          
+          // Try to find waiter name from order
+          if (t.orderId && allOrders.length > 0) {
+            const matchingOrder = allOrders.find((o: any) => 
+              (o.id || o._id) === t.orderId || 
+              String(o.id || o._id) === String(t.orderId)
+            );
+            
+            if (matchingOrder) {
+              // Try to get waiter name from order
+              let waiterName = matchingOrder.createdByName;
+              
+              // If no createdByName, look up from users
+              if (!waiterName && matchingOrder.createdBy && allUsers.length > 0) {
+                const waiterUser = allUsers.find((u: any) => 
+                  (u._id || u.id) === matchingOrder.createdBy
+                );
+                
+                if (waiterUser) {
+                  waiterName = `${waiterUser.firstName || ''} ${waiterUser.lastName || ''}`.trim();
+                }
+              }
+              
+              if (waiterName) {
+                console.log(`✅ [FinanceContext] Populated waiter for txn ${t.id}: ${waiterName}`);
+                return {
+                  ...t,
+                  date: new Date(t.date),
+                  waiterName,
+                  waiterId: matchingOrder.createdBy
+                };
+              }
+            }
+          }
+          
+          // No waiter found
+          return { ...t, date: new Date(t.date) };
+        });
+        
+        console.log('✅ [FinanceContext] Loaded from MongoDB:', enrichedTransactions.length, 'transactions');
+        setTransactions(enrichedTransactions);
       }
     } catch (error) {
       console.error('❌ [FinanceContext] Error fetching transactions:', error);
