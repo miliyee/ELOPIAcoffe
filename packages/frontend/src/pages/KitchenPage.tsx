@@ -234,19 +234,19 @@ const KitchenPage: React.FC = () => {
     }
   }, [kitchenOrders]);
 
-  // Detect new orders and show banner (only for preparing status - just came from cashier)
+  // Detect new orders and show banner (only for preparing status - new orders ready to cook)
   React.useEffect(() => {
-    // 🔥🔥 AGGRESSIVE FIX: Get unique 'paid' orders (just paid by cashier, waiting to start)
+    // 🔥🔥 AGGRESSIVE FIX: Get unique 'preparing' orders (new orders, ready to cook)
     const uniqueOrdersMap = new Map<string, any>();
     kitchenOrders
-      .filter(order => order && order.id && order.status === 'paid' && !dismissedOrderIds.has(order.id))
+      .filter(order => order && order.id && order.status === 'preparing' && !dismissedOrderIds.has(order.id))
       .forEach(order => {
         uniqueOrdersMap.set(order.id, order);
       });
     
-    const paidOrders = Array.from(uniqueOrdersMap.values());
+    const preparingOrders = Array.from(uniqueOrdersMap.values());
     
-    const ordersForBanner = paidOrders.map(order => ({
+    const ordersForBanner = preparingOrders.map(order => ({
       id: order.id,
       orderNumber: order.orderNumber || (order.id ? order.id.slice(0, 8) : 'N/A'),
       tableNumber: getTableNumberForOrder(order),
@@ -269,18 +269,24 @@ const KitchenPage: React.FC = () => {
     
     // 🔥 PLAY SOUND ONLY FOR NEW ORDERS (not repeating for existing ones)
     if (currentOrderCount > previousOrderCount) {
-      console.log('[KITCHEN1] 🔥🔥🔥 NEW ORDER DETECTED! Playing Amharic voice ONLY (no beep). Orders:', ordersForBanner.map(o => o.orderNumber));
+      console.log('[KITCHEN1] 🔥🔥🔥 NEW ORDER DETECTED! Playing voice notification. Orders:', ordersForBanner.map(o => o.orderNumber));
       
-      // 🔥🔥🔥 PLAY AMHARIC VOICE ONLY: "አቴንሽን አቴንሽን" (Attention, attention)
-      const newOrderNumbers = ordersForBanner.slice(-1).map(o => o.orderNumber).join(', ');
-      const voiceText = `አቴንሽን አቴንሽን. አዲስ ትዕዛዝ ${newOrderNumbers} ለኩሽና 1`;
+      // Get the newest order (last one in the list)
+      const newestOrder = ordersForBanner[ordersForBanner.length - 1];
       
-      // Play voice notification with proper parameters: (id, text, intervalMs)
-      playVoiceNotification('kitchen1-new-order', voiceText, 5000);
+      // 🔥🔥🔥 BUILD VOICE MESSAGE: "New order [items in English]"
+      const itemNames = newestOrder.items.map((item: any) => item.name).join(', ');
+      const voiceText = `New order. ${itemNames}`;
       
-      console.log('[KITCHEN1] 🔊 Voice notification triggered:', voiceText);
+      console.log('[KITCHEN1] 🔊 Voice message:', voiceText);
       
-      // 🔥 REMOVED: playKitchenOrderSound() - beep removed, voice only!
+      // Play voice notification with English menu items
+      playVoiceNotification('kitchen1-new-order', voiceText, 8000); // Repeat every 8 seconds
+      
+      // Also play kitchen sound (beep)
+      playKitchenOrderSound();
+      
+      console.log('[KITCHEN1] ✅ Notification triggered for order:', newestOrder.orderNumber);
       
     } else if (currentOrderCount === 0 && previousOrderCount > 0) {
       // Orders cleared - stop any ongoing sounds
