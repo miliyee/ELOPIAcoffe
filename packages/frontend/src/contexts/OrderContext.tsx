@@ -491,10 +491,10 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const getCashierOrders = () => {
-    // 🔥🔥🔥 INDEPENDENT CASHIER FLOW:
-    // - Cashier sees 'pending' orders (waiting for MANUAL approval)
-    // - Cashier sees 'paid' orders (approved, for record keeping)
-    // - Cashier ONLY sees orders WITHOUT kitchen assignment (cashier-specific orders)
+    // 🔥🔥🔥 CASHIER FLOW FIX:
+    // - Cashier sees 'completed' orders (waiter marked done, needs payment)
+    // - Cashier sees 'paid' orders (payment completed, for record keeping)
+    // - Orders can have kitchen assignments - that's the normal flow!
     console.log('[OrderContext] 🔥 getCashierOrders - All orders:', orders.length);
     console.log('[OrderContext] 🔥 All order statuses:', orders.map(o => ({
       orderNumber: o.orderNumber,
@@ -504,9 +504,9 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     })));
     
     const cashierOrders = orders.filter((order) =>
-      ['pending', 'paid'].includes(order.status) && !order.assignedKitchen // Only orders without kitchen assignment
+      ['completed', 'paid'].includes(order.status) // Show completed (needs payment) and paid (for record)
     );
-    console.log('[OrderContext] 🔥🔥 Cashier orders (pending + paid, no kitchen):', cashierOrders.length);
+    console.log('[OrderContext] 🔥🔥 Cashier orders (completed + paid):', cashierOrders.length);
     
     return cashierOrders;
   };

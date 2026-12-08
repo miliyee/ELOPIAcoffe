@@ -194,16 +194,16 @@ const CashierPage: React.FC = () => {
   const totalWithVat = displaySubtotal + vatAmount;
 
   // Calculate statistics
-  // 🔥🔥 Cashier section shows both pending and paid orders
-  // PENDING = unpaid orders (status 'pending' - waiting for payment)
+  // 🔥🔥 Cashier section shows both completed and paid orders
+  // COMPLETED = unpaid orders (status 'completed' - waiter marked done, waiting for payment)
   // PAID = paid orders (status 'paid' - payment completed, shown for record)
-  // Orders with 'preparing', 'ready', 'completed' status are IN KITCHEN - NOT shown in cashier!
+  // Orders with 'preparing', 'ready' status are IN KITCHEN - NOT shown in cashier!
   
   console.log('🔥 [CASHIER] All cashier orders:', cashierOrders.length);
   console.log('🔥 [CASHIER] Order statuses:', cashierOrders.map(o => `${o.orderNumber}:${o.status}`).join(', '));
   
   const pendingOrders = cashierOrders.filter(o => {
-    const isPending = o.status === 'pending';
+    const isPending = o.status === 'completed'; // 'completed' means waiting for payment
     console.log(`🔥 [CASHIER] ${o.orderNumber} - status: ${o.status}, isPending: ${isPending}`);
     return isPending;
   });
