@@ -58,6 +58,10 @@ app.use(cors({
     }
   },
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'], // 🔥 Explicitly allow all methods
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'], // 🔥 Allow common headers
+  exposedHeaders: ['Content-Range', 'X-Content-Range'], // 🔥 Expose headers if needed
+  maxAge: 86400, // 🔥 Cache preflight for 24 hours
 }));
 
 app.use(express.json({ limit: '10mb' }));
