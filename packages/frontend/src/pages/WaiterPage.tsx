@@ -131,60 +131,54 @@ const WaiterPage: React.FC = () => {
         setShowReadyBanner(true);
         console.log('✅ [WAITER] Banner shown');
         
-        // 🔥🔥🔥 ULTRA AGGRESSIVE CONTINUOUS VOICE: Plays until kitchen clicks Complete
+        // 🔥🔥🔥 ULTRA AGGRESSIVE CONTINUOUS VOICE: Uses setInterval for guaranteed repeat
         try {
           const kitchenNumber = order.assignedKitchen === 'kitchen2' ? '2' : '1';
           const voiceMessage = `Order ready from Kitchen ${kitchenNumber}`;
           
-          console.log('🔥🔥🔥 [WAITER] STARTING CONTINUOUS VOICE NOTIFICATION:', voiceMessage);
+          console.log('🔥🔥🔥 [WAITER] STARTING INFINITE CONTINUOUS VOICE:', voiceMessage);
           
-          // Attempt 1: Force unlock audio first
+          // Force unlock audio first
           if (!audioUnlocked) {
             console.log('🔥 [WAITER] Audio not unlocked, forcing unlock now...');
             forceUnlockAudio();
           }
           
-          // 🔥🔥🔥 CONTINUOUS SPEECH FUNCTION - NO LIMIT
-          const speakContinuously = () => {
+          // 🔥🔥🔥 SPEAK FUNCTION - Called repeatedly by interval
+          const speak = () => {
             if ('speechSynthesis' in window) {
+              console.log('🔥🔊 [WAITER] Playing voice NOW:', voiceMessage);
+              
+              // Cancel any existing speech first
+              window.speechSynthesis.cancel();
+              
               const utterance = new SpeechSynthesisUtterance(voiceMessage);
               utterance.volume = 1.0;
               utterance.rate = 0.9;
               utterance.pitch = 1.0;
               utterance.lang = 'en-US';
               
-              utterance.onstart = () => console.log('🔥 [WAITER] 🔊 Voice PLAYING:', voiceMessage);
-              utterance.onend = () => {
-                console.log('🔥 [WAITER] ✅ Voice finished, will repeat...');
-                // 🔥 AUTOMATICALLY REPEAT after 1 second pause
-                setTimeout(() => {
-                  // Check if interval still exists (not stopped)
-                  if ((window as any).readyOrderVoiceInterval) {
-                    speakContinuously(); // Recursive - plays forever
-                  }
-                }, 1000);
-              };
-              utterance.onerror = (e) => {
-                console.error('🔥 [WAITER] ❌ Voice ERROR:', e);
-                // Retry on error after 2 seconds
-                setTimeout(() => {
-                  if ((window as any).readyOrderVoiceInterval) {
-                    speakContinuously();
-                  }
-                }, 2000);
-              };
+              utterance.onstart = () => console.log('🔥 [WAITER] ✅ Voice STARTED');
+              utterance.onend = () => console.log('🔥 [WAITER] ✅ Voice ENDED');
+              utterance.onerror = (e) => console.error('🔥 [WAITER] ❌ Voice ERROR:', e);
               
               window.speechSynthesis.speak(utterance);
             }
           };
           
-          // 🔥 Start continuous voice immediately
-          speakContinuously();
+          // 🔥 Play immediately first time
+          speak();
           
-          // 🔥 Store a flag so we can stop it later
-          (window as any).readyOrderVoiceInterval = true; // Just a flag for continuous play
+          // 🔥🔥🔥 CONTINUOUS LOOP: setInterval plays every 5 seconds FOREVER
+          const intervalId = setInterval(() => {
+            console.log('🔥🔥🔥 [WAITER] INTERVAL TICK - Playing voice again...');
+            speak();
+          }, 5000); // Play every 5 seconds
           
-          console.log('✅ [WAITER] CONTINUOUS voice notification started (plays until Complete clicked)');
+          // Store interval ID globally so we can clear it
+          (window as any).readyOrderVoiceInterval = intervalId;
+          
+          console.log('✅✅✅ [WAITER] INFINITE VOICE LOOP STARTED! Interval ID:', intervalId);
         } catch (e) {
           console.error('❌ [WAITER] Voice error:', e);
         }
@@ -350,10 +344,12 @@ const WaiterPage: React.FC = () => {
       // 🔥 FORCE STOP ALL AUDIO IMMEDIATELY without waiting for status update
       console.log('[WAITER] 🔥🔥🔥 FORCE STOPPING CONTINUOUS AUDIO - Kitchen marked order complete');
       
-      // 1. Stop continuous voice flag
+      // 1. Clear the setInterval immediately
       if ((window as any).readyOrderVoiceInterval) {
-        (window as any).readyOrderVoiceInterval = null; // Clear flag to stop recursion
-        console.log('[WAITER] ✅ Continuous voice flag cleared');
+        const intervalId = (window as any).readyOrderVoiceInterval;
+        clearInterval(intervalId);
+        (window as any).readyOrderVoiceInterval = null;
+        console.log('[WAITER] ✅ Cleared interval:', intervalId);
       }
       
       // 2. Cancel ALL speech synthesis immediately
@@ -368,7 +364,7 @@ const WaiterPage: React.FC = () => {
       // 4. Stop notification sound
       stopNotificationSound();
       
-      console.log('[WAITER] ✅ ALL CONTINUOUS AUDIO FORCEFULLY STOPPED for order:', orderNumber);
+      console.log('[WAITER] ✅✅✅ ALL CONTINUOUS AUDIO FORCEFULLY STOPPED for order:', orderNumber);
       
       // Dismiss this order from banner
       if (orderId) {
@@ -399,10 +395,12 @@ const WaiterPage: React.FC = () => {
       // 🔥🔥🔥 FORCE STOP ALL CONTINUOUS AUDIO IMMEDIATELY when orders are completed/paid
       console.log('[WAITER] 🔥🔥🔥 FORCE STOPPING CONTINUOUS AUDIO - Orders marked completed/paid');
       
-      // 1. Stop continuous voice flag
+      // 1. Clear the setInterval
       if ((window as any).readyOrderVoiceInterval) {
-        (window as any).readyOrderVoiceInterval = null; // Clear flag to stop recursion
-        console.log('[WAITER] ✅ Continuous voice flag cleared');
+        const intervalId = (window as any).readyOrderVoiceInterval;
+        clearInterval(intervalId);
+        (window as any).readyOrderVoiceInterval = null;
+        console.log('[WAITER] ✅ Cleared interval:', intervalId);
       }
       
       // 2. Cancel ALL speech synthesis
@@ -1039,14 +1037,14 @@ const WaiterPage: React.FC = () => {
       
       // 🔥 FORCE banner to show
       setShowReadyBanner(true);
-      console.log('🔥 [WAITER] Banner shown, playing CONTINUOUS voice notification...');
+      console.log('🔥 [WAITER] Banner shown, playing INFINITE CONTINUOUS voice...');
       
-      // 🔥🔥🔥 ULTRA AGGRESSIVE CONTINUOUS VOICE (from polling)
+      // 🔥🔥🔥 ULTRA AGGRESSIVE CONTINUOUS VOICE (from polling) - setInterval version
       const firstOrder = visibleReadyOrders[0];
       const kitchenNumber = firstOrder.assignedKitchen === 'kitchen2' ? '2' : '1';
       const voiceMessage = `Order ready from Kitchen ${kitchenNumber}`;
       
-      console.log('🔥🔥🔥 [WAITER] STARTING CONTINUOUS VOICE (polling):', voiceMessage);
+      console.log('🔥🔥🔥 [WAITER] STARTING INFINITE CONTINUOUS VOICE (polling):', voiceMessage);
       
       // Force unlock if needed
       if (!audioUnlocked) {
@@ -1054,50 +1052,52 @@ const WaiterPage: React.FC = () => {
         forceUnlockAudio();
       }
       
-      // 🔥🔥🔥 CONTINUOUS SPEECH FUNCTION - NO LIMIT
-      const speakContinuously = () => {
+      // 🔥🔥🔥 SPEAK FUNCTION
+      const speak = () => {
         if ('speechSynthesis' in window) {
+          console.log('🔥🔊 [WAITER] Playing voice NOW (polling):', voiceMessage);
+          
+          window.speechSynthesis.cancel(); // Clear queue first
+          
           const utterance = new SpeechSynthesisUtterance(voiceMessage);
           utterance.volume = 1.0;
           utterance.rate = 0.9;
           utterance.pitch = 1.0;
           utterance.lang = 'en-US';
           
-          utterance.onstart = () => console.log('🔥 [WAITER] 🔊 CONTINUOUS Voice PLAYING');
-          utterance.onend = () => {
-            console.log('🔥 [WAITER] ✅ Voice finished, repeating...');
-            // 🔥 AUTOMATICALLY REPEAT after 1 second pause
-            setTimeout(() => {
-              if ((window as any).readyOrderVoiceInterval) {
-                speakContinuously(); // Recursive - plays forever
-              }
-            }, 1000);
-          };
-          utterance.onerror = (e) => {
-            console.error('🔥 [WAITER] ❌ Voice ERROR:', e);
-            setTimeout(() => {
-              if ((window as any).readyOrderVoiceInterval) {
-                speakContinuously();
-              }
-            }, 2000);
-          };
+          utterance.onstart = () => console.log('🔥 [WAITER] ✅ Voice STARTED (polling)');
+          utterance.onend = () => console.log('🔥 [WAITER] ✅ Voice ENDED (polling)');
+          utterance.onerror = (e) => console.error('🔥 [WAITER] ❌ Voice ERROR (polling):', e);
           
           window.speechSynthesis.speak(utterance);
         }
       };
       
-      // 🔥 Start continuous voice (only if not already playing)
+      // 🔥 Only start if not already playing
       if (!(window as any).readyOrderVoiceInterval) {
-        speakContinuously();
-        (window as any).readyOrderVoiceInterval = true; // Flag for continuous play
-        console.log('✅ [WAITER] CONTINUOUS voice started (plays until Complete)');
+        // Play immediately
+        speak();
+        
+        // 🔥🔥🔥 CONTINUOUS LOOP: setInterval plays every 5 seconds FOREVER
+        const intervalId = setInterval(() => {
+          console.log('🔥🔥🔥 [WAITER] INTERVAL TICK (polling) - Playing voice again...');
+          speak();
+        }, 5000);
+        
+        (window as any).readyOrderVoiceInterval = intervalId;
+        console.log('✅✅✅ [WAITER] INFINITE VOICE LOOP STARTED (polling)! Interval ID:', intervalId);
       }
     }
     
     // Stop voice if no ready orders
     if (currentReadyCount === 0 && previousReadyCount > 0) {
       console.log('🔇 [WAITER] No ready orders - stopping continuous voice');
-      (window as any).readyOrderVoiceInterval = null; // Stop flag
+      if ((window as any).readyOrderVoiceInterval) {
+        const intervalId = (window as any).readyOrderVoiceInterval;
+        clearInterval(intervalId);
+        (window as any).readyOrderVoiceInterval = null;
+        console.log('[WAITER] ✅ Cleared interval:', intervalId);
+      }
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
