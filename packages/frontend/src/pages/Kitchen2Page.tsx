@@ -275,7 +275,10 @@ const Kitchen2Page: React.FC = () => {
       const newestOrder = ordersForBanner[ordersForBanner.length - 1];
       
       // 🔥🔥🔥 BUILD VOICE MESSAGE: "New order [items in English]"
-      const itemNames = newestOrder.items.map((item: any) => item.name).join(', ');
+      // 🔥 AGGRESSIVE FIX: Remove "/" slash from item names for cleaner voice
+      const itemNames = newestOrder.items
+        .map((item: any) => item.name.replace(/\s*\/\s*/g, ' ')) // Remove all "/" and surrounding spaces
+        .join(', ');
       const voiceText = `New order. ${itemNames}`;
       
       console.log('[KITCHEN2] 🔊 Voice message:', voiceText);
@@ -735,6 +738,14 @@ const Kitchen2Page: React.FC = () => {
                               handleDismissOrder(orderId);
                               
                               try {
+                                // 🔥🔥🔥 AGGRESSIVE: Emit global event to STOP waiter audio IMMEDIATELY
+                                console.log('🔥🔥🔥 [KITCHEN2] Emitting ORDER_COMPLETED event to stop waiter audio');
+                                const completedEvent = new CustomEvent('ORDER_COMPLETED', {
+                                  detail: { orderId, orderNumber: order.orderNumber },
+                                  bubbles: true
+                                });
+                                window.dispatchEvent(completedEvent);
+                                
                                 // 🚀 Just update status - notification not needed for complete
                                 await updateOrderStatus(orderId, 'completed');
                                 

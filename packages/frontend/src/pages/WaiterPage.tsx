@@ -355,6 +355,55 @@ const WaiterPage: React.FC = () => {
   const [dismissedReadyOrderIds, setDismissedReadyOrderIds] = React.useState<Set<string>>(new Set());
   const lastAlertedNotificationIds = React.useRef<Set<string>>(new Set());
   
+  // 🔥🔥🔥 AGGRESSIVE: Listen for ORDER_COMPLETED events from kitchen and stop audio INSTANTLY
+  React.useEffect(() => {
+    const handleOrderCompleted = (event: any) => {
+      const { orderId, orderNumber } = event.detail || {};
+      console.log('🔥🔥🔥 [WAITER] ORDER_COMPLETED event received from kitchen!', { orderId, orderNumber });
+      
+      // 🔥 FORCE STOP ALL AUDIO IMMEDIATELY without waiting for status update
+      console.log('[WAITER] 🔥🔥🔥 FORCE STOPPING ALL AUDIO - Kitchen marked order complete');
+      
+      // 1. Cancel speech synthesis
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        console.log('[WAITER] ✅ Speech synthesis cancelled');
+      }
+      
+      // 2. Clear voice repeat interval
+      if ((window as any).readyOrderVoiceInterval) {
+        clearInterval((window as any).readyOrderVoiceInterval);
+        (window as any).readyOrderVoiceInterval = null;
+        console.log('[WAITER] ✅ Voice repeat interval cleared');
+      }
+      
+      // 3. Stop all voice notifications
+      stopAllVoiceNotifications();
+      
+      // 4. Stop notification sound
+      stopNotificationSound();
+      
+      console.log('[WAITER] ✅ ALL AUDIO FORCEFULLY STOPPED for completed order:', orderNumber);
+      
+      // Dismiss this order from banner
+      if (orderId) {
+        setDismissedReadyOrderIds(prev => {
+          const newSet = new Set(prev);
+          newSet.add(orderId);
+          return newSet;
+        });
+        console.log('[WAITER] 🔥 AUTO-DISMISSED completed order:', orderId);
+      }
+    };
+    
+    window.addEventListener('ORDER_COMPLETED', handleOrderCompleted as EventListener);
+    console.log('[WAITER] 🔥 Listening for ORDER_COMPLETED events from kitchen');
+    
+    return () => {
+      window.removeEventListener('ORDER_COMPLETED', handleOrderCompleted as EventListener);
+    };
+  }, []);
+  
   // 🔥🔥🔥 ULTRA AGGRESSIVE FIX: Auto-dismiss completed/paid orders from banner
   React.useEffect(() => {
     const completedOrPaidIds = orders
