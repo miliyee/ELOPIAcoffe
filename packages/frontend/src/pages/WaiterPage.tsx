@@ -362,6 +362,30 @@ const WaiterPage: React.FC = () => {
       .map(o => o.id);
     
     if (completedOrPaidIds.length > 0) {
+      // 🔥🔥🔥 FORCE STOP ALL AUDIO IMMEDIATELY when orders are completed/paid
+      console.log('[WAITER] 🔥🔥🔥 FORCE STOPPING ALL AUDIO - Orders marked completed/paid');
+      
+      // 1. Cancel speech synthesis
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        console.log('[WAITER] ✅ Speech synthesis cancelled');
+      }
+      
+      // 2. Clear voice repeat interval
+      if ((window as any).readyOrderVoiceInterval) {
+        clearInterval((window as any).readyOrderVoiceInterval);
+        (window as any).readyOrderVoiceInterval = null;
+        console.log('[WAITER] ✅ Voice repeat interval cleared');
+      }
+      
+      // 3. Stop all voice notifications
+      stopAllVoiceNotifications();
+      
+      // 4. Stop notification sound
+      stopNotificationSound();
+      
+      console.log('[WAITER] ✅ ALL AUDIO FORCEFULLY STOPPED for completed/paid orders');
+      
       setDismissedReadyOrderIds(prev => {
         const newSet = new Set(prev);
         completedOrPaidIds.forEach(id => newSet.add(id));
