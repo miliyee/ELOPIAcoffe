@@ -7,7 +7,7 @@ import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import clsx from 'clsx';
 import { playNotificationSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
-import { playVoiceNotification, stopVoiceNotification, initVoiceSystem } from '../services/voiceNotification';
+import { playVoiceNotification, stopVoiceNotification, stopAllVoiceNotifications, initVoiceSystem } from '../services/voiceNotification';
 
 const WaiterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -1283,6 +1283,35 @@ const WaiterPage: React.FC = () => {
                     <button
                       onClick={async () => {
                         try {
+                          // 🔥🔥🔥 AGGRESSIVE FIX: FORCE STOP ALL AUDIO IMMEDIATELY
+                          console.log('[WAITER] 🔥🔥🔥 FORCE STOPPING ALL AUDIO NOW');
+                          
+                          // 1. Stop voice notification system
+                          stopAllVoiceNotifications();
+                          
+                          // 2. Cancel speech synthesis
+                          if (window.speechSynthesis) {
+                            window.speechSynthesis.cancel();
+                            console.log('[WAITER] ✅ Speech synthesis cancelled');
+                          }
+                          
+                          // 3. Clear voice repeat interval
+                          if ((window as any).readyOrderVoiceInterval) {
+                            clearInterval((window as any).readyOrderVoiceInterval);
+                            (window as any).readyOrderVoiceInterval = null;
+                            console.log('[WAITER] ✅ Voice repeat interval cleared');
+                          }
+                          
+                          // 4. Clear notification interval
+                          if ((window as any).readyNotificationInterval) {
+                            clearInterval((window as any).readyNotificationInterval);
+                            (window as any).readyNotificationInterval = null;
+                            console.log('[WAITER] ✅ Notification interval cleared');
+                          }
+                          
+                          console.log('[WAITER] ✅ ALL AUDIO FORCEFULLY STOPPED');
+                          
+                          // Now acknowledge notifications
                           const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
                           const apiUrl = isLocalhost 
                             ? 'http://localhost:3001/api/waiter-notifications'
@@ -1318,12 +1347,6 @@ const WaiterPage: React.FC = () => {
                           
                           await Promise.all(acknowledgePromises);
                           
-                          if ((window as any).readyNotificationInterval) {
-                            clearInterval((window as any).readyNotificationInterval);
-                            (window as any).readyNotificationInterval = null;
-                          }
-                          window.speechSynthesis.cancel();
-                          
                           setShowReadyBanner(false);
                           console.log('[WAITER] ✅ Acknowledged', readyNotifications.length, 'notifications');
                         } catch (error) {
@@ -1341,11 +1364,30 @@ const WaiterPage: React.FC = () => {
                     {/* Close Button */}
                     <button
                       onClick={() => {
+                        // 🔥🔥🔥 AGGRESSIVE FIX: FORCE STOP ALL AUDIO IMMEDIATELY
+                        console.log('[WAITER] 🔥🔥🔥 FORCE STOPPING ALL AUDIO (Close button)');
+                        
+                        // 1. Stop voice notification system
+                        stopAllVoiceNotifications();
+                        
+                        // 2. Cancel speech synthesis
+                        if (window.speechSynthesis) {
+                          window.speechSynthesis.cancel();
+                        }
+                        
+                        // 3. Clear voice repeat interval
+                        if ((window as any).readyOrderVoiceInterval) {
+                          clearInterval((window as any).readyOrderVoiceInterval);
+                          (window as any).readyOrderVoiceInterval = null;
+                        }
+                        
+                        // 4. Clear notification interval
                         if ((window as any).readyNotificationInterval) {
                           clearInterval((window as any).readyNotificationInterval);
                           (window as any).readyNotificationInterval = null;
                         }
-                        window.speechSynthesis.cancel();
+                        
+                        console.log('[WAITER] ✅ ALL AUDIO STOPPED (Close)');
                         setShowReadyBanner(false);
                       }}
                       className="button-hover bg-white/20 hover:bg-white/30 rounded-xl p-3 transition-all"
