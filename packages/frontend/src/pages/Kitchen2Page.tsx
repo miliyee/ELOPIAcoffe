@@ -709,6 +709,15 @@ const Kitchen2Page: React.FC = () => {
                               const targetStatus = 'ready'; // Go straight to ready
                               
                               try {
+                                // 🔥🔥🔥 ULTRA AGGRESSIVE: Emit ORDER_BECAME_READY event BEFORE updating status
+                                console.log('🔥🔥🔥 [KITCHEN2] Emitting ORDER_BECAME_READY event for waiter');
+                                const readyEvent = new CustomEvent('ORDER_BECAME_READY', {
+                                  detail: { order: { ...order, status: 'ready' } },
+                                  bubbles: true
+                                });
+                                window.dispatchEvent(readyEvent);
+                                console.log('✅ [KITCHEN2] ORDER_BECAME_READY event dispatched');
+                                
                                 // 🚀 PARALLEL: Update status AND create notification at same time!
                                 await Promise.all([
                                   updateOrderStatus(orderId, targetStatus),

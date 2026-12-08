@@ -710,6 +710,15 @@ const KitchenPage: React.FC = () => {
                               const targetStatus = order.status === 'paid' ? 'ready' : 'ready'; // Skip 'preparing', go straight to 'ready'
                               
                               try {
+                                // 🔥🔥🔥 ULTRA AGGRESSIVE: Emit ORDER_BECAME_READY event BEFORE updating status
+                                console.log('🔥🔥🔥 [KITCHEN1] Emitting ORDER_BECAME_READY event for waiter');
+                                const readyEvent = new CustomEvent('ORDER_BECAME_READY', {
+                                  detail: { order: { ...order, status: 'ready' } },
+                                  bubbles: true
+                                });
+                                window.dispatchEvent(readyEvent);
+                                console.log('✅ [KITCHEN1] ORDER_BECAME_READY event dispatched');
+                                
                                 // 🚀 PARALLEL: Update status AND create notification at same time!
                                 await Promise.all([
                                   updateOrderStatus(orderId, targetStatus),
