@@ -1,0 +1,22 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "severity": "Critical",
+      "title": "Complete Implementation Missing",
+      "location": "Entire codebase - no changes submitted",
+      "issue": "The task requires fixing two critical operational issues (kitchen delete fails with 'Failed to fetch' and waiter orders not clearing after cashier reset), but no code changes were submitted. Branch fix-kitchen-delete-waiter-reset contains no diff from master.",
+      "consequence": "Both reported production-blocking bugs remain unfixed: Kitchen cannot delete individual orders, and waiter section shows stale completed orders after cashier approve & reset",
+      "correction": "Implement all required functionality: (1) Fix kitchen delete endpoint with proper CORS, authentication, and error handling; (2) Fix waiter order filtering to clear completed orders after cashier reset; (3) Ensure OrderContext syncs properly after bulk operations; (4) Verify changes persist to database"
+    },
+    {
+      "severity": "Critical",
+      "title": "No Verification Evidence",
+      "location": "No test results, build logs, or commit messages with verification",
+      "issue": "Task requires verification that kitchen delete works, waiter orders clear after reset, and changes persist. No verification evidence was recorded or committed.",
+      "consequence": "Cannot confirm the critical operational issues are resolved",
+      "correction": "Provide verification evidence showing: (1) Kitchen can delete individual orders without 'Failed to fetch' error; (2) After cashier clicks 'Approve & Reset', waiter section clears all completed/paid orders; (3) Orders don't reappear after page refresh; (4) Delete operations persist to database"
+    }
+  ],
+  "reviewDoc": "c:\\Users\\Milion's\\Desktop\\Desktop\\Resturant\\.agents\\tasks\\fix-kitchen-delete-waiter-reset\\review.md"
+}
