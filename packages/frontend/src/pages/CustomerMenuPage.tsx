@@ -443,45 +443,110 @@ const CustomerMenuPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 pb-32">
-      <div className="w-full px-4 lg:px-8">
-        {/* HEADER */}
-        <div className="mb-4 lg:mb-6 pt-4">
-          <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex-shrink-0">
-                <ElopiaLogo size="md" showGlow />
-              </div>
-              <div className="flex-1 text-center">
-                <h1 className="text-xl font-black bg-gradient-to-r from-orange-700 to-orange-600 bg-clip-text text-transparent lg:text-2xl">
-                  Menu - Table {tableInfo.tableNumber || '...'}
-                </h1>
-                <p className="text-xs text-gray-600 font-medium">Select your items & place order</p>
-              </div>
-              {cartCount > 0 ? (
-                <div className="relative flex-shrink-0">
-                  <button 
-                    onClick={() => setShowCart(!showCart)}
-                    className="p-2.5 bg-gradient-to-br from-red-500 to-red-600 rounded-xl shadow-lg hover:shadow-xl transition-all"
-                  >
-                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+      <div className="w-full">
+        {/* 🔥 ULTRA PROFESSIONAL HEADER - FIRST IMPRESSION */}
+        <div className="relative bg-gradient-to-br from-orange-600 via-orange-500 to-orange-600 overflow-hidden">
+          {/* Animated Background Pattern */}
+          <div className="absolute inset-0 opacity-10">
+            <div className="absolute inset-0" style={{
+              backgroundImage: `radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 50%, white 1px, transparent 1px)`,
+              backgroundSize: '50px 50px',
+              animation: 'drift 20s linear infinite'
+            }}></div>
+          </div>
+          
+          {/* Gradient Overlay for Depth */}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-orange-700 opacity-30"></div>
+          
+          {/* Main Header Content */}
+          <div className="relative z-10 px-6 pt-8 pb-6">
+            {/* Top Bar - Table Info & Cart */}
+            <div className="flex items-center justify-between mb-6">
+              {/* Table Badge */}
+              <div className="flex items-center gap-3">
+                <div className="bg-white/20 backdrop-blur-md rounded-2xl px-5 py-2 border-2 border-white/30 shadow-xl">
+                  <div className="flex items-center gap-2">
+                    <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
                     </svg>
-                  </button>
-                  <div className="absolute -top-1 -right-1 bg-orange-400 text-gray-900 rounded-full w-5 h-5 flex items-center justify-center text-xs font-black border-2 border-white shadow-md">
-                    {cartCount}
+                    <div>
+                      <p className="text-[10px] text-white/80 font-bold uppercase tracking-wider leading-none">Table</p>
+                      <p className="text-lg font-black text-white leading-none mt-0.5">{tableInfo.tableNumber || '...'}</p>
+                    </div>
                   </div>
                 </div>
+              </div>
+
+              {/* Cart Button */}
+              {cartCount > 0 ? (
+                <button 
+                  onClick={() => setShowCart(!showCart)}
+                  className="relative group"
+                >
+                  <div className="bg-white rounded-2xl p-3 shadow-2xl transform group-hover:scale-110 transition-all duration-300 border-2 border-white/50">
+                    <svg className="w-7 h-7 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                    </svg>
+                    <div className="absolute -top-2 -right-2 bg-gradient-to-br from-green-400 to-green-500 text-white rounded-full w-7 h-7 flex items-center justify-center text-xs font-black border-3 border-white shadow-lg animate-bounce">
+                      {cartCount}
+                    </div>
+                  </div>
+                </button>
               ) : (
-                <div className="p-2.5 bg-gradient-to-br from-orange-600 to-orange-600 rounded-xl shadow-lg flex-shrink-0">
-                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
-                    <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.001a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.001a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+                <div className="bg-white/20 backdrop-blur-md rounded-2xl p-3 border-2 border-white/30">
+                  <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
                   </svg>
                 </div>
               )}
             </div>
+
+            {/* ELOPIA Logo & Branding */}
+            <div className="text-center mb-6">
+              {/* Logo Container with Glow */}
+              <div className="inline-block mb-4 relative">
+                <div className="absolute inset-0 bg-white rounded-3xl blur-2xl opacity-30 animate-pulse"></div>
+                <div className="relative bg-white/95 backdrop-blur-sm rounded-3xl p-4 shadow-2xl border-2 border-white/50">
+                  <div className="w-32 h-32 flex items-center justify-center">
+                    <ElopiaLogo size="xl" showGlow />
+                  </div>
+                </div>
+              </div>
+
+              {/* Brand Name with Gradient */}
+              <h1 className="text-4xl font-black text-white mb-2 tracking-tight drop-shadow-2xl" style={{
+                textShadow: '0 2px 10px rgba(0,0,0,0.3), 0 0 30px rgba(255,255,255,0.3)'
+              }}>
+                ELOPIA Coffee
+              </h1>
+              <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md rounded-full px-6 py-2 border border-white/30">
+                <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                </svg>
+                <p className="text-sm font-bold text-white">Premium Ethiopian Coffee Experience</p>
+              </div>
+            </div>
+
+            {/* Welcome Message */}
+            <div className="text-center mb-4">
+              <div className="inline-block bg-gradient-to-r from-white/10 via-white/20 to-white/10 backdrop-blur-md rounded-2xl px-8 py-4 border border-white/30 shadow-xl">
+                <p className="text-white/90 text-sm font-semibold mb-1">Welcome to our menu</p>
+                <p className="text-2xl font-black text-white drop-shadow-lg">Select & Order</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Wave Design */}
+          <div className="absolute bottom-0 left-0 right-0">
+            <svg viewBox="0 0 1440 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
+              <path d="M0 48H1440V24C1440 24 1320 0 1080 0C840 0 720 48 480 48C240 48 120 24 0 24V48Z" fill="white" fillOpacity="0.1"/>
+              <path d="M0 48H1440V32C1440 32 1320 16 1080 16C840 16 720 48 480 48C240 48 120 32 0 32V48Z" fill="white" fillOpacity="0.2"/>
+              <path d="M0 48H1440V40C1440 40 1320 32 1080 32C840 32 720 48 480 48C240 48 120 40 0 40V48Z" fill="rgb(249, 250, 251)"/>
+            </svg>
           </div>
         </div>
+
+        <div className="px-4 lg:px-8">
 
         {/* Search Bar */}
         <div className="mb-4">
@@ -810,6 +875,7 @@ const CustomerMenuPage: React.FC = () => {
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* CSS Animations */}
@@ -840,6 +906,15 @@ const CustomerMenuPage: React.FC = () => {
 
         .animate-slide-down-fade {
           animation: slide-down-fade 0.5s ease-out;
+        }
+
+        @keyframes drift {
+          from {
+            transform: translate(0, 0);
+          }
+          to {
+            transform: translate(50px, 50px);
+          }
         }
 
         .scrollbar-hide::-webkit-scrollbar {
