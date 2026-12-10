@@ -319,14 +319,14 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const clearPaidOrders = async () => {
-    console.log('[OrderContext] 🔥🔥🔥 ULTRA AGGRESSIVE CLEAR: Clearing ALL completed/ready/preparing/paid orders!');
+    console.log('[OrderContext] 🔥🔥🔥 ULTRA AGGRESSIVE CLEAR: Clearing ALL ORDERS INCLUDING PENDING!');
     
     try {
-      // 🔥🔥🔥 ULTRA AGGRESSIVE FIX: DELETE EVERYTHING EXCEPT 'pending'
+      // 🔥🔥🔥 ULTRA AGGRESSIVE FIX: DELETE EVERYTHING - NO EXCEPTIONS!
       // This is called from Finance "Approve & Reset" button
-      // Delete: 'paid', 'completed', 'ready', 'preparing'
-      // Keep ONLY: 'pending' (new orders not yet processed)
+      // Delete: 'pending', 'paid', 'completed', 'ready', 'preparing' - EVERYTHING!
       const ordersToDelete = orders.filter((order) => 
+        order.status === 'pending' ||  // 🔥 NOW DELETING PENDING TOO!
         order.status === 'paid' ||
         order.status === 'completed' || 
         order.status === 'ready' || 
@@ -334,32 +334,34 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       );
       
       if (ordersToDelete.length === 0) {
-        console.log('[OrderContext] ✓ No orders to clear (no paid/completed/ready/preparing orders)');
+        console.log('[OrderContext] ✓ No orders to clear');
         return;
       }
       
-      console.log(`[OrderContext] 🔥 Found ${ordersToDelete.length} orders to DELETE AGGRESSIVELY`);
-      console.log('[OrderContext] 🔥 Deleting: paid, completed, ready, preparing');
-      console.log('[OrderContext] 🔥 Keeping ONLY: pending (new orders)');
+      console.log(`[OrderContext] 🔥🔥🔥 Found ${ordersToDelete.length} orders to DELETE EVERYTHING!`);
+      console.log('[OrderContext] 🔥 Deleting: pending, paid, completed, ready, preparing - ALL STATUSES!');
       
       // Delete each order via API
+      let deletedCount = 0;
       for (const order of ordersToDelete) {
         const orderId = order.id || order._id;
         try {
           const apiUrl = API_ENDPOINTS.orders || `${API_ENDPOINTS.base}/orders`;
           await axios.delete(`${apiUrl}/${orderId}`);
           console.log(`[OrderContext] ✓ Deleted order: ${order.orderNumber} (status: ${order.status})`);
+          deletedCount++;
         } catch (error) {
           console.error(`[OrderContext] ❌ Failed to delete order ${order.orderNumber}:`, error);
         }
       }
       
-      // Remove from local state - keep 'pending' AND 'paid' orders (cashier needs both!)
-      setOrders((prev) => prev.filter((order) => 
-        order.status === 'pending' || order.status === 'paid'
-      ));
+      // 🔥🔥🔥 AGGRESSIVE: Clear ALL orders from local state
+      setOrders([]);
       
-      console.log('[OrderContext] ✅ Cleared completed/ready/preparing orders, kept pending+paid for cashier');
+      // 🔥🔥🔥 FORCE REFRESH from API to ensure clean state
+      await fetchOrders();
+      
+      console.log(`[OrderContext] ✅✅✅ CLEARED ALL ${deletedCount} ORDERS - Waiter section should be empty now!`);
     } catch (error) {
       console.error('[OrderContext] ❌ Error clearing orders:', error);
     }
