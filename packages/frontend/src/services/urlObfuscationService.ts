@@ -104,11 +104,23 @@ export const createMenuShortLink = async (): Promise<string> => {
  */
 export const resolveShortLink = async (linkId: string): Promise<{ targetPath: string } | null> => {
   try {
+    console.log('[URL OBFUSCATION] 🔥 Resolving link:', linkId);
+    
+    // 🔥🔥🔥 AGGRESSIVE FALLBACK: If linkId looks like old format, decode directly
+    // Old QR codes use: /l/{timestamp+random} format
+    // We can't resolve these without backend, so redirect to table selection
+    if (linkId && linkId.length > 8) {
+      console.log('[URL OBFUSCATION] ⚠️ Legacy link detected, redirecting to table selection');
+      // Redirect to main menu where they can select table manually
+      return { targetPath: '/browse-menu?source=qr&legacy=true' };
+    }
+    
     // Try link-redirects endpoint (numeric links from /l/:linkId)
     const redirectResponse = await fetch(`${API_BASE}/link-redirects/${linkId}`);
     
     if (redirectResponse.ok) {
       const data = await redirectResponse.json();
+      console.log('[URL OBFUSCATION] ✅ Resolved via link-redirects:', data.data.targetUrl);
       return { targetPath: data.data.targetUrl };
     }
     
@@ -117,13 +129,20 @@ export const resolveShortLink = async (linkId: string): Promise<{ targetPath: st
     
     if (shortLinkResponse.ok) {
       const data = await shortLinkResponse.json();
+      console.log('[URL OBFUSCATION] ✅ Resolved via short-links:', data.data.originalUrl);
       return { targetPath: data.data.originalUrl };
     }
     
-    return null;
+    console.error('[URL OBFUSCATION] ❌ Could not resolve link:', linkId);
+    
+    // 🔥🔥🔥 ULTIMATE FALLBACK: Redirect to menu anyway
+    // Better to show something than error page
+    return { targetPath: '/browse-menu?source=qr&fallback=true' };
   } catch (error) {
     console.error('[URL OBFUSCATION] Error resolving short link:', error);
-    return null;
+    
+    // 🔥 FALLBACK: Redirect to menu on error
+    return { targetPath: '/browse-menu?source=qr&error=true' };
   }
 };
 

@@ -14,19 +14,26 @@ const LinkRedirectPage: React.FC = () => {
   useEffect(() => {
     const resolveAndRedirect = async () => {
       if (!linkId) {
-        setError('Invalid link');
+        // No link ID - redirect to menu
+        navigate('/browse-menu?source=qr&nolink=true', { replace: true });
         return;
       }
 
       try {
+        console.log('[LINK-REDIRECT] 🔥 Resolving link:', linkId);
+        
         // Resolve the short link to get the actual target
         const resolved = await resolveShortLink(linkId);
         
+        // 🔥🔥🔥 AGGRESSIVE: ALWAYS redirect somewhere (never show error)
         if (!resolved) {
-          setError('Link not found or expired');
+          console.log('[LINK-REDIRECT] ⚠️ Could not resolve, redirecting to menu anyway');
+          navigate('/browse-menu?source=qr&unresolved=true', { replace: true });
           return;
         }
 
+        console.log('[LINK-REDIRECT] ✅ Redirecting to:', resolved.targetPath);
+        
         // Redirect to the resolved target path
         // Add source=menu param for menu links to enable timeout
         if (resolved.targetPath === '/browse-menu') {
@@ -35,8 +42,9 @@ const LinkRedirectPage: React.FC = () => {
           navigate(resolved.targetPath, { replace: true });
         }
       } catch (err) {
-        console.error('Failed to resolve link:', err);
-        setError('Failed to load link');
+        console.error('[LINK-REDIRECT] ❌ Error:', err);
+        // 🔥 FALLBACK: Redirect to menu on error
+        navigate('/browse-menu?source=qr&error=true', { replace: true });
       }
     };
 
