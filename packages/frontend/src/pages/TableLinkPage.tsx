@@ -339,7 +339,7 @@ const TableLinkPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-gray-50 to-slate-50 flex items-center justify-center overflow-hidden relative">
+    <div className="min-h-screen bg-gradient-to-br from-white via-gray-50 to-slate-50 overflow-y-auto relative">
       {/* Subtle Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0" style={{
@@ -351,35 +351,35 @@ const TableLinkPage: React.FC = () => {
       {/* Decorative Elements */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-400 via-orange-500 to-orange-400"></div>
 
-      {/* Main Content Container - Centered, No Scroll */}
-      <div className="relative z-10 w-full max-w-3xl px-6 flex flex-col items-center justify-center">
+      {/* Main Content Container - Scrollable, Compact Spacing */}
+      <div className="relative z-10 w-full max-w-3xl px-6 py-6 mx-auto flex flex-col items-center">
         
-        {/* 🏆 ELOPIA COFFEE LOGO - EXPANDED HORIZONTALLY */}
-        <div className="mt-8 mb-12 animate-fade-in">
+        {/* 🏆 ELOPIA COFFEE LOGO - COMPACT */}
+        <div className="mb-6 animate-fade-in">
           <div className="flex justify-center items-center">
-            <div className="relative w-full max-w-2xl px-4">
+            <div className="relative w-full max-w-md px-4">
               {/* Subtle glow effect */}
-              <div className="absolute inset-0 bg-gradient-to-r from-orange-300 via-orange-400 to-orange-300 rounded-3xl blur-3xl opacity-20 animate-pulse"></div>
-              {/* Logo container - wider aspect ratio */}
-              <div className="relative bg-gray-50 rounded-3xl p-8">
-                <div className="w-full h-64 md:h-80">
-                  <ElopiaLogo size="xl" className="!w-full !h-full" />
+              <div className="absolute inset-0 bg-gradient-to-r from-orange-300 via-orange-400 to-orange-300 rounded-2xl blur-2xl opacity-20 animate-pulse"></div>
+              {/* Logo container - compact */}
+              <div className="relative bg-gray-50 rounded-2xl p-4">
+                <div className="w-full h-40">
+                  <ElopiaLogo size="lg" className="!w-full !h-full" />
                 </div>
               </div>
             </div>
           </div>
           {/* Brand name */}
-          <div className="text-center mt-6">
-            <h2 className="text-3xl md:text-4xl font-black bg-gradient-to-r from-orange-700 via-orange-600 to-orange-700 bg-clip-text text-transparent">
+          <div className="text-center mt-3">
+            <h2 className="text-2xl font-black bg-gradient-to-r from-orange-700 via-orange-600 to-orange-700 bg-clip-text text-transparent">
               ELOPIA Coffee
             </h2>
-            <p className="text-sm md:text-base text-gray-600 font-medium mt-2">Premium Ethiopian Coffee Experience</p>
+            <p className="text-xs text-gray-600 font-medium mt-1">Premium Ethiopian Coffee Experience</p>
           </div>
         </div>
 
-        {/* Welcome Text with Animation */}
-        <div className="text-center mb-10 space-y-6">
-          <h1 className="text-6xl md:text-7xl font-black bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 bg-clip-text text-transparent animate-slide-down" style={{
+        {/* Welcome Text with Animation - COMPACT */}
+        <div className="text-center mb-6 space-y-3">
+          <h1 className="text-4xl font-black bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 bg-clip-text text-transparent animate-slide-down" style={{
             animation: 'slideDown 0.8s ease-out, fadeIn 0.8s ease-out',
             textShadow: '0 2px 4px rgba(0,0,0,0.1)'
           }}>
@@ -388,24 +388,24 @@ const TableLinkPage: React.FC = () => {
           <div className="inline-block animate-fade-in-delay" style={{
             animation: 'fadeIn 1s ease-out 0.3s backwards'
           }}>
-            <p className="text-xl md:text-2xl font-semibold text-gray-600 mb-3">Your Table</p>
-            <div className="text-5xl md:text-6xl font-black bg-gradient-to-r from-orange-500 via-orange-500 to-orange-600 bg-clip-text text-transparent">
+            <p className="text-base font-semibold text-gray-600 mb-2">Your Table</p>
+            <div className="text-4xl font-black bg-gradient-to-r from-orange-500 via-orange-500 to-orange-600 bg-clip-text text-transparent">
               {selectedTable.number}
             </div>
           </div>
         </div>
 
-        {/* Status Indicator - Minimal & Elegant */}
-        <div className="mb-14 animate-fade-in-delay-2" style={{
+        {/* Status Indicator - Minimal & Elegant - COMPACT */}
+        <div className="mb-6 animate-fade-in-delay-2" style={{
           animation: 'fadeIn 1s ease-out 0.6s backwards'
         }}>
-          <div className={`inline-flex items-center gap-3 px-10 py-5 rounded-full font-bold text-xl shadow-xl border-2 ${
+          <div className={`inline-flex items-center gap-2 px-6 py-3 rounded-full font-bold text-base shadow-lg border-2 ${
             selectedTable.status === 'available' ? 'bg-orange-50 text-orange-700 border-orange-200' :
             selectedTable.status === 'call-pending' ? 'bg-orange-50 text-orange-700 border-orange-200' :
             selectedTable.status === 'call-accepted' ? 'bg-orange-50 text-orange-700 border-orange-200' :
             'bg-gray-50 text-gray-700 border-gray-200'
           }`}>
-            <span className={`w-4 h-4 rounded-full ${
+            <span className={`w-3 h-3 rounded-full ${
               selectedTable.status === 'call-pending' ? 'animate-pulse' : ''
             } ${
               selectedTable.status === 'available' ? 'bg-orange-500' :
@@ -417,16 +417,16 @@ const TableLinkPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Action Buttons - Professional & Prominent */}
-        <div className="w-full max-w-md animate-scale-in space-y-4" style={{
+        {/* Action Buttons - Professional & Prominent - COMPACT */}
+        <div className="w-full max-w-md animate-scale-in space-y-3" style={{
           animation: 'scaleIn 0.6s ease-out 0.9s backwards'
         }}>
           {(selectedTable.status === 'available' || selectedTable.status === 'occupied') && (
             <>
-              {/* Call Waiter Button */}
+              {/* Call Waiter Button - COMPACT */}
               <button
                 onClick={handleCallWaiter}
-                className="group relative w-full overflow-hidden rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105 active:scale-95"
+                className="group relative w-full overflow-hidden rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95"
               >
                 {/* Gradient Background */}
                 <div className="absolute inset-0 bg-gradient-to-br from-orange-500 via-orange-500 to-orange-600"></div>
@@ -436,37 +436,37 @@ const TableLinkPage: React.FC = () => {
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent transform -skew-x-12 animate-shine"></div>
                 </div>
 
-                {/* Button Content */}
-                <div className="relative px-12 py-10 flex flex-col items-center gap-5">
-                  <div className="text-8xl transform group-hover:scale-110 transition-transform duration-300 filter drop-shadow-2xl">
+                {/* Button Content - COMPACT */}
+                <div className="relative px-8 py-6 flex flex-col items-center gap-3">
+                  <div className="text-5xl transform group-hover:scale-110 transition-transform duration-300 filter drop-shadow-lg">
                     🔔
                   </div>
                   <div className="text-center">
-                    <p className="text-4xl font-black text-white mb-2 drop-shadow-lg">
+                    <p className="text-2xl font-black text-white mb-1 drop-shadow-md">
                       Call Waiter
                     </p>
-                    <p className="text-base text-white/90 font-semibold">
+                    <p className="text-sm text-white/90 font-semibold">
                       Tap for assistance
                     </p>
                   </div>
                 </div>
               </button>
 
-              {/* Menu Show Button - Minimal & Professional */}
+              {/* Menu Show Button - Minimal & Professional - COMPACT */}
               <button
                 onClick={() => window.open('/browse-menu', '_blank')}
-                className="group relative w-full overflow-hidden rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-102 active:scale-98"
+                className="group relative w-full overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-102 active:scale-98"
               >
                 {/* Gradient Background - Teal */}
                 <div className="absolute inset-0 bg-gradient-to-r from-orange-600 to-orange-600"></div>
                 
                 {/* Button Content - Compact */}
-                <div className="relative px-8 py-5 flex items-center justify-center gap-4">
-                  <div className="text-3xl transform group-hover:scale-110 transition-transform duration-300">
+                <div className="relative px-6 py-4 flex items-center justify-center gap-3">
+                  <div className="text-2xl transform group-hover:scale-110 transition-transform duration-300">
                     📖
                   </div>
                   <div className="text-center">
-                    <p className="text-xl font-bold text-white">
+                    <p className="text-lg font-bold text-white">
                       View Menu
                     </p>
                   </div>
@@ -476,20 +476,20 @@ const TableLinkPage: React.FC = () => {
           )}
 
           {selectedTable.status === 'call-pending' && (
-            <div className="relative w-full rounded-3xl shadow-2xl overflow-hidden border-4 border-orange-300">
+            <div className="relative w-full rounded-2xl shadow-xl overflow-hidden border-4 border-orange-300">
               <div className="absolute inset-0 bg-gradient-to-br from-orange-400 to-orange-500 animate-pulse"></div>
-              <div className="relative px-12 py-10 flex flex-col items-center gap-5">
+              <div className="relative px-8 py-6 flex flex-col items-center gap-3">
                 <div className="relative">
                   <div className="absolute inset-0 animate-ping">
-                    <div className="w-24 h-24 rounded-full bg-orange-200/60"></div>
+                    <div className="w-16 h-16 rounded-full bg-orange-200/60"></div>
                   </div>
-                  <div className="relative text-8xl filter drop-shadow-2xl">⏳</div>
+                  <div className="relative text-5xl filter drop-shadow-lg">⏳</div>
                 </div>
                 <div className="text-center">
-                  <p className="text-4xl font-black text-white mb-2 drop-shadow-lg">
+                  <p className="text-2xl font-black text-white mb-1 drop-shadow-md">
                     Calling Waiter...
                   </p>
-                  <p className="text-base text-white/90 font-semibold">
+                  <p className="text-sm text-white/90 font-semibold">
                     Please wait a moment
                   </p>
                 </div>
@@ -498,23 +498,23 @@ const TableLinkPage: React.FC = () => {
           )}
 
           {selectedTable.status === 'call-accepted' && (
-            <div className="relative w-full rounded-3xl shadow-2xl overflow-hidden border-4 border-orange-300">
+            <div className="relative w-full rounded-2xl shadow-xl overflow-hidden border-4 border-orange-300">
               <div className="absolute inset-0 bg-gradient-to-br from-orange-400 to-orange-500"></div>
-              <div className="relative px-12 py-10 flex flex-col items-center gap-5">
-                <div className="text-8xl animate-bounce filter drop-shadow-2xl">✓</div>
+              <div className="relative px-8 py-6 flex flex-col items-center gap-3">
+                <div className="text-5xl animate-bounce filter drop-shadow-lg">✓</div>
                 <div className="text-center">
-                  <p className="text-4xl font-black text-white mb-2 drop-shadow-lg">
+                  <p className="text-2xl font-black text-white mb-1 drop-shadow-md">
                     Waiter On The Way!
                   </p>
-                  <p className="text-base text-white/90 font-semibold">
+                  <p className="text-sm text-white/90 font-semibold">
                     Someone will be right with you
                   </p>
-                  <p className="text-sm text-white/80 font-medium mt-2">
+                  <p className="text-xs text-white/80 font-medium mt-1">
                     Resetting in 5 seconds...
                   </p>
                 </div>
                 
-                {/* Manual Reset Button */}
+                {/* Manual Reset Button - COMPACT */}
                 <button
                   onClick={async () => {
                     try {
@@ -567,7 +567,7 @@ const TableLinkPage: React.FC = () => {
                       console.error('[MANUAL-RESET] ❌ Error:', error);
                     }
                   }}
-                  className="mt-4 px-8 py-3 bg-white hover:bg-gray-100 text-orange-600 font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all text-lg border-2 border-orange-200"
+                  className="mt-3 px-6 py-2 bg-white hover:bg-gray-100 text-orange-600 font-bold rounded-xl shadow-md hover:shadow-lg transition-all text-base border-2 border-orange-200"
                 >
                   🔄 Reset Now
                 </button>
@@ -576,25 +576,25 @@ const TableLinkPage: React.FC = () => {
           )}
         </div>
 
-        {/* Subtle Footer Info */}
-        <div className="mt-14 animate-fade-in-delay-3" style={{
+        {/* Subtle Footer Info - COMPACT */}
+        <div className="mt-6 mb-4 animate-fade-in-delay-3" style={{
           animation: 'fadeIn 1s ease-out 1.2s backwards'
         }}>
-          <div className="flex items-center gap-3 px-6 py-3 bg-white rounded-full shadow-md border border-gray-200">
-            <span className="w-3 h-3 rounded-full bg-orange-500 animate-pulse shadow-lg shadow-orange-500/50"></span>
-            <p className="text-base text-gray-700 font-semibold">Service Available</p>
+          <div className="flex items-center gap-2 px-5 py-2 bg-white rounded-full shadow-md border border-gray-200">
+            <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse shadow-md shadow-orange-500/50"></span>
+            <p className="text-sm text-gray-700 font-semibold">Service Available</p>
           </div>
         </div>
       </div>
 
-      {/* Success Toast */}
+      {/* Success Toast - COMPACT */}
       {showCallConfirmation && (
-        <div className="fixed top-8 left-1/2 transform -translate-x-1/2 z-50 animate-slide-down-fade">
-          <div className="bg-orange-500 text-white px-10 py-5 rounded-2xl shadow-2xl flex items-center gap-5 border-2 border-orange-600">
-            <div className="text-4xl">✓</div>
+        <div className="fixed top-6 left-1/2 transform -translate-x-1/2 z-50 animate-slide-down-fade">
+          <div className="bg-orange-500 text-white px-6 py-3 rounded-xl shadow-xl flex items-center gap-3 border-2 border-orange-600">
+            <div className="text-2xl">✓</div>
             <div>
-              <p className="font-black text-xl">Request Sent!</p>
-              <p className="text-base text-orange-100 font-medium">Your waiter has been notified</p>
+              <p className="font-black text-base">Request Sent!</p>
+              <p className="text-sm text-orange-100 font-medium">Your waiter has been notified</p>
             </div>
           </div>
         </div>
