@@ -92,9 +92,12 @@ app.get('/health', (req: Request, res: Response) => {
 import authRoutes from './routes/authRoutes';
 import financeTransactionRoutes from './routes/financeTransactionRoutes';
 import menuItemRoutes from './routes/menuItemRoutes'; // 🔥 NEW: Menu items MongoDB route
+import linkRedirectRoutes from './routes/linkRedirectRoutes'; // 🔥 NEW: QR code link routes
 app.use('/api/auth', authRoutes); // 🔥 Use real auth routes
 app.use('/api/waiter-calls', waiterCallsRoutes);
 app.use('/api/waiter-notifications', waiterNotificationsRoutes); // 🔥 NEW: Ready order notifications
+app.use('/api/link-redirects', linkRedirectRoutes); // 🔥 NEW: QR code redirects
+app.use('/api/short-links', linkRedirectRoutes); // 🔥 NEW: Short link handling (same router)
 app.use('/api/finance/transactions', financeTransactionRoutes); // 🔥 NEW: Finance transactions
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/settings', settingsRoutes);
