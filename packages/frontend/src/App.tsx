@@ -78,6 +78,10 @@ const AppContent: React.FC = () => {
             
             {/* Short link redirects - hide domain from address bar */}
             <Route path="/l/:linkId" element={<LinkRedirectPage />} />
+            
+            {/* Customer menu for QR code scans */}
+            <Route path="/m/:tableData" element={<CustomerMenuPage />} />
+            <Route path="/customer-menu/:tableData" element={<CustomerMenuPage />} />
             <Route path="/m/:shortCode" element={<LinkRedirectPage />} />
             
             <Route path="/table/:tableId" element={<CustomersPage />} />

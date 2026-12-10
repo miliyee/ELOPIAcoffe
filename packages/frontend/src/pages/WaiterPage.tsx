@@ -1751,33 +1751,86 @@ const WaiterPage: React.FC = () => {
             {/* Calls List - Compact */}
             {filteredWaiterCalls.length > 0 ? (
               <div className="space-y-2 lg:space-y-3">
-                {filteredWaiterCalls.map((call) => (
-                  <div
-                    key={call.id}
-                    className="bg-white border border-orange-300 rounded-lg p-2 flex items-center gap-2 shadow-sm animate-pulse-slow lg:border-2 lg:rounded-xl lg:p-4 lg:gap-4"
-                  >
-                    <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-orange-400 to-orange-500 flex items-center justify-center shadow lg:w-12 lg:h-12">
-                      <svg className="w-4 h-4 text-white lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
-                      </svg>
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <p className="font-black text-sm text-gray-900 lg:text-xl">Table {call.tableNumber}</p>
-                      <p className="text-[8px] text-gray-600 font-medium lg:text-xs">{call.timestamp}</p>
-                    </div>
-
-                    <button
-                      onClick={() => handleAcceptCall(call.id)}
-                      className="px-3 py-1.5 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-lg flex items-center gap-1 transition-all shadow-sm font-bold text-[9px] lg:px-5 lg:py-2.5 lg:gap-2 lg:text-sm lg:rounded-xl"
+                {filteredWaiterCalls.map((call) => {
+                  // Check if this is a customer order
+                  const isCustomerOrder = call.status === 'order-placed' && call.orderDetails;
+                  const orderDetails = call.orderDetails;
+                  
+                  return (
+                    <div
+                      key={call.id}
+                      className={clsx(
+                        "bg-white border rounded-lg p-2 flex items-center gap-2 shadow-sm lg:border-2 lg:rounded-xl lg:p-4 lg:gap-4",
+                        isCustomerOrder 
+                          ? "border-green-400 animate-pulse-slow bg-gradient-to-r from-green-50 to-orange-50" 
+                          : "border-orange-300 animate-pulse-slow"
+                      )}
                     >
-                      <svg className="w-2.5 h-2.5 lg:w-4 lg:h-4" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                      Accept
-                    </button>
-                  </div>
-                ))}
+                      <div className={clsx(
+                        "flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center shadow lg:w-12 lg:h-12",
+                        isCustomerOrder
+                          ? "bg-gradient-to-br from-green-400 to-green-500"
+                          : "bg-gradient-to-br from-orange-400 to-orange-500"
+                      )}>
+                        {isCustomerOrder ? (
+                          <svg className="w-4 h-4 text-white lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                            <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.001a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.001a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+                          </svg>
+                        ) : (
+                          <svg className="w-4 h-4 text-white lg:w-6 lg:h-6" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                          </svg>
+                        )}
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        {isCustomerOrder ? (
+                          <>
+                            <div className="flex items-center gap-2 mb-1">
+                              <p className="font-black text-sm text-gray-900 lg:text-xl">Table {call.tableNumber}</p>
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[8px] font-bold bg-green-100 text-green-700 lg:text-xs lg:px-3 lg:py-1">
+                                📋 ORDER
+                              </span>
+                            </div>
+                            {orderDetails && (
+                              <>
+                                <p className="text-[9px] text-gray-700 font-bold lg:text-sm mb-0.5">
+                                  Order {orderDetails.orderNumber} • {orderDetails.totalAmount?.toFixed(0)} ብር
+                                </p>
+                                <p className="text-[8px] text-gray-600 font-medium lg:text-xs line-clamp-1">
+                                  {orderDetails.items?.slice(0, 2).map((item: any) => `${item.quantity}x ${item.name}`).join(', ')}
+                                  {orderDetails.items?.length > 2 && ` +${orderDetails.items.length - 2} more`}
+                                </p>
+                              </>
+                            )}
+                            <p className="text-[7px] text-gray-500 font-medium lg:text-[10px] mt-0.5">{call.timestamp}</p>
+                          </>
+                        ) : (
+                          <>
+                            <p className="font-black text-sm text-gray-900 lg:text-xl">Table {call.tableNumber}</p>
+                            <p className="text-[8px] text-gray-600 font-medium lg:text-xs">{call.timestamp}</p>
+                          </>
+                        )}
+                      </div>
+
+                      <button
+                        onClick={() => handleAcceptCall(call.id)}
+                        className={clsx(
+                          "px-3 py-1.5 rounded-lg flex items-center gap-1 transition-all shadow-sm font-bold text-[9px] lg:px-5 lg:py-2.5 lg:gap-2 lg:text-sm lg:rounded-xl",
+                          isCustomerOrder
+                            ? "bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white"
+                            : "bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white"
+                        )}
+                      >
+                        <svg className="w-2.5 h-2.5 lg:w-4 lg:h-4" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                        Accept
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             ) : (
               <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg border border-gray-200 p-6 text-center lg:rounded-xl lg:p-10">

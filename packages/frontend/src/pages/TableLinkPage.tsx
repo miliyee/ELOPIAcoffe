@@ -454,11 +454,11 @@ const TableLinkPage: React.FC = () => {
 
               {/* Menu Show Button - Minimal & Professional - COMPACT */}
               <button
-                onClick={() => window.open('/browse-menu', '_blank')}
+                onClick={() => navigate(`/m/${tableData}`, { state: { tableId: selectedTable.id, tableNumber: selectedTable.number } })}
                 className="group relative w-full overflow-hidden rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-102 active:scale-98"
               >
-                {/* Gradient Background - Teal */}
-                <div className="absolute inset-0 bg-gradient-to-r from-orange-600 to-orange-600"></div>
+                {/* Gradient Background */}
+                <div className="absolute inset-0 bg-gradient-to-r from-green-500 to-green-600"></div>
                 
                 {/* Button Content - Compact */}
                 <div className="relative px-6 py-4 flex items-center justify-center gap-3">
@@ -467,7 +467,7 @@ const TableLinkPage: React.FC = () => {
                   </div>
                   <div className="text-center">
                     <p className="text-lg font-bold text-white">
-                      View Menu
+                      View Menu & Order
                     </p>
                   </div>
                 </div>

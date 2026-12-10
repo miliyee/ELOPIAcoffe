@@ -1,390 +1,776 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
+import { useMenuContext, MenuItem } from '../contexts/MenuContext';
+import { useOrderContext } from '../contexts/OrderContext';
+import { useTableStore } from '../store/tableStore';
+import clsx from 'clsx';
 import { ElopiaLogo } from '../components/ElopiaLogo';
-import { useMenuContext } from '../contexts/MenuContext';
 
-interface MenuItem {
-  id: string;
-  categoryId: string;
-  name: string;
-  description?: string;
-  price: number;
-  image?: string;
-  available?: boolean;
-  isAvailable?: boolean;
-  preparationTime?: number;
-  isVegetarian?: boolean;
-  isSpicy?: boolean;
-  rating?: number;
+interface MenuItemWithDetails extends MenuItem {
+  ingredients?: string[];
+  allergens?: string[];
+  calories?: number;
+}
+
+interface CartItem extends MenuItemWithDetails {
+  quantity: number;
+  selectedOption?: string;
+}
+
+interface LocationState {
+  tableId?: string;
+  tableNumber?: string;
 }
 
 const CustomerMenuPage: React.FC = () => {
-  // 🔥 Use MenuContext for API-based menu loading
-  const { items: menuItems, loading } = useMenuContext();
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { tableData } = useParams<{ tableData: string }>();
+  const locationState = location.state as LocationState;
+  
+  const menuContextItems = useMenuContext().items;
+  const { addOrder } = useOrderContext();
+  
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [menuItems, setMenuItems] = useState<MenuItemWithDetails[]>([]);
+  const [filteredItems, setFilteredItems] = useState<MenuItemWithDetails[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [showCart, setShowCart] = useState(false);
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [showOrderSuccess, setShowOrderSuccess] = useState(false);
+  
+  // Extract table info from URL params
+  const [tableInfo, setTableInfo] = useState<{ tableId: string; tableNumber: string }>({
+    tableId: '',
+    tableNumber: ''
+  });
 
-  // All timeout logic removed - customers can browse indefinitely
-
-  // Log when menu items change
+  // Parse table data from URL
   useEffect(() => {
-    console.log('🔥 [CustomerMenu] Menu items loaded from API:', menuItems.length);
-  }, [menuItems]);
+    if (tableData) {
+      try {
+        const decodedData = atob(tableData);
+        const table = JSON.parse(decodedData);
+        setTableInfo({
+          tableId: table.id,
+          tableNumber: table.number
+        });
+        // Store in localStorage for Call Waiter button
+        localStorage.setItem('recent-table', JSON.stringify({ id: table.id, number: table.number }));
+        console.log('[CustomerMenu] 📍 Table decoded:', table.number);
+      } catch (error) {
+        console.error('[CustomerMenu] Error decoding table:', error);
+        // Fallback: check URL params
+        const params = new URLSearchParams(window.location.search);
+        const tableParam = params.get('table');
+        const tableIdParam = params.get('tableId');
+        if (tableParam && tableIdParam) {
+          setTableInfo({ tableId: tableIdParam, tableNumber: tableParam });
+        }
+      }
+    }
+  }, [tableData]);
 
   // Custom categories
   const customCategories = [
-    { 
-      id: 'All', 
-      name: 'All Items', 
-      icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-          <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-        </svg>
-      ),
-      color: 'from-orange-500 to-orange-500' 
-    },
-    { 
-      id: 'hot-drink', 
-      name: 'Hot Drinks', 
-      icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-          <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
-        </svg>
-      ),
-      color: 'from-orange-500 to-orange-500' 
-    },
-    { 
-      id: 'ice-drink', 
-      name: 'Ice Drinks', 
-      icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-          <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clipRule="evenodd" />
-        </svg>
-      ),
-      color: 'from-orange-500 to-orange-500' 
-    },
-    { 
-      id: 'juice', 
-      name: 'Juices', 
-      icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-          <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
-        </svg>
-      ),
-      color: 'from-orange-500 to-orange-500' 
-    },
-    { 
-      id: 'food', 
-      name: 'Food', 
-      icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-          <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
-          <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.5 6a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-5 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-2 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm5 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" clipRule="evenodd" />
-        </svg>
-      ),
-      color: 'from-red-500 to-orange-500' 
-    },
-    { 
-      id: 'soft-drink', 
-      name: 'Soft Drink', 
-      icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-          <path fillRule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm1 2a1 1 0 000 2h6a1 1 0 100-2H7zm6 7a1 1 0 011 1v3a1 1 0 11-2 0v-3a1 1 0 011-1zm-3 3a1 1 0 100 2 1 1 0 000-2zm-4 1a1 1 0 112 0 1 1 0 01-2 0zm1-5a1 1 0 100 2 1 1 0 000-2zm3 1a1 1 0 112 0 1 1 0 01-2 0z" clipRule="evenodd" />
-        </svg>
-      ),
-      color: 'from-blue-500 to-cyan-500' 
-    },
-    { 
-      id: 'extra', 
-      name: 'Extra', 
-      icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-          <path d="M10 3.5a1.5 1.5 0 013 0V4a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-.5a1.5 1.5 0 000 3h.5a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-.5a1.5 1.5 0 00-3 0v.5a1 1 0 01-1 1H6a1 1 0 01-1-1v-3a1 1 0 00-1-1h-.5a1.5 1.5 0 010-3H4a1 1 0 001-1V6a1 1 0 011-1h3a1 1 0 001-1v-.5z" />
-        </svg>
-      ),
-      color: 'from-purple-500 to-pink-500' 
-    },
-    { 
-      id: 'coffee-powder', 
-      name: 'Coffee Powder', 
-      icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-          <path fillRule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm3.293 1.293a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 01-1.414-1.414L7.586 10 5.293 7.707a1 1 0 010-1.414zM11 12a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
-        </svg>
-      ),
-      color: 'from-amber-600 to-orange-600' 
-    },
-    { 
-      id: 'traditional', 
-      name: 'Traditional', 
-      icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-          <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z" />
-        </svg>
-      ),
-      color: 'from-green-600 to-teal-600' 
-    },
+    { id: 'hot-drink', name: 'Hot Drink', icon: '☕' },
+    { id: 'ice-drink', name: 'Ice Drink', icon: '🧊' },
+    { id: 'juice', name: 'Juice', icon: '🧃' },
+    { id: 'food', name: 'Food', icon: '🍽️' },
+    { id: 'soft-drink', name: 'Soft Drink', icon: '🥤' },
+    { id: 'extra', name: 'Extra', icon: '➕' },
+    { id: 'coffee-powder', name: 'Coffee Powder', icon: '📦' },
+    { id: 'traditional', name: 'Traditional', icon: '🏺' },
   ];
 
-  // Filter items based on category and search
-  const filteredItems = menuItems.filter((item) => {
-    const matchesCategory = selectedCategory === 'All' || item.categoryId === selectedCategory;
-    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         (item.description && item.description.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesCategory && matchesSearch && item.isAvailable !== false;
-  });
+  useEffect(() => {
+    const loadMenuItems = async () => {
+      try {
+        setLoading(true);
+        const itemsWithDetails = menuContextItems.map((item: MenuItem) => ({
+          ...item,
+        }));
+        setMenuItems(itemsWithDetails);
+        setFilteredItems(itemsWithDetails);
+      } catch (error) {
+        console.error('Error loading menu items:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadMenuItems();
+  }, [menuContextItems]);
+
+  useEffect(() => {
+    let filtered = menuItems;
+    if (selectedCategory) {
+      filtered = filtered.filter((item) => item.categoryId === selectedCategory);
+    }
+    if (searchQuery) {
+      filtered = filtered.filter(
+        (item) =>
+          item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          item.description.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    setFilteredItems(filtered);
+  }, [selectedCategory, searchQuery, menuItems]);
+
+  const handleAddToCart = (item: MenuItemWithDetails) => {
+    if (item.options && item.options.trim()) {
+      const selectedOption = selectedOptions[item.id];
+      if (!selectedOption) {
+        alert('⚠️ Please select an option first!');
+        return;
+      }
+      
+      // Check if item with same option already in cart
+      const existingIndex = cartItems.findIndex(
+        ci => ci.id === item.id && ci.selectedOption === selectedOption
+      );
+      
+      if (existingIndex >= 0) {
+        // Increase quantity
+        const updated = [...cartItems];
+        updated[existingIndex].quantity += 1;
+        setCartItems(updated);
+      } else {
+        // Add new item
+        setCartItems([...cartItems, { ...item, quantity: 1, selectedOption }]);
+      }
+      
+      // Reset selection
+      setSelectedOptions(prev => ({ ...prev, [item.id]: '' }));
+    } else {
+      // No options - check if already in cart
+      const existingIndex = cartItems.findIndex(ci => ci.id === item.id);
+      if (existingIndex >= 0) {
+        const updated = [...cartItems];
+        updated[existingIndex].quantity += 1;
+        setCartItems(updated);
+      } else {
+        setCartItems([...cartItems, { ...item, quantity: 1 }]);
+      }
+    }
+  };
+
+  const handleRemoveFromCart = (index: number) => {
+    setCartItems(cartItems.filter((_, i) => i !== index));
+  };
+
+  const handleUpdateQuantity = (index: number, delta: number) => {
+    const updated = [...cartItems];
+    updated[index].quantity += delta;
+    if (updated[index].quantity <= 0) {
+      setCartItems(cartItems.filter((_, i) => i !== index));
+    } else {
+      setCartItems(updated);
+    }
+  };
+
+  const handlePlaceOrder = async () => {
+    if (isProcessing) return;
+    if (cartItems.length === 0) {
+      alert('Cart is empty');
+      return;
+    }
+    
+    if (!tableInfo.tableId || !tableInfo.tableNumber) {
+      alert('⚠️ Table information not found. Please scan QR code again.');
+      return;
+    }
+    
+    setIsProcessing(true);
+    
+    try {
+      console.log('[CustomerMenu] 🛒 Placing order for table:', tableInfo.tableNumber);
+      
+      // Find assigned waiter for this table
+      const waiterTableAssignments = (() => {
+        try {
+          const saved = localStorage.getItem('restaurant-waiter-assignments');
+          return saved ? JSON.parse(saved) : {};
+        } catch (error) {
+          console.error('[CustomerMenu] Error loading assignments:', error);
+          return {};
+        }
+      })();
+      
+      let assignedWaiterId: string | null = null;
+      for (const [waiterId, tableIds] of Object.entries(waiterTableAssignments)) {
+        if ((tableIds as string[]).includes(tableInfo.tableId)) {
+          assignedWaiterId = waiterId;
+          break;
+        }
+      }
+      
+      console.log('[CustomerMenu] 🔍 Assigned waiter ID:', assignedWaiterId || 'NONE');
+      
+      const orderTimestamp = Date.now();
+      const orderNumberBase = String(orderTimestamp).slice(-4);
+      
+      // Split items by kitchen
+      const kitchen1Categories = ['hot-drink', 'ice-drink', 'juice', 'soft-drink', 'extra', 'coffee-powder'];
+      const kitchen2Categories = ['food', 'traditional'];
+      
+      const kitchen1Items: any[] = [];
+      const kitchen2Items: any[] = [];
+      
+      cartItems.forEach((cartItem) => {
+        const categoryId = cartItem.categoryId || '';
+        const orderItem = {
+          id: cartItem.id,
+          name: cartItem.selectedOption ? `${cartItem.name} (${cartItem.selectedOption})` : cartItem.name,
+          price: cartItem.price,
+          quantity: cartItem.quantity,
+          categoryId: categoryId,
+        };
+        
+        if (kitchen1Categories.includes(categoryId)) {
+          kitchen1Items.push(orderItem);
+        } else if (kitchen2Categories.includes(categoryId)) {
+          kitchen2Items.push(orderItem);
+        } else {
+          kitchen1Items.push(orderItem);
+        }
+      });
+      
+      const totalAmount = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      
+      // Create kitchen orders
+      const kitchenOrders = [];
+      
+      if (kitchen1Items.length > 0) {
+        const kitchen1Order = {
+          id: `order-${orderTimestamp}-k1`,
+          orderNumber: `#${orderNumberBase}K1`,
+          tableId: tableInfo.tableId,
+          tableNumber: tableInfo.tableNumber,
+          items: kitchen1Items,
+          totalAmount: kitchen1Items.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+          status: 'preparing' as const,
+          priority: 'medium' as const,
+          createdAt: new Date(orderTimestamp),
+          createdBy: assignedWaiterId || 'customer',
+          createdByName: assignedWaiterId ? 'Customer Order' : 'Walk-in Customer',
+          assignedKitchen: 'kitchen1',
+          customerOrder: true, // Mark as customer order
+          assignedWaiterId: assignedWaiterId, // Link to waiter
+        };
+        kitchenOrders.push(kitchen1Order);
+      }
+      
+      if (kitchen2Items.length > 0) {
+        const kitchen2Order = {
+          id: `order-${orderTimestamp}-k2`,
+          orderNumber: `#${orderNumberBase}K2`,
+          tableId: tableInfo.tableId,
+          tableNumber: tableInfo.tableNumber,
+          items: kitchen2Items,
+          totalAmount: kitchen2Items.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+          status: 'preparing' as const,
+          priority: 'medium' as const,
+          createdAt: new Date(orderTimestamp),
+          createdBy: assignedWaiterId || 'customer',
+          createdByName: assignedWaiterId ? 'Customer Order' : 'Walk-in Customer',
+          assignedKitchen: 'kitchen2',
+          customerOrder: true,
+          assignedWaiterId: assignedWaiterId,
+        };
+        kitchenOrders.push(kitchen2Order);
+      }
+      
+      // Send kitchen orders
+      for (const order of kitchenOrders) {
+        await addOrder(order);
+        console.log(`[CustomerMenu] ✅ Sent to ${order.assignedKitchen}:`, order.orderNumber);
+      }
+      
+      // Create waiter notification via waiter-calls API
+      if (assignedWaiterId) {
+        const waiterNotification = {
+          id: `customer-order-${orderTimestamp}`,
+          tableId: tableInfo.tableId,
+          tableNumber: tableInfo.tableNumber,
+          status: 'order-placed',
+          timestamp: new Date().toLocaleTimeString(),
+          assignedWaiterId: assignedWaiterId,
+          orderDetails: {
+            items: cartItems.map(item => ({
+              name: item.selectedOption ? `${item.name} (${item.selectedOption})` : item.name,
+              quantity: item.quantity,
+              price: item.price
+            })),
+            totalAmount: totalAmount,
+            orderNumber: `#${orderNumberBase}`
+          }
+        };
+        
+        try {
+          const response = await fetch('/api/waiter-calls', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(waiterNotification),
+          });
+          
+          if (response.ok) {
+            console.log('[CustomerMenu] ✅ Waiter notified');
+          }
+        } catch (error) {
+          console.error('[CustomerMenu] ❌ Failed to notify waiter:', error);
+        }
+      }
+      
+      // Clear cart
+      setCartItems([]);
+      setShowCart(false);
+      setShowOrderSuccess(true);
+      
+      // Hide success message after 3 seconds
+      setTimeout(() => {
+        setShowOrderSuccess(false);
+      }, 3000);
+      
+      console.log('[CustomerMenu] ✅ Order placed successfully!');
+      
+    } catch (error) {
+      console.error('[CustomerMenu] ❌ Order failed:', error);
+      alert(`❌ Order Failed!\n\n${(error as any).message || 'Unknown error'}\n\nPlease try again.`);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const cartTotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  // 🔥 CALL WAITER HANDLER
+  const handleCallWaiter = async () => {
+    if (!tableInfo.tableId || !tableInfo.tableNumber) {
+      alert('⚠️ Table information not found. Please scan QR code again.');
+      return;
+    }
+    
+    try {
+      const waiterTableAssignments = (() => {
+        try {
+          const saved = localStorage.getItem('restaurant-waiter-assignments');
+          return saved ? JSON.parse(saved) : {};
+        } catch (error) {
+          return {};
+        }
+      })();
+      
+      let assignedWaiterId: string | null = null;
+      for (const [waiterId, tableIds] of Object.entries(waiterTableAssignments)) {
+        if ((tableIds as string[]).includes(tableInfo.tableId)) {
+          assignedWaiterId = waiterId;
+          break;
+        }
+      }
+      
+      const newCall = {
+        id: `call-${Date.now()}`,
+        tableId: tableInfo.tableId,
+        tableNumber: tableInfo.tableNumber,
+        status: 'pending',
+        timestamp: new Date().toLocaleTimeString(),
+        ...(assignedWaiterId && { assignedWaiterId }),
+      };
+      
+      const store = useTableStore.getState();
+      const existingTable = store.tables.find(t => t.id === tableInfo.tableId);
+      if (!existingTable) {
+        store.addTable({
+          id: tableInfo.tableId,
+          number: tableInfo.tableNumber,
+          status: 'call-pending',
+          callTime: newCall.timestamp,
+        });
+      }
+      
+      const response = await fetch('/api/waiter-calls', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newCall),
+      });
+      
+      if (response.ok) {
+        alert('✅ Waiter called! Someone will be with you shortly.');
+      } else {
+        alert('Failed to call waiter. Please try again.');
+      }
+    } catch (error) {
+      console.error('[CustomerMenu] ❌ Call waiter failed:', error);
+      alert('Error calling waiter. Please try again.');
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-orange-50">
-      
-      {/* Hero Header - Premium Design */}
-      <div className="relative bg-gradient-to-r from-orange-600 via-orange-600 to-orange-700 overflow-hidden">
-        {/* Decorative Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10">
-            <svg className="w-20 h-20 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
-            </svg>
-          </div>
-          <div className="absolute top-20 right-20">
-            <svg className="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
-              <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.5 6a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-5 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-2 4a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm5 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" clipRule="evenodd" />
-            </svg>
-          </div>
-          <div className="absolute bottom-10 left-1/3">
-            <svg className="w-14 h-14 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
-            </svg>
-          </div>
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-6 py-12">
-          {/* Logo Section */}
-          <div className="flex justify-center mb-6">
-            <div className="bg-white rounded-3xl p-6 shadow-2xl transform hover:scale-105 transition-transform duration-300">
-              <ElopiaLogo size="lg" />
-            </div>
-          </div>
-
-          {/* Title Section */}
-          <div className="text-center text-white">
-            <h1 className="text-5xl md:text-6xl font-black mb-4 drop-shadow-lg">
-              Our Menu
-            </h1>
-            <p className="text-xl md:text-2xl font-medium text-orange-100 mb-2">
-              Discover Premium Coffee & Delicious Delights
-            </p>
-            <div className="flex items-center justify-center gap-2 text-orange-200">
-              <span className="w-2 h-2 bg-orange-300 rounded-full animate-pulse"></span>
-              <p className="text-sm font-semibold">Freshly Prepared Daily</p>
-              <span className="w-2 h-2 bg-orange-300 rounded-full animate-pulse"></span>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 pb-32">
+      <div className="w-full px-4 lg:px-8">
+        {/* HEADER */}
+        <div className="mb-4 lg:mb-6 pt-4">
+          <div className="bg-white rounded-xl p-4 shadow-md border border-gray-100">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex-shrink-0">
+                <ElopiaLogo size="md" showGlow />
+              </div>
+              <div className="flex-1 text-center">
+                <h1 className="text-xl font-black bg-gradient-to-r from-orange-700 to-orange-600 bg-clip-text text-transparent lg:text-2xl">
+                  Menu - Table {tableInfo.tableNumber || '...'}
+                </h1>
+                <p className="text-xs text-gray-600 font-medium">Select your items & place order</p>
+              </div>
+              {cartCount > 0 ? (
+                <div className="relative flex-shrink-0">
+                  <button 
+                    onClick={() => setShowCart(!showCart)}
+                    className="p-2.5 bg-gradient-to-br from-red-500 to-red-600 rounded-xl shadow-lg hover:shadow-xl transition-all"
+                  >
+                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                    </svg>
+                  </button>
+                  <div className="absolute -top-1 -right-1 bg-orange-400 text-gray-900 rounded-full w-5 h-5 flex items-center justify-center text-xs font-black border-2 border-white shadow-md">
+                    {cartCount}
+                  </div>
+                </div>
+              ) : (
+                <div className="p-2.5 bg-gradient-to-br from-orange-600 to-orange-600 rounded-xl shadow-lg flex-shrink-0">
+                  <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                    <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.001a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.001a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+                  </svg>
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Wave Bottom Border */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1440 100" className="w-full h-12 md:h-16">
-            <path
-              fill="#ffffff"
-              d="M0,50 C360,80 720,80 1080,50 C1320,30 1440,20 1440,20 L1440,100 L0,100 Z"
-            />
-          </svg>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-8 -mt-8 relative z-20">
-        
-        {/* Search Bar - Elegant */}
-        <div className="mb-8">
+        {/* Search Bar */}
+        <div className="mb-4">
           <div className="relative max-w-2xl mx-auto">
-            <div className="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
-              <svg className="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
+            <svg className="w-5 h-5 text-orange-600 absolute left-4 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
             <input
               type="text"
-              placeholder="Search our delicious menu..."
+              placeholder="Search menu..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-16 pr-6 py-5 bg-white border-2 border-gray-200 rounded-2xl text-lg focus:outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-100 transition-all shadow-lg hover:shadow-xl"
+              className="w-full pl-12 pr-4 py-3 border-2 border-gray-300 rounded-xl text-sm focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 transition-all shadow-sm"
             />
           </div>
         </div>
 
-        {/* Category Filter - Beautiful Pills */}
-        <div className="mb-10">
-          <div className="flex flex-wrap justify-center gap-4">
+        {/* Category Pills */}
+        <div className="mb-4">
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            <button
+              onClick={() => setSelectedCategory(null)}
+              className={clsx(
+                'px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all shadow-md hover:shadow-lg border-2',
+                selectedCategory === null
+                  ? 'bg-gradient-to-r from-orange-600 to-orange-700 text-white border-orange-600'
+                  : 'bg-white text-gray-700 border-gray-300'
+              )}
+            >
+              🍽️ All
+            </button>
             {customCategories.map((category) => (
               <button
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}
-                className={`group relative px-8 py-4 rounded-2xl font-bold text-lg transition-all transform hover:scale-105 active:scale-95 shadow-lg hover:shadow-xl ${
+                className={clsx(
+                  'px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all shadow-md hover:shadow-lg border-2',
                   selectedCategory === category.id
-                    ? `bg-gradient-to-r ${category.color} text-white`
-                    : 'bg-white text-gray-700 border-2 border-gray-200 hover:border-orange-400'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <span>{category.icon}</span>
-                  <span>{category.name}</span>
-                </div>
-                {selectedCategory === category.id && (
-                  <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-white rounded-full"></div>
+                    ? 'bg-gradient-to-r from-orange-600 to-orange-600 text-white border-orange-600'
+                    : 'bg-white text-gray-700 border-gray-300'
                 )}
+              >
+                {category.icon} {category.name}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Menu Items - Professional List View */}
+        {/* Menu Items */}
         {loading ? (
-          <div className="flex items-center justify-center py-20">
+          <div className="flex items-center justify-center py-12">
             <div className="text-center">
-              <div className="w-20 h-20 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin mx-auto mb-4"></div>
-              <p className="text-gray-600 font-semibold text-lg">Loading our delicious menu...</p>
+              <div className="w-12 h-12 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin mx-auto mb-3"></div>
+              <p className="text-gray-600 font-semibold text-sm">Loading menu...</p>
             </div>
           </div>
         ) : filteredItems.length > 0 ? (
-          <div className="max-w-4xl mx-auto space-y-4 mb-12">
-            {filteredItems.map((item, index) => (
+          <div className="mt-4 space-y-2 px-3 mb-6">
+            {filteredItems.map((item) => (
               <div
                 key={item.id}
-                className="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 overflow-hidden border-2 border-gray-100 hover:border-orange-400 transform hover:-translate-y-1"
-                style={{ animationDelay: `${index * 50}ms` }}
+                className="bg-white rounded-xl shadow-md hover:shadow-lg border border-gray-200 overflow-hidden transition-all"
               >
-                <div className="flex items-stretch">
-                  {/* Item Image with ELOPIA Logo - Left Side */}
-                  <div className="relative w-48 md:w-56 lg:w-64 h-40 md:h-44 lg:h-48 flex-shrink-0 flex items-center justify-center overflow-hidden">
-                    <div className="relative z-10 w-full h-full bg-white rounded-2xl shadow-2xl flex items-center justify-center p-6 border border-gray-100 transform group-hover:scale-105 transition-transform duration-300">
-                      <ElopiaLogo size="xl" />
+                <div className="flex items-center gap-3 p-3">
+                  <div className="flex-shrink-0 w-24 h-20">
+                    <div className="w-full h-full bg-white rounded-xl shadow-lg flex items-center justify-center p-2 border border-gray-100">
+                      <ElopiaLogo size="sm" />
+                    </div>
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg font-black text-gray-900 mb-0.5">{item.name}</h3>
+                    <p className="text-xs text-gray-600 line-clamp-1">{item.description}</p>
+                    {item.options && item.options.trim() && (
+                      <div className="mt-1 flex items-center gap-1">
+                        <svg className="w-3 h-3 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                        </svg>
+                        <span className="text-xs text-orange-700 font-semibold">
+                          {item.options.split(',').length} options
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                    <div className="text-right">
+                      <p className="text-xl font-black text-orange-700 leading-none">{item.price.toFixed(0)}</p>
+                      <p className="text-xs font-bold text-orange-600">ብር</p>
                     </div>
                     
-                    {/* Availability Badge */}
-                    {(item.available === false || item.isAvailable === false) && (
-                      <div className="absolute bottom-2 left-2 right-2 bg-red-500 text-white px-2 py-1 rounded-lg text-xs font-bold shadow-lg text-center">
-                        Unavailable
-                      </div>
-                    )}
-
-                    {/* Rating Badge */}
-                    {item.rating && (
-                      <div className="absolute top-2 right-2 bg-orange-400 text-gray-900 px-2 py-1 rounded-full text-xs font-bold shadow-lg flex items-center gap-1">
-                        <span>⭐</span>
-                        <span>{item.rating}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Item Details - Right Side */}
-                  <div className="flex-1 p-5 md:p-6 flex flex-col justify-between">
-                    {/* Top Section: Name, Description, Badges */}
-                    <div className="flex-1">
-                      {/* Name & Price Row */}
-                      <div className="flex items-start justify-between gap-4 mb-3">
-                        <div className="flex-1">
-                          <h3 className="text-xl md:text-2xl font-black text-gray-900 leading-tight group-hover:text-orange-600 transition-colors">
-                            {item.name}
-                          </h3>
-                        </div>
-                        <div className="flex-shrink-0 text-right">
-                          <div className="inline-flex items-baseline bg-gradient-to-r from-orange-500 to-orange-600 text-white px-4 py-2 rounded-xl shadow-lg">
-                            <span className="text-2xl md:text-3xl font-black">{item.price.toFixed(0)}</span>
-                            <span className="text-sm font-bold ml-1">ብር</span>
+                    {item.options && item.options.trim() ? (
+                      <div className="flex flex-col gap-1.5 w-full max-w-[200px]">
+                        <div className="relative">
+                          <select
+                            value={selectedOptions[item.id] || ''}
+                            onChange={(e) => setSelectedOptions(prev => ({ ...prev, [item.id]: e.target.value }))}
+                            className="w-full px-3 pr-7 py-1.5 bg-white border border-orange-400 rounded-lg text-gray-900 font-semibold text-xs appearance-none cursor-pointer focus:outline-none focus:border-orange-600 focus:ring-2 focus:ring-orange-200 transition-all shadow-sm"
+                          >
+                            <option value="" disabled>Choose...</option>
+                            {item.options.split(',').map((option, idx) => {
+                              const trimmedOption = option.trim();
+                              if (!trimmedOption) return null;
+                              return (
+                                <option key={idx} value={trimmedOption} className="font-semibold">
+                                  {trimmedOption}
+                                </option>
+                              );
+                            })}
+                          </select>
+                          <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <svg className="w-3.5 h-3.5 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                            </svg>
                           </div>
                         </div>
+                        
+                        <button
+                          onClick={() => handleAddToCart(item)}
+                          disabled={!selectedOptions[item.id]}
+                          className={`w-full px-4 py-2 rounded-lg font-bold text-xs transition-all shadow-md flex items-center justify-center gap-1.5 ${
+                            selectedOptions[item.id]
+                              ? 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white hover:shadow-lg transform active:scale-95'
+                              : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                          }`}
+                        >
+                          <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                          </svg>
+                          <span>Add</span>
+                        </button>
                       </div>
-
-                      {/* Description */}
-                      {item.description && (
-                        <p className="text-gray-600 text-sm md:text-base leading-relaxed mb-4">
-                          {item.description}
-                        </p>
-                      )}
-
-                      {/* Badges Row */}
-                      <div className="flex flex-wrap gap-2">
-                        {item.preparationTime && (
-                          <span className="inline-flex items-center gap-1.5 bg-orange-100 text-orange-700 px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold">
-                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                            </svg>
-                            {item.preparationTime} min
-                          </span>
-                        )}
-                        {item.isVegetarian && (
-                          <span className="inline-flex items-center gap-1.5 bg-orange-100 text-orange-700 px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold">
-                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M5.5 16.5A7.5 7.5 0 0113 9c0-3.866-2.91-7-6.5-7a.5.5 0 01-.5-.5v-.5a.5.5 0 011 0v.5c4.142 0 7.5 3.582 7.5 8a8.5 8.5 0 11-17 0 .5.5 0 011 0 7.5 7.5 0 007.5 7.5z" clipRule="evenodd" />
-                            </svg>
-                            Vegetarian
-                          </span>
-                        )}
-                        {item.isSpicy && (
-                          <span className="inline-flex items-center gap-1.5 bg-red-100 text-red-700 px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold">
-                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                              <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-                            </svg>
-                            Spicy
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Bottom Section: Decorative Line */}
-                    <div className="mt-4 pt-4 border-t border-gray-100">
-                      <div className="flex items-center justify-between text-xs text-gray-400">
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-orange-400 rounded-full"></div>
-                          <span className="font-medium">Fresh & Made to Order</span>
-                        </div>
-                        <div className="text-orange-600 font-semibold">
-                          Item #{index + 1}
-                        </div>
-                      </div>
-                    </div>
+                    ) : (
+                      <button
+                        onClick={() => handleAddToCart(item)}
+                        className="w-full max-w-[200px] px-6 py-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-lg font-bold text-xs shadow-md hover:shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-1.5"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                        </svg>
+                        <span>Add</span>
+                      </button>
+                    )}
                   </div>
                 </div>
-
-                {/* Hover Effect Border */}
-                <div className="h-1 bg-gradient-to-r from-orange-500 via-orange-500 to-orange-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="text-center py-20">
-            <div className="mb-6 flex justify-center">
-              <svg className="w-24 h-24 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
+          <div className="mt-6 bg-white rounded-xl shadow-md border border-gray-200 p-10 text-center mx-3">
+            <div className="text-4xl mb-3">🔍</div>
+            <p className="text-gray-600 font-semibold text-base">No items found</p>
+          </div>
+        )}
+
+        {/* 🔥 FLOATING CALL WAITER BUTTON */}
+        <div className={`fixed left-1/2 transform -translate-x-1/2 z-40 transition-all duration-300 ${
+          cartItems.length > 0 ? 'bottom-32' : 'bottom-8'
+        }`}>
+          <button
+            onClick={handleCallWaiter}
+            className="group relative overflow-hidden rounded-full shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-110 active:scale-95"
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-orange-500 via-orange-600 to-orange-700"></div>
+            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent transform -skew-x-12 animate-shine"></div>
             </div>
-            <h3 className="text-3xl font-bold text-gray-900 mb-2">No items found</h3>
-            <p className="text-gray-600 text-lg">Try adjusting your search or filters</p>
+            <div className="relative px-6 py-4 flex items-center gap-3">
+              <div className="text-3xl transform group-hover:scale-110 transition-transform duration-300 filter drop-shadow-lg">
+                🔔
+              </div>
+              <div className="text-left">
+                <p className="text-lg font-black text-white drop-shadow-md leading-tight">
+                  Call Waiter
+                </p>
+                <p className="text-xs text-white/90 font-semibold">
+                  Tap for help
+                </p>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        {/* Shopping Cart - Fixed Bottom */}
+        {cartItems.length > 0 && showCart && (
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-end" onClick={() => setShowCart(false)}>
+            <div className="bg-white w-full max-h-[70vh] rounded-t-3xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-2xl font-black text-gray-900">Your Order</h3>
+                  <button onClick={() => setShowCart(false)} className="text-gray-400 hover:text-gray-600">
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="space-y-3 max-h-64 overflow-y-auto mb-4">
+                  {cartItems.map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                      <div className="flex-1">
+                        <p className="font-bold text-gray-900">{item.name}</p>
+                        {item.selectedOption && (
+                          <p className="text-xs text-gray-600">({item.selectedOption})</p>
+                        )}
+                        <p className="text-sm text-orange-600 font-bold">{item.price.toFixed(0)} ብር</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => handleUpdateQuantity(idx, -1)}
+                          className="w-8 h-8 bg-orange-100 hover:bg-orange-200 rounded-full flex items-center justify-center font-bold text-orange-600"
+                        >
+                          −
+                        </button>
+                        <span className="w-8 text-center font-bold">{item.quantity}</span>
+                        <button
+                          onClick={() => handleUpdateQuantity(idx, 1)}
+                          className="w-8 h-8 bg-orange-100 hover:bg-orange-200 rounded-full flex items-center justify-center font-bold text-orange-600"
+                        >
+                          +
+                        </button>
+                        <button
+                          onClick={() => handleRemoveFromCart(idx)}
+                          className="w-8 h-8 bg-red-100 hover:bg-red-200 rounded-full flex items-center justify-center font-bold text-red-600 ml-2"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="border-t-2 border-gray-200 pt-4 mb-4">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-gray-600 font-semibold">Subtotal</span>
+                    <span className="text-xl font-black text-gray-900">{cartTotal.toFixed(0)} ብር</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600 font-semibold">Items</span>
+                    <span className="text-gray-900 font-bold">{cartCount}</span>
+                  </div>
+                </div>
+
+                <button
+                  onClick={handlePlaceOrder}
+                  disabled={isProcessing}
+                  className={`w-full py-4 rounded-xl font-black text-lg shadow-lg transition-all ${
+                    isProcessing
+                      ? 'bg-gray-400 cursor-not-allowed'
+                      : 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white transform active:scale-95'
+                  }`}
+                >
+                  {isProcessing ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      Processing...
+                    </span>
+                  ) : (
+                    `Place Order • ${cartTotal.toFixed(0)} ብር`
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Order Success Toast */}
+        {showOrderSuccess && (
+          <div className="fixed top-6 left-1/2 transform -translate-x-1/2 z-50 animate-slide-down-fade">
+            <div className="bg-green-500 text-white px-8 py-4 rounded-2xl shadow-2xl flex items-center gap-4 border-2 border-green-600">
+              <div className="text-3xl">✓</div>
+              <div>
+                <p className="font-black text-lg">Order Placed!</p>
+                <p className="text-sm text-green-100 font-medium">Your waiter has been notified</p>
+              </div>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Footer - Call to Action */}
-      <div className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 mt-12">
-        <div className="max-w-7xl mx-auto px-6 py-12 text-center">
-          <div className="mb-6">
-            <div className="inline-block bg-white rounded-2xl p-4 shadow-xl mb-4">
-              <ElopiaLogo size="sm" />
-            </div>
-          </div>
-          <h2 className="text-3xl font-black text-white mb-3">Visit Us Today!</h2>
-          <p className="text-gray-300 text-lg mb-6 max-w-2xl mx-auto">
-            Experience the finest coffee and cuisine in a warm, welcoming atmosphere
-          </p>
-          <div className="flex items-center justify-center gap-2 text-orange-400">
-            <span className="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></span>
-            <p className="text-sm font-semibold">Open Daily • Fresh Ingredients • Premium Quality</p>
-            <span className="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></span>
-          </div>
-        </div>
-      </div>
+      {/* CSS Animations */}
+      <style>{`
+        @keyframes shine {
+          from {
+            transform: translateX(-100%) skewX(-12deg);
+          }
+          to {
+            transform: translateX(200%) skewX(-12deg);
+          }
+        }
+
+        .animate-shine {
+          animation: shine 2s ease-in-out infinite;
+        }
+
+        @keyframes slide-down-fade {
+          from {
+            opacity: 0;
+            transform: translate(-50%, -20px);
+          }
+          to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+          }
+        }
+
+        .animate-slide-down-fade {
+          animation: slide-down-fade 0.5s ease-out;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
     </div>
   );
 };
