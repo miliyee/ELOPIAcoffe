@@ -907,39 +907,6 @@ const MenuPage: React.FC = () => {
           </div>
         )}
 
-        {/* 🔥 FLOATING CALL WAITER BUTTON - Always visible, positioned above cart */}
-        <div className={`fixed left-1/2 transform -translate-x-1/2 z-40 transition-all duration-300 ${
-          cartItems.length > 0 ? 'bottom-32' : 'bottom-8'
-        }`}>
-          <button
-            onClick={handleCallWaiter}
-            className="group relative overflow-hidden rounded-full shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-110 active:scale-95"
-          >
-            {/* Gradient Background */}
-            <div className="absolute inset-0 bg-gradient-to-br from-orange-500 via-orange-600 to-orange-700"></div>
-            
-            {/* Shine Effect */}
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent transform -skew-x-12 animate-shine"></div>
-            </div>
-
-            {/* Button Content */}
-            <div className="relative px-6 py-4 flex items-center gap-3">
-              <div className="text-3xl transform group-hover:scale-110 transition-transform duration-300 filter drop-shadow-lg">
-                🔔
-              </div>
-              <div className="text-left">
-                <p className="text-lg font-black text-white drop-shadow-md leading-tight">
-                  Call Waiter
-                </p>
-                <p className="text-xs text-white/90 font-semibold">
-                  Tap for help
-                </p>
-              </div>
-            </div>
-          </button>
-        </div>
-
         {/* Shopping Cart - Compact Fixed Bottom Bar */}
         {cartItems.length > 0 && (
           <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border-t-2 border-orange-500 shadow-2xl z-50">

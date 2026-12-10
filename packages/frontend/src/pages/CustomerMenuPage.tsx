@@ -74,16 +74,48 @@ const CustomerMenuPage: React.FC = () => {
     }
   }, [tableData]);
 
-  // Custom categories
+  // Custom categories with professional SVG icons
   const customCategories = [
-    { id: 'hot-drink', name: 'Hot Drink', icon: '☕' },
-    { id: 'ice-drink', name: 'Ice Drink', icon: '🧊' },
-    { id: 'juice', name: 'Juice', icon: '🧃' },
-    { id: 'food', name: 'Food', icon: '🍽️' },
-    { id: 'soft-drink', name: 'Soft Drink', icon: '🥤' },
-    { id: 'extra', name: 'Extra', icon: '➕' },
-    { id: 'coffee-powder', name: 'Coffee Powder', icon: '📦' },
-    { id: 'traditional', name: 'Traditional', icon: '🏺' },
+    { 
+      id: 'hot-drink', 
+      name: 'Hot Drink', 
+      icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M7 2a1 1 0 00-.707 1.707L7 4.414v3.758a1 1 0 01-.293.707l-4 4C.817 14.769 2.156 18 4.828 18h10.343c2.673 0 4.012-3.231 2.122-5.121l-4-4A1 1 0 0113 8.172V4.414l.707-.707A1 1 0 0013 2H7zm2 6.172V4h2v4.172a3 3 0 00.879 2.121l1.027 1.027a4 4 0 00-2.171.102l-.47.156a4 4 0 01-2.53 0l-.563-.187a1.993 1.993 0 00-.114-.035l1.063-1.063A3 3 0 009 8.172z" clipRule="evenodd"/></svg>
+    },
+    { 
+      id: 'ice-drink', 
+      name: 'Ice Drink', 
+      icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z"/></svg>
+    },
+    { 
+      id: 'juice', 
+      name: 'Juice', 
+      icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"/></svg>
+    },
+    { 
+      id: 'food', 
+      name: 'Food', 
+      icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>
+    },
+    { 
+      id: 'soft-drink', 
+      name: 'Soft Drink', 
+      icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm1 2a1 1 0 000 2h6a1 1 0 100-2H7zm6 7a1 1 0 011 1v3a1 1 0 11-2 0v-3a1 1 0 011-1zm-3 3a1 1 0 100 2 1 1 0 000-2zm-4 1a1 1 0 112 0 1 1 0 01-2 0zm1-5a1 1 0 100 2 1 1 0 000-2zm3 1a1 1 0 112 0 1 1 0 01-2 0z" clipRule="evenodd"/></svg>
+    },
+    { 
+      id: 'extra', 
+      name: 'Extra', 
+      icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 3.5a1.5 1.5 0 013 0V4a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-.5a1.5 1.5 0 000 3h.5a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-.5a1.5 1.5 0 00-3 0v.5a1 1 0 01-1 1H6a1 1 0 01-1-1v-3a1 1 0 00-1-1h-.5a1.5 1.5 0 010-3H4a1 1 0 001-1V6a1 1 0 011-1h3a1 1 0 001-1v-.5z"/></svg>
+    },
+    { 
+      id: 'coffee-powder', 
+      name: 'Coffee Powder', 
+      icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm3.293 1.293a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 01-1.414-1.414L7.586 10 5.293 7.707a1 1 0 010-1.414zM11 12a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd"/></svg>
+    },
+    { 
+      id: 'traditional', 
+      name: 'Traditional', 
+      icon: <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/></svg>
+    },
   ];
 
   useEffect(() => {
@@ -473,26 +505,31 @@ const CustomerMenuPage: React.FC = () => {
             <button
               onClick={() => setSelectedCategory(null)}
               className={clsx(
-                'px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all shadow-md hover:shadow-lg border-2',
+                'px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all shadow-md hover:shadow-lg border-2 flex items-center gap-2',
                 selectedCategory === null
                   ? 'bg-gradient-to-r from-orange-600 to-orange-700 text-white border-orange-600'
                   : 'bg-white text-gray-700 border-gray-300'
               )}
             >
-              🍽️ All
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.001a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.001a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
+              </svg>
+              All Items
             </button>
             {customCategories.map((category) => (
               <button
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}
                 className={clsx(
-                  'px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all shadow-md hover:shadow-lg border-2',
+                  'px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all shadow-md hover:shadow-lg border-2 flex items-center gap-2',
                   selectedCategory === category.id
                     ? 'bg-gradient-to-r from-orange-600 to-orange-600 text-white border-orange-600'
                     : 'bg-white text-gray-700 border-gray-300'
                 )}
               >
-                {category.icon} {category.name}
+                {category.icon}
+                {category.name}
               </button>
             ))}
           </div>
@@ -600,14 +637,134 @@ const CustomerMenuPage: React.FC = () => {
           </div>
         ) : (
           <div className="mt-6 bg-white rounded-xl shadow-md border border-gray-200 p-10 text-center mx-3">
-            <div className="text-4xl mb-3">🔍</div>
+            <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-3">
+              <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
             <p className="text-gray-600 font-semibold text-base">No items found</p>
+            <p className="text-gray-500 text-sm mt-1">Try adjusting your search or filters</p>
+          </div>
+        )}
+
+        {/* 🔥 MINIMIZED YOUR ORDER SECTION - Shows all cart items */}
+        {cartItems.length > 0 && (
+          <div className="mt-6 mb-4 px-3">
+            <div className="bg-white rounded-xl shadow-lg border-2 border-orange-200 overflow-hidden">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                  </svg>
+                  <h3 className="text-base font-black text-white">Your Order</h3>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-white text-sm font-bold">{cartCount} items</span>
+                  <button
+                    onClick={() => setShowCart(!showCart)}
+                    className="text-white hover:text-orange-100 transition-colors"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      {showCart ? (
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+                      ) : (
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      )}
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {/* Collapsible Cart Items */}
+              {showCart && (
+                <div className="p-3 space-y-2 max-h-64 overflow-y-auto">
+                  {cartItems.map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                      {/* Item Details */}
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold text-sm text-gray-900 truncate">{item.name}</p>
+                        {item.selectedOption && (
+                          <p className="text-xs text-gray-600">({item.selectedOption})</p>
+                        )}
+                        <p className="text-xs text-orange-600 font-bold mt-0.5">
+                          {item.price.toFixed(0)} ብር × {item.quantity} = {(item.price * item.quantity).toFixed(0)} ብር
+                        </p>
+                      </div>
+
+                      {/* Quantity Controls */}
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <button
+                          onClick={() => handleUpdateQuantity(idx, -1)}
+                          className="w-7 h-7 bg-orange-100 hover:bg-orange-200 rounded-full flex items-center justify-center font-bold text-orange-600 transition-colors"
+                        >
+                          <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                          </svg>
+                        </button>
+                        <span className="w-6 text-center font-bold text-sm">{item.quantity}</span>
+                        <button
+                          onClick={() => handleUpdateQuantity(idx, 1)}
+                          className="w-7 h-7 bg-orange-100 hover:bg-orange-200 rounded-full flex items-center justify-center font-bold text-orange-600 transition-colors"
+                        >
+                          <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
+                          </svg>
+                        </button>
+                        <button
+                          onClick={() => handleRemoveFromCart(idx)}
+                          className="w-7 h-7 bg-red-100 hover:bg-red-200 rounded-full flex items-center justify-center transition-colors ml-1"
+                        >
+                          <svg className="w-3 h-3 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Total & Place Order */}
+              <div className="border-t-2 border-orange-200 p-4 bg-gradient-to-br from-orange-50 to-white">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-gray-700 font-bold">Total Amount</span>
+                  <span className="text-2xl font-black text-orange-600">{cartTotal.toFixed(0)} ብር</span>
+                </div>
+                <button
+                  onClick={handlePlaceOrder}
+                  disabled={isProcessing}
+                  className={`w-full py-3 rounded-xl font-black text-base shadow-lg transition-all flex items-center justify-center gap-2 ${
+                    isProcessing
+                      ? 'bg-gray-400 cursor-not-allowed text-white'
+                      : 'bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white transform active:scale-98'
+                  }`}
+                >
+                  {isProcessing ? (
+                    <>
+                      <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      <span>Processing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clipRule="evenodd" />
+                      </svg>
+                      <span>Place Order • {cartTotal.toFixed(0)} ብር</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
         {/* 🔥 FLOATING CALL WAITER BUTTON */}
         <div className={`fixed left-1/2 transform -translate-x-1/2 z-40 transition-all duration-300 ${
-          cartItems.length > 0 ? 'bottom-32' : 'bottom-8'
+          cartItems.length > 0 ? 'bottom-8' : 'bottom-8'
         }`}>
           <button
             onClick={handleCallWaiter}
@@ -618,8 +775,10 @@ const CustomerMenuPage: React.FC = () => {
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent transform -skew-x-12 animate-shine"></div>
             </div>
             <div className="relative px-6 py-4 flex items-center gap-3">
-              <div className="text-3xl transform group-hover:scale-110 transition-transform duration-300 filter drop-shadow-lg">
-                🔔
+              <div className="transform group-hover:scale-110 transition-transform duration-300 filter drop-shadow-lg">
+                <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                </svg>
               </div>
               <div className="text-left">
                 <p className="text-lg font-black text-white drop-shadow-md leading-tight">
@@ -633,97 +792,17 @@ const CustomerMenuPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Shopping Cart - Fixed Bottom */}
-        {cartItems.length > 0 && showCart && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-end" onClick={() => setShowCart(false)}>
-            <div className="bg-white w-full max-h-[70vh] rounded-t-3xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
-              <div className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-2xl font-black text-gray-900">Your Order</h3>
-                  <button onClick={() => setShowCart(false)} className="text-gray-400 hover:text-gray-600">
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </div>
-
-                <div className="space-y-3 max-h-64 overflow-y-auto mb-4">
-                  {cartItems.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                      <div className="flex-1">
-                        <p className="font-bold text-gray-900">{item.name}</p>
-                        {item.selectedOption && (
-                          <p className="text-xs text-gray-600">({item.selectedOption})</p>
-                        )}
-                        <p className="text-sm text-orange-600 font-bold">{item.price.toFixed(0)} ብር</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => handleUpdateQuantity(idx, -1)}
-                          className="w-8 h-8 bg-orange-100 hover:bg-orange-200 rounded-full flex items-center justify-center font-bold text-orange-600"
-                        >
-                          −
-                        </button>
-                        <span className="w-8 text-center font-bold">{item.quantity}</span>
-                        <button
-                          onClick={() => handleUpdateQuantity(idx, 1)}
-                          className="w-8 h-8 bg-orange-100 hover:bg-orange-200 rounded-full flex items-center justify-center font-bold text-orange-600"
-                        >
-                          +
-                        </button>
-                        <button
-                          onClick={() => handleRemoveFromCart(idx)}
-                          className="w-8 h-8 bg-red-100 hover:bg-red-200 rounded-full flex items-center justify-center font-bold text-red-600 ml-2"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="border-t-2 border-gray-200 pt-4 mb-4">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-gray-600 font-semibold">Subtotal</span>
-                    <span className="text-xl font-black text-gray-900">{cartTotal.toFixed(0)} ብር</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600 font-semibold">Items</span>
-                    <span className="text-gray-900 font-bold">{cartCount}</span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={handlePlaceOrder}
-                  disabled={isProcessing}
-                  className={`w-full py-4 rounded-xl font-black text-lg shadow-lg transition-all ${
-                    isProcessing
-                      ? 'bg-gray-400 cursor-not-allowed'
-                      : 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white transform active:scale-95'
-                  }`}
-                >
-                  {isProcessing ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
-                      Processing...
-                    </span>
-                  ) : (
-                    `Place Order • ${cartTotal.toFixed(0)} ብር`
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Shopping Cart Modal - REMOVED, using minimized section instead */}
 
         {/* Order Success Toast */}
         {showOrderSuccess && (
           <div className="fixed top-6 left-1/2 transform -translate-x-1/2 z-50 animate-slide-down-fade">
             <div className="bg-green-500 text-white px-8 py-4 rounded-2xl shadow-2xl flex items-center gap-4 border-2 border-green-600">
-              <div className="text-3xl">✓</div>
+              <div className="flex-shrink-0">
+                <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              </div>
               <div>
                 <p className="font-black text-lg">Order Placed!</p>
                 <p className="text-sm text-green-100 font-medium">Your waiter has been notified</p>
