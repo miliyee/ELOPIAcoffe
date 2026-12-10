@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/authStore'; // 🔥 Import auth store for
 import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
+import { OrderDateTime } from '../components/OrderDateTime';
 
 interface PaymentData {
   orderId: string;
@@ -531,9 +532,10 @@ const CashierPage: React.FC = () => {
                         Table {getTableNumber(group.tableId)}
                       </span>
                     </div>
-                    <span className="text-sm font-semibold text-gray-600">
-                      {new Date(group.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </span>
+                    {/* 🔥 Ethiopian Date/Time Display */}
+                    <div className="flex-shrink-0">
+                      <OrderDateTime timestamp={group.createdAt} variant="compact" />
+                    </div>
                   </div>
 
                   {/* Card Body */}
@@ -746,9 +748,8 @@ const CashierPage: React.FC = () => {
                           </span>
                         </td>
                         <td className="px-6 py-6 text-center">
-                          <span className="text-base font-semibold text-gray-600">
-                            {new Date(group.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          </span>
+                          {/* 🔥 Ethiopian Date/Time Display */}
+                          <OrderDateTime timestamp={group.createdAt} variant="compact" />
                         </td>
                         <td className="px-6 py-6 text-right">
                           <div className="flex items-center justify-end gap-3">

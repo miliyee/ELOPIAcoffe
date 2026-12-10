@@ -5,6 +5,7 @@ import { useTableStore, type WaiterCall } from '../store/tableStore';
 import { useOrderContext } from '../contexts/OrderContext';
 import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
+import { OrderDateTime } from '../components/OrderDateTime';
 import clsx from 'clsx';
 import { playNotificationSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
 import { playVoiceNotification, stopVoiceNotification, stopAllVoiceNotifications, initVoiceSystem } from '../services/voiceNotification';
@@ -1942,13 +1943,9 @@ const WaiterPage: React.FC = () => {
                             {order.items.slice(0, 2).map((item) => item.name).join(', ')}
                             {order.items.length > 2 && <span className="text-orange-600 font-bold"> +{order.items.length - 2} more</span>}
                           </p>
-                          <div className="flex items-center gap-2 mt-2">
-                            <svg className="w-3.5 h-3.5 text-gray-500 lg:w-4 lg:h-4" fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                            </svg>
-                            <p className="text-xs text-gray-600 font-medium lg:text-sm">
-                              {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                            </p>
+                          {/* 🔥 Ethiopian Date/Time Display */}
+                          <div className="mt-3">
+                            <OrderDateTime timestamp={order.createdAt} variant="compact" />
                           </div>
                         </div>
                         <div className="text-right flex-shrink-0">

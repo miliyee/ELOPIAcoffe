@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import SystemLogo from '../components/SystemLogo';
 import { ElopiaLogo } from '../components/ElopiaLogo';
 import { NewOrderBanner } from '../components/NewOrderBanner';
+import { OrderDateTime } from '../components/OrderDateTime';
 import { playKitchenOrderSound, stopNotificationSound, initSoundSystem } from '../services/soundNotification';
 import { playVoiceNotification, stopVoiceNotification, initVoiceSystem } from '../services/voiceNotification';
 
@@ -775,11 +776,15 @@ const Kitchen2Page: React.FC = () => {
                     {/* Waiter Info - Bottom (if exists) */}
                     {order.createdBy && (
                       <div className="mt-4 pt-4 border-t-2 border-white/50">
-                        <div className="flex items-center gap-2 text-gray-700">
-                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                          </svg>
-                          <span className="text-sm font-bold">Waiter: {getWaiterNameForOrder(order)}</span>
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="flex items-center gap-2 text-gray-700">
+                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                            </svg>
+                            <span className="text-sm font-bold">Waiter: {getWaiterNameForOrder(order)}</span>
+                          </div>
+                          {/* 🔥 Ethiopian Date/Time Display */}
+                          <OrderDateTime timestamp={order.createdAt} variant="compact" />
                         </div>
                       </div>
                     )}
@@ -833,15 +838,8 @@ const Kitchen2Page: React.FC = () => {
                           </span>
                         </div>
                         
-                        {/* Time Badge */}
-                        <div className="flex items-center gap-2 bg-white px-4 py-3 rounded-xl shadow-md border-2 border-gray-300">
-                          <svg className="w-5 h-5 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                          </svg>
-                          <span className="text-base font-bold text-gray-700">
-                            {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          </span>
-                        </div>
+                        {/* 🔥 Ethiopian Date/Time Display */}
+                        <OrderDateTime timestamp={order.createdAt} variant="compact" />
                       </div>
                     </div>
 
