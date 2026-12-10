@@ -409,11 +409,12 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const getKitchenOrders = (kitchenId?: KitchenId) => {
-    // 🔥🔥🔥 INDEPENDENT KITCHEN FLOW: Kitchen sees ONLY kitchen orders (no cashier dependency)
-    // Kitchen orders have status: 'preparing', 'ready', 'completed'
-    // Kitchen NEVER sees 'pending' or 'paid' (those are cashier-only statuses)
+    // 🔥🔥🔥 AGGRESSIVE FIX: Kitchen NEVER loses orders when cashier marks paid!
+    // Kitchen shows orders in: 'preparing', 'ready', 'completed', AND 'paid'
+    // Kitchen ONLY loses orders when they click "Complete" button themselves
+    // Cashier payment status is INDEPENDENT from kitchen display
     const kitchenOrdersList = orders.filter((order) =>
-      ['preparing', 'ready', 'completed'].includes(order.status) && order.assignedKitchen
+      ['preparing', 'ready', 'completed', 'paid'].includes(order.status) && order.assignedKitchen
     );
     
     // If kitchenId is specified, filter by assignedKitchen
