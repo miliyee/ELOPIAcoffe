@@ -319,63 +319,60 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const clearPaidOrders = async () => {
-    console.log('[OrderContext] 🔥🔥🔥 ULTRA AGGRESSIVE FINANCE RESET: Clear ALL except cashier pending payments!');
+    console.log('[OrderContext] 🔥🔥🔥 ULTRA AGGRESSIVE FINANCE RESET: DELETE ALL ORDERS FROM EVERYWHERE!');
     
     try {
-      // 🔥🔥🔥 ULTRA AGGRESSIVE FINANCE RESET:
+      // 🔥🔥🔥 ULTRA AGGRESSIVE FINANCE RESET - DELETE EVERYTHING:
       // 1. Remove ALL orders from WAITER (all statuses)
       // 2. Remove ALL orders from KITCHEN 1 & 2 (all statuses)
-      // 3. Remove ALL PAID orders from CASHIER (keep only pending payments - unpaid orders)
+      // 3. Remove ALL PAID orders from CASHIER
+      // 4. Remove ALL orders from system!
       //
-      // Keep ONLY: 'preparing', 'ready', 'completed' (unpaid orders waiting for payment in cashier)
-      // Delete: 'pending' (new orders), 'paid' (already paid orders)
+      // THIS CLEARS EVERYTHING - NO EXCEPTIONS!
       
-      const ordersToDelete = orders.filter((order) => 
-        order.status === 'pending' ||  // Delete: new orders not yet processed
-        order.status === 'paid'         // Delete: already paid orders
-      );
+      const ordersToDelete = orders; // 🔥🔥🔥 DELETE ALL ORDERS!
       
       if (ordersToDelete.length === 0) {
-        console.log('[OrderContext] ✓ No orders to clear (no pending or paid orders)');
+        console.log('[OrderContext] ✓ No orders to clear');
         return;
       }
       
-      console.log(`[OrderContext] 🔥🔥🔥 Found ${ordersToDelete.length} orders to DELETE!`);
-      console.log('[OrderContext] 🔥 Deleting: pending, paid');
-      console.log('[OrderContext] 🔥 Keeping: preparing, ready, completed (unpaid orders in cashier)');
-      console.log('[OrderContext] ✅ Waiter: ALL orders removed');
-      console.log('[OrderContext] ✅ Kitchen 1 & 2: ALL orders removed (they were preparing/ready/completed)');
-      console.log('[OrderContext] ✅ Cashier: Only paid orders removed, pending payments kept');
+      console.log(`[OrderContext] 🔥🔥🔥 DELETING ALL ${ordersToDelete.length} ORDERS!`);
+      console.log('[OrderContext] 🔥 Deleting: ALL STATUSES (pending, preparing, ready, completed, paid)');
+      console.log('[OrderContext] ✅ Waiter: ALL orders will be REMOVED');
+      console.log('[OrderContext] ✅ Kitchen 1 & 2: ALL orders will be REMOVED');
+      console.log('[OrderContext] ✅ Cashier: ALL orders (including paid) will be REMOVED');
       
-      // Delete each order via API
+      // 🔥🔥🔥 DELETE ALL ORDERS VIA API
       let deletedCount = 0;
+      let failedCount = 0;
+      
       for (const order of ordersToDelete) {
         const orderId = order.id || order._id;
         try {
           const apiUrl = API_ENDPOINTS.orders || `${API_ENDPOINTS.base}/orders`;
           await axios.delete(`${apiUrl}/${orderId}`);
-          console.log(`[OrderContext] ✓ Deleted order: ${order.orderNumber} (status: ${order.status})`);
+          console.log(`[OrderContext] ✓ Deleted: ${order.orderNumber} (status: ${order.status})`);
           deletedCount++;
         } catch (error) {
-          console.error(`[OrderContext] ❌ Failed to delete order ${order.orderNumber}:`, error);
+          console.error(`[OrderContext] ❌ Failed to delete: ${order.orderNumber}`, error);
+          failedCount++;
         }
       }
       
-      // 🔥🔥🔥 AGGRESSIVE: Remove deleted orders from local state
-      // Keep: preparing, ready, completed (unpaid orders)
-      setOrders((prev) => prev.filter((order) => 
-        order.status === 'preparing' || 
-        order.status === 'ready' || 
-        order.status === 'completed'
-      ));
+      // 🔥🔥🔥 AGGRESSIVE: Clear ALL orders from local state
+      setOrders([]);
       
       // 🔥🔥🔥 FORCE REFRESH from API to ensure clean state
       await fetchOrders();
       
-      console.log(`[OrderContext] ✅✅✅ FINANCE RESET COMPLETE: Deleted ${deletedCount} orders!`);
-      console.log(`[OrderContext] ✅ Waiter: Empty (all deleted)`);
-      console.log(`[OrderContext] ✅ Kitchen: Empty (all deleted)`);
-      console.log(`[OrderContext] ✅ Cashier: Only unpaid orders remain (preparing/ready/completed)`);
+      console.log(`[OrderContext] ✅✅✅ FINANCE RESET COMPLETE!`);
+      console.log(`[OrderContext] ✅ Deleted: ${deletedCount} orders`);
+      console.log(`[OrderContext] ❌ Failed: ${failedCount} orders`);
+      console.log(`[OrderContext] ✅ Waiter: EMPTY`);
+      console.log(`[OrderContext] ✅ Kitchen 1 & 2: EMPTY`);
+      console.log(`[OrderContext] ✅ Cashier: EMPTY`);
+      console.log(`[OrderContext] 🎉 ALL ORDERS REMOVED FROM SYSTEM!`);
     } catch (error) {
       console.error('[OrderContext] ❌ Error clearing orders:', error);
     }
