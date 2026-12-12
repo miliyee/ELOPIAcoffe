@@ -1230,17 +1230,17 @@ const CashierPage: React.FC = () => {
                       if (groupToProcess.originalOrders && groupToProcess.originalOrders.length > 1) {
                         console.log('🚀 [FAST] Marking', groupToProcess.originalOrders.length, 'orders as paid IN PARALLEL');
                         
-                        // ⚡ PARALLEL UPDATE - UPDATE PAYMENT STATUS ONLY (not kitchen status)
+                        // ⚡ PARALLEL UPDATE - Mark orders as PAID
                         await Promise.all(
                           groupToProcess.originalOrders.map(originalOrder => 
-                            updateOrderPaymentStatus(originalOrder.id || originalOrder._id, 'paid')
+                            updateOrderStatus(originalOrder.id || originalOrder._id, 'paid')
                               .then(() => console.log('✅ [FAST] Marked order', originalOrder.orderNumber, 'as PAID'))
                               .catch(err => console.error('❌ [FAST] Failed to mark', originalOrder.orderNumber, err))
                           )
                         );
                       } else {
-                        // Single order - UPDATE PAYMENT STATUS ONLY
-                        await updateOrderPaymentStatus(paymentData.orderId, 'paid');
+                        // Single order - Mark as PAID
+                        await updateOrderStatus(paymentData.orderId, 'paid');
                         console.log('✅ [FAST] Order marked as PAID');
                       }
                       
