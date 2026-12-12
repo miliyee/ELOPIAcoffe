@@ -1,7 +1,7 @@
 /**
  * Ethiopian Date & Time Utilities with Full Amharic Support
  * Converts Gregorian dates to Ethiopian calendar with Amharic formatting
- * Uses East Africa Time (EAT) - UTC+3 timezone
+ * MATCHES DASHBOARD IMPLEMENTATION EXACTLY
  */
 
 export interface EthiopianDateTime {
@@ -39,86 +39,118 @@ const ETHIOPIAN_DAYS_ENGLISH = [
 ];
 
 /**
- * Convert UTC/local date to Ethiopian timezone (EAT - UTC+3)
- * Ethiopia uses East Africa Time year-round (no DST)
+ * Convert to Ethiopian Time (DASHBOARD IMPLEMENTATION)
+ * Ethiopian time starts at 6 AM (international)
+ * 6 AM = 0:00 (12:00 AM Ethiopian)
+ * 12 PM = 6:00 (6:00 AM Ethiopian)
+ * 6 PM = 12:00 (12:00 PM Ethiopian)
+ * 12 AM = 18:00 (6:00 PM Ethiopian)
  */
-function toEthiopianTimeZone(date: Date): Date {
-  // Get the UTC time in milliseconds
-  const utcTime = date.getTime();
+function convertToEthiopianTime(date: Date): { time: string; period: string } {
+  let hours = date.getHours();
+  const minutes = date.getMinutes();
+  const seconds = date.getSeconds();
+
+  // Ethiopian time shift by 6 hours back
+  hours = (hours + 18) % 24; // Shift by 6 hours back (24 - 6 = 18)
   
-  // East Africa Time is UTC+3 (3 hours = 10800000 milliseconds)
-  const eatOffset = 3 * 60 * 60 * 1000;
+  // Determine day/night in Ethiopian context
+  const period = hours >= 12 ? 'ማታ' : 'ሰዓት'; // ማታ = night (PM), ሰዓት = hour/time (AM)
   
-  // Create a new date in Ethiopian timezone
-  return new Date(utcTime + eatOffset);
+  // Convert to 12-hour format
+  const displayHours = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
+  
+  // Format with leading zeros
+  const formattedHours = displayHours.toString().padStart(2, '0');
+  const formattedMinutes = minutes.toString().padStart(2, '0');
+  const formattedSeconds = seconds.toString().padStart(2, '0');
+  
+  return {
+    time: `${formattedHours}:${formattedMinutes}:${formattedSeconds}`,
+    period
+  };
 }
 
 /**
- * Convert Gregorian date to Ethiopian date
- * Input date will be converted to Ethiopian timezone first
+ * Convert to Ethiopian Date (DASHBOARD IMPLEMENTATION)
  */
-export function gregorianToEthiopian(date: Date): EthiopianDateTime {
-  // Convert to Ethiopian timezone (EAT - UTC+3)
-  const eatDate = toEthiopianTimeZone(date);
-  
-  const gregYear = eatDate.getUTCFullYear();
-  const gregMonth = eatDate.getUTCMonth() + 1;
-  const gregDay = eatDate.getUTCDate();
-  
-  // Calculate Julian Day Number
-  const a = Math.floor((14 - gregMonth) / 12);
-  const y = gregYear + 4800 - a;
-  const m = gregMonth + 12 * a - 3;
-  const jdn = gregDay + Math.floor((153 * m + 2) / 5) + 365 * y + 
-              Math.floor(y / 4) - Math.floor(y / 100) + 
-              Math.floor(y / 400) - 32045;
-  
-  // Ethiopian calendar epoch
-  const ethEpoch = 1724220;
-  const daysSinceEpoch = jdn - ethEpoch;
-  
-  // Calculate Ethiopian year
-  const ethYearCycle = Math.floor(daysSinceEpoch / 1461);
-  const daysInCycle = daysSinceEpoch % 1461;
-  const yearInCycle = Math.floor(daysInCycle / 365);
-  const dayInYear = daysInCycle % 365;
-  
-  const ethYear = ethYearCycle * 4 + yearInCycle + 1;
-  const ethMonth = Math.min(Math.floor(dayInYear / 30) + 1, 13);
-  const ethDay = (dayInYear % 30) + 1;
-  
-  // Day of week
-  const dayOfWeek = (jdn + 1) % 7;
-  
-  // Time formatting - use Ethiopian timezone (UTC time from eatDate)
-  let hours = eatDate.getUTCHours();
-  const minutes = eatDate.getUTCMinutes();
-  const seconds = eatDate.getUTCSeconds();
-  
-  // Ethiopian time (12-hour format)
-  const isAfternoon = hours >= 12;
-  const displayHours = hours % 12 || 12;
-  
-  // Period in Amharic
-  const periodAmharic = isAfternoon ? 'ማታ' : 'ጠዋት';
-  const periodEnglish = isAfternoon ? 'PM' : 'AM';
-  
-  // Format time
-  const timeEnglish = `${displayHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-  const timeAmharic = timeEnglish; // Keep digits as Arabic numerals for readability
-  
+function convertToEthiopianDate(date: Date): {
+  year: number;
+  month: number;
+  day: number;
+  weekday: string;
+  monthName: string;
+  formatted: string;
+} {
+  const gregorianYear = date.getFullYear();
+  const gregorianMonth = date.getMonth() + 1;
+  const gregorianDay = date.getDate();
+
+  let ethYear = gregorianYear - 7;
+  let ethMonth: number;
+  let ethDay: number;
+
+  // Simplified conversion algorithm
+  // Ethiopian New Year is around September 11 (or 12 in leap years)
+  if (gregorianMonth < 9 || (gregorianMonth === 9 && gregorianDay < 11)) {
+    ethYear -= 1;
+  }
+
+  // Approximate day of Ethiopian year
+  const startOfEthYear = new Date(gregorianYear, 8, 11); // Sept 11
+  if (date < startOfEthYear) {
+    startOfEthYear.setFullYear(gregorianYear - 1);
+  }
+
+  const dayOfEthYear = Math.floor((date.getTime() - startOfEthYear.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+
+  // Each Ethiopian month has 30 days, except Pagumen (13th month) with 5-6 days
+  ethMonth = Math.min(Math.floor((dayOfEthYear - 1) / 30) + 1, 13);
+  ethDay = ((dayOfEthYear - 1) % 30) + 1;
+
+  // Handle 13th month (Pagumen)
+  if (ethMonth === 13) {
+    const maxPagumenDays = (ethYear % 4 === 3) ? 6 : 5;
+    if (ethDay > maxPagumenDays) {
+      ethMonth = 1;
+      ethDay = ethDay - maxPagumenDays;
+      ethYear += 1;
+    }
+  }
+
+  const weekday = ETHIOPIAN_DAYS_AMHARIC[date.getDay()];
+  const monthName = ETHIOPIAN_MONTHS_AMHARIC[ethMonth - 1];
+
   return {
     year: ethYear,
     month: ethMonth,
     day: ethDay,
-    monthNameAmharic: ETHIOPIAN_MONTHS_AMHARIC[ethMonth - 1] || 'ጳጉሜን',
-    monthNameEnglish: ETHIOPIAN_MONTHS_ENGLISH[ethMonth - 1] || 'Pagumen',
-    dayNameAmharic: ETHIOPIAN_DAYS_AMHARIC[dayOfWeek],
-    dayNameEnglish: ETHIOPIAN_DAYS_ENGLISH[dayOfWeek],
-    timeAmharic,
-    timeEnglish,
-    periodAmharic,
-    periodEnglish
+    weekday,
+    monthName,
+    formatted: `ዕለተ : ${weekday}, ${monthName} ${ethDay}, ${ethYear}`
+  };
+}
+
+/**
+ * Convert Gregorian date to Ethiopian date/time
+ * MATCHES DASHBOARD EXACTLY
+ */
+export function gregorianToEthiopian(date: Date): EthiopianDateTime {
+  const timeResult = convertToEthiopianTime(date);
+  const dateResult = convertToEthiopianDate(date);
+  
+  return {
+    year: dateResult.year,
+    month: dateResult.month,
+    day: dateResult.day,
+    monthNameAmharic: dateResult.monthName,
+    monthNameEnglish: ETHIOPIAN_MONTHS_ENGLISH[dateResult.month - 1],
+    dayNameAmharic: dateResult.weekday,
+    dayNameEnglish: ETHIOPIAN_DAYS_ENGLISH[date.getDay()],
+    timeAmharic: timeResult.time,
+    timeEnglish: timeResult.time,
+    periodAmharic: timeResult.period,
+    periodEnglish: timeResult.period === 'ማታ' ? 'PM' : 'AM'
   };
 }
 
@@ -135,11 +167,11 @@ export function formatEthiopianDateAmharic(date: Date): string {
  */
 export function formatEthiopianTimeAmharic(date: Date): string {
   const eth = gregorianToEthiopian(date);
-  return `${eth.timeAmharic} ${eth.periodAmharic}`;
+  return `${eth.timeAmharic}${eth.periodAmharic}`;
 }
 
 /**
- * Get formatted order date/time for display in Ethiopian timezone
+ * Get formatted order date/time for display (MATCHES DASHBOARD)
  */
 export function getOrderDateTime(timestamp: string | Date): {
   time: string;
@@ -150,8 +182,8 @@ export function getOrderDateTime(timestamp: string | Date): {
   const eth = gregorianToEthiopian(date);
   
   return {
-    time: `${eth.timeAmharic} ${eth.periodAmharic}`,
+    time: `${eth.timeAmharic}${eth.periodAmharic}`,
     date: `ዕለተ : ${eth.dayNameAmharic}, ${eth.monthNameAmharic} ${eth.day}, ${eth.year}`,
-    fullDateTime: `${eth.timeAmharic} ${eth.periodAmharic} - ${eth.dayNameAmharic}, ${eth.monthNameAmharic} ${eth.day}, ${eth.year}`
+    fullDateTime: `${eth.timeAmharic}${eth.periodAmharic} - ${eth.dayNameAmharic}, ${eth.monthNameAmharic} ${eth.day}, ${eth.year}`
   };
 }
