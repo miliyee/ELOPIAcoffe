@@ -1,6 +1,7 @@
 /**
  * Ethiopian Date & Time Utilities with Full Amharic Support
  * Converts Gregorian dates to Ethiopian calendar with Amharic formatting
+ * Uses East Africa Time (EAT) - UTC+3 timezone
  */
 
 export interface EthiopianDateTime {
@@ -37,50 +38,32 @@ const ETHIOPIAN_DAYS_ENGLISH = [
   'Ehud', 'Segno', 'Maksegno', 'Erob', 'Hamus', 'Arb', 'Kidame'
 ];
 
-// Amharic numbers (0-9)
-const AMHARIC_NUMBERS = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱', '፲'];
-const AMHARIC_DIGITS = ['', '፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
-
 /**
- * Convert number to Amharic numerals
+ * Convert UTC/local date to Ethiopian timezone (EAT - UTC+3)
+ * Ethiopia uses East Africa Time year-round (no DST)
  */
-export function toAmharicNumber(num: number): string {
-  if (num === 0) return '0';
+function toEthiopianTimeZone(date: Date): Date {
+  // Get the UTC time in milliseconds
+  const utcTime = date.getTime();
   
-  const str = num.toString();
-  let result = '';
+  // East Africa Time is UTC+3 (3 hours = 10800000 milliseconds)
+  const eatOffset = 3 * 60 * 60 * 1000;
   
-  for (let i = 0; i < str.length; i++) {
-    const digit = parseInt(str[i]);
-    
-    if (str.length === 4 && i === 0) {
-      // Thousands place
-      result += AMHARIC_DIGITS[digit] + (digit > 0 ? '፲፻' : '');
-    } else if (str.length === 4 && i === 1) {
-      // Hundreds place
-      result += AMHARIC_DIGITS[digit] + (digit > 0 ? '፻' : '');
-    } else if ((str.length === 3 && i === 0) || (str.length === 4 && i === 1)) {
-      // Hundreds place
-      result += AMHARIC_DIGITS[digit] + (digit > 0 ? '፻' : '');
-    } else if ((str.length === 2 && i === 0) || (str.length === 3 && i === 1) || (str.length === 4 && i === 2)) {
-      // Tens place
-      result += AMHARIC_DIGITS[digit] + (digit > 0 ? '፲' : '');
-    } else {
-      // Ones place
-      result += AMHARIC_DIGITS[digit];
-    }
-  }
-  
-  return result || str;
+  // Create a new date in Ethiopian timezone
+  return new Date(utcTime + eatOffset);
 }
 
 /**
  * Convert Gregorian date to Ethiopian date
+ * Input date will be converted to Ethiopian timezone first
  */
 export function gregorianToEthiopian(date: Date): EthiopianDateTime {
-  const gregYear = date.getFullYear();
-  const gregMonth = date.getMonth() + 1;
-  const gregDay = date.getDate();
+  // Convert to Ethiopian timezone (EAT - UTC+3)
+  const eatDate = toEthiopianTimeZone(date);
+  
+  const gregYear = eatDate.getUTCFullYear();
+  const gregMonth = eatDate.getUTCMonth() + 1;
+  const gregDay = eatDate.getUTCDate();
   
   // Calculate Julian Day Number
   const a = Math.floor((14 - gregMonth) / 12);
@@ -107,10 +90,10 @@ export function gregorianToEthiopian(date: Date): EthiopianDateTime {
   // Day of week
   const dayOfWeek = (jdn + 1) % 7;
   
-  // Time formatting
-  let hours = date.getHours();
-  const minutes = date.getMinutes();
-  const seconds = date.getSeconds();
+  // Time formatting - use Ethiopian timezone (UTC time from eatDate)
+  let hours = eatDate.getUTCHours();
+  const minutes = eatDate.getUTCMinutes();
+  const seconds = eatDate.getUTCSeconds();
   
   // Ethiopian time (12-hour format)
   const isAfternoon = hours >= 12;
@@ -156,7 +139,7 @@ export function formatEthiopianTimeAmharic(date: Date): string {
 }
 
 /**
- * Get formatted order date/time for display
+ * Get formatted order date/time for display in Ethiopian timezone
  */
 export function getOrderDateTime(timestamp: string | Date): {
   time: string;
