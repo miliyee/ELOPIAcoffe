@@ -580,17 +580,17 @@ const CashierPage: React.FC = () => {
                       <div className="text-right">
                         <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Status</p>
                         <div className="flex flex-col gap-1.5">
-                          {/* Kitchen Status - Updates from Kitchen */}
+                          {/* Kitchen Status - Shows food preparation state */}
                           <span
                             className={clsx(
                               'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold',
-                              group.status === 'completed' ? 'bg-orange-100 text-orange-700 border border-orange-300' :
+                              (group.status === 'completed' || group.status === 'paid') ? 'bg-orange-100 text-orange-700 border border-orange-300' :
                               group.status === 'ready' ? 'bg-blue-100 text-blue-700 border border-blue-300' :
                               group.status === 'preparing' ? 'bg-yellow-100 text-yellow-700 border border-yellow-300' :
                               'bg-gray-100 text-gray-700 border border-gray-300'
                             )}
                           >
-                            {group.status === 'completed' ? (
+                            {(group.status === 'completed' || group.status === 'paid') ? (
                               <>
                                 <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                                   <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/>
@@ -622,14 +622,14 @@ const CashierPage: React.FC = () => {
                             )}
                           </span>
                           
-                          {/* Payment Status - Only Cashier Changes This */}
+                          {/* Payment Status - ONLY changes when cashier marks paid */}
                           <span
                             className={clsx(
                               'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold',
-                              (group.paymentStatus === 'paid' || group.status === 'paid') ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-700 border border-red-300'
+                              group.status === 'paid' ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-700 border border-red-300'
                             )}
                           >
-                            {(group.paymentStatus === 'paid' || group.status === 'paid') ? (
+                            {group.status === 'paid' ? (
                               <>
                                 <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                                   <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/>
@@ -787,17 +787,17 @@ const CashierPage: React.FC = () => {
                         </td>
                         <td className="px-6 py-6 text-center">
                           <div className="flex flex-col gap-2 items-center">
-                            {/* Kitchen Status - Updates from Kitchen */}
+                            {/* Kitchen Status - Shows food preparation state */}
                             <span
                               className={clsx(
                                 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold',
-                                group.status === 'completed' ? 'bg-orange-100 text-orange-700 border border-orange-300' :
+                                (group.status === 'completed' || group.status === 'paid') ? 'bg-orange-100 text-orange-700 border border-orange-300' :
                                 group.status === 'ready' ? 'bg-blue-100 text-blue-700 border border-blue-300' :
                                 group.status === 'preparing' ? 'bg-yellow-100 text-yellow-700 border border-yellow-300' :
                                 'bg-gray-100 text-gray-700 border border-gray-300'
                               )}
                             >
-                              {group.status === 'completed' ? (
+                              {(group.status === 'completed' || group.status === 'paid') ? (
                                 <>
                                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                     <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/>
@@ -829,14 +829,14 @@ const CashierPage: React.FC = () => {
                               )}
                             </span>
                             
-                            {/* Payment Status - Only Cashier Changes This */}
+                            {/* Payment Status - ONLY changes when cashier marks paid */}
                             <span
                               className={clsx(
                                 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold',
-                                (group.paymentStatus === 'paid' || group.status === 'paid') ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-700 border border-red-300'
+                                group.status === 'paid' ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-700 border border-red-300'
                               )}
                             >
-                              {(group.paymentStatus === 'paid' || group.status === 'paid') ? (
+                              {group.status === 'paid' ? (
                                 <>
                                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                     <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/>
