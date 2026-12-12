@@ -64,7 +64,7 @@ const getBankIcon = (bankType: string) => {
 };
 
 const CashierPage: React.FC = () => {
-  const { getCashierOrders, updateOrderStatus, deleteOrder } = useOrderContext();
+  const { getCashierOrders, updateOrderStatus, updateOrderPaymentStatus, deleteOrder } = useOrderContext();
   const { addTransaction, deleteTransaction, transactions } = useFinanceContext();
   const { user } = useAuthStore(); // 🔥 Get current user for role check
   const isAdmin = user?.role === 'admin'; // 🔥 Check if user is admin
@@ -579,20 +579,33 @@ const CashierPage: React.FC = () => {
                       </div>
                       <div className="text-right">
                         <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Status</p>
-                        <span
-                          className={clsx(
-                            'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-bold',
-                            group.status === 'paid' ? 'bg-green-100 text-green-700' :
-                            group.status === 'completed' ? 'bg-orange-100 text-orange-700' :
-                            group.status === 'ready' ? 'bg-blue-100 text-blue-700' :
-                            'bg-yellow-100 text-yellow-700'
-                          )}
-                        >
-                          {group.status === 'paid' ? '✓ Paid' : 
-                           group.status === 'completed' ? '🍽️ Served' :
-                           group.status === 'ready' ? '✓ Ready' :
-                           '👨‍🍳 Preparing'}
-                        </span>
+                        <div className="flex flex-col gap-1.5">
+                          {/* Kitchen Status - Updates from Kitchen */}
+                          <span
+                            className={clsx(
+                              'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold',
+                              group.status === 'completed' ? 'bg-orange-100 text-orange-700 border border-orange-300' :
+                              group.status === 'ready' ? 'bg-blue-100 text-blue-700 border border-blue-300' :
+                              group.status === 'preparing' ? 'bg-yellow-100 text-yellow-700 border border-yellow-300' :
+                              'bg-gray-100 text-gray-700 border border-gray-300'
+                            )}
+                          >
+                            {group.status === 'completed' ? '🍽️ Served' :
+                             group.status === 'ready' ? '✓ Ready' :
+                             group.status === 'preparing' ? '👨‍🍳 Preparing' :
+                             '📋 Pending'}
+                          </span>
+                          
+                          {/* Payment Status - Only Cashier Changes This */}
+                          <span
+                            className={clsx(
+                              'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold',
+                              (group.paymentStatus === 'paid' || group.status === 'paid') ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-700 border border-red-300'
+                            )}
+                          >
+                            {(group.paymentStatus === 'paid' || group.status === 'paid') ? '💰 Paid' : '⏳ Unpaid'}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -732,20 +745,33 @@ const CashierPage: React.FC = () => {
                           </span>
                         </td>
                         <td className="px-6 py-6 text-center">
-                          <span
-                            className={clsx(
-                              'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-base font-bold',
-                              group.status === 'paid' ? 'bg-green-100 text-green-700' :
-                              group.status === 'completed' ? 'bg-orange-100 text-orange-700' :
-                              group.status === 'ready' ? 'bg-blue-100 text-blue-700' :
-                              'bg-yellow-100 text-yellow-700'
-                            )}
-                          >
-                            {group.status === 'paid' ? '✓ Paid' : 
-                             group.status === 'completed' ? '🍽️ Served' :
-                             group.status === 'ready' ? '✓ Ready' :
-                             '👨‍🍳 Preparing'}
-                          </span>
+                          <div className="flex flex-col gap-2 items-center">
+                            {/* Kitchen Status - Updates from Kitchen */}
+                            <span
+                              className={clsx(
+                                'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold',
+                                group.status === 'completed' ? 'bg-orange-100 text-orange-700 border border-orange-300' :
+                                group.status === 'ready' ? 'bg-blue-100 text-blue-700 border border-blue-300' :
+                                group.status === 'preparing' ? 'bg-yellow-100 text-yellow-700 border border-yellow-300' :
+                                'bg-gray-100 text-gray-700 border border-gray-300'
+                              )}
+                            >
+                              {group.status === 'completed' ? '🍽️ Served' :
+                               group.status === 'ready' ? '✓ Ready' :
+                               group.status === 'preparing' ? '👨‍🍳 Preparing' :
+                               '📋 Pending'}
+                            </span>
+                            
+                            {/* Payment Status - Only Cashier Changes This */}
+                            <span
+                              className={clsx(
+                                'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold',
+                                (group.paymentStatus === 'paid' || group.status === 'paid') ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-700 border border-red-300'
+                              )}
+                            >
+                              {(group.paymentStatus === 'paid' || group.status === 'paid') ? '💰 Paid' : '⏳ Unpaid'}
+                            </span>
+                          </div>
                         </td>
                         <td className="px-6 py-6 text-center">
                           {/* 🔥 Ethiopian Date/Time Display */}
@@ -1122,17 +1148,17 @@ const CashierPage: React.FC = () => {
                       if (groupToProcess.originalOrders && groupToProcess.originalOrders.length > 1) {
                         console.log('🚀 [FAST] Marking', groupToProcess.originalOrders.length, 'orders as paid IN PARALLEL');
                         
-                        // ⚡ PARALLEL UPDATE - ALL AT ONCE!
+                        // ⚡ PARALLEL UPDATE - UPDATE PAYMENT STATUS ONLY (not kitchen status)
                         await Promise.all(
                           groupToProcess.originalOrders.map(originalOrder => 
-                            updateOrderStatus(originalOrder.id || originalOrder._id, 'paid')
+                            updateOrderPaymentStatus(originalOrder.id || originalOrder._id, 'paid')
                               .then(() => console.log('✅ [FAST] Marked order', originalOrder.orderNumber, 'as PAID'))
                               .catch(err => console.error('❌ [FAST] Failed to mark', originalOrder.orderNumber, err))
                           )
                         );
                       } else {
-                        // Single order
-                        await updateOrderStatus(paymentData.orderId, 'paid');
+                        // Single order - UPDATE PAYMENT STATUS ONLY
+                        await updateOrderPaymentStatus(paymentData.orderId, 'paid');
                         console.log('✅ [FAST] Order marked as PAID');
                       }
                       

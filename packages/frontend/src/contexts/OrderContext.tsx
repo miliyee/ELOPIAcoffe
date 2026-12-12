@@ -19,6 +19,7 @@ export interface Order {
   items: OrderItem[];
   totalAmount: number;
   status: 'pending' | 'preparing' | 'ready' | 'completed' | 'paid';
+  paymentStatus?: 'pending' | 'paid'; // 🔥 NEW: Separate payment tracking from kitchen status
   priority: 'low' | 'medium' | 'high';
   createdAt: Date;
   createdBy: string;
@@ -33,6 +34,7 @@ interface OrderContextType {
   addOrder: (order: Order) => Promise<void>;
   updateOrder: (orderId: string, updatedOrder: Partial<Order>) => Promise<void>;
   updateOrderStatus: (orderId: string, status: Order['status']) => Promise<void>;
+  updateOrderPaymentStatus: (orderId: string, paymentStatus: 'pending' | 'paid') => Promise<void>; // 🔥 NEW: Update payment independently
   completeOrder: (orderId: string) => Promise<void>;
   deleteOrder: (orderId: string) => Promise<void>;
   clearPaidOrders: () => Promise<void>;
@@ -294,6 +296,48 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     await updateOrderStatus(orderId, 'completed');
   };
 
+  // 🔥🔥 NEW: Update payment status independently from kitchen status
+  const updateOrderPaymentStatus = async (orderId: string, paymentStatus: 'pending' | 'paid') => {
+    console.log('🔥🔥🔥 [OrderContext] updateOrderPaymentStatus CALLED');
+    console.log('   - orderId:', orderId);
+    console.log('   - paymentStatus:', paymentStatus);
+    
+    if (!orderId) {
+      console.error('❌ [OrderContext] Cannot update: invalid orderId');
+      alert('❌ Error: Invalid order ID');
+      return;
+    }
+    
+    const targetOrder = orders.find(o => o.id === orderId || o._id === orderId || String(o.id) === String(orderId));
+    const normalizedId = targetOrder ? (targetOrder.id || targetOrder._id) : orderId;
+    
+    if (!normalizedId) {
+      console.error('❌ [OrderContext] Cannot normalize orderId');
+      alert('❌ Error: Unable to find order. Please refresh.');
+      return;
+    }
+    
+    console.log('🔥 [OrderContext] Updating payment status via API:', normalizedId, paymentStatus);
+    
+    try {
+      const response = await axios.put(`${API_ENDPOINTS.base}/api/orders/${normalizedId}`, { paymentStatus });
+      console.log('   - Response received:', response.data);
+      
+      if (response.data.success) {
+        console.log('✅ [OrderContext] Payment status updated via API, refreshing...');
+        await fetchOrders();
+        return;
+      }
+    } catch (error: any) {
+      console.error('❌❌❌ [OrderContext] Payment status update FAILED!');
+      console.error('   - Error:', error.response?.data || error.message);
+      
+      const errorMsg = error.response?.data?.error || error.message || 'Unknown error';
+      alert(`❌ Error updating payment status!\n\nError: ${errorMsg}\n\nOrder ID: ${normalizedId}\nPayment Status: ${paymentStatus}`);
+      throw error;
+    }
+  };
+
   const deleteOrder = async (orderId: string) => {
     try {
       console.log('🔥 [OrderContext] Deleting order via API:', orderId);
@@ -532,6 +576,7 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     addOrder,
     updateOrder,
     updateOrderStatus,
+    updateOrderPaymentStatus, // 🔥 NEW: Payment status updater
     completeOrder,
     deleteOrder,
     clearPaidOrders,
