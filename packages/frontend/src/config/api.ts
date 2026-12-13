@@ -9,7 +9,7 @@ const isProductionDomain =
    window.location.hostname.includes('vercel.app') ||
    (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'));
 
-const productionAPIURL = 'https://elopiacofe.onrender.com';
+const productionAPIURL = 'https://elopiacoffe.onrender.com'; // 🔥 FIXED: Correct spelling with TWO f's
 const developmentAPIURL = 'http://localhost:3001';
 
 // FORCE production URL if on production domain
