@@ -93,7 +93,18 @@ import authRoutes from './routes/authRoutes';
 import financeTransactionRoutes from './routes/financeTransactionRoutes';
 import menuItemRoutes from './routes/menuItemRoutes'; // 🔥 NEW: Menu items MongoDB route
 import linkRedirectRoutes from './routes/linkRedirectRoutes'; // 🔥 NEW: QR code link routes
+import userRoutes from './routes/userRoutes'; // 🔥 CRITICAL: User management routes
+import tableRoutes from './routes/tableRoutes'; // 🔥 CRITICAL: Table management routes
+import orderRoutes from './routes/orderRoutes'; // 🔥 CRITICAL: Order management routes
+import menuRoutes from './routes/menuRoutes'; // 🔥 CRITICAL: Menu management routes
+import kitchenRoutes from './routes/kitchenRoutes'; // 🔥 CRITICAL: Kitchen management routes
+
 app.use('/api/auth', authRoutes); // 🔥 Use real auth routes
+app.use('/api/users', userRoutes); // 🔥 CRITICAL FIX: User routes
+app.use('/api/tables', tableRoutes); // 🔥 CRITICAL FIX: Table routes
+app.use('/api/orders', orderRoutes); // 🔥 CRITICAL FIX: Order routes
+app.use('/api/menu', menuRoutes); // 🔥 CRITICAL FIX: Menu routes
+app.use('/api/kitchen', kitchenRoutes); // 🔥 CRITICAL FIX: Kitchen routes
 app.use('/api/waiter-calls', waiterCallsRoutes);
 app.use('/api/waiter-notifications', waiterNotificationsRoutes); // 🔥 NEW: Ready order notifications
 app.use('/api/link-redirects', linkRedirectRoutes); // 🔥 NEW: QR code redirects
