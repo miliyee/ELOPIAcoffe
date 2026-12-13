@@ -146,7 +146,8 @@ const orderSchema = new mongoose.Schema({
     quantity: Number 
   }],
   totalAmount: Number,
-  status: { type: String, enum: ['pending', 'preparing', 'ready', 'completed', 'paid'], default: 'pending' },
+  status: { type: String, enum: ['pending', 'preparing', 'ready', 'completed'], default: 'pending' }, // 🔥 REMOVED 'paid' - kitchen only
+  paymentStatus: { type: String, enum: ['unpaid', 'paid'], default: 'unpaid' }, // 🔥 NEW: Separate payment tracking for cashier
   priority: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
   createdBy: String,
   createdByName: String, // 🔥 NEW: Waiter's full name for display
