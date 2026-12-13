@@ -23,10 +23,7 @@ const server = http.createServer(app);
 // For now, skip Socket.IO to avoid dependency issues
 let io: any = null;
 
-// Middleware
-app.use(helmet());
-
-// CORS Configuration - Allow both local and production
+// CORS Configuration - Allow both local and production (MUST BE BEFORE HELMET)
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
@@ -37,6 +34,7 @@ const allowedOrigins = [
   /https:\/\/.*\.netlify\.app$/,
 ];
 
+// 🔥 CRITICAL: CORS must be applied BEFORE helmet and other middleware
 app.use(cors({
   origin: (origin, callback) => {
     // Allow requests with no origin (mobile apps, curl, etc)
@@ -62,6 +60,13 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'], // 🔥 Allow common headers
   exposedHeaders: ['Content-Range', 'X-Content-Range'], // 🔥 Expose headers if needed
   maxAge: 86400, // 🔥 Cache preflight for 24 hours
+}));
+
+// 🔥 Helmet middleware - Configure to not interfere with CORS
+app.use(helmet({
+  crossOriginResourcePolicy: false, // Don't block cross-origin resources
+  crossOriginOpenerPolicy: false,
+  crossOriginEmbedderPolicy: false,
 }));
 
 app.use(express.json({ limit: '10mb' }));
