@@ -351,24 +351,22 @@ const Kitchen2Page: React.FC = () => {
     return tableNumbers[tableId] || 'Unknown';
   };
 
-  // 🔥 NEW FLOW: Kitchen stats - 'preparing' = new orders from cashier (after payment)
-  // 🔥🔥 AGGRESSIVE FIX: Kitchen stats with new 'paid' status
-  // 'paid' = NEW orders from cashier (just paid, waiting to start cooking)
-  // 'preparing' = Kitchen is actively cooking
-  // 'ready' = Finished cooking, ready for delivery
-  // 'completed' = Delivered to customer
-  const paidTickets = kitchenOrders.filter(o => o.status === 'paid').length;
+  // 🔥🔥 AGGRESSIVE FIX: Kitchen only cares about kitchen status (not payment status)
+  // Kitchen statuses: pending, preparing, ready, completed
+  // Payment is tracked separately in paymentStatus field
+  const paidTickets = 0; // Not used anymore
   const preparingTickets = kitchenOrders.filter(o => o.status === 'preparing').length;
   const readyTickets = kitchenOrders.filter(o => o.status === 'ready').length;
   const completedTickets = kitchenOrders.filter(o => o.status === 'completed').length;
 
+  // Active orders: pending, preparing, ready (kitchen is working on them)
   const activeOrders = kitchenOrders.filter(o => o.status !== 'completed');
   
-  // 🔥🔥 AGGRESSIVE FIX: Filter completed orders by assignedKitchen = 'kitchen2'
+  // Completed orders: only 'completed' status, filtered by kitchen2
   const completedOrders = kitchenOrders.filter(o => {
     const isCompleted = o.status === 'completed';
     const isKitchen2 = o.assignedKitchen === 'kitchen2';
-    console.log(`[KITCHEN2] Order ${o.orderNumber}: status=${o.status}, assignedKitchen=${o.assignedKitchen}, isCompleted=${isCompleted}, isKitchen2=${isKitchen2}`);
+    console.log(`[KITCHEN2] Order ${o.orderNumber}: status=${o.status}, assignedKitchen=${o.assignedKitchen}, paymentStatus=${o.paymentStatus}, isCompleted=${isCompleted}, isKitchen2=${isKitchen2}`);
     return isCompleted && isKitchen2;
   });
   

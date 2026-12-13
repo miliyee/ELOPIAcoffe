@@ -356,19 +356,22 @@ const KitchenPage: React.FC = () => {
   // 'preparing' = Kitchen is actively cooking
   // 'ready' = Finished cooking, ready for delivery
   // 'completed' = Delivered to customer
-  const paidTickets = kitchenOrders.filter(o => o.status === 'paid').length;
+  // 🔥🔥 AGGRESSIVE FIX: Kitchen only cares about kitchen status (not payment status)
+  // Kitchen statuses: pending, preparing, ready, completed
+  // Payment is tracked separately in paymentStatus field
+  const paidTickets = 0; // Not used anymore
   const preparingTickets = kitchenOrders.filter(o => o.status === 'preparing').length;
   const readyTickets = kitchenOrders.filter(o => o.status === 'ready').length;
-  const completedTickets = kitchenOrders.filter(o => o.status === 'completed' || o.status === 'paid').length;
+  const completedTickets = kitchenOrders.filter(o => o.status === 'completed').length;
 
-  // 🔥🔥 CRITICAL FIX: Exclude 'paid' orders from active (kitchen is done with them)
-  const activeOrders = kitchenOrders.filter(o => o.status !== 'completed' && o.status !== 'paid');
+  // Active orders: pending, preparing, ready (kitchen is working on them)
+  const activeOrders = kitchenOrders.filter(o => o.status !== 'completed');
   
-  // 🔥🔥 AGGRESSIVE FIX: Include 'paid' orders in completed (they ARE done from kitchen's perspective)
+  // Completed orders: only 'completed' status, filtered by kitchen1
   const completedOrders = kitchenOrders.filter(o => {
-    const isCompleted = o.status === 'completed' || o.status === 'paid';
+    const isCompleted = o.status === 'completed';
     const isKitchen1 = o.assignedKitchen === 'kitchen1';
-    console.log(`[KITCHEN1] Order ${o.orderNumber}: status=${o.status}, assignedKitchen=${o.assignedKitchen}, isCompleted=${isCompleted}, isKitchen1=${isKitchen1}`);
+    console.log(`[KITCHEN1] Order ${o.orderNumber}: status=${o.status}, assignedKitchen=${o.assignedKitchen}, paymentStatus=${o.paymentStatus}, isCompleted=${isCompleted}, isKitchen1=${isKitchen1}`);
     return isCompleted && isKitchen1;
   });
   

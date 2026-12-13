@@ -622,14 +622,14 @@ const CashierPage: React.FC = () => {
                             )}
                           </span>
                           
-                          {/* Payment Status - ONLY changes when cashier marks paid */}
+                          {/* Payment Status - Uses separate paymentStatus field */}
                           <span
                             className={clsx(
                               'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold',
-                              group.status === 'paid' ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-700 border border-red-300'
+                              group.paymentStatus === 'paid' ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-700 border border-red-300'
                             )}
                           >
-                            {group.status === 'paid' ? (
+                            {group.paymentStatus === 'paid' ? (
                               <>
                                 <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                                   <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/>
@@ -829,14 +829,14 @@ const CashierPage: React.FC = () => {
                               )}
                             </span>
                             
-                            {/* Payment Status - ONLY changes when cashier marks paid */}
+                            {/* Payment Status - Uses separate paymentStatus field */}
                             <span
                               className={clsx(
                                 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold',
-                                group.status === 'paid' ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-700 border border-red-300'
+                                group.paymentStatus === 'paid' ? 'bg-green-100 text-green-700 border border-green-300' : 'bg-red-100 text-red-700 border border-red-300'
                               )}
                             >
-                              {group.status === 'paid' ? (
+                              {group.paymentStatus === 'paid' ? (
                                 <>
                                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                     <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"/>
@@ -1230,17 +1230,17 @@ const CashierPage: React.FC = () => {
                       if (groupToProcess.originalOrders && groupToProcess.originalOrders.length > 1) {
                         console.log('🚀 [FAST] Marking', groupToProcess.originalOrders.length, 'orders as paid IN PARALLEL');
                         
-                        // ⚡ PARALLEL UPDATE - Mark orders as PAID
+                        // ⚡ PARALLEL UPDATE - Mark orders as PAID (using paymentStatus field)
                         await Promise.all(
                           groupToProcess.originalOrders.map(originalOrder => 
-                            updateOrderStatus(originalOrder.id || originalOrder._id, 'paid')
+                            updateOrderPaymentStatus(originalOrder.id || originalOrder._id, 'paid')
                               .then(() => console.log('✅ [FAST] Marked order', originalOrder.orderNumber, 'as PAID'))
                               .catch(err => console.error('❌ [FAST] Failed to mark', originalOrder.orderNumber, err))
                           )
                         );
                       } else {
-                        // Single order - Mark as PAID
-                        await updateOrderStatus(paymentData.orderId, 'paid');
+                        // Single order - Mark as PAID (using paymentStatus field)
+                        await updateOrderPaymentStatus(paymentData.orderId, 'paid');
                         console.log('✅ [FAST] Order marked as PAID');
                       }
                       
