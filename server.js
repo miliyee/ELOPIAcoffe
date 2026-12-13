@@ -584,19 +584,20 @@ const server = http.createServer(async (req, res) => {
     'http://localhost:3001'
   ];
   
-  // Check if origin is in allowed list
+  // 🔥 CRITICAL: Set CORS headers FIRST, before any other logic
   if (allowedOrigins.includes(origin)) {
     // For whitelisted origins, allow with credentials
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Credentials', 'true');
   } else {
-    // For non-whitelisted origins, allow without credentials
+    // For non-whitelisted origins, allow without credentials  
     res.setHeader('Access-Control-Allow-Origin', '*');
   }
   
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
   res.setHeader('Access-Control-Max-Age', '86400'); // Cache preflight for 24 hours
+  res.setHeader('Access-Control-Expose-Headers', 'Content-Range, X-Content-Range');
 
   // Handle preflight requests
   if (req.method === 'OPTIONS') {
