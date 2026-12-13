@@ -964,14 +964,13 @@ const FinancePage: React.FC = () => {
                       // 4. Close modal
                       setApproveModal(false);
                       
-                      // 5. Show success message
+                      // 5. Show success message - SILENT (console only)
                       console.log('🎉 FINANCE RESET COMPLETE!');
-                      alert('✅ FINANCE APPROVED & RESET!\n\n' +
-                            '✅ Financial transactions cleared\n' +
-                            '✅ Expenses cleared\n' +
-                            '✅ ALL ORDERS CLEARED (waiter/kitchen reset to empty)\n' +
-                            '✅ Only pending orders preserved\n\n' +
-                            '⚡ Refreshing data...');
+                      console.log('✅ Financial transactions cleared');
+                      console.log('✅ Expenses cleared');
+                      console.log('✅ ALL ORDERS CLEARED (waiter/kitchen reset to empty)');
+                      console.log('✅ Only pending orders preserved');
+                      console.log('⚡ Refreshing data...');
                       
                       // 🚀 INSTANT REFRESH: Use context refresh instead of delayed page reload
                       await Promise.all([
