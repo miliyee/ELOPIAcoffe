@@ -359,13 +359,14 @@ const KitchenPage: React.FC = () => {
   const paidTickets = kitchenOrders.filter(o => o.status === 'paid').length;
   const preparingTickets = kitchenOrders.filter(o => o.status === 'preparing').length;
   const readyTickets = kitchenOrders.filter(o => o.status === 'ready').length;
-  const completedTickets = kitchenOrders.filter(o => o.status === 'completed').length;
+  const completedTickets = kitchenOrders.filter(o => o.status === 'completed' || o.status === 'paid').length;
 
-  const activeOrders = kitchenOrders.filter(o => o.status !== 'completed');
+  // 🔥🔥 CRITICAL FIX: Exclude 'paid' orders from active (kitchen is done with them)
+  const activeOrders = kitchenOrders.filter(o => o.status !== 'completed' && o.status !== 'paid');
   
-  // 🔥🔥 AGGRESSIVE FIX: Filter completed orders by assignedKitchen = 'kitchen1'
+  // 🔥🔥 AGGRESSIVE FIX: Include 'paid' orders in completed (they ARE done from kitchen's perspective)
   const completedOrders = kitchenOrders.filter(o => {
-    const isCompleted = o.status === 'completed';
+    const isCompleted = o.status === 'completed' || o.status === 'paid';
     const isKitchen1 = o.assignedKitchen === 'kitchen1';
     console.log(`[KITCHEN1] Order ${o.orderNumber}: status=${o.status}, assignedKitchen=${o.assignedKitchen}, isCompleted=${isCompleted}, isKitchen1=${isKitchen1}`);
     return isCompleted && isKitchen1;
