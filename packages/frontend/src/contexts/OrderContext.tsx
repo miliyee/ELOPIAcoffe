@@ -215,6 +215,15 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return;
     }
     
+    // 🔥🔥🔥 CRITICAL FIX: NEVER change status if order is already PAID!
+    // Kitchen cannot override payment status
+    if (targetOrder && targetOrder.status === 'paid' && status !== 'paid') {
+      console.warn('⚠️⚠️⚠️ [OrderContext] BLOCKED: Cannot change status from PAID to', status);
+      console.warn('   Order is already PAID. Kitchen cannot override payment status!');
+      console.warn('   Ignoring status change request.');
+      return; // Silently block the update
+    }
+    
     console.log('🔥 [OrderContext] Updating order status via API:', normalizedId, status);
     console.log('   - Full URL:', `${API_ENDPOINTS.base}/api/orders/${normalizedId}`);
     
