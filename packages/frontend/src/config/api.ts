@@ -9,7 +9,11 @@ const isProductionDomain =
    window.location.hostname.includes('vercel.app') ||
    (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'));
 
-const productionAPIURL = 'https://elopiacoffe.onrender.com'; // 🔥 FIXED: Correct spelling with TWO f's
+// 🔥 CRITICAL FIX: Use same-origin for API calls (no CORS issues)
+// If on production, use the current domain (frontend and backend are served together)
+const productionAPIURL = typeof window !== 'undefined' 
+  ? `${window.location.protocol}//${window.location.host}` 
+  : 'https://elopiacof.onrender.com'; // Fallback for SSR
 const developmentAPIURL = 'http://localhost:3001';
 
 // FORCE production URL if on production domain
