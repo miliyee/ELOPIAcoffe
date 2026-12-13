@@ -670,8 +670,8 @@ const CashierPage: React.FC = () => {
                         </button>
                       )}
                       
-                      {/* Mark Paid Button */}
-                      {group.status !== 'paid' && (
+                      {/* Mark Paid Button - Check paymentStatus field */}
+                      {group.paymentStatus !== 'paid' && (
                         <button
                           onClick={() => {
                             // AGGRESSIVE FIX: Use getWaiterName helper function
@@ -879,8 +879,8 @@ const CashierPage: React.FC = () => {
                               </button>
                             )}
                             
-                            {/* Mark Paid Button */}
-                            {group.status !== 'paid' && (
+                            {/* Mark Paid Button - Check paymentStatus field */}
+                            {group.paymentStatus !== 'paid' && (
                               <button
                                 onClick={() => {
                                   // AGGRESSIVE FIX: Use getWaiterName helper function

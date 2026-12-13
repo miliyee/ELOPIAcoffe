@@ -553,21 +553,23 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const getCashierOrders = () => {
     // 🔥🔥🔥 AGGRESSIVE CASHIER FLOW:
     // - Cashier sees orders IMMEDIATELY when waiter creates them
-    // - Show ALL orders from 'preparing' onwards (preparing, ready, completed, paid)
+    // - Show ALL orders (payment status is tracked separately in paymentStatus field)
     // - Cashier can see order status and prepare for payment while kitchen works
     // - Orders appear in BOTH cashier AND kitchen at the same time!
     console.log('[OrderContext] 🔥 getCashierOrders - All orders:', orders.length);
     console.log('[OrderContext] 🔥 All order statuses:', orders.map(o => ({
       orderNumber: o.orderNumber,
       status: o.status,
+      paymentStatus: o.paymentStatus,
       assignedKitchen: o.assignedKitchen,
       id: o.id
     })));
     
+    // Show all orders - cashier needs to see everything for payment processing
     const cashierOrders = orders.filter((order) =>
-      ['preparing', 'ready', 'completed', 'paid'].includes(order.status) // Show from preparing onwards
+      ['preparing', 'ready', 'completed'].includes(order.status) // Kitchen statuses only
     );
-    console.log('[OrderContext] 🔥🔥 Cashier orders (preparing → paid):', cashierOrders.length);
+    console.log('[OrderContext] 🔥🔥 Cashier orders (preparing/ready/completed):', cashierOrders.length);
     
     return cashierOrders;
   };
