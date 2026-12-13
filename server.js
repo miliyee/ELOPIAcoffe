@@ -179,6 +179,8 @@ const financeTransactionSchema = new mongoose.Schema({
   vatRate: Number,
   vatAmount: Number,
   amountBeforeVat: Number,
+  waiterName: String, // 🔥 CRITICAL FIX: Waiter who created the order
+  waiterId: String,   // 🔥 CRITICAL FIX: Waiter ID for filtering
   createdAt: { type: Date, default: Date.now }
 });
 
