@@ -577,8 +577,9 @@ const server = http.createServer(async (req, res) => {
   
   // Allow both correct and typo domains, plus localhost
   const allowedOrigins = [
-    'https://elopiacoffe.onrender.com',  // Correct domain
-    'https://elopiacofe.onrender.com',   // Typo domain (missing 'f')
+    'https://elopiacoffe.onrender.com',  // Correct domain (two f's)
+    'https://elopiacofe.onrender.com',   // Typo domain #1 (one f)
+    'https://elopiacof.onrender.com',    // 🔥 Typo domain #2 (missing 'fe')
     'http://localhost:5173',
     'http://localhost:3000',
     'http://localhost:3001'
