@@ -205,16 +205,18 @@ const CashierPage: React.FC = () => {
   console.log('🔥 [CASHIER] Order statuses:', cashierOrders.map(o => `${o.orderNumber}:${o.status}`).join(', '));
   
   // Pending = orders waiting for payment (preparing, ready, completed)
+  // 🔥🔥 CRITICAL FIX: Use paymentStatus field (not status)
+  // Pending = orders not yet paid (paymentStatus !== 'paid' or undefined)
   const pendingOrders = cashierOrders.filter(o => {
-    const isPending = ['preparing', 'ready', 'completed'].includes(o.status);
-    console.log(`🔥 [CASHIER] ${o.orderNumber} - status: ${o.status}, isPending: ${isPending}`);
+    const isPending = o.paymentStatus !== 'paid';
+    console.log(`🔥 [CASHIER] ${o.orderNumber} - paymentStatus: ${o.paymentStatus}, isPending: ${isPending}`);
     return isPending;
   });
   
-  // Completed = paid orders (kept in cashier for record)
+  // Completed = paid orders (paymentStatus === 'paid')
   const completedOrders = cashierOrders.filter(o => {
-    const isCompleted = o.status === 'paid';
-    console.log(`🔥 [CASHIER] ${o.orderNumber} - status: ${o.status}, isCompleted: ${isCompleted}`);
+    const isCompleted = o.paymentStatus === 'paid';
+    console.log(`🔥 [CASHIER] ${o.orderNumber} - paymentStatus: ${o.paymentStatus}, isCompleted: ${isCompleted}`);
     return isCompleted;
   });
   
