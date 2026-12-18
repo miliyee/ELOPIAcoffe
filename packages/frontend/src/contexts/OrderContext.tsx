@@ -178,7 +178,31 @@ export const OrderProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const addOrder = async (order: Order) => {
     try {
       console.log('🔥 [OrderContext] Adding order via API:', order);
-      const response = await axios.post(API_ENDPOINTS.orders || `${API_ENDPOINTS.base}/orders`, order);
+      
+      // 🔥🔥🔥 AGGRESSIVE FIX: Auto-assign kitchen based on menu category
+      // If order contains items from "extra" category → Kitchen 2
+      // Otherwise → Kitchen 1
+      const hasExtraCategory = order.items?.some((item: any) => {
+        const categoryId = item.categoryId?.toLowerCase();
+        const isExtra = categoryId === 'extra' || categoryId === '6' || item.categoryId === 'extra';
+        console.log(`🔥 [AUTO-KITCHEN] Item "${item.name}" - categoryId: ${item.categoryId}, isExtra: ${isExtra}`);
+        return isExtra;
+      });
+      
+      const autoAssignedKitchen = hasExtraCategory ? 'kitchen2' : 'kitchen1';
+      console.log('🔥🔥🔥 [AUTO-KITCHEN] Order assignment:', {
+        hasExtraCategory,
+        assignedKitchen: autoAssignedKitchen,
+        items: order.items?.map((i: any) => ({ name: i.name, categoryId: i.categoryId }))
+      });
+      
+      // Override kitchen assignment
+      const orderWithKitchen = {
+        ...order,
+        assignedKitchen: autoAssignedKitchen
+      };
+      
+      const response = await axios.post(API_ENDPOINTS.orders || `${API_ENDPOINTS.base}/orders`, orderWithKitchen);
       
       if (response.data.success) {
         console.log('✅ [OrderContext] Order added, refreshing...');
