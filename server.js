@@ -1482,6 +1482,13 @@ const server = http.createServer(async (req, res) => {
     // CRITICAL: Kitchen 1 handles drinks and coffee powder
     const KITCHEN_1_CATEGORIES = ['hot-drink', 'ice-drink', 'juice', 'soft-drink', 'coffee-powder'];
     
+    // 🔥🔥🔥 EXCEPTION: Cup items that belong to Kitchen 1 even if from "extra" category
+    const KITCHEN_1_CUP_NAMES = [
+      'ትልቁ ካፕ / Big Cup',
+      'ትንሹ ካፕ / Small Cup',
+      'የጁስ ካፕ / Juice Cup'
+    ];
+    
     let hasKitchen2Items = false;
     let hasKitchen1Items = false;
     
@@ -1507,16 +1514,28 @@ const server = http.createServer(async (req, res) => {
         }
         
         const categoryId = menuItem.categoryId || '';
-        console.log(`[KITCHEN-ROUTING] ✅ MenuItem found: "${menuItem.name}"`);
+        const itemName = menuItem.name || item.name || '';
+        console.log(`[KITCHEN-ROUTING] ✅ MenuItem found: "${itemName}"`);
         console.log(`[KITCHEN-ROUTING] 📋 CategoryId: "${categoryId}"`);
         
-        // CRITICAL CHECK: Is this a Kitchen 2 item (food or traditional)?
+        // 🔥 EXCEPTION CHECK: Is this a cup item that should go to Kitchen 1?
+        const isCupItem = KITCHEN_1_CUP_NAMES.some(cupName => 
+          itemName.includes(cupName) || cupName.includes(itemName)
+        );
+        
+        if (isCupItem) {
+          hasKitchen1Items = true;
+          console.log(`[KITCHEN-ROUTING] 🥤 CUP EXCEPTION: "${itemName}" goes to KITCHEN 1 (even though category is "${categoryId}")`);
+          continue; // Skip to next item, don't route to Kitchen 2
+        }
+        
+        // CRITICAL CHECK: Is this a Kitchen 2 item (food, traditional, or extra)?
         if (KITCHEN_2_CATEGORIES.includes(categoryId)) {
           hasKitchen2Items = true;
-          console.log(`[KITCHEN-ROUTING] 🍴🍴🍴 FOOD/TRADITIONAL DETECTED! 🍴🍴🍴`);
+          console.log(`[KITCHEN-ROUTING] 🍴🍴🍴 FOOD/TRADITIONAL/EXTRA DETECTED! 🍴🍴🍴`);
           console.log(`[KITCHEN-ROUTING] 🍴 Category "${categoryId}" belongs to KITCHEN 2`);
           console.log(`[KITCHEN-ROUTING] 🍴 IMMEDIATE DECISION: Route to kitchen2`);
-          return 'kitchen2';  // IMMEDIATE RETURN - Food takes priority!
+          return 'kitchen2';  // IMMEDIATE RETURN - Food/extra takes priority!
         }
         
         // Check if it's a Kitchen 1 item
@@ -1528,9 +1547,9 @@ const server = http.createServer(async (req, res) => {
         }
       }
       
-      // If we get here, NO food/traditional items were found
+      // If we get here, NO food/traditional/extra items were found (excluding cup exceptions)
       console.log(`[KITCHEN-ROUTING] 🔥 FINAL DECISION LOGIC:`);
-      console.log(`[KITCHEN-ROUTING]   - Has Kitchen 2 items (food/traditional): ${hasKitchen2Items}`);
+      console.log(`[KITCHEN-ROUTING]   - Has Kitchen 2 items (food/traditional/extra): ${hasKitchen2Items}`);
       console.log(`[KITCHEN-ROUTING]   - Has Kitchen 1 items (drinks/other): ${hasKitchen1Items}`);
       
       if (hasKitchen2Items) {
@@ -1586,9 +1605,17 @@ const server = http.createServer(async (req, res) => {
         // ⭐⭐⭐ CRITICAL: SPLIT ORDER BY CATEGORY ⭐⭐⭐
         // Kitchen 1 items: hot-drink, ice-drink, juice, soft-drink, coffee-powder
         // Kitchen 2 items: food, traditional, extra
+        // EXCEPTION: These cup items from "extra" category go to Kitchen 1
         
         const KITCHEN_1_CATEGORIES = ['hot-drink', 'ice-drink', 'juice', 'soft-drink', 'coffee-powder'];
         const KITCHEN_2_CATEGORIES = ['food', 'traditional', 'extra'];
+        
+        // 🔥🔥🔥 EXCEPTION: Cup items that belong to Kitchen 1 even if from "extra" category
+        const KITCHEN_1_CUP_NAMES = [
+          'ትልቁ ካፕ / Big Cup',
+          'ትንሹ ካፕ / Small Cup',
+          'የጁስ ካፕ / Juice Cup'
+        ];
         
         const kitchen1Items = [];
         const kitchen2Items = [];
@@ -1610,11 +1637,20 @@ const server = http.createServer(async (req, res) => {
             
             if (menuItem) {
               const categoryId = menuItem.categoryId || '';
-              console.log(`📋 [ORDER-SPLIT] Item "${item.name}" has category: "${categoryId}"`);
+              const itemName = menuItem.name || item.name || '';
+              console.log(`📋 [ORDER-SPLIT] Item "${itemName}" has category: "${categoryId}"`);
               
-              if (KITCHEN_2_CATEGORIES.includes(categoryId)) {
+              // 🔥 EXCEPTION CHECK: Is this a cup item that should go to Kitchen 1?
+              const isCupItem = KITCHEN_1_CUP_NAMES.some(cupName => 
+                itemName.includes(cupName) || cupName.includes(itemName)
+              );
+              
+              if (isCupItem) {
+                kitchen1Items.push(item);
+                console.log(`🥤 [ORDER-SPLIT] ➡️ KITCHEN 1 (CUP EXCEPTION - even though category is "${categoryId}")`);
+              } else if (KITCHEN_2_CATEGORIES.includes(categoryId)) {
                 kitchen2Items.push(item);
-                console.log(`🍴 [ORDER-SPLIT] ➡️ KITCHEN 2 (food/traditional)`);
+                console.log(`🍴 [ORDER-SPLIT] ➡️ KITCHEN 2 (food/traditional/extra)`);
               } else if (KITCHEN_1_CATEGORIES.includes(categoryId)) {
                 kitchen1Items.push(item);
                 console.log(`☕ [ORDER-SPLIT] ➡️ KITCHEN 1 (drinks/other)`);
