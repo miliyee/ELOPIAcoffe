@@ -1476,11 +1476,11 @@ const server = http.createServer(async (req, res) => {
     console.log(`[KITCHEN-ROUTING] 🔥🔥🔥 ULTRA AGGRESSIVE ROUTING START 🔥🔥🔥`);
     console.log(`[KITCHEN-ROUTING] Processing ${orderItems.length} items`);
     
-    // CRITICAL: Kitchen 2 handles ONLY food and traditional
-    const KITCHEN_2_CATEGORIES = ['food', 'traditional'];
+    // CRITICAL: Kitchen 2 handles food, traditional, AND extra
+    const KITCHEN_2_CATEGORIES = ['food', 'traditional', 'extra'];
     
-    // CRITICAL: Kitchen 1 handles ALL other categories
-    const KITCHEN_1_CATEGORIES = ['hot-drink', 'ice-drink', 'juice', 'soft-drink', 'extra', 'coffee-powder'];
+    // CRITICAL: Kitchen 1 handles drinks and coffee powder
+    const KITCHEN_1_CATEGORIES = ['hot-drink', 'ice-drink', 'juice', 'soft-drink', 'coffee-powder'];
     
     let hasKitchen2Items = false;
     let hasKitchen1Items = false;
@@ -1584,11 +1584,11 @@ const server = http.createServer(async (req, res) => {
         console.log('🔥 [ORDER-SPLIT] Received order with', orderData.items?.length || 0, 'items');
         
         // ⭐⭐⭐ CRITICAL: SPLIT ORDER BY CATEGORY ⭐⭐⭐
-        // Kitchen 1 items: hot-drink, ice-drink, juice, soft-drink, extra, coffee-powder
-        // Kitchen 2 items: food, traditional
+        // Kitchen 1 items: hot-drink, ice-drink, juice, soft-drink, coffee-powder
+        // Kitchen 2 items: food, traditional, extra
         
-        const KITCHEN_1_CATEGORIES = ['hot-drink', 'ice-drink', 'juice', 'soft-drink', 'extra', 'coffee-powder'];
-        const KITCHEN_2_CATEGORIES = ['food', 'traditional'];
+        const KITCHEN_1_CATEGORIES = ['hot-drink', 'ice-drink', 'juice', 'soft-drink', 'coffee-powder'];
+        const KITCHEN_2_CATEGORIES = ['food', 'traditional', 'extra'];
         
         const kitchen1Items = [];
         const kitchen2Items = [];
