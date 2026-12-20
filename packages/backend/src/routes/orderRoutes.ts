@@ -110,4 +110,28 @@ router.get(
   })
 );
 
+// Delete order (Admin/Manager/Kitchen only)
+router.delete(
+  '/:orderId',
+  asyncHandler(async (req: Request, res: Response) => {
+    const { orderId } = req.params;
+
+    console.log('🔥 [DELETE ORDER] Request received for orderId:', orderId);
+
+    const deleted = await OrderService.deleteOrder(orderId);
+
+    if (!deleted) {
+      throw new AppError('ORDER_NOT_FOUND', 404, 'Order not found or already deleted');
+    }
+
+    console.log('✅ [DELETE ORDER] Successfully deleted:', orderId);
+
+    res.json({
+      success: true,
+      message: 'Order deleted successfully',
+      timestamp: new Date(),
+    });
+  })
+);
+
 export default router;

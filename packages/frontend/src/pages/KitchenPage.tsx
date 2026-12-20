@@ -19,7 +19,7 @@ interface KitchenTicket {
 }
 
 const KitchenPage: React.FC = () => {
-  const { useKitchen1Orders, updateOrderStatus, orders } = useOrderContext();
+  const { useKitchen1Orders, updateOrderStatus, deleteOrder, orders } = useOrderContext();
   const kitchenOrders = useKitchen1Orders();
   const [activeTab, setActiveTab] = useState<'active' | 'delivered'>('active');
   const [waiterNames, setWaiterNames] = useState<Record<string, string>>({});
@@ -703,70 +703,130 @@ const KitchenPage: React.FC = () => {
                       </div>
 
                       {/* Action Button - Vertical - 🔥 REMOVED START BUTTON */}
-                      <div className="flex-shrink-0">
+                      <div className="flex flex-col gap-3 flex-shrink-0">
                         {/* 🔥🔥 AGGRESSIVE: Auto-start 'paid' orders, show READY button for 'paid' OR 'preparing' */}
                         {(order.status === 'paid' || order.status === 'preparing') && (
-                          <button
-                            onClick={async () => {
-                              console.log('🚀 [KITCHEN1-FAST] READY button clicked');
-                              const startTime = performance.now();
-                              
-                              const orderId = order.id || order._id;
-                              const targetStatus = order.status === 'paid' ? 'ready' : 'ready'; // Skip 'preparing', go straight to 'ready'
-                              
-                              try {
-                                // 🔥🔥🔥 ULTRA AGGRESSIVE: Emit ORDER_BECAME_READY event BEFORE updating status
-                                console.log('🔥🔥🔥 [KITCHEN1] Emitting ORDER_BECAME_READY event for waiter');
-                                const readyEvent = new CustomEvent('ORDER_BECAME_READY', {
-                                  detail: { order: { ...order, status: 'ready' } },
-                                  bubbles: true
-                                });
-                                window.dispatchEvent(readyEvent);
-                                console.log('✅ [KITCHEN1] ORDER_BECAME_READY event dispatched');
+                          <>
+                            <button
+                              onClick={async () => {
+                                console.log('🚀 [KITCHEN1-FAST] READY button clicked');
+                                const startTime = performance.now();
                                 
-                                // 🚀 PARALLEL: Update status AND create notification at same time!
-                                await Promise.all([
-                                  updateOrderStatus(orderId, targetStatus),
-                                  createWaiterNotification(order).catch(err => console.warn('[KITCHEN1-FAST] Notification failed (non-critical):', err))
-                                ]);
+                                const orderId = order.id || order._id;
+                                const targetStatus = order.status === 'paid' ? 'ready' : 'ready'; // Skip 'preparing', go straight to 'ready'
                                 
-                                const endTime = performance.now();
-                                console.log(`✅ [KITCHEN1-FAST] Ready completed in ${(endTime - startTime).toFixed(0)}ms`);
-                              } catch (err) {
-                                console.error('❌ [KITCHEN1-FAST] Error:', err);
-                              }
-                            }}
-                            className="px-10 py-5 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
-                          >
-                            Ready
-                          </button>
+                                try {
+                                  // 🔥🔥🔥 ULTRA AGGRESSIVE: Emit ORDER_BECAME_READY event BEFORE updating status
+                                  console.log('🔥🔥🔥 [KITCHEN1] Emitting ORDER_BECAME_READY event for waiter');
+                                  const readyEvent = new CustomEvent('ORDER_BECAME_READY', {
+                                    detail: { order: { ...order, status: 'ready' } },
+                                    bubbles: true
+                                  });
+                                  window.dispatchEvent(readyEvent);
+                                  console.log('✅ [KITCHEN1] ORDER_BECAME_READY event dispatched');
+                                  
+                                  // 🚀 PARALLEL: Update status AND create notification at same time!
+                                  await Promise.all([
+                                    updateOrderStatus(orderId, targetStatus),
+                                    createWaiterNotification(order).catch(err => console.warn('[KITCHEN1-FAST] Notification failed (non-critical):', err))
+                                  ]);
+                                  
+                                  const endTime = performance.now();
+                                  console.log(`✅ [KITCHEN1-FAST] Ready completed in ${(endTime - startTime).toFixed(0)}ms`);
+                                } catch (err) {
+                                  console.error('❌ [KITCHEN1-FAST] Error:', err);
+                                }
+                              }}
+                              className="px-10 py-5 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
+                            >
+                              Ready
+                            </button>
+                            {/* DELETE BUTTON - For preparing/paid orders */}
+                            <button
+                              onClick={async () => {
+                                const orderId = order.id || order._id;
+                                const orderNumber = order.orderNumber || orderId.slice(0, 8);
+                                
+                                if (window.confirm(`Delete order ${orderNumber}?\n\nThis cannot be undone.`)) {
+                                  try {
+                                    console.log('[KITCHEN1] Deleting order:', orderId);
+                                    await deleteOrder(orderId);
+                                    console.log('[KITCHEN1] ✅ Order deleted successfully');
+                                  } catch (err: any) {
+                                    console.error('[KITCHEN1] ❌ Delete failed:', err);
+                                    alert(`Failed to delete order: ${err.message || 'Unknown error'}`);
+                                  }
+                                }
+                              }}
+                              className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                              </svg>
+                              Delete
+                            </button>
+                          </>
                         )}
                         {order.status === 'ready' && (
-                          <button
-                            onClick={async () => {
-                              console.log('🚀 [KITCHEN1-FAST] COMPLETE button clicked');
-                              const startTime = performance.now();
-                              
-                              const orderId = order.id || order._id;
-                              
-                              // Dismiss banner immediately (optimistic UI)
-                              handleDismissOrder(orderId);
-                              
-                              try {
-                                // 🔥🔥🔥 AGGRESSIVE: Emit global event to STOP waiter audio IMMEDIATELY
-                                console.log('🔥🔥🔥 [KITCHEN1] Emitting ORDER_COMPLETED event to stop waiter audio');
-                                const completedEvent = new CustomEvent('ORDER_COMPLETED', {
-                                  detail: { orderId, orderNumber: order.orderNumber },
-                                  bubbles: true
-                                });
-                                window.dispatchEvent(completedEvent);
+                          <>
+                            <button
+                              onClick={async () => {
+                                console.log('🚀 [KITCHEN1-FAST] COMPLETE button clicked');
+                                const startTime = performance.now();
                                 
-                                // 🚀 Just update status - notification not needed for complete
-                                await updateOrderStatus(orderId, 'completed');
+                                const orderId = order.id || order._id;
                                 
-                                const endTime = performance.now();
-                                console.log(`✅ [KITCHEN1-FAST] Complete in ${(endTime - startTime).toFixed(0)}ms`);
-                              } catch (err) {
+                                // Dismiss banner immediately (optimistic UI)
+                                handleDismissOrder(orderId);
+                                
+                                try {
+                                  // 🔥🔥🔥 AGGRESSIVE: Emit global event to STOP waiter audio IMMEDIATELY
+                                  console.log('🔥🔥🔥 [KITCHEN1] Emitting ORDER_COMPLETED event to stop waiter audio');
+                                  const completedEvent = new CustomEvent('ORDER_COMPLETED', {
+                                    detail: { orderId, orderNumber: order.orderNumber },
+                                    bubbles: true
+                                  });
+                                  window.dispatchEvent(completedEvent);
+                                  
+                                  // 🚀 Just update status - notification not needed for complete
+                                  await updateOrderStatus(orderId, 'completed');
+                                  
+                                  const endTime = performance.now();
+                                  console.log(`✅ [KITCHEN1-FAST] Complete in ${(endTime - startTime).toFixed(0)}ms`);
+                                } catch (err) {
+                                  console.error('❌ [KITCHEN1-FAST] Error:', err);
+                                }
+                              }}
+                              className="px-10 py-5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white rounded-2xl font-black text-xl shadow-xl hover:shadow-2xl transition-all uppercase tracking-wide"
+                            >
+                              Complete
+                            </button>
+                            {/* DELETE BUTTON - For ready orders */}
+                            <button
+                              onClick={async () => {
+                                const orderId = order.id || order._id;
+                                const orderNumber = order.orderNumber || orderId.slice(0, 8);
+                                
+                                if (window.confirm(`Delete order ${orderNumber}?\n\nThis cannot be undone.`)) {
+                                  try {
+                                    console.log('[KITCHEN1] Deleting order:', orderId);
+                                    await deleteOrder(orderId);
+                                    console.log('[KITCHEN1] ✅ Order deleted successfully');
+                                  } catch (err: any) {
+                                    console.error('[KITCHEN1] ❌ Delete failed:', err);
+                                    alert(`Failed to delete order: ${err.message || 'Unknown error'}`);
+                                  }
+                                }
+                              }}
+                              className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                              </svg>
+                              Delete
+                            </button>
+                          </>
+                        )}
                                 console.error('❌ [KITCHEN1-FAST] Error:', err);
                               }
                             }}

@@ -307,6 +307,56 @@ export class OrderService {
       throw error;
     }
   }
+
+  async deleteOrder(orderId: string): Promise<boolean> {
+    const client = await beginTransaction();
+
+    try {
+      console.log('🔥 [OrderService] Deleting order:', orderId);
+
+      // Check if order exists
+      const orderResult = await client.query(
+        'SELECT * FROM orders WHERE id = $1',
+        [orderId]
+      );
+
+      if (orderResult.rows.length === 0) {
+        console.log('❌ [OrderService] Order not found:', orderId);
+        return false;
+      }
+
+      // Delete order items add-ons first (foreign key constraint)
+      await client.query(
+        `DELETE FROM order_item_add_ons 
+         WHERE order_item_id IN (SELECT id FROM order_items WHERE order_id = $1)`,
+        [orderId]
+      );
+
+      // Delete order items
+      await client.query('DELETE FROM order_items WHERE order_id = $1', [orderId]);
+
+      // Delete status history
+      await client.query('DELETE FROM order_status_history WHERE order_id = $1', [orderId]);
+
+      // Delete kitchen tickets
+      await client.query('DELETE FROM kitchen_tickets WHERE order_id = $1', [orderId]);
+
+      // Finally delete the order
+      const deleteResult = await client.query(
+        'DELETE FROM orders WHERE id = $1',
+        [orderId]
+      );
+
+      await commit(client);
+
+      console.log('✅ [OrderService] Order deleted successfully:', orderId);
+      return true;
+    } catch (error) {
+      await rollback(client);
+      console.error('❌ [OrderService] Error deleting order:', error);
+      throw error;
+    }
+  }
 }
 
 export default new OrderService();
