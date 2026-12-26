@@ -13,7 +13,7 @@ const isProductionDomain =
 // If on production, use the current domain (frontend and backend are served together)
 const productionAPIURL = typeof window !== 'undefined' 
   ? `${window.location.protocol}//${window.location.host}` 
-  : 'https://elopiacof.onrender.com'; // Fallback for SSR
+  : (import.meta.env.VITE_API_URL || 'https://elopiacof.onrender.com'); // Fallback for SSR
 const developmentAPIURL = 'http://localhost:3001';
 
 // FORCE production URL if on production domain
