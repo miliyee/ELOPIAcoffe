@@ -1,4 +1,5 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "builds": [
     {
@@ -6,8 +7,11 @@
       "use": "@vercel/node"
     },
     {
-      "src": "packages/frontend/dist/**",
-      "use": "@vercel/static"
+      "src": "packages/frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
     }
   ],
   "routes": [
@@ -25,11 +29,7 @@
     }
   ],
   "env": {
-    "NODE_ENV": "production",
-    "MONGODB_URI": "@mongodb_uri",
-    "DB_PASSWORD": "@db_password",
-    "JWT_SECRET": "@jwt_secret",
-    "SESSION_SECRET": "@session_secret",
-    "CORS_ORIGIN": "@cors_origin"
-  }
+    "NODE_ENV": "production"
+  },
+  "regions": ["iad1"]
 }
